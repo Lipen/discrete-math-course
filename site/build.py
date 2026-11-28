@@ -120,6 +120,7 @@ def chapter_pages() -> dict[int, int]:
         and cache.stat().st_mtime > pdf.stat().st_mtime
     ):
         return _pages(cache.read_text(encoding="utf-8"))
+    print("site: querying chapter pages with Typst, this takes a while...", flush=True)
     result = subprocess.run(
         ["typst", "eval", "query(metadata)", "--in", "book.typ"],
         cwd=ROOT / "book",
@@ -583,7 +584,7 @@ def main() -> int:
     (DIST / "sitemap.xml").write_text(sitemap(lab_pages), encoding="utf-8")
     topics = sum(len(s["topics"]) for s in content["semesters"])
     note = f", {linked} links for preview" if preview else ""
-    print(f"site: {topics} topics, {len(pages)} chapter pages{note}")
+    print(f"site: {topics} topics, {len(pages)} chapter pages{note}", flush=True)
     return 0
 
 
