@@ -245,9 +245,7 @@ $emptyset in {emptyset, {emptyset}}$ истинно: пустое множест
   $A = B iff A subset.eq B and B subset.eq A$.
 ]
 
-#proof[
-  Докажем эквивалентность в обе стороны.
-
+#proof[в обе стороны][
   *Прямое направление.* Если $A = B$, то по определению экстенсиональности $x in A iff x in B$.
   Отсюда $x in A -> x in B$ и $x in B -> x in A$.
   Первое означает $A subset.eq B$, второе --- $B subset.eq A$.
@@ -471,9 +469,7 @@ $emptyset in {emptyset, {emptyset}}$ истинно: пустое множест
   - $overline(A inter B) = overline(A) union overline(B)$.
 ]
 
-#proof[
-  Докажем методом взаимного включения.
-
+#proof[методом взаимного включения][
   *Включение $subset.eq$.* Пусть $x in overline(A union B)$, тогда $x in.not (A union B)$, откуда $x in.not A, x in.not B$.
   Здесь работает закон де Моргана для высказываний из главы~@chap:logic.
   Следовательно, $x in overline(A) inter overline(B)$.
@@ -790,9 +786,7 @@ _Разбиение_ --- частный случай семейства: неп�
   Множество $R = {x mid(|) x in.not x}$ не существует: каждое из предположений $R in R$ и $R in.not R$ ведёт к противоречию.
 ]
 
-#proof[
-  Докажем разбором случаев.
-
+#proof[разбором случаев][
   *Случай 1.* Если $R in R$, то по определению $R$ имеем $R in.not R$ --- противоречие.
 
   *Случай 2.* Если $R in.not R$, то $R$ удовлетворяет свойству $x in.not x$, следовательно, $R in R$ --- снова противоречие.
