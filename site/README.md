@@ -13,6 +13,8 @@ just site        # site/dist: страницы, sitemap.xml, статика и l
 just site-serve  # то же плюс символические ссылки на PDF и сервер на localhost:8765
 ```
 
+Порт по умолчанию 8765. Если его уже занимает `just lab-dev`, запустите `just site-serve 8766`.
+
 `just site` сначала собирает лаборатории, потому что хаб копирует `lab/dist` в `site/dist/lab/`.
 Перед первым запуском в `lab/` нужен `bun install`.
 Зависимость у `build.py` одна, PyYAML, и `uv run` ставит её в изолированное окружение без venv и манифестов.

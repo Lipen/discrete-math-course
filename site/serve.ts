@@ -8,26 +8,35 @@ const port = Number(portArg);
 
 if (!Number.isInteger(port) || port <= 0) throw new Error(`Плохой порт: ${portArg}`);
 
-const server = Bun.serve({
-  port,
-  hostname: "127.0.0.1",
-  async fetch(request) {
-    const url = new URL(request.url);
-    let path = decodeURIComponent(url.pathname);
-    if (path.endsWith("/")) path += "index.html";
-    let target = resolve(base, "." + path);
-    if (target !== base && !target.startsWith(base + sep)) return new Response("Not found", { status: 404 });
+let server;
+try {
+  server = Bun.serve({
+    port,
+    hostname: "127.0.0.1",
+    async fetch(request) {
+      const url = new URL(request.url);
+      let path = decodeURIComponent(url.pathname);
+      if (path.endsWith("/")) path += "index.html";
+      let target = resolve(base, "." + path);
+      if (target !== base && !target.startsWith(base + sep)) return new Response("Not found", { status: 404 });
 
-    let file = Bun.file(target);
-    if (!(await file.exists())) {
-      target = resolve(target, "index.html");
-      if (!target.startsWith(base + sep)) return new Response("Not found", { status: 404 });
-      file = Bun.file(target);
-      if (!(await file.exists())) return new Response("Not found", { status: 404 });
-    }
-    return new Response(file, { headers: { "cache-control": "no-store" } });
-  },
-});
+      let file = Bun.file(target);
+      if (!(await file.exists())) {
+        target = resolve(target, "index.html");
+        if (!target.startsWith(base + sep)) return new Response("Not found", { status: 404 });
+        file = Bun.file(target);
+        if (!(await file.exists())) return new Response("Not found", { status: 404 });
+      }
+      return new Response(file, { headers: { "cache-control": "no-store" } });
+    },
+  });
+} catch (error) {
+  if (typeof error === "object" && error !== null && "code" in error && error.code === "EADDRINUSE") {
+    console.error(`serve: порт ${port} занят, запустите just site-serve ${port + 1} или остановите другой сервер`);
+    process.exit(1);
+  }
+  throw error;
+}
 
 console.log(`serve: ${server.url} → ${base}`);
 

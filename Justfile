@@ -47,9 +47,9 @@ site: lab
     uv run site/build.py
 
 [doc('Build and serve the site with local PDFs on http://localhost:8765.')]
-site-serve: lab
+site-serve port="8765": lab
     uv run site/build.py --preview
-    bun site/serve.ts site/dist 8765
+    bun site/serve.ts site/dist {{port}}
 
 [doc('Run the Rust crate tests.')]
 test:
