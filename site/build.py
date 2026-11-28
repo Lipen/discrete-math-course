@@ -38,6 +38,7 @@ BLOCKS = (
     ("m18", "m22", "b3"),
     ("m23", "m36", "b4"),
 )
+ARCHIVE_INDEXES = ("typst/", "tex/")
 MONTHS = {
     "января": 1,
     "февраля": 2,
@@ -409,9 +410,10 @@ def not_found() -> str:
 
 
 def sitemap(lab_pages: list[str]) -> str:
-    """URLs for the hub and every page copied from lab/dist."""
+    """URLs for the hub, the copied lab pages and the archive indexes."""
     urls = [f"{SITE_URL}/", f"{SITE_URL}/lab/"]
     urls += [f"{SITE_URL}/lab/{name}" for name in lab_pages]
+    urls += [f"{SITE_URL}/{name}" for name in ARCHIVE_INDEXES]
     rows = "\n".join(f"  <url><loc>{html.escape(url)}</loc></url>" for url in urls)
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
