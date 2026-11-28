@@ -29,6 +29,8 @@ SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
 DIST = SITE / "dist"
 ASSETS = DIST
+SITE_URL = "https://lipen.github.io/discrete-math-course"
+BASE_PATH = "/discrete-math-course/"
 
 BLOCKS = (
     ("m01", "m09", "b1"),
@@ -401,8 +403,20 @@ def not_found() -> str:
         "Страница не найдена",
         body,
         brand="Дискретная математика",
-        base="/discrete-math-course/",
-        head='<link rel="stylesheet" href="404.css"><script src="404.js" defer></script>',
+        base=BASE_PATH,
+        head='<meta name="robots" content="noindex"><link rel="stylesheet" href="404.css"><script src="404.js" defer></script>',
+    )
+
+
+def sitemap(lab_pages: list[str]) -> str:
+    """URLs for the hub and every page copied from lab/dist."""
+    urls = [f"{SITE_URL}/", f"{SITE_URL}/lab/"]
+    urls += [f"{SITE_URL}/lab/{name}" for name in lab_pages]
+    rows = "\n".join(f"  <url><loc>{html.escape(url)}</loc></url>" for url in urls)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{rows}\n</urlset>\n"
     )
 
 
@@ -413,16 +427,24 @@ def page(
     brand: str | None = None,
     base: str | None = None,
     head: str = "",
+    description: str | None = None,
 ) -> str:
     brand = brand or title
     base_tag = f'<base href="{escape(base)}">\n' if base else ""
+    description_tag = (
+        f'<meta name="description" content="{html.escape(description)}">\n'
+        if description
+        else ""
+    )
     return f"""<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {base_tag}<meta name="color-scheme" content="light dark">
-<title>{escape(title)}</title>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+{description_tag}<title>{escape(title)}</title>
 <script>{THEME_INIT}</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="theme.css">
@@ -535,6 +557,7 @@ def main() -> int:
 <header class="hero">
   <p class="kicker">{escape(content["university"])} · {escape(content["year"])}</p>
   <h1>{escape(content["title"])}</h1>
+  <p class="lede">{escape(content["tagline"])}</p>
   {materials(content)}
 </header>
 <nav class="tabs" aria-label="Разделы">
@@ -548,8 +571,14 @@ def main() -> int:
 {cheatsheets_section(content)}
 {legacy_section(content)}
 </main>"""
-    (DIST / "index.html").write_text(page(content["title"], body), encoding="utf-8")
+    lab_pages = sorted(
+        p.name for p in lab_dist.glob("*.html") if p.name != "index.html"
+    )
+    (DIST / "index.html").write_text(
+        page(content["title"], body, description=content["tagline"]), encoding="utf-8"
+    )
     (DIST / "404.html").write_text(not_found(), encoding="utf-8")
+    (DIST / "sitemap.xml").write_text(sitemap(lab_pages), encoding="utf-8")
     topics = sum(len(s["topics"]) for s in content["semesters"])
     note = f", {linked} links for preview" if preview else ""
     print(f"site: {topics} topics, {len(pages)} chapter pages{note}")

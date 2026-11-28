@@ -9,7 +9,7 @@
 Нужны [just](https://github.com/casey/just), [uv](https://docs.astral.sh/uv/), [Typst](https://github.com/typst/typst) и [Bun](https://bun.sh/).
 
 ```sh
-just site        # site/dist: index.html, 404.html, статика и lab/
+just site        # site/dist: страницы, sitemap.xml, статика и lab/
 just site-serve  # то же плюс символические ссылки на PDF и сервер на localhost:8765
 ```
 
@@ -28,6 +28,7 @@ just site-serve  # то же плюс символические ссылки н
 | Что | Источник |
 |---|---|
 | Название, кубики, семестры, лекции, ДЗ, шпаргалки, старые лекции | `site/course.yml` |
+| Подпись под заголовком и meta description | поле `tagline` в `site/course.yml` |
 | Даты недель и метки КР/ТМ | `course/schedule.yml`, тот же файл читает `syllabus.typ` |
 | Номера страниц глав | метаданные `book/book.typ` |
 | Лаборатории | `lab/dist` |
@@ -47,6 +48,7 @@ Job `deploy` в `.github/workflows/ci.yml` собирает сайт и скла
 Затем добавляет PDF курса в корень, архивы `typst/` и `tex/`, генерирует индексы архивов, проверяет ссылки и публикует `public/` в ветку `gh-pages`.
 PDF в `site/dist` не копируются: скрипт только ссылается на имена, а файлы кладёт этот же job.
 Локально `just site-serve` подменяет копии символическими ссылками на файлы репозитория и поднимает `site/serve.ts`.
+Сборка также пишет `sitemap.xml`: абсолютные адреса идут от `SITE_URL` в `build.py`, в карту входят хаб и страницы лабораторий.
 
 ## Проверка
 
