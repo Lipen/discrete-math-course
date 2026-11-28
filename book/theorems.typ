@@ -196,13 +196,20 @@
 }
 
 // Ненумерованный блок.
-#let _plain(label, accent, badged: true, label-italic: false, ..args) = {
+#let _plain(
+  label,
+  accent,
+  badged: true,
+  label-italic: false,
+  title-parens: false,
+  ..args,
+) = {
   let (title, body) = _args(args.pos())
   _block(
     label,
     accent,
     body,
-    title: title,
+    title: if title != none and title-parens { [(#title)] } else { title },
     badged: badged,
     label-italic: label-italic,
   )
@@ -235,12 +242,14 @@
   thm-labels.proof,
   prf-color,
   badged: false,
+  title-parens: true,
   ..args,
 )
 #let proof-sketch(..args) = _plain(
   thm-labels.proof-sketch,
   psk-color,
   badged: false,
+  title-parens: true,
   ..args,
 )
 #let example(..args) = _plain(
