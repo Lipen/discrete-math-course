@@ -5921,3 +5921,109 @@ html[data-theme="dark"] .sets-witness-value.is-false { border-color: var(--red);
 }
 
 .fun-inverse { margin-top: 14px; }
+
+/* ── Order linear extension stepper ── */
+
+.ord-extension {
+  margin-top: 12px;
+  padding: clamp(15px, 2vw, 22px);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.ord-extension .ord-panel-head { margin-bottom: 8px; }
+
+.ord-ext-total {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.ord-ext-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 14px;
+}
+
+.ord-ext-slot {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px dashed var(--line);
+  background: var(--paper-deep);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ord-ext-slot.is-filled {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--card);
+}
+
+.ord-ext-arrow {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.ord-ext-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 34px;
+}
+
+.ord-ext-choices .ord-choice {
+  min-width: 38px;
+  justify-content: center;
+}
+
+.ord-ext-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ord-ext-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ord-ext-actions button:disabled:hover {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+
+#extension-status { margin-top: 10px; }
+
+.ord-step-dot {
+  fill: var(--accent);
+  pointer-events: none;
+}
+
+.ord-step-no {
+  fill: var(--card);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+@media (max-width: 620px) {
+  .ord-ext-slot {
+    width: 30px;
+    height: 30px;
+  }
+}

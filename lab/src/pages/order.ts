@@ -3,6 +3,7 @@
 import { clear, el, keepFocus, must, setPressed, status, svg } from "../core/dom";
 import { math } from "../core/math";
 import { ribbon } from "../core/segmented";
+import * as Order from "../domain/order";
 import { type LayoutPoint, layoutHasse, rankOf } from "../domain/order-layout";
 import * as Sets from "../domain/sets";
 
@@ -10,6 +11,7 @@ let n = 4;
 let R: Sets.Matrix = [];
 let focus: number | null = null;
 let selected = new Set([2, 3]);
+let extension: number[] = [];
 
 ribbon(
   must<HTMLElement>("#size"),
@@ -25,6 +27,7 @@ ribbon(
     focus = null;
     R = divisibility(n);
     selected = new Set([2, 3].filter((x) => x <= n));
+    extension = [];
     renderAll();
   },
 );
@@ -37,7 +40,12 @@ const boundsNode = must<HTMLElement>("#bounds");
 const boundMetrics = must<HTMLElement>("#bound-metrics");
 const extremaNode = must<HTMLElement>("#extrema");
 const longestNode = must<HTMLElement>("#longest-chain");
-const linearNode = must<HTMLElement>("#linear-extension");
+const extensionRail = must<HTMLElement>("#extension-rail");
+const extensionChoices = must<HTMLElement>("#extension-choices");
+const extensionStatus = must<HTMLElement>("#extension-status");
+const extensionTotal = must<HTMLElement>("#extension-total");
+const extensionUndo = must<HTMLButtonElement>("#extension-undo");
+const extensionReset = must<HTMLButtonElement>("#extension-reset");
 const elementsCount = must<HTMLElement>("#order-elements");
 const coversCount = must<HTMLElement>("#order-covers");
 const heightCount = must<HTMLElement>("#order-height");
@@ -54,15 +62,15 @@ function diagonal(size: number): Sets.Matrix {
   return Array.from({ length: size }, (_, i) => Array.from({ length: size }, (_, j) => i === j));
 }
 
-function randomOrder(size: number): Sets.Matrix {
-  const linear = Array.from({ length: size }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
-  const matrix: Sets.Matrix = Array.from({ length: size }, () => new Array<boolean>(size).fill(false));
+function randomPoset(size: number): Sets.Matrix {
+  const order = Array.from({ length: size }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+  const matrix = diagonal(size);
   for (let i = 0; i < size; i++) {
-    for (let j = i; j < size; j++) {
-      matrix[linear[i] - 1][linear[j] - 1] = true;
+    for (let j = i + 1; j < size; j++) {
+      if (Math.random() < 0.34) matrix[order[i] - 1][order[j] - 1] = true;
     }
   }
-  return matrix;
+  return Sets.transitiveClosure(matrix);
 }
 
 function renderMatrix(): void {
@@ -90,6 +98,7 @@ function renderMatrix(): void {
       setPressed(button, R[i][j]);
       button.addEventListener("click", () => {
         R[i][j] = !R[i][j];
+        extension = [];
         renderAll();
       });
       td.appendChild(button);
@@ -170,6 +179,7 @@ function renderHasse(isPoset: boolean): void {
       const circle = circles[i];
       const text = texts[i];
       const isSelected = selected.has(i + 1);
+      const isTaken = extension.includes(i + 1);
       circle.classList.toggle("selected", isSelected);
       circle.style.fill = isFocus
         ? "var(--ink)"
@@ -178,8 +188,8 @@ function renderHasse(isPoset: boolean): void {
           : comparable
             ? relatedFill
             : "var(--card)";
-      circle.style.stroke = isFocus || isSelected || comparable ? "var(--accent)" : idleStroke;
-      circle.style.strokeWidth = isFocus ? "3" : isSelected || comparable ? "2.4" : "1.5";
+      circle.style.stroke = isFocus || isSelected || comparable || isTaken ? "var(--accent)" : idleStroke;
+      circle.style.strokeWidth = isFocus ? "3" : isSelected || comparable || isTaken ? "2.4" : "1.5";
       circle.style.opacity = faded ? "0.4" : "1";
       text.style.fill = isFocus ? "var(--card)" : "var(--ink)";
       text.style.opacity = faded ? "0.4" : "1";
@@ -212,6 +222,15 @@ function renderHasse(isPoset: boolean): void {
     );
     texts.push(text);
     root.appendChild(text);
+    const step = extension.indexOf(i + 1) + 1;
+    if (step > 0) {
+      root.appendChild(
+        svg("circle", { cx: point.x + 16, cy: point.y - 16, r: 9, class: "ord-step-dot", "aria-hidden": "true" }),
+      );
+      root.appendChild(
+        svg("text", { x: point.x + 16, y: point.y - 12.5, class: "ord-step-no", "aria-hidden": "true" }, String(step)),
+      );
+    }
     const comparableList: number[] = [];
     for (let j = 0; j < n; j++) {
       if (j !== i && (R[i][j] || R[j][i])) comparableList.push(j + 1);
@@ -228,6 +247,7 @@ function renderHasse(isPoset: boolean): void {
       "aria-label":
         "Элемент " +
         (i + 1) +
+        (step > 0 ? ", шаг " + step + " продолжения" : "") +
         (comparableList.length ? ", сравним с " + comparableList.join(", ") : ", не сравним ни с кем"),
     });
     hit.addEventListener("mouseenter", () => {
@@ -391,32 +411,11 @@ function renderRail(node: HTMLElement, values: number[], separator: string): voi
 
 function renderChains(isPoset: boolean): void {
   clear(longestNode);
-  clear(linearNode);
   if (!isPoset) {
     longestNode.textContent = "нужен частичный порядок";
-    linearNode.textContent = "нужен частичный порядок";
     return;
   }
   const cover = coverMatrix();
-  const indeg = new Array<number>(n).fill(0);
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (cover[i][j]) indeg[j]++;
-  const queue: number[] = [];
-  for (let i = 0; i < n; i++) if (indeg[i] === 0) queue.push(i);
-  const order: number[] = [];
-  while (queue.length) {
-    queue.sort((a, b) => a - b);
-    const item = queue.shift();
-    if (item === undefined) break;
-    order.push(item + 1);
-    for (let j = 0; j < n; j++) {
-      if (cover[item][j]) {
-        indeg[j]--;
-        if (indeg[j] === 0) queue.push(j);
-      }
-    }
-  }
-  renderRail(linearNode, order, "→");
-
   const memo = new Map<number, number[]>();
   function longestFrom(i: number): number[] {
     const cached = memo.get(i);
@@ -437,6 +436,71 @@ function renderChains(isPoset: boolean): void {
     if (candidate.length > longest.length) longest = candidate;
   }
   renderRail(longestNode, longest, "<");
+}
+
+function tryStep(value: number): void {
+  const blocked = Order.blockers(R, extension, value);
+  if (blocked.length) {
+    const names = blocked.join(", ");
+    const text =
+      blocked.length === 1
+        ? "Сначала " + names + ": " + names + " < " + value + "."
+        : "Сначала " + names + ": они меньше " + value + ".";
+    status(extensionStatus, text, "bad");
+    return;
+  }
+  extension.push(value);
+  renderAll();
+}
+
+function renderExtension(isPoset: boolean): void {
+  clear(extensionRail);
+  clear(extensionChoices);
+  extensionUndo.disabled = extension.length === 0;
+  extensionReset.disabled = extension.length === 0;
+  for (let i = 0; i < n; i++) {
+    if (i > 0) {
+      extensionRail.appendChild(el("span", { class: "ord-ext-arrow", text: "→", "aria-hidden": "true" }));
+    }
+    const value = extension[i];
+    extensionRail.appendChild(
+      el("div", {
+        class: "ord-ext-slot" + (value ? " is-filled" : ""),
+        text: value ? String(value) : "",
+        role: "img",
+        "aria-label": value ? "шаг " + (i + 1) + ": " + value : "шаг " + (i + 1) + ": пусто",
+      }),
+    );
+  }
+  if (!isPoset) {
+    extensionTotal.textContent = "—";
+    status(extensionStatus, "Сначала исправьте свойства: продолжение определено для частичного порядка.", "warn");
+    return;
+  }
+  extensionTotal.textContent = "линейных продолжений: " + Order.countExtensions(R);
+  const remaining = n - extension.length;
+  if (remaining === 0) {
+    status(extensionStatus, "Готово: " + extension.join(" → ") + ". Порядок не нарушен.", "ok");
+    return;
+  }
+  const placed = new Set(extension);
+  for (let x = 1; x <= n; x++) {
+    if (placed.has(x)) continue;
+    const button = el("button", {
+      type: "button",
+      class: "ord-choice",
+      text: String(x),
+      "data-focus-key": "ext-" + x,
+      "aria-label": "Поставить элемент " + x + " следующим",
+    });
+    button.addEventListener("click", () => tryStep(x));
+    extensionChoices.appendChild(button);
+  }
+  status(
+    extensionStatus,
+    "Осталось " + remaining + ". Следующий элемент должен быть минимальным среди оставшихся.",
+    "info",
+  );
 }
 
 function renderMetrics(isPoset: boolean): void {
@@ -463,6 +527,7 @@ function paint(): void {
   renderSubset(isPoset);
   renderExtrema(isPoset);
   renderChains(isPoset);
+  renderExtension(isPoset);
 }
 
 function renderAll(): void {
@@ -472,16 +537,27 @@ function renderAll(): void {
 must<HTMLButtonElement>("#divisors").addEventListener("click", () => {
   focus = null;
   R = divisibility(n);
+  extension = [];
   renderAll();
 });
 must<HTMLButtonElement>("#identity").addEventListener("click", () => {
   focus = null;
   R = diagonal(n);
+  extension = [];
   renderAll();
 });
 must<HTMLButtonElement>("#random-order").addEventListener("click", () => {
   focus = null;
-  R = randomOrder(n);
+  R = randomPoset(n);
+  extension = [];
+  renderAll();
+});
+extensionUndo.addEventListener("click", () => {
+  extension.pop();
+  renderAll();
+});
+extensionReset.addEventListener("click", () => {
+  extension = [];
   renderAll();
 });
 

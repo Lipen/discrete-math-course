@@ -16,13 +16,12 @@
   <h1>Покрытия, границы и цепи</h1>
   <p class="lead">
     Матрица задаёт отношение i ≤ j.
-    Диаграмма Хассе оставляет только покрытия, подмножество S подсвечивает границы, а цепь показывает максимальную башню.
-    Линейное продолжение упорядочивает все элементы, не нарушая порядок.
+    Диаграмма Хассе оставляет только покрытия, S подсвечивает границы, а линейное продолжение собирается по шагам: следующий элемент должен быть минимальным среди оставшихся.
   </p>
   <div class="lab-meta">
     <span class="pill info">Хассе</span>
     <span class="pill">границы</span>
-    <span class="pill">цепи</span>
+    <span class="pill">линейное продолжение</span>
   </div>
 </header>
 
@@ -74,13 +73,31 @@
         <div class="status" id="kind"></div>
       </article>
     </div>
+
+    <section class="ord-extension" aria-labelledby="extension-title">
+      <header class="ord-panel-head">
+        <div>
+          <span class="panel-kicker">03 / Продолжение</span>
+          <h2 id="extension-title">Линейное продолжение</h2>
+        </div>
+        <span class="ord-ext-total" id="extension-total"></span>
+      </header>
+      <p class="hint">Следующий элемент должен быть минимальным среди оставшихся: все меньшие уже стоят слева.</p>
+      <div class="ord-ext-rail" id="extension-rail" role="group" aria-label="Собранное продолжение"></div>
+      <div class="ord-ext-choices" id="extension-choices" role="group" aria-label="Оставшиеся элементы"></div>
+      <div class="status" id="extension-status"></div>
+      <div class="ord-ext-actions">
+        <button id="extension-undo" type="button">Шаг назад</button>
+        <button id="extension-reset" type="button">Начать заново</button>
+      </div>
+    </section>
   </section>
 
   <section class="ord-inspector">
     <article class="ord-panel ord-subset-panel">
       <header class="ord-panel-head">
         <div>
-          <span class="panel-kicker">03 / Подмножество</span>
+          <span class="panel-kicker">04 / Подмножество</span>
           <h2>S и границы</h2>
         </div>
         <span class="ord-hint">нажмите, чтобы включить или исключить</span>
@@ -93,7 +110,7 @@
     <article class="ord-panel ord-extrema-panel">
       <header class="ord-panel-head">
         <div>
-          <span class="panel-kicker">04 / Крайние</span>
+          <span class="panel-kicker">05 / Крайние</span>
           <h2>Минимумы и максимумы</h2>
         </div>
       </header>
@@ -102,17 +119,13 @@
         <span class="ord-chain-label">длинная цепь</span>
         <div class="chain-rail" id="longest-chain"></div>
       </div>
-      <div class="ord-chain">
-        <span class="ord-chain-label">линейное продолжение</span>
-        <div class="chain-rail" id="linear-extension"></div>
-      </div>
-      <p class="hint">Линейное продолжение это топологическая сортировка. Длинная цепь задаёт максимальную вложенную башню.</p>
+      <p class="hint">Длинная цепь задаёт максимальную вложенную башню.</p>
     </article>
   </section>
 
   <section class="ord-theory">
     <div class="ord-theory-head">
-      <span class="panel-kicker">05 / Справочник</span>
+      <span class="panel-kicker">06 / Справочник</span>
       <p>Что проверяется на этой странице.</p>
     </div>
     <div class="ord-theory-grid">
@@ -130,7 +143,7 @@
       </article>
       <article>
         <h3>Цепи</h3>
-        <p>Цепь это множество попарно сравнимых элементов. Линейное продолжение упорядочивает все элементы без нарушения порядка.</p>
+        <p>Цепь это множество попарно сравнимых элементов. Линейное продолжение упорядочивает все элементы без нарушения порядка: на каждом шаге годится только минимальный из оставшихся.</p>
       </article>
     </div>
   </section>
