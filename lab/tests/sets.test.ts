@@ -1,13 +1,10 @@
-/* Relation closures, equivalence classes and function properties. */
+/* Set operations, relations and closures. */
 
 import { describe, expect, test } from "bun:test";
 import {
-  compose,
   diff,
   equivalenceClasses,
-  functionProps,
   inter,
-  invert,
   isPartialOrder,
   list,
   powerSet,
@@ -130,28 +127,5 @@ describe("relations", () => {
 
   test("symmetric alias stays wired", () => {
     expect(symmetric(matrix)).toEqual(symmetricClosure(matrix));
-  });
-});
-
-describe("functions", () => {
-  test("bijection on a two-element domain", () => {
-    const props = functionProps({ 1: 2, 2: 1 }, [1, 2], [1, 2]);
-    expect(props.injective).toBe(true);
-    expect(props.surjective).toBe(true);
-    expect(props.bijective).toBe(true);
-  });
-
-  test("collisions and missing values are reported", () => {
-    const props = functionProps({ 1: 1, 2: 1 }, [1, 2], [1, 2]);
-    expect(props.injective).toBe(false);
-    expect(props.missing).toEqual([2]);
-    expect(props.collisions).toBe(1);
-  });
-
-  test("composition and inverse", () => {
-    const first = { 1: 2, 2: 3 };
-    const second = { 2: 20, 3: 30 };
-    expect(compose(first, second, [1, 2])).toEqual({ 1: 20, 2: 30 });
-    expect(invert({ 1: 5, 2: 6 }, [1, 2])).toEqual({ 5: 1, 6: 2 });
   });
 });

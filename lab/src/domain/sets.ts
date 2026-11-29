@@ -1,8 +1,7 @@
-/* Finite sets, relations, orders and functions. */
+/* Finite sets and relations. */
 
 export type NumSet = Set<number>;
 export type Matrix = boolean[][];
-export type Mapping = Record<number, number | undefined>;
 
 export function range(n: number): number[] {
   return Array.from({ length: n }, (_, i) => i + 1);
@@ -220,56 +219,4 @@ export function transitiveReduction(matrix: Matrix): Matrix {
 export function isPartialOrder(matrix: Matrix): boolean {
   const p = relationProperties(matrix);
   return p.reflexive && p.antisymmetric && p.transitive;
-}
-
-export interface FunctionProps {
-  injective: boolean;
-  surjective: boolean;
-  bijective: boolean;
-  image: Set<number | undefined>;
-  missing: number[];
-  collisions: number;
-}
-
-export function functionProps(map: Mapping, domain: number[], codomain: number[]): FunctionProps {
-  const values = domain.map((x) => map[x]);
-  const image = new Set(values.filter((v) => v !== undefined));
-  const injective = image.size === values.length;
-  const surjective = [...codomain].every((y) => image.has(y));
-  return {
-    injective,
-    surjective,
-    bijective: injective && surjective,
-    image,
-    missing: [...codomain].filter((y) => !image.has(y)),
-    collisions: values.length - image.size,
-  };
-}
-
-export function compose(first: Mapping, second: Mapping, domain: number[]): Mapping {
-  const out: Mapping = {};
-  for (const x of domain) {
-    const y = first[x];
-    if (y !== undefined && second[y] !== undefined) out[x] = second[y];
-  }
-  return out;
-}
-
-export function invert(map: Mapping, domain: number[]): Mapping {
-  const out: Mapping = {};
-  for (const x of domain) if (map[x] !== undefined) out[map[x]] = x;
-  return out;
-}
-
-export function image(map: Mapping, subsetSet: Set<number>): Set<number> {
-  return new Set([...subsetSet].map((x) => map[x]).filter((v): v is number => v !== undefined));
-}
-
-export function preimage(map: Mapping, subsetSet: Set<number>): Set<number> {
-  const out = new Set<number>();
-  for (const key of Object.keys(map)) {
-    const value = map[Number(key)];
-    if (value !== undefined && subsetSet.has(value)) out.add(Number(key));
-  }
-  return out;
 }
