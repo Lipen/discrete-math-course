@@ -2,8 +2,9 @@
 #import "theme.typ": *
 #import "diagrams/ghosts.typ": bdd-ghost, circuit-ghost
 #import "diagrams/kmap.typ": (
-  kmap-3var-and, kmap-3var-consensus, kmap-3var-dontcare, kmap-3var-empty,
-  kmap-3var-majority, kmap-3var-x, kmap-4var-example, kmap-4var-wrap,
+  kmap-2var-or, kmap-3var-and, kmap-3var-consensus, kmap-3var-dontcare,
+  kmap-3var-empty, kmap-3var-majority, kmap-3var-x, kmap-4var-example,
+  kmap-4var-wrap,
 )
 #import "diagrams/bdd.typ": (
   bdd-and, bdd-count, bdd-xor, bdd-xor-tree, robdd-majority,
@@ -198,6 +199,16 @@ $
 Крайние строки и столбцы соседние, карта замкнута в тор.
 
 #align(center)[#kmap-3var-empty]
+
+== Карта на двух переменных
+
+#example[Функция $x or y$][
+  #align(center)[#kmap-2var-or]
+
+  Единицы стоят в столбце $x = 1$ и в строке $y = 1$.
+  Столбец даёт $x$, строка даёт $y$.
+  Обе группы существенны, минимальная ДНФ --- $x or y$.
+]
 
 == Группа из четырёх клеток
 

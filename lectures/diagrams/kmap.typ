@@ -303,3 +303,24 @@
   s: 1.0,
   value-size: 1.1em,
 )
+
+// f = x or y: две пересекающиеся группы по две клетки.
+#let kmap-2var-or = kmap(
+  rows: ("0", "1"),
+  cols: ("0", "1"),
+  values: (("0", "1"), ("1", "1")),
+  cell-labels: (
+    ("00", "10"),
+    ("01", "11"),
+  ),
+  groups: (
+    (rects: ((0, 1, 1, 1),), tone: cool),
+    (rects: ((1, 0, 1, 1),), tone: green),
+  ),
+  legend: (($x$, cool), ($y$, green)),
+  row-name: $y$,
+  col-name: $x$,
+  s: 0.95,
+  value-size: 1.1em,
+  cell-label-size: 0.55em,
+)
