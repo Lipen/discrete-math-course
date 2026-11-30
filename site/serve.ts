@@ -5,6 +5,8 @@ import { resolve, sep } from "node:path";
 const [root = "site/dist", portArg = "8765"] = process.argv.slice(2);
 const base = resolve(root);
 const port = Number(portArg);
+// Same as BASE_PATH in build.py: the 404 page's <base> points here.
+const PREFIX = "/discrete-math-course";
 
 if (!Number.isInteger(port) || port <= 0) throw new Error(`Плохой порт: ${portArg}`);
 
@@ -15,7 +17,14 @@ try {
     hostname: "127.0.0.1",
     async fetch(request) {
       const url = new URL(request.url);
-      let path = decodeURIComponent(url.pathname);
+      let path;
+      try {
+        path = decodeURIComponent(url.pathname);
+      } catch {
+        return new Response("Bad request", { status: 400 });
+      }
+      if (path.includes("\0")) return new Response("Bad request", { status: 400 });
+      if (path === PREFIX || path.startsWith(`${PREFIX}/`)) path = path.slice(PREFIX.length) || "/";
       if (path.endsWith("/")) path += "index.html";
       let target = resolve(base, "." + path);
       if (target !== base && !target.startsWith(base + sep)) return new Response("Not found", { status: 404 });
