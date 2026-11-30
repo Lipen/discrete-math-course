@@ -17,6 +17,26 @@ if (theme && window.__theme) {
   });
 }
 
+// Текущая неделя: считается в браузере по Москве, поэтому статичная страница не стареет.
+function moscowDate() {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: "Europe/Moscow",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const part = (type) => parts.find((item) => item.type === type).value;
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+const topics = [...document.querySelectorAll(".topic[data-start]")];
+if (topics.length) {
+  const today = moscowDate();
+  for (const topic of topics) {
+    topic.classList.toggle("now", topic.dataset.start <= today && today <= topic.dataset.end);
+  }
+}
+
 // Кнопка «наверх» появляется, когда шапка уехала, и не сдвигает табы: место под неё занято всегда.
 const up = document.getElementById("up");
 if (up) {
@@ -51,7 +71,7 @@ if (tabLinks.length) {
     for (const link of tabLinks) {
       const on = current !== null && link.getAttribute("href") === `#${current.id}`;
       link.classList.toggle("is-on", on);
-      if (on) link.setAttribute("aria-current", "true");
+      if (on) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     }
   };

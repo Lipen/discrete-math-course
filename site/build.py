@@ -19,9 +19,8 @@ import re
 import shutil
 import subprocess
 import sys
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 import yaml
 
@@ -129,6 +128,10 @@ def chapter_pages() -> dict[int, int]:
         check=False,
     )
     if result.returncode != 0:
+        print(
+            "site: Typst query failed, chapter chips will be unlinked",
+            file=sys.stderr,
+        )
         return {}
     pages = _pages(result.stdout)
     if pages:
@@ -163,21 +166,65 @@ def chapter_chip(chapter: str, pages: dict[int, int]) -> str:
     return (
         f'<a class="chip {block_of(chapter)}" href="book.pdf#page={page}"'
         f' target="_blank" rel="noopener"'
-        f' title="Глава {number}">{chapter}</a>'
+        f' title="Глава {number}" aria-label="Глава {number}">{chapter}</a>'
     )
 
 
 def schedule_rows() -> dict[tuple[int, int], dict]:
-    """(semester, week) to the row from the shared course/schedule.yml."""
+    """(year, week) to the row from the shared course/schedule.yml."""
     path = ROOT / "course" / "schedule.yml"
     if not path.is_file():
         return {}
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     rows = {}
-    for index, semester in enumerate(data["semesters"], start=1):
+    for semester in data["semesters"]:
         for week in semester["weeks"]:
-            rows[(index, week["week"])] = week
+            rows[(int(semester["year"]), week["week"])] = week
     return rows
+
+
+def validate(content: dict, weeks: dict[tuple[int, int], dict]) -> None:
+    """Fail on references that would become dead links or undated weeks."""
+    if not weeks:
+        raise SystemExit(
+            "site: course/schedule.yml пуст или отсутствует, даты недель взять негде."
+        )
+    problems = []
+    chapters_dir = ROOT / "book" / "chapters"
+    for semester in content["semesters"]:
+        year = semester["year"]
+        for index, topic in enumerate(semester["topics"], start=1):
+            where = f"{year}, тема {index:02d} «{topic['title']}»"
+            row = weeks.get((year, topic["week"]))
+            if row is None:
+                problems.append(
+                    f"{where}: нет недели {topic['week']} в course/schedule.yml"
+                )
+            elif not row.get("start"):
+                problems.append(f"{where}: у недели {topic['week']} нет даты старта")
+            deck = ROOT / "lectures" / f"{topic['slides']}.typ"
+            if not deck.is_file():
+                problems.append(f"{where}: нет деки lectures/{topic['slides']}.typ")
+            for chapter in topic.get("chapters") or []:
+                if not any(chapters_dir.glob(f"{chapter}-*.typ")):
+                    problems.append(f"{where}: нет главы {chapter} в book/chapters")
+    for work in content["homework"]:
+        source = ROOT / "homework" / f"hw{work['number']}.typ"
+        if not source.is_file():
+            problems.append(f"ДЗ {work['number']}: нет homework/hw{work['number']}.typ")
+    for sheet in content.get("cheatsheets") or []:
+        source = ROOT / "tex" / f"{Path(sheet['file']).stem}.tex"
+        if not source.is_file():
+            problems.append(f"шпаргалка {sheet['file']}: нет tex/{source.name}")
+    for doc in content.get("legacy") or []:
+        stem = Path(doc["file"]).stem
+        sources = [ROOT / "typst" / f"{stem}.tex", ROOT / "typst" / f"{stem}.typ"]
+        if not any(source.is_file() for source in sources):
+            problems.append(f"старая лекция {doc['file']}: нет исходника в typst/")
+    if problems:
+        raise SystemExit(
+            "site: course.yml расходится с репозиторием:\n  " + "\n  ".join(problems)
+        )
 
 
 def week_dates(row: dict | None) -> str:
@@ -216,17 +263,16 @@ def topic_row(
     dates: str,
     row: dict | None,
     pages: dict[int, int],
-    today: date,
-    year: int,
 ) -> str:
     chips = [chapter_chip(chapter, pages) for chapter in topic.get("chapters") or []]
     chips.append(
-        f'<a class="chip" href="{topic["slides"]}.pdf" target="_blank" rel="noopener">слайды</a>'
+        f'<a class="chip" href="{html.escape(topic["slides"])}.pdf" target="_blank" rel="noopener">слайды</a>'
     )
-    classes = ["topic"]
-    start = date.fromisoformat(str(row["start"])) if row and row.get("start") else None
-    if start and start <= today < date.fromordinal(start.toordinal() + 7):
-        classes.append("now")
+    stamp = ""
+    if row and row.get("start"):
+        start = str(row["start"])
+        end = date.fromordinal(date.fromisoformat(start).toordinal() + 6).isoformat()
+        stamp = f' data-start="{start}" data-end="{end}"'
     note = f'<p class="teaser">{escape(topic["note"])}</p>' if topic.get("note") else ""
     control = (row or {}).get("control")
     plate = ""
@@ -234,7 +280,7 @@ def topic_row(
         label = {"kr": "КР", "tm": "ТМ"}[control["kind"]]
         plate = f'<div class="ctrl ctrl-{control["kind"]}">{label} {control["n"]}</div>'
     return (
-        f'<li class="{" ".join(classes)}">'
+        f'<li class="topic"{stamp}>'
         f'<div class="when"><div class="num">{number:02d}</div>'
         f'<div class="wk">нед.\u00a0{topic["week"]}</div>'
         f'<div class="dates">{escape(tight(dates))}</div>'
@@ -250,7 +296,7 @@ def materials(content: dict) -> str:
     cubes = []
     for item in content["materials"]:
         cubes.append(
-            f'<a class="cube" href="{escape(item["href"])}" target="_blank" rel="noopener">'
+            f'<a class="cube" href="{html.escape(item["href"])}" target="_blank" rel="noopener">'
             f'<span class="cube-icon">{icons.get(item.get("icon"), "")}</span>'
             f'<span class="cube-body"><span class="cube-t">{escape(item["title"])}</span>'
             f'<span class="cube-fmt">{escape(item.get("fmt", "PDF"))}</span></span></a>'
@@ -301,7 +347,7 @@ def cheatsheets_section(content: dict) -> str:
         '<span class="sheet-t">{title}</span>'
         '<span class="pill-fmt">PDF</span>'
         "</a></li>".format(
-            file=escape(sheet["file"]),
+            file=html.escape(sheet["file"]),
             number=index,
             title=escape(sheet["title"]),
         )
@@ -318,7 +364,7 @@ def legacy_section(content: dict) -> str:
         '<li><a class="sheet" href="typst/{file}" target="_blank" rel="noopener">'
         '<span class="sheet-t">{title}</span>'
         '<span class="pill-fmt">PDF</span>'
-        "</a></li>".format(file=escape(doc["file"]), title=escape(doc["title"]))
+        "</a></li>".format(file=html.escape(doc["file"]), title=escape(doc["title"]))
         for index, doc in enumerate(content.get("legacy") or [], start=1)
     )
     if not rows:
@@ -433,7 +479,7 @@ def page(
     description: str | None = None,
 ) -> str:
     brand = brand or title
-    base_tag = f'<base href="{escape(base)}">\n' if base else ""
+    base_tag = f'<base href="{html.escape(base)}">\n' if base else ""
     description_tag = (
         f'<meta name="description" content="{html.escape(description)}">\n'
         if description
@@ -485,7 +531,7 @@ def main() -> int:
     content = yaml.safe_load((SITE / "course.yml").read_text(encoding="utf-8"))
     pages = chapter_pages()
     weeks = schedule_rows()
-    today = datetime.now(ZoneInfo("Europe/Moscow")).date()
+    validate(content, weeks)
 
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -530,15 +576,14 @@ def main() -> int:
 
     tabs, sections = [], []
     for number, semester in enumerate(content["semesters"], start=1):
+        year = semester["year"]
         rows = "\n".join(
             topic_row(
                 index,
                 topic,
-                week_dates(weeks.get((number, topic["week"]))),
-                weeks.get((number, topic["week"])),
+                week_dates(weeks.get((year, topic["week"]))),
+                weeks.get((year, topic["week"])),
                 pages,
-                today,
-                semester["year"],
             )
             for index, topic in enumerate(semester["topics"], start=1)
         )
