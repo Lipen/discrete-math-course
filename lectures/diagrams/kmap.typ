@@ -283,7 +283,7 @@
   legend: (($overline(x) z$, cool),),
   row-name: $y z$,
   col-name: $x$,
-  s: 0.9,
+  s: 0.7,
   value-size: 1.1em,
 )
 
