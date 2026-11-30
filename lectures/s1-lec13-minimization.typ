@@ -462,16 +462,27 @@ $
 
 == Espresso
 
-Espresso --- минимизатор двухуровневых схем, разработанный в Беркли.#footnote[
+Espresso --- эвристический минимизатор двухуровневых схем из Беркли.#footnote[
   R. K. Brayton, G. D. Hachtel, C. T. McMullen, A. L. Sangiovanni-Vincentelli. "Logic Minimization Algorithms for VLSI Synthesis". 1984.
-  Руководство и исходники --- #link("https://ptolemy.berkeley.edu/projects/embedded/pubs/downloads/espresso/")[ptolemy.berkeley.edu/projects/embedded/pubs/downloads/espresso/].
+  Руководство и исходники --- #link("https://ptolemy.berkeley.edu/projects/embedded/pubs/downloads/espresso/")[Espresso, UC Berkeley].
 ]
 
-- *Вход* --- PLA-файл с числом входов и выходов, кубами единиц, нулей и безразличий.
-- *Выход* --- покрытие суммой произведений, эквивалентное входу.
-- *Возможности* --- многозначная логика, несколько выходов, точный режим #box[#raw("-Dexact") и #raw("-Dsignature")].
-- *Режим* --- эвристический цикл expand, irredundant и reduce (расширить, убрать лишнее, уменьшить кубы).
+#table(
+  columns: 2,
+  inset: (x: 0.6em, y: 0.35em),
+  align: (left, left),
+  stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+  table.header([*Вход*], [*Выход*]),
+  [PLA-файл с числом входов и выходов, кубами единиц, нулей и безразличий.],
+  [Покрытие суммой произведений, эквивалентное входу.],
+)
+
+#important[
+  Цикл --- expand, irredundant и reduce (расширить импликанты, убрать лишние, уменьшить кубы).
   Глобальный минимум не гарантирован, точный режим дорог.
+]
+
+Возможности --- многозначная логика, несколько выходов, режимы #box[#raw("-Dexact") и #raw("-Dsignature")].
 
 Для $f(A, B, C) = Sigma m(1, 3, 5, 6, 7)$ вход --- пять минтермов, выход --- кубы `--1` и `11-`, то есть $C or A B$.
 
