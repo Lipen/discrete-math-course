@@ -5971,7 +5971,7 @@ html[data-theme="dark"] .sets-witness-value.is-false { border-color: var(--red);
 .ord-ext-table td.wait { color: var(--muted); font-family: var(--mono); }
 .ord-ext-table td.free { color: var(--green); font-family: var(--mono); }
 .ord-ext-table td.act { text-align: right; }
-.ord-ext-table td.act button { padding: 4px 9px; font-size: 9px; }
+.ord-ext-table td.act button { min-height: 28px; padding: 5px 10px; font-size: 9px; }
 .ord-ext-table tr.is-ready td { background: color-mix(in srgb, var(--acid) 14%, transparent); }
 .ord-ext-table tr.is-ready td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
 
