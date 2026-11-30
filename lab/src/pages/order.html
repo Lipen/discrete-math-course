@@ -53,6 +53,7 @@
           </div>
           <div class="ord-legend">
             <span><i class="lg-selected"></i>выбрано</span>
+            <span><i class="lg-ready"></i>доступен</span>
             <span><i class="lg-cover"></i>покрытие</span>
           </div>
         </header>
@@ -82,14 +83,22 @@
         </div>
         <span class="ord-ext-total" id="extension-total"></span>
       </header>
-      <p class="hint">Следующий элемент должен быть минимальным среди оставшихся: все меньшие уже стоят слева.</p>
-      <div class="ord-ext-rail" id="extension-rail" role="group" aria-label="Собранное продолжение"></div>
-      <div class="ord-ext-choices" id="extension-choices" role="group" aria-label="Оставшиеся элементы"></div>
-      <div class="status" id="extension-status"></div>
-      <div class="ord-ext-actions">
-        <button id="extension-undo" type="button">Шаг назад</button>
-        <button id="extension-reset" type="button">Начать заново</button>
+      <p class="hint">Доступен элемент, у которого все меньшие уже стоят в продолжении. Таблица показывает, кого ещё ждёт каждый элемент.</p>
+      <div class="ord-ext-body">
+        <div>
+          <span class="ord-ext-label">Построено</span>
+          <div class="ord-ext-rail" id="extension-rail" role="group" aria-label="Построенное продолжение"></div>
+          <div class="ord-ext-actions">
+            <button id="extension-undo" type="button">Шаг назад</button>
+            <button id="extension-reset" type="button">Сбросить</button>
+          </div>
+        </div>
+        <div class="ord-ext-table-wrap">
+          <span class="ord-ext-label">Оставшиеся элементы</span>
+          <table class="data ord-ext-table" id="extension-table"></table>
+        </div>
       </div>
+      <div class="status" id="extension-status"></div>
     </section>
   </section>
 

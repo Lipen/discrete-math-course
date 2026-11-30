@@ -41,7 +41,7 @@ const boundMetrics = must<HTMLElement>("#bound-metrics");
 const extremaNode = must<HTMLElement>("#extrema");
 const longestNode = must<HTMLElement>("#longest-chain");
 const extensionRail = must<HTMLElement>("#extension-rail");
-const extensionChoices = must<HTMLElement>("#extension-choices");
+const extensionTable = must<HTMLTableElement>("#extension-table");
 const extensionStatus = must<HTMLElement>("#extension-status");
 const extensionTotal = must<HTMLElement>("#extension-total");
 const extensionUndo = must<HTMLButtonElement>("#extension-undo");
@@ -171,6 +171,7 @@ function renderHasse(isPoset: boolean): void {
   function paintFocus(): void {
     const idleStroke = "color-mix(in srgb, var(--ink) 30%, var(--card))";
     const relatedFill = "color-mix(in srgb, var(--accent) 28%, var(--card))";
+    const readyFill = "color-mix(in srgb, var(--acid) 32%, var(--card))";
     const active = focus !== null;
     for (let i = 0; i < n; i++) {
       const comparable = focus === null ? false : R[focus][i] || R[i][focus];
@@ -180,19 +181,22 @@ function renderHasse(isPoset: boolean): void {
       const text = texts[i];
       const isSelected = selected.has(i + 1);
       const isTaken = extension.includes(i + 1);
+      const isFrontier = !isTaken && Order.blockers(R, extension, i + 1).length === 0;
       circle.classList.toggle("selected", isSelected);
       circle.style.fill = isFocus
         ? "var(--ink)"
-        : isSelected
-          ? "var(--accent-soft)"
-          : comparable
-            ? relatedFill
-            : "var(--card)";
-      circle.style.stroke = isFocus || isSelected || comparable || isTaken ? "var(--accent)" : idleStroke;
-      circle.style.strokeWidth = isFocus ? "3" : isSelected || comparable || isTaken ? "2.4" : "1.5";
-      circle.style.opacity = faded ? "0.4" : "1";
+        : isFrontier
+          ? readyFill
+          : isSelected
+            ? "var(--accent-soft)"
+            : comparable
+              ? relatedFill
+              : "var(--card)";
+      circle.style.stroke = isFocus || isSelected || comparable ? "var(--accent)" : idleStroke;
+      circle.style.strokeWidth = isFocus ? "3" : isSelected || comparable ? "2.4" : "1.5";
+      circle.style.opacity = isFocus ? "1" : isTaken ? "0.38" : faded ? "0.4" : "1";
       text.style.fill = isFocus ? "var(--card)" : "var(--ink)";
-      text.style.opacity = faded ? "0.4" : "1";
+      text.style.opacity = isFocus ? "1" : isTaken ? "0.38" : faded ? "0.4" : "1";
       text.style.fontWeight = isFocus || comparable ? "800" : "700";
     }
     for (const edge of edges) {
@@ -223,14 +227,7 @@ function renderHasse(isPoset: boolean): void {
     texts.push(text);
     root.appendChild(text);
     const step = extension.indexOf(i + 1) + 1;
-    if (step > 0) {
-      root.appendChild(
-        svg("circle", { cx: point.x + 16, cy: point.y - 16, r: 9, class: "ord-step-dot", "aria-hidden": "true" }),
-      );
-      root.appendChild(
-        svg("text", { x: point.x + 16, y: point.y - 12.5, class: "ord-step-no", "aria-hidden": "true" }, String(step)),
-      );
-    }
+    const isFrontier = step === 0 && Order.blockers(R, extension, i + 1).length === 0;
     const comparableList: number[] = [];
     for (let j = 0; j < n; j++) {
       if (j !== i && (R[i][j] || R[j][i])) comparableList.push(j + 1);
@@ -247,7 +244,7 @@ function renderHasse(isPoset: boolean): void {
       "aria-label":
         "Элемент " +
         (i + 1) +
-        (step > 0 ? ", шаг " + step + " продолжения" : "") +
+        (step > 0 ? ", шаг " + step + " продолжения" : isFrontier ? ", доступен" : "") +
         (comparableList.length ? ", сравним с " + comparableList.join(", ") : ", не сравним ни с кем"),
     });
     hit.addEventListener("mouseenter", () => {
@@ -451,11 +448,12 @@ function tryStep(value: number): void {
   }
   extension.push(value);
   renderAll();
+  extensionTable.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
 }
 
 function renderExtension(isPoset: boolean): void {
   clear(extensionRail);
-  clear(extensionChoices);
+  clear(extensionTable);
   extensionUndo.disabled = extension.length === 0;
   extensionReset.disabled = extension.length === 0;
   for (let i = 0; i < n; i++) {
@@ -474,35 +472,70 @@ function renderExtension(isPoset: boolean): void {
   }
   if (!isPoset) {
     extensionTotal.textContent = "—";
-    status(extensionStatus, "Сначала исправьте свойства: продолжение определено для частичного порядка.", "warn");
+    const empty = el("tbody");
+    const row = el("tr");
+    row.appendChild(el("td", { colspan: "3", class: "muted", text: "нужен частичный порядок" }));
+    empty.appendChild(row);
+    extensionTable.appendChild(empty);
+    status(extensionStatus, "Продолжение определено только для частичного порядка.", "warn");
     return;
   }
   extensionTotal.textContent = "линейных продолжений: " + Order.countExtensions(R);
   const remaining = n - extension.length;
   if (remaining === 0) {
-    status(extensionStatus, "Готово: " + extension.join(" → ") + ". Порядок не нарушен.", "ok");
+    const empty = el("tbody");
+    const row = el("tr");
+    row.appendChild(el("td", { colspan: "3", class: "muted", text: "все элементы уже в продолжении" }));
+    empty.appendChild(row);
+    extensionTable.appendChild(empty);
+    status(extensionStatus, "Продолжение построено: " + extension.join(" → ") + ".", "ok");
     return;
   }
+
+  const head = el("tr");
+  head.appendChild(el("th", { scope: "col", text: "элемент" }));
+  head.appendChild(el("th", { scope: "col", text: "ждёт" }));
+  head.appendChild(el("th", { scope: "col", text: "взять" }));
+  const thead = el("thead");
+  thead.appendChild(head);
+  extensionTable.appendChild(thead);
+
+  const body = el("tbody");
   const placed = new Set(extension);
+  let ready = 0;
   for (let x = 1; x <= n; x++) {
     if (placed.has(x)) continue;
-    const button = el("button", {
-      type: "button",
-      class: "ord-choice",
-      text: String(x),
-      "data-focus-key": "ext-" + x,
-      "aria-label": "Поставить элемент " + x + " следующим",
-    });
-    button.addEventListener("click", () => tryStep(x));
-    extensionChoices.appendChild(button);
+    const blockers = Order.blockers(R, extension, x);
+    const tr = el("tr");
+    if (blockers.length === 0) {
+      tr.classList.add("is-ready");
+      ready++;
+    }
+    tr.appendChild(el("td", { class: "num", text: String(x) }));
+    tr.appendChild(
+      el("td", {
+        class: blockers.length ? "wait" : "free",
+        text: blockers.length ? blockers.join(", ") : "—",
+      }),
+    );
+    const action = el("td", { class: "act" });
+    if (blockers.length === 0) {
+      const button = el("button", {
+        type: "button",
+        text: "Взять",
+        "aria-label": "Добавить элемент " + x + " в продолжение",
+      });
+      button.addEventListener("click", () => tryStep(x));
+      action.appendChild(button);
+    } else {
+      action.appendChild(el("span", { class: "muted", text: "ждёт" }));
+    }
+    tr.appendChild(action);
+    body.appendChild(tr);
   }
-  status(
-    extensionStatus,
-    "Осталось " + remaining + ". Следующий элемент должен быть минимальным среди оставшихся.",
-    "info",
-  );
+  extensionTable.appendChild(body);
+  status(extensionStatus, "Осталось " + remaining + ". Доступно " + ready + ".", "info");
 }
-
 function renderMetrics(isPoset: boolean): void {
   elementsCount.textContent = String(n);
   if (!isPoset) {

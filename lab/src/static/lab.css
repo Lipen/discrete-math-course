@@ -3810,6 +3810,11 @@ html[data-theme="dark"] .tt-wrap table.data th {
   background: var(--ink);
 }
 
+.lg-ready {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--acid) 32%, var(--card));
+}
+
 .rel-closure {
   margin-top: 8px;
   padding-top: 14px;
@@ -5941,6 +5946,35 @@ html[data-theme="dark"] .sets-witness-value.is-false { border-color: var(--red);
   white-space: nowrap;
 }
 
+.ord-ext-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 4px;
+}
+
+.ord-ext-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ord-ext-body .ord-ext-rail { margin: 0 0 12px; }
+
+.ord-ext-table { width: 100%; }
+.ord-ext-table td.num { width: 58px; font-family: var(--mono); font-weight: 700; }
+.ord-ext-table td.wait { color: var(--muted); font-family: var(--mono); }
+.ord-ext-table td.free { color: var(--green); font-family: var(--mono); }
+.ord-ext-table td.act { text-align: right; }
+.ord-ext-table td.act button { padding: 4px 9px; font-size: 9px; }
+.ord-ext-table tr.is-ready td { background: color-mix(in srgb, var(--acid) 14%, transparent); }
+.ord-ext-table tr.is-ready td:first-child { box-shadow: inset 3px 0 0 var(--ink); }
+
 .ord-ext-rail {
   display: flex;
   flex-wrap: wrap;
@@ -5975,18 +6009,6 @@ html[data-theme="dark"] .sets-witness-value.is-false { border-color: var(--red);
   font-size: 12px;
 }
 
-.ord-ext-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-height: 34px;
-}
-
-.ord-ext-choices .ord-choice {
-  min-width: 38px;
-  justify-content: center;
-}
-
 .ord-ext-actions {
   display: flex;
   flex-wrap: wrap;
@@ -6007,18 +6029,8 @@ html[data-theme="dark"] .sets-witness-value.is-false { border-color: var(--red);
 
 #extension-status { margin-top: 10px; }
 
-.ord-step-dot {
-  fill: var(--accent);
-  pointer-events: none;
-}
-
-.ord-step-no {
-  fill: var(--card);
-  font-family: var(--mono);
-  font-size: 9px;
-  font-weight: 700;
-  text-anchor: middle;
-  pointer-events: none;
+@media (max-width: 900px) {
+  .ord-ext-body { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 620px) {
