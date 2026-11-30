@@ -322,7 +322,7 @@ $001$, затем $011, 101, 110$, затем $111$.
 #align(center)[
   #table(
     columns: 2,
-    inset: (x: 0.4em, y: 0.12em),
+    inset: (x: 0.6em, y: 0.35em),
     align: (left, left),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
     table.header([*Склейка*], [*Результат*]),
@@ -342,7 +342,7 @@ $001$, затем $011, 101, 110$, затем $111$.
 #align(center)[
   #table(
     columns: 2,
-    inset: (x: 0.4em, y: 0.12em),
+    inset: (x: 0.6em, y: 0.35em),
     align: (left, left),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
     table.header([*Склейка*], [*Результат*]),
@@ -361,14 +361,16 @@ $001$, затем $011, 101, 110$, затем $111$.
 
 Каждая строка --- простая импликанта, каждый столбец --- минтерм.
 
-#table(
-  columns: 6,
-  align: (left, center, center, center, center, center),
-  stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
-  table.header([*Импликанта*], [*1*], [*3*], [*5*], [*6*], [*7*]),
-  [$C$], [$bullet$], [$bullet$], [$bullet$], [], [$bullet$],
-  [$A B$], [], [], [], [$bullet$], [$bullet$],
-)
+#align(center)[
+  #table(
+    columns: 6,
+    align: (left, center, center, center, center, center),
+    stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+    table.header([*Импликанта*], [*1*], [*3*], [*5*], [*6*], [*7*]),
+    [$C$], [$bullet$], [$bullet$], [$bullet$], [], [$bullet$],
+    [$A B$], [], [], [], [$bullet$], [$bullet$],
+  )
+]
 
 Минтермы $1$, $3$ и $5$ покрывает только $C$.
 Минтерм $6$ покрывает только $A B$.
@@ -385,15 +387,17 @@ $001$, затем $011, 101, 110$, затем $111$.
   Функция равна 1 на наборах $000$, $001$, $011$ и $111$.
   Склейка дала три простые импликанты.
 
-  #table(
-    columns: 5,
-    align: center,
-    stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
-    table.header([*Импликанта*], [*000*], [*001*], [*011*], [*111*]),
-    [$overline(x) overline(y)$], [$bullet$], [$bullet$], [], [],
-    [$overline(x) z$], [], [$bullet$], [$bullet$], [],
-    [$y z$], [], [], [$bullet$], [$bullet$],
-  )
+  #align(center)[
+    #table(
+      columns: 5,
+      align: center,
+      stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+      table.header([*Импликанта*], [*000*], [*001*], [*011*], [*111*]),
+      [$overline(x) overline(y)$], [$bullet$], [$bullet$], [], [],
+      [$overline(x) z$], [], [$bullet$], [$bullet$], [],
+      [$y z$], [], [], [$bullet$], [$bullet$],
+    )
+  ]
 
   Наборы $000$ и $111$ покрыты единственной импликантой каждый.
   Обе такие импликанты входят в ответ.
@@ -407,7 +411,7 @@ $001$, затем $011, 101, 110$, затем $111$.
 #example[Функция с двумя минимумами][
   #table(
     columns: 3,
-    inset: (x: 0.4em, y: 0.12em),
+    inset: (x: 0.6em, y: 0.35em),
     align: (left, left, left),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
     table.header([*Импликанта*], [*Терм*], [*Минтермы*]),
@@ -485,7 +489,7 @@ $
 
   #table(
     columns: 2,
-    inset: (x: 0.4em, y: 0.12em),
+    inset: (x: 0.6em, y: 0.35em),
     align: (left, center),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
     table.header([*Импликанта*], [*Единицы*]),
@@ -508,7 +512,7 @@ $
 
   #table(
     columns: 4,
-    inset: (x: 0.4em, y: 0.12em),
+    inset: (x: 0.6em, y: 0.35em),
     align: (center, center, center, center),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
     table.header([*Шаг*], [*Выбор*], [*Покрыто*], [*Осталось*]),
