@@ -192,7 +192,7 @@ def validate(content: dict, weeks: dict[tuple[int, int], dict]) -> None:
     problems = []
     chapters_dir = ROOT / "book" / "chapters"
     for semester in content["semesters"]:
-        year = semester["year"]
+        year = int(semester["year"])
         for index, topic in enumerate(semester["topics"], start=1):
             where = f"{year}, тема {index:02d} «{topic['title']}»"
             row = weeks.get((year, topic["week"]))
@@ -529,9 +529,9 @@ def page(
 
 def main() -> int:
     content = yaml.safe_load((SITE / "course.yml").read_text(encoding="utf-8"))
-    pages = chapter_pages()
     weeks = schedule_rows()
     validate(content, weeks)
+    pages = chapter_pages()
 
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -576,7 +576,7 @@ def main() -> int:
 
     tabs, sections = [], []
     for number, semester in enumerate(content["semesters"], start=1):
-        year = semester["year"]
+        year = int(semester["year"])
         rows = "\n".join(
             topic_row(
                 index,
