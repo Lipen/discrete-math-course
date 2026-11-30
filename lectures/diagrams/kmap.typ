@@ -14,8 +14,8 @@
   row-name: [],
   col-name: [],
   s: 0.82,
-  value-size: 1em,
-  cell-label-size: 0.52em,
+  value-size: 1.2em,
+  cell-label-size: 0.65em,
 ) = canvas({
   let nr = rows.len()
   let nc = cols.len()
@@ -51,13 +51,56 @@
   }
 
   for group in groups {
+    let do-fill = if "fill" in group { group.fill } else { true }
     for r in group.rects {
       let (r1, c1, r2, c2) = r
+      let lo = (c1 * s + 0.07, -r1 * s - 0.07)
+      let hi = ((c2 + 1) * s - 0.07, -(r2 + 1) * s + 0.07)
+      if do-fill {
+        draw.rect(
+          lo,
+          hi,
+          radius: 0.12,
+          fill: group.tone.transparentize(84%),
+          stroke: none,
+        )
+      }
       draw.rect(
-        (c1 * s + 0.07, -r1 * s - 0.07),
-        ((c2 + 1) * s - 0.07, -(r2 + 1) * s + 0.07),
+        lo,
+        hi,
         radius: 0.12,
-        stroke: (paint: group.tone, thickness: 1.8pt),
+        stroke: (paint: group.tone.transparentize(72%), thickness: 5pt),
+      )
+      draw.rect(
+        lo,
+        hi,
+        radius: 0.12,
+        stroke: (paint: group.tone, thickness: 2.2pt),
+      )
+    }
+
+    let wrap = if "wrap" in group { group.wrap } else { none }
+    if wrap == "horizontal" {
+      let (r1, _, r2, _) = group.rects.at(0)
+      let y = -((r1 + r2 + 1) / 2) * s
+      let top = 0.42
+      draw.line(
+        (0, y),
+        (0, top),
+        stroke: (paint: group.tone, thickness: 1.4pt, dash: "dashed"),
+        mark: (end: "stealth"),
+      )
+      draw.line(
+        (nc * s, y),
+        (nc * s, top),
+        stroke: (paint: group.tone, thickness: 1.4pt, dash: "dashed"),
+        mark: (end: "stealth"),
+      )
+      draw.line(
+        (0, top),
+        (nc * s, top),
+        stroke: (paint: group.tone, thickness: 1.6pt, dash: "dashed"),
+        mark: (start: "stealth", end: "stealth"),
       )
     }
   }
@@ -143,10 +186,11 @@
     ("011", "111"),
     ("010", "110"),
   ),
+  groups: ((rects: ((2, 1, 3, 1),), tone: cool),),
   row-name: $y z$,
   col-name: $x$,
   s: 0.9,
-  cell-label-size: 0.58em,
+  cell-label-size: 0.7em,
 )
 
 // Пустая карта четырёх переменных: в клетках — номера минтермов.
@@ -162,7 +206,7 @@
   row-name: $C D$,
   col-name: $A B$,
   s: 0.9,
-  cell-label-size: 0.62em,
+  cell-label-size: 0.7em,
 )
 
 // f = x y: две соседние единицы в правой колонке.
@@ -181,7 +225,7 @@
   row-name: $y z$,
   col-name: $x$,
   s: 0.9,
-  cell-label-size: 0.55em,
+  cell-label-size: 0.7em,
 )
 
 // Группа через край: единицы на левом и правом краях, две верхние строки.
@@ -200,13 +244,15 @@
     ("3", "7", "15", "11"),
     ("2", "6", "14", "10"),
   ),
-  groups: ((rects: ((0, 0, 1, 0), (0, 3, 1, 3)), tone: cool),),
+  groups: (
+    (rects: ((0, 0, 1, 0), (0, 3, 1, 3)), tone: cool, wrap: "horizontal"),
+  ),
   legend: (($overline(B) overline(C)$, cool),),
   row-name: $C D$,
   col-name: $A B$,
   s: 0.75,
-  value-size: 1.1em,
-  cell-label-size: 0.55em,
+  value-size: 1.2em,
+  cell-label-size: 0.7em,
 )
 
 // f = \bar w \bar x or y z: столбец и строка, обе группы существенны.
@@ -233,8 +279,8 @@
   row-name: $C D$,
   col-name: $A B$,
   s: 0.75,
-  value-size: 1.1em,
-  cell-label-size: 0.55em,
+  value-size: 1.2em,
+  cell-label-size: 0.7em,
 )
 
 // f = x: вся правая колонка.
@@ -253,8 +299,8 @@
   row-name: $y z$,
   col-name: $x$,
   s: 0.75,
-  value-size: 1.1em,
-  cell-label-size: 0.55em,
+  value-size: 1.2em,
+  cell-label-size: 0.7em,
 )
 
 // Функция большинства: три пересекающиеся пары.
@@ -271,7 +317,7 @@
   row-name: $y z$,
   col-name: $x$,
   s: 0.9,
-  value-size: 1.1em,
+  value-size: 1.2em,
 )
 
 // Частичная функция: 1 в 001, безразличие в 011.
@@ -284,7 +330,7 @@
   row-name: $y z$,
   col-name: $x$,
   s: 0.7,
-  value-size: 1.1em,
+  value-size: 1.2em,
 )
 
 // f = x y or overline(x) z: две обязательные пары и консенсус y z.
@@ -301,7 +347,7 @@
   row-name: $y z$,
   col-name: $x$,
   s: 1.0,
-  value-size: 1.1em,
+  value-size: 1.2em,
 )
 
 // f = x or y: две пересекающиеся группы по две клетки.
@@ -320,7 +366,7 @@
   legend: (($x$, cool), ($y$, green)),
   row-name: $y$,
   col-name: $x$,
-  s: 0.95,
-  value-size: 1.1em,
-  cell-label-size: 0.55em,
+  s: 1.2,
+  value-size: 1.2em,
+  cell-label-size: 0.7em,
 )
