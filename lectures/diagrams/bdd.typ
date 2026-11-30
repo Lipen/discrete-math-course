@@ -103,3 +103,19 @@
   branch(<z>, <zero>, 0, label: false),
   branch(<z>, <one>, 1, label: false),
 )
+
+// BDD для (x1 and x2) or x3: узел x3 общий для путей x1=0 и x2=0.
+#let bdd-count = diagram(
+  spacing: 2.8em,
+  vnode((0, 0), <x1>, $x_1$),
+  vnode((1.45, 1), <x2>, $x_2$),
+  vnode((-1.45, 2), <x3>, $x_3$),
+  leaf((-2.15, 3), <zero>, $0$, ink-soft),
+  leaf((1.85, 3), <one>, $1$, green),
+  branch(<x1>, <x3>, 0, label-pos: 40%),
+  branch(<x1>, <x2>, 1),
+  branch(<x2>, <x3>, 0, label-pos: 35%),
+  branch(<x2>, <one>, 1),
+  branch(<x3>, <zero>, 0),
+  branch(<x3>, <one>, 1),
+)

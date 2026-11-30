@@ -5,7 +5,9 @@
   kmap-3var-and, kmap-3var-consensus, kmap-3var-dontcare, kmap-3var-empty,
   kmap-3var-majority, kmap-3var-x, kmap-4var-example, kmap-4var-wrap,
 )
-#import "diagrams/bdd.typ": bdd-and, bdd-xor, bdd-xor-tree, robdd-majority
+#import "diagrams/bdd.typ": (
+  bdd-and, bdd-count, bdd-xor, bdd-xor-tree, robdd-majority,
+)
 #show: slides.with(
   title: [Минимизация и диаграммы решений],
   date: "Осень 2026",
@@ -891,6 +893,7 @@ BDD строят комбинированием меньших диаграмм.
 ]
 
 Тернарная операция $"ite"(f, g, h)$ возвращает $g$ при $f = 1$ и $h$ при $f = 0$.
+Например, $"ite"(x, y, 0) = x and y$, а $"ite"(x, 1, y) = x or y$.
 Она заменяет многие бинарные операции.
 Так BDD используют в символьной верификации.
 
@@ -911,11 +914,15 @@ $
 Пропущенная переменная не фиксирована, и каждая удваивает число наборов.
 Ребро, перепрыгивающее $k$ уровней, вносит множитель $2^k$.
 
-== Счёт для $f = (x_1 and x_2) or x_3$
+== BDD для $f = (x_1 and x_2) or x_3$
+
+#align(center)[#bdd-count]
 
 При $x_1 = 0$ функция равна $x_3$, при $x_1 = 1$ она равна $x_2 or x_3$.
 Поэтому корень $x_1$ ведёт к узлу $x_3$ и к узлу $x_2$.
 У $x_2$ пунктир ведёт к тому же узлу $x_3$, а сплошной --- в лист 1.
+
+== Счёт для $f = (x_1 and x_2) or x_3$
 
 #example[Пять наборов из восьми][
   #table(
