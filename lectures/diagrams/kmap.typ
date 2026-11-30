@@ -29,48 +29,50 @@
     if j < row.len() { row.at(j) } else { "" }
   }
 
-  for i in range(nr) {
-    for j in range(nc) {
-      let val = value(i, j)
-      let tone = if val == "1" {
-        green
-      } else if val == "×" or val == "X" {
-        amber
-      } else {
-        none
-      }
-      if tone != none {
-        draw.rect(
-          (j * s, -i * s),
-          ((j + 1) * s, -(i + 1) * s),
-          fill: tone.lighten(88%),
-          stroke: none,
-        )
-      }
-    }
-  }
-
   let badges = ()
   for (gi, group) in groups.enumerate() {
     let do-fill = if "fill" in group { group.fill } else { true }
     let do-badge = if "badge" in group { group.badge } else { true }
+    let is-ghost = if "ghost" in group { group.ghost } else { false }
+    let wrap = if "wrap" in group { group.wrap } else { none }
+    let frame-stroke = if is-ghost {
+      (paint: group.tone, thickness: 2pt, dash: "dashed")
+    } else {
+      (paint: group.tone, thickness: 2pt)
+    }
     for (ri, r) in group.rects.enumerate() {
       let (r1, c1, r2, c2) = r
       let lo = (c1 * s + 0.07, -r1 * s - 0.07)
       let hi = ((c2 + 1) * s - 0.07, -(r2 + 1) * s + 0.07)
-      draw.rect(
-        lo,
-        hi,
-        radius: 0.12,
-        fill: if do-fill { group.tone.transparentize(88%) } else { none },
-        stroke: (paint: group.tone, thickness: 2pt),
-      )
+      let (lx, ly) = lo
+      let (hx, hy) = hi
+      let fill-tone = if do-fill and not is-ghost {
+        group.tone.transparentize(88%)
+      } else {
+        none
+      }
+      let open-left = wrap == "horizontal" and c1 == 0
+      let open-right = wrap == "horizontal" and c2 == nc - 1
+      if open-left or open-right {
+        draw.rect(lo, hi, radius: 0.12, fill: fill-tone, stroke: none)
+        if not open-left {
+          draw.line((lx, hy), (lx, ly), stroke: frame-stroke)
+        }
+        if not open-right {
+          draw.line((hx, hy), (hx, ly), stroke: frame-stroke)
+        }
+        draw.line((lx, hy), (hx, hy), stroke: frame-stroke)
+        draw.line((lx, ly), (hx, ly), stroke: frame-stroke)
+      } else {
+        draw.rect(lo, hi, radius: 0.12, fill: fill-tone, stroke: frame-stroke)
+      }
       if ri == 0 and do-badge {
         badges.push((
           (c2 + 1) * s - 0.17,
           -r1 * s - 0.17,
           gi + 1,
           group.tone,
+          is-ghost,
         ))
       }
     }
@@ -90,12 +92,14 @@
       let pos = (j * s + s / 2, -(i + 0.5) * s)
       let val = value(i, j)
       if val != "" {
+        let is-one = val == "1"
+        let is-dc = val == "×" or val == "X"
         draw.content(
           pos,
           text(
             size: value-size,
-            weight: if val == "1" { "bold" } else { "regular" },
-            fill: ink,
+            weight: if is-one or is-dc { "bold" } else { "regular" },
+            fill: if is-dc { amber } else { ink },
           )[#val],
         )
       }
@@ -110,9 +114,19 @@
     }
   }
 
-  for (x, y, n, tone) in badges {
-    draw.circle((x, y), radius: 0.16, fill: tone, stroke: none)
-    draw.content((x, y), text(size: 0.6em, fill: white, weight: "bold")[#n])
+  for (x, y, n, tone, ghost) in badges {
+    if ghost {
+      draw.circle(
+        (x, y),
+        radius: 0.16,
+        fill: white,
+        stroke: (paint: tone, thickness: 1.2pt),
+      )
+      draw.content((x, y), text(size: 0.6em, fill: tone, weight: "bold")[#n])
+    } else {
+      draw.circle((x, y), radius: 0.16, fill: tone, stroke: none)
+      draw.content((x, y), text(size: 0.6em, fill: white, weight: "bold")[#n])
+    }
   }
 
   for (i, lab) in rows.enumerate() {
@@ -231,7 +245,7 @@
     ("2", "6", "14", "10"),
   ),
   groups: (
-    (rects: ((0, 0, 1, 0), (0, 3, 1, 3)), tone: cool),
+    (rects: ((0, 0, 1, 0), (0, 3, 1, 3)), tone: cool, wrap: "horizontal"),
   ),
   legend: (($overline(B) overline(C)$, cool),),
   row-name: $C D$,
@@ -327,9 +341,9 @@
   groups: (
     (rects: ((2, 1, 3, 1),), tone: cool),
     (rects: ((1, 0, 2, 0),), tone: green),
-    (rects: ((2, 0, 2, 1),), tone: warm),
+    (rects: ((2, 0, 2, 1),), tone: warm, ghost: true),
   ),
-  legend: (($x y$, cool), ($overline(x) z$, green), ($y z$, warm)),
+  legend: (($x y$, cool), ($overline(x) z$, green)),
   row-name: $y z$,
   col-name: $x$,
   s: 1.0,
