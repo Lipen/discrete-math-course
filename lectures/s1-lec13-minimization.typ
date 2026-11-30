@@ -463,18 +463,17 @@ $
 == Espresso
 
 Espresso --- минимизатор двухуровневых схем, разработанный в Беркли.#footnote[
-  R. K. Brayton, G. D. Hachtel, C. T. McMullen, A. L. Sangiovanni-Vincentelli. "Logic Minimization Algorithms for VLSI Synthesis". Kluwer, 1984.
+  R. K. Brayton, G. D. Hachtel, C. T. McMullen, A. L. Sangiovanni-Vincentelli. "Logic Minimization Algorithms for VLSI Synthesis". 1984.
   Руководство и исходники --- #link("https://ptolemy.berkeley.edu/projects/embedded/pubs/downloads/espresso/")[ptolemy.berkeley.edu/projects/embedded/pubs/downloads/espresso/].
 ]
 
-- *Вход* --- PLA-файл с числом входов и выходов и кубами единиц, нулей и безразличных наборов.
+- *Вход* --- PLA-файл с числом входов и выходов, кубами единиц, нулей и безразличий.
 - *Выход* --- покрытие суммой произведений, эквивалентное входу.
-  По умолчанию печатается множество единиц.
-- *Возможности* --- многозначная логика и несколько выходов, точный режим #box[#raw("-Dexact") и #raw("-Dsignature")], проверка эквивалентности.
-- *Обычный режим* --- эвристический.
-  Глобальный минимум не гарантирован, а точный режим дорог.
+- *Возможности* --- многозначная логика, несколько выходов, точный режим #box[#raw("-Dexact") и #raw("-Dsignature")].
+- *Режим* --- эвристический цикл expand, irredundant и reduce (расширить, убрать лишнее, уменьшить кубы).
+  Глобальный минимум не гарантирован, точный режим дорог.
 
-Для $f(A, B, C) = Sigma m(1, 3, 5, 6, 7)$ вход --- пять минтермов $001, 011, 101, 110, 111$, выход --- кубы `--1` и `11-`, то есть $C or A B$.
+Для $f(A, B, C) = Sigma m(1, 3, 5, 6, 7)$ вход --- пять минтермов, выход --- кубы `--1` и `11-`, то есть $C or A B$.
 
 == Жадный выбор
 
