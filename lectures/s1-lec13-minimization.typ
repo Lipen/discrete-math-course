@@ -95,7 +95,7 @@ $
 
 #align(center)[
   #table(
-    columns: (16%, 10.5%, 10.5%, 10.5%, 10.5%, 10.5%, 10.5%, 10.5%, 10.5%),
+    columns: 9,
     align: center,
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
     table.header(
@@ -368,7 +368,7 @@ $
 == Трассировка склейки
 
 #grid(
-  columns: (1fr, 1fr),
+  columns: (auto, 1fr),
   gutter: 2em,
   align(center + horizon)[
     #table(
@@ -396,7 +396,7 @@ $
 == Второй проход
 
 #grid(
-  columns: (1fr, 1fr),
+  columns: (auto, 1fr),
   gutter: 2em,
   align(center + horizon)[
     #table(
@@ -423,7 +423,7 @@ $
 Каждая строка --- простая импликанта, каждый столбец --- минтерм.
 
 #table(
-  columns: (auto, 1fr, 1fr, 1fr, 1fr, 1fr),
+  columns: 6,
   align: (left, center, center, center, center, center),
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
   table.header([*Импликанта*], [*1*], [*3*], [*5*], [*6*], [*7*]),
@@ -464,7 +464,7 @@ $
 == Два минимальных покрытия
 
 #grid(
-  columns: (1fr, 1fr),
+  columns: (auto, 1fr),
   gutter: 2em,
   align(center + horizon)[
     #table(
@@ -603,7 +603,7 @@ $
 == Итоги минимизации
 
 #table(
-  columns: (40%, 60%),
+  columns: 2,
   align: left,
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
   table.header([*Вопрос*], [*Инструмент*]),
@@ -849,7 +849,7 @@ BDD читается сверху вниз.
 == Редукция функции большинства
 
 #grid(
-  columns: (1.1fr, 1fr),
+  columns: (1.1fr, auto),
   gutter: 2em,
   align(center)[#robdd-majority],
   align(center + horizon)[
@@ -1090,7 +1090,7 @@ $
 == Что почитать?
 
 #table(
-  columns: (auto, 1fr),
+  columns: 2,
   align: left,
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
   table.header([*Задача*], [*Где читать*]),
