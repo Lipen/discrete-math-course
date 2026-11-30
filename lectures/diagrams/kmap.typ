@@ -4,6 +4,27 @@
 
 #let k-grid = (paint: ink-soft, thickness: 0.5pt)
 
+#let kmap-badge(n, tone, ghost: false, size: 0.28cm) = box(
+  width: size,
+  height: size,
+  radius: 50%,
+  fill: if ghost { white } else { tone },
+  stroke: if ghost {
+    (paint: tone, thickness: 1pt)
+  } else {
+    none
+  },
+  inset: 0pt,
+  align(
+    center + horizon,
+    text(
+      size: 0.56em,
+      fill: if ghost { tone } else { white },
+      weight: "bold",
+    )[#n],
+  ),
+)
+
 #let kmap(
   rows: ("00", "01", "11", "10"),
   cols: ("0", "1"),
@@ -68,8 +89,8 @@
       }
       if ri == 0 and do-badge {
         badges.push((
-          (c2 + 1) * s - 0.17,
-          -r1 * s - 0.17,
+          (c2 + 1) * s - 0.23,
+          -r1 * s - 0.23,
           gi + 1,
           group.tone,
           is-ghost,
@@ -115,18 +136,7 @@
   }
 
   for (x, y, n, tone, ghost) in badges {
-    if ghost {
-      draw.circle(
-        (x, y),
-        radius: 0.16,
-        fill: white,
-        stroke: (paint: tone, thickness: 1.2pt),
-      )
-      draw.content((x, y), text(size: 0.6em, fill: tone, weight: "bold")[#n])
-    } else {
-      draw.circle((x, y), radius: 0.16, fill: tone, stroke: none)
-      draw.content((x, y), text(size: 0.6em, fill: white, weight: "bold")[#n])
-    }
+    draw.content((x, y), anchor: "center", kmap-badge(n, tone, ghost: ghost))
   }
 
   for (i, lab) in rows.enumerate() {
@@ -155,24 +165,23 @@
     let x = nc * s + 0.55
     let y = -0.55 - k * 0.62
     let tone = entry.at(1)
-    if k == 0 {
-      draw.content((x, y), anchor: "west", text(size: 0.78em, fill: ink)[$f =$])
-    } else {
-      draw.content((x + 0.12, y), anchor: "west", text(
-        size: 0.78em,
-        fill: ink,
-      )[$or$])
-    }
-    draw.circle((x + 0.55, y), radius: 0.16, fill: tone, stroke: none)
-    draw.content(
-      (x + 0.55, y),
-      text(size: 0.6em, fill: white, weight: "bold")[#(k + 1)],
-    )
-    draw.content(
-      (x + 0.78, y),
-      anchor: "west",
-      text(size: 0.78em, fill: tone)[#entry.at(0)],
-    )
+    draw.content((x, y), anchor: "west", [
+      #box(
+        width: 0.55cm,
+        align(
+          left,
+          if k == 0 {
+            text(size: 0.78em, fill: ink)[$f =$]
+          } else {
+            text(size: 0.78em, fill: ink)[$or$]
+          },
+        ),
+      )
+      #h(0.06cm)
+      #kmap-badge(k + 1, tone, size: 0.30cm)
+      #h(0.12cm)
+      #text(size: 0.78em, fill: tone)[#entry.at(0)]
+    ])
   }
 })
 
