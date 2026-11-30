@@ -50,9 +50,11 @@
     }
   }
 
-  for group in groups {
+  let badges = ()
+  for (gi, group) in groups.enumerate() {
     let do-fill = if "fill" in group { group.fill } else { true }
-    for r in group.rects {
+    let do-badge = if "badge" in group { group.badge } else { true }
+    for (ri, r) in group.rects.enumerate() {
       let (r1, c1, r2, c2) = r
       let lo = (c1 * s + 0.07, -r1 * s - 0.07)
       let hi = ((c2 + 1) * s - 0.07, -(r2 + 1) * s + 0.07)
@@ -63,6 +65,14 @@
         fill: if do-fill { group.tone.transparentize(88%) } else { none },
         stroke: (paint: group.tone, thickness: 2pt),
       )
+      if ri == 0 and do-badge {
+        badges.push((
+          (c2 + 1) * s - 0.17,
+          -r1 * s - 0.17,
+          gi + 1,
+          group.tone,
+        ))
+      }
     }
   }
 
@@ -100,6 +110,11 @@
     }
   }
 
+  for (x, y, n, tone) in badges {
+    draw.circle((x, y), radius: 0.16, fill: tone, stroke: none)
+    draw.content((x, y), text(size: 0.6em, fill: white, weight: "bold")[#n])
+  }
+
   for (i, lab) in rows.enumerate() {
     draw.content(
       (-0.22, -(i + 0.5) * s),
@@ -125,14 +140,24 @@
   for (k, entry) in legend.enumerate() {
     let x = nc * s + 0.55
     let y = -0.55 - k * 0.62
-    draw.line((x, y), (x + 0.24, y), stroke: (
-      paint: entry.at(1),
-      thickness: 2.2pt,
-    ))
+    let tone = entry.at(1)
+    if k == 0 {
+      draw.content((x, y), anchor: "west", text(size: 0.78em, fill: ink)[$f =$])
+    } else {
+      draw.content((x + 0.12, y), anchor: "west", text(
+        size: 0.78em,
+        fill: ink,
+      )[$or$])
+    }
+    draw.circle((x + 0.55, y), radius: 0.16, fill: tone, stroke: none)
     draw.content(
-      (x + 0.32, y),
+      (x + 0.55, y),
+      text(size: 0.6em, fill: white, weight: "bold")[#(k + 1)],
+    )
+    draw.content(
+      (x + 0.78, y),
       anchor: "west",
-      text(size: 0.78em, fill: ink)[#entry.at(0)],
+      text(size: 0.78em, fill: tone)[#entry.at(0)],
     )
   }
 })
@@ -147,7 +172,7 @@
     ("011", "111"),
     ("010", "110"),
   ),
-  groups: ((rects: ((2, 1, 3, 1),), tone: cool),),
+  groups: ((rects: ((2, 1, 3, 1),), tone: cool, badge: false),),
   row-name: $y z$,
   col-name: $x$,
   s: 0.9,
