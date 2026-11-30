@@ -55,7 +55,8 @@ if (tabLinks.length) {
     .map((link) => document.querySelector(link.getAttribute("href")))
     .filter(Boolean);
   const bar = document.querySelector(".tabs");
-  const margin = parseFloat(getComputedStyle(targets[0]).scrollMarginTop) || 0;
+  const first = targets[0];
+  const margin = first ? parseFloat(getComputedStyle(first).scrollMarginTop) || 0 : 0;
   const sync = () => {
     const barBottom = bar ? bar.getBoundingClientRect().bottom : 0;
     const line = Math.max(barBottom, margin) + 4;
