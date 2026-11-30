@@ -159,10 +159,29 @@
     ("3", "7", "15", "11"),
     ("2", "6", "14", "10"),
   ),
-  row-name: $y z$,
-  col-name: $w x$,
+  row-name: $C D$,
+  col-name: $A B$,
   s: 0.9,
   cell-label-size: 0.62em,
+)
+
+// f = x y: две соседние единицы в правой колонке.
+#let kmap-3var-and = kmap(
+  rows: ("00", "01", "11", "10"),
+  cols: ("0", "1"),
+  values: (("0", "0"), ("0", "0"), ("0", "1"), ("0", "1")),
+  cell-labels: (
+    ("000", "100"),
+    ("001", "101"),
+    ("011", "111"),
+    ("010", "110"),
+  ),
+  groups: ((rects: ((2, 1, 3, 1),), tone: cool),),
+  legend: (($x y$, cool),),
+  row-name: $y z$,
+  col-name: $x$,
+  s: 0.9,
+  cell-label-size: 0.55em,
 )
 
 // Группа через край: единицы на левом и правом краях, две верхние строки.
@@ -175,12 +194,19 @@
     ("0", "0", "0", "0"),
     ("0", "0", "0", "0"),
   ),
+  cell-labels: (
+    ("0", "4", "12", "8"),
+    ("1", "5", "13", "9"),
+    ("3", "7", "15", "11"),
+    ("2", "6", "14", "10"),
+  ),
   groups: ((rects: ((0, 0, 1, 0), (0, 3, 1, 3)), tone: cool),),
-  legend: (($overline(x) overline(y)$, cool),),
-  row-name: $y z$,
-  col-name: $w x$,
-  s: 0.82,
+  legend: (($overline(B) overline(C)$, cool),),
+  row-name: $C D$,
+  col-name: $A B$,
+  s: 0.75,
   value-size: 1.1em,
+  cell-label-size: 0.55em,
 )
 
 // f = \bar w \bar x or y z: столбец и строка, обе группы существенны.
@@ -193,15 +219,22 @@
     ("1", "1", "1", "1"),
     ("1", "0", "0", "0"),
   ),
+  cell-labels: (
+    ("0", "4", "12", "8"),
+    ("1", "5", "13", "9"),
+    ("3", "7", "15", "11"),
+    ("2", "6", "14", "10"),
+  ),
   groups: (
     (rects: ((0, 0, 3, 0),), tone: cool),
     (rects: ((2, 0, 2, 3),), tone: green),
   ),
-  legend: (($overline(w) overline(x)$, cool), ($y z$, green)),
-  row-name: $y z$,
-  col-name: $w x$,
-  s: 0.82,
+  legend: (($overline(A) overline(B)$, cool), ($C D$, green)),
+  row-name: $C D$,
+  col-name: $A B$,
+  s: 0.75,
   value-size: 1.1em,
+  cell-label-size: 0.55em,
 )
 
 // f = x: вся правая колонка.
@@ -209,12 +242,19 @@
   rows: ("00", "01", "11", "10"),
   cols: ("0", "1"),
   values: (("0", "1"), ("0", "1"), ("0", "1"), ("0", "1")),
+  cell-labels: (
+    ("000", "100"),
+    ("001", "101"),
+    ("011", "111"),
+    ("010", "110"),
+  ),
   groups: ((rects: ((0, 1, 3, 1),), tone: green),),
   legend: (($x$, green),),
   row-name: $y z$,
   col-name: $x$,
-  s: 1.0,
+  s: 0.75,
   value-size: 1.1em,
+  cell-label-size: 0.55em,
 )
 
 // Функция большинства: три пересекающиеся пары.
@@ -230,7 +270,7 @@
   legend: (($x z$, cool), ($y z$, green), ($x y$, warm)),
   row-name: $y z$,
   col-name: $x$,
-  s: 1.0,
+  s: 0.9,
   value-size: 1.1em,
 )
 
