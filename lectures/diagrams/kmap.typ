@@ -4,7 +4,7 @@
 
 #let k-grid = (paint: ink-soft, thickness: 0.5pt)
 
-#let kmap-badge(n, tone, ghost: false, size: 0.28cm) = box(
+#let kmap-badge(n, tone, ghost: false, size: 0.28cm, baseline: 0cm) = box(
   width: size,
   height: size,
   radius: 50%,
@@ -15,6 +15,7 @@
     none
   },
   inset: 0pt,
+  baseline: baseline,
   align(
     center + horizon,
     text(
@@ -178,7 +179,7 @@
         ),
       )
       #h(0.06cm)
-      #kmap-badge(k + 1, tone, size: 0.30cm)
+      #kmap-badge(k + 1, tone, size: 0.30cm, baseline: -0.04cm)
       #h(0.12cm)
       #text(size: 0.78em, fill: tone)[#entry.at(0)]
     ])
