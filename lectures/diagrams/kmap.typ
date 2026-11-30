@@ -56,51 +56,12 @@
       let (r1, c1, r2, c2) = r
       let lo = (c1 * s + 0.07, -r1 * s - 0.07)
       let hi = ((c2 + 1) * s - 0.07, -(r2 + 1) * s + 0.07)
-      if do-fill {
-        draw.rect(
-          lo,
-          hi,
-          radius: 0.12,
-          fill: group.tone.transparentize(84%),
-          stroke: none,
-        )
-      }
       draw.rect(
         lo,
         hi,
         radius: 0.12,
-        stroke: (paint: group.tone.transparentize(72%), thickness: 5pt),
-      )
-      draw.rect(
-        lo,
-        hi,
-        radius: 0.12,
-        stroke: (paint: group.tone, thickness: 2.2pt),
-      )
-    }
-
-    let wrap = if "wrap" in group { group.wrap } else { none }
-    if wrap == "horizontal" {
-      let (r1, _, r2, _) = group.rects.at(0)
-      let y = -((r1 + r2 + 1) / 2) * s
-      let top = 0.42
-      draw.line(
-        (0, y),
-        (0, top),
-        stroke: (paint: group.tone, thickness: 1.4pt, dash: "dashed"),
-        mark: (end: "stealth"),
-      )
-      draw.line(
-        (nc * s, y),
-        (nc * s, top),
-        stroke: (paint: group.tone, thickness: 1.4pt, dash: "dashed"),
-        mark: (end: "stealth"),
-      )
-      draw.line(
-        (0, top),
-        (nc * s, top),
-        stroke: (paint: group.tone, thickness: 1.6pt, dash: "dashed"),
-        mark: (start: "stealth", end: "stealth"),
+        fill: if do-fill { group.tone.transparentize(88%) } else { none },
+        stroke: (paint: group.tone, thickness: 2pt),
       )
     }
   }
@@ -245,7 +206,7 @@
     ("2", "6", "14", "10"),
   ),
   groups: (
-    (rects: ((0, 0, 1, 0), (0, 3, 1, 3)), tone: cool, wrap: "horizontal"),
+    (rects: ((0, 0, 1, 0), (0, 3, 1, 3)), tone: cool),
   ),
   legend: (($overline(B) overline(C)$, cool),),
   row-name: $C D$,
