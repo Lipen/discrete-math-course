@@ -335,8 +335,6 @@
   rows: ("00", "01", "11", "10"),
   cols: ("0", "1"),
   values: (("0", "0"), ("1", "0"), ("×", "0"), ("0", "0")),
-  groups: ((rects: ((1, 0, 2, 0),), tone: cool),),
-  legend: (($overline(x) z$, cool),),
   row-name: $y z$,
   col-name: $x$,
   s: 0.7,
