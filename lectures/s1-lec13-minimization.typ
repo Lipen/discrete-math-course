@@ -12,10 +12,7 @@
   bdd-and, bdd-count, bdd-xor, bdd-xor-tree, robdd-majority,
 )
 
-#let cube-figure(highlight, caption) = block(width: 4.2cm, figure(
-  q3-cube(highlight: highlight),
-  caption: caption,
-))
+#let cube-figure(highlight) = block(width: 4.2cm, q3-cube(highlight: highlight))
 
 #show: slides.with(
   title: [Минимизация и диаграммы решений],
@@ -123,7 +120,7 @@ $
     ]
   ],
   [
-    #cube-figure(("110", "111"), [Ребро \(110\)--\(111\): терм \(x y\).])
+    #cube-figure(("110", "111"))
   ],
 )
 
@@ -148,10 +145,7 @@ $
     ]
   ],
   [
-    #cube-figure(
-      ("011", "101", "110", "111"),
-      [Три ребра: \(x y\), \(x z\), \(y z\).],
-    )
+    #cube-figure(("011", "101", "110", "111"))
   ],
 )
 
@@ -203,10 +197,7 @@ $
 ]
 
 #align(center)[
-  #figure(
-    kmap-3var-and,
-    caption: [Карта функции $x y$: единицы в клетках $110$ и $111$ склеиваются в $x y$.],
-  )
+  #kmap-3var-and
 ]
 
 == Соседние клетки
@@ -298,10 +289,7 @@ $
 ]
 
 #align(center)[
-  #figure(
-    kmap-3var-dontcare,
-    caption: [Частичная функция: $f(001) = 1$, $f(011) = times$.],
-  )
+  #kmap-3var-dontcare
 ]
 
 Если выбрать $f(011) = 1$, клетки $001$ и $011$ дают группу $overline(x) z$.
@@ -497,10 +485,7 @@ Espresso --- эвристический минимизатор двухуров�
 ]
 
 #align(center)[
-  #figure(
-    kmap-3var-espresso,
-    caption: [Функция $f = z or x y$: пять единиц, прочерк в кубе --- неважная переменная.],
-  )
+  #kmap-3var-espresso
 ]
 
 #table(
