@@ -4,7 +4,7 @@
 
 #let k-grid = (paint: ink-soft, thickness: 0.4pt)
 
-#let kmap-badge(n, tone, ghost: false, size: 0.3cm, baseline: 0cm) = box(
+#let kmap-badge(n, tone, ghost: false, size: 0.4cm, baseline: 0cm) = box(
   width: size,
   height: size,
   radius: 50%,
@@ -171,7 +171,7 @@
   }
 
   if col-name != [] {
-    draw.content((nc * s / 2, 0.6), text(size: 0.8em, fill: ink)[#col-name])
+    draw.content((nc * s / 2, 0.5), text(size: 0.8em, fill: ink)[#col-name])
   }
   if row-name != [] {
     draw.content((-1, -nr * s / 2), text(size: 0.8em, fill: ink)[#row-name])
@@ -189,7 +189,7 @@
         if k == 0 { [$f$] } else { [] },
         if k == 0 { [$=$] } else { [$or$] },
         [
-          #kmap-badge(k + 1, tone, size: 0.3cm)
+          #kmap-badge(k + 1, tone, size: 0.4cm)
           #h(0.1cm)
           #text(size: 1em, fill: tone)[#entry.at(0)]
         ],
@@ -236,12 +236,6 @@
   rows: ("00", "01", "11", "10"),
   cols: ("0", "1"),
   values: (("0", "0"), ("0", "0"), ("0", "1"), ("0", "1")),
-  cell-labels: (
-    ("000", "100"),
-    ("001", "101"),
-    ("011", "111"),
-    ("010", "110"),
-  ),
   groups: ((rects: ((2, 1, 3, 1),), tone: cool),),
   legend: (($x y$, cool),),
   row-name: $y z$,
@@ -259,12 +253,6 @@
     ("1", "0", "0", "1"),
     ("0", "0", "0", "0"),
     ("0", "0", "0", "0"),
-  ),
-  cell-labels: (
-    ("0", "4", "12", "8"),
-    ("1", "5", "13", "9"),
-    ("3", "7", "15", "11"),
-    ("2", "6", "14", "10"),
   ),
   groups: (
     (rects: ((0, 0, 1, 0), (0, 3, 1, 3)), tone: cool, wrap: "horizontal"),
@@ -287,12 +275,6 @@
     ("1", "1", "1", "1"),
     ("1", "0", "0", "0"),
   ),
-  cell-labels: (
-    ("0", "4", "12", "8"),
-    ("1", "5", "13", "9"),
-    ("3", "7", "15", "11"),
-    ("2", "6", "14", "10"),
-  ),
   groups: (
     (rects: ((0, 0, 3, 0),), tone: cool),
     (rects: ((2, 0, 2, 3),), tone: green),
@@ -310,12 +292,6 @@
   rows: ("00", "01", "11", "10"),
   cols: ("0", "1"),
   values: (("0", "1"), ("0", "1"), ("0", "1"), ("0", "1")),
-  cell-labels: (
-    ("000", "100"),
-    ("001", "101"),
-    ("011", "111"),
-    ("010", "110"),
-  ),
   groups: ((rects: ((0, 1, 3, 1),), tone: green),),
   legend: (($x$, green),),
   row-name: $y z$,
