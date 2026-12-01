@@ -51,6 +51,7 @@ $
 $
 
 #table(
+  inset: (y: 0.3em),
   columns: 3,
   align: (left, center, center),
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -110,6 +111,7 @@ $
   align: top,
   [
     #example[Импликанты большинства][
+      Рассмотрим функцию большинства $M(x, y, z)$.
       $x y$ истинна при $x = y = 1$, и тогда $M = 1$ независимо от $z$.
       Значит, $x y$ --- импликанта.
       Терм $x y z$ --- тоже.
@@ -117,6 +119,9 @@ $
       $x$ не импликанта.
       При $x = 1$, $y = z = 0$ имеем $M = 0$.
       Для $y$ и $z$ проверка такая же.
+
+      На кубе подсвечено ребро $110$--$111$.
+      Оно соответствует терму $x y$.
     ]
   ],
   [
@@ -142,6 +147,9 @@ $
       $x y z$ не простая.
       После удаления $z$ остаётся $x y$.
       Для $x z$ и $y z$ проверка такая же.
+
+      На кубе подсвечены три ребра, сходящиеся в $111$.
+      Рёбра $011$--$111$, $101$--$111$ и $110$--$111$ соответствуют $y z$, $x z$ и $x y$.
     ]
   ],
   [
@@ -158,6 +166,7 @@ $
 #example[Минимальная ДНФ большинства][
   $M = x y or x z or y z$.
   #table(
+    inset: (y: 0.3em),
     columns: 3,
     align: (left, center, center),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -176,6 +185,7 @@ $
 
 #example[Существенные импликанты большинства][
   #table(
+    inset: (y: 0.3em),
     columns: 3,
     align: (left, center, left),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -415,6 +425,7 @@ $001$, затем $011, 101, 110$, затем $111$.
 
 #align(center)[
   #table(
+    inset: (y: 0.3em),
     columns: 2,
     align: (left, left),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -454,6 +465,7 @@ $001$, затем $011, 101, 110$, затем $111$.
 
 #align(center)[
   #table(
+    inset: (y: 0.3em),
     columns: 2,
     align: (left, left),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -505,6 +517,7 @@ $001$, затем $011, 101, 110$, затем $111$.
 
 #align(center)[
   #table(
+    inset: (y: 0.3em),
     columns: 6,
     align: (left, center, center, center, center, center),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -531,6 +544,7 @@ $001$, затем $011, 101, 110$, затем $111$.
 
   #align(center)[
     #table(
+      inset: (y: 0.3em),
       columns: 5,
       align: center,
       stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -555,6 +569,7 @@ $001$, затем $011, 101, 110$, затем $111$.
 Любое покрытие с $B$ заменяется на $A$ без роста числа строк и литералов.
 
 #table(
+  inset: (y: 0.3em),
   columns: 6,
   align: (left, center, center, center, center, center),
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -579,6 +594,7 @@ $001$, затем $011, 101, 110$, затем $111$.
 Столбец $a$ можно не рассматривать отдельно, $b$ остаётся более сильным ограничением.
 
 #table(
+  inset: (y: 0.3em),
   columns: 3,
   align: (left, left, left),
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -595,8 +611,8 @@ $001$, затем $011, 101, 110$, затем $111$.
 
 #example[Функция с двумя минимумами][
   #table(
-    columns: 3,
     inset: (y: 0.3em),
+    columns: 3,
     align: (left, left, left),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
     table.header([*Импликанта*], [*Терм*], [*Минтермы*]),
@@ -660,8 +676,8 @@ $
 Их удобно выписать таблицей.
 
 #table(
-  columns: 2,
   inset: (x: 1em, y: 0.3em),
+  columns: 2,
   align: (left, left),
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
   table.header([*Покрытие*], [*Размер*]),
@@ -727,8 +743,8 @@ Espresso --- эвристический минимизатор двухуров�
   #kmap-3var-espresso
 
   #table(
+    inset: (y: 0.3em),
     columns: 3,
-    inset: (y: 0.25em),
     align: (center, center, center),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
     table.header([*Куб*], [*Покрывает*], [*Терм*]),
@@ -777,8 +793,8 @@ $
 Её единицы --- $001$, $011$ и $101$.
 
 #table(
-  columns: 3,
   inset: (y: 0.3em),
+  columns: 3,
   align: (left, left, left),
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
   table.header([*Шаг*], [*Кубы*], [*Покрыто*]),
@@ -813,8 +829,8 @@ Espresso расширил кубы $011$ и $101$.
   Единицы стоят на наборах $1$, $2$, $3$, $4$, $5$ и $6$.
 
   #table(
-    columns: 2,
     inset: (y: 0.3em),
+    columns: 2,
     align: (left, center),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
     table.header([*Импликанта*], [*Единицы*]),
@@ -836,8 +852,8 @@ Espresso расширил кубы $011$ и $101$.
   Возьмём $overline(a) b overline(d)$, он покрывает 4 и 6.
 
   #table(
-    columns: 4,
     inset: (y: 0.3em),
+    columns: 4,
     align: (center, center, center, center),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
     table.header([*Шаг*], [*Выбор*], [*Покрыто*], [*Осталось*]),
@@ -868,6 +884,7 @@ $
 == Итоги минимизации
 
 #table(
+  inset: (y: 0.3em),
   columns: 2,
   align: left,
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -960,6 +977,7 @@ $
   Простые импликанты --- $x y$, $overline(x) z$ и консенсус $y z$.
 
   #table(
+    inset: (y: 0.3em),
     columns: 2,
     align: (left, left),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -1031,6 +1049,7 @@ $
 Для функции чётности от $n$ переменных разные формы имеют разный размер.
 
 #table(
+  inset: (y: 0.3em),
   columns: 3,
   align: (left, left, left),
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -1174,6 +1193,7 @@ BDD сливает одинаковые подграфы и хранит общ�
   align(center)[#robdd-majority],
   align(center + horizon)[
     #table(
+      inset: (y: 0.3em),
       columns: 2,
       align: (left, center),
       stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -1263,6 +1283,7 @@ $
 Чередование идёт как $x_1, y_1, x_2, y_2, ...$, блоки --- как $x_1, ..., x_n, y_1, ..., y_n$.
 
 #table(
+  inset: (y: 0.3em),
   columns: 3,
   align: (center, center, center),
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -1335,6 +1356,7 @@ $
 == Сумма и умножение
 
 #table(
+  inset: (y: 0.3em),
   columns: 3,
   align: (left, left, center),
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -1413,8 +1435,8 @@ BDD строят комбинированием меньших диаграмм.
 
 #example[Тот же результат по таблице][
   #table(
-    columns: 3,
     inset: (y: 0.3em),
+    columns: 3,
     align: (left, center, center),
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
     table.header([*Вызов*], [*Ветвь*], [*Результат*]),
@@ -1472,6 +1494,7 @@ $
 
 #example[Пять наборов из восьми][
   #table(
+    inset: (y: 0.3em),
     columns: 4,
     align: center,
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -1541,6 +1564,7 @@ BDD сжимает его, пока функция состояний имеет
 == BDD или SAT
 
 #table(
+  inset: (y: 0.3em),
   columns: 3,
   align: (left, left, left),
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -1577,6 +1601,7 @@ BDD не является универсально компактным пред
 Для умножения и для некоторых случайных функций диаграмма растёт экспоненциально.
 
 #table(
+  inset: (y: 0.3em),
   columns: 2,
   align: (left, left),
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -1593,6 +1618,7 @@ BDD не является универсально компактным пред
 == Сравнение форм
 
 #table(
+  inset: (y: 0.3em),
   columns: 4,
   align: (left, left, left, left),
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -1617,6 +1643,7 @@ BDD не является универсально компактным пред
 == От Карно до BDD
 
 #table(
+  inset: (y: 0.3em),
   columns: 2,
   align: (left, left),
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
@@ -1665,6 +1692,7 @@ BDD меняет представление и выигрывает на рег�
 == Что почитать?
 
 #table(
+  inset: (y: 0.3em),
   columns: 2,
   align: left,
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
