@@ -213,8 +213,8 @@
     ("3", "7", "15", "11"),
     ("2", "6", "14", "10"),
   ),
-  row-name: $z w$,
-  col-name: $x y$,
+  row-name: $y z$,
+  col-name: $w x$,
   s: 0.9,
   cell-label-size: 0.7em,
 )
@@ -257,15 +257,15 @@
   groups: (
     (rects: ((0, 0, 1, 0), (0, 3, 1, 3)), tone: cool, wrap: "horizontal"),
   ),
-  legend: (($overline(y) overline(z)$, cool),),
-  row-name: $z w$,
-  col-name: $x y$,
+  legend: (($overline(x) overline(y)$, cool),),
+  row-name: $y z$,
+  col-name: $w x$,
   s: 0.75,
   value-size: 1.2em,
   cell-label-size: 0.7em,
 )
 
-// f = \bar x \bar y or z w: столбец и строка, обе группы существенны.
+// f = \bar w \bar x or y z: столбец и строка, обе группы существенны.
 #let kmap-4var-example = kmap(
   rows: ("00", "01", "11", "10"),
   cols: ("00", "01", "11", "10"),
@@ -285,9 +285,9 @@
     (rects: ((0, 0, 3, 0),), tone: cool),
     (rects: ((2, 0, 2, 3),), tone: green),
   ),
-  legend: (($overline(x) overline(y)$, cool), ($z w$, green)),
-  row-name: $z w$,
-  col-name: $x y$,
+  legend: (($overline(w) overline(x)$, cool), ($y z$, green)),
+  row-name: $y z$,
+  col-name: $w x$,
   s: 0.75,
   value-size: 1.2em,
   cell-label-size: 0.7em,
