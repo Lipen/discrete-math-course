@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Порядок и диаграмма Хассе · лаборатория</title>
+<title>Высота и ширина порядка · лаборатория</title>
 <!-- @head -->
 </head>
 <body>
@@ -11,17 +11,18 @@
   <nav class="lab-nav">
     <a href="index.html">← Все лаборатории</a>
     <span class="sep">/</span>
-    <span class="here">Порядок и диаграмма Хассе</span>
+    <span class="here">Порядок: высота и ширина</span>
   </nav>
-  <h1>Покрытия, границы и цепи</h1>
+  <h1>Два оптимальных разложения</h1>
   <p class="lead">
-    Матрица задаёт отношение i ≤ j.
-    Диаграмма Хассе оставляет только покрытия, S подсвечивает границы, а линейное продолжение собирается по шагам: следующий элемент должен быть минимальным среди оставшихся.
+    Порядок раскладывается двумя способами: на уровни-антицепи и на цепи.
+    Число уровней — высота, число цепей — ширина.
+    В сетке разложений строка — цепь, столбец — уровень: длинная цепь занимает по клетке в каждом столбце, широкая антицепь — в каждой строке.
   </p>
   <div class="lab-meta">
-    <span class="pill info">Хассе</span>
-    <span class="pill">границы</span>
-    <span class="pill">линейное продолжение</span>
+    <span class="pill info">Мирский</span>
+    <span class="pill">Дилуорс</span>
+    <span class="pill">свидетели</span>
   </div>
 </header>
 
@@ -35,12 +36,14 @@
       <div class="ord-actions">
         <button id="divisors">Порядок делителей</button>
         <button id="identity">Только диагональ</button>
+        <button id="width-height" title="1 &lt; 2, 1 &lt; 3, элемент 4 ни с кем не сравним">Шире высоты</button>
         <button id="random-order">Случайный порядок</button>
       </div>
       <div class="ord-metrics" aria-label="Метрики порядка">
         <span><b id="order-elements">4</b> элементов</span>
         <span><b id="order-covers">0</b> покрытий</span>
         <span><b id="order-height">0</b> высота</span>
+        <span><b id="order-width">0</b> ширина</span>
       </div>
     </div>
 
@@ -52,13 +55,14 @@
             <h2>Хассе</h2>
           </div>
           <div class="ord-legend">
-            <span><i class="lg-selected"></i>выбрано</span>
-            <span><i class="lg-ready"></i>доступен</span>
+            <span><i class="lg-chain"></i>цвет цепи</span>
+            <span><i class="lg-level"></i>уровень</span>
+            <span><i class="lg-selected"></i>S</span>
             <span><i class="lg-cover"></i>покрытие</span>
           </div>
         </header>
         <div class="graph-wrap ord-hasse" id="hasse"></div>
-        <p class="hint">Ребро соединяет только покрытие. Слои раскладываются по соседям, чтобы убрать лишние пересечения. Наведение на вершину подсвечивает сравнимые элементы, выбранные в S остаются закрашенными.</p>
+        <p class="hint">Ребро соединяет только покрытие. Цвет вершины — её цепь в разбиении Дилуорса, горизонтальная линия — уровень Мирского. Наведение подсвечивает сравнимые элементы, выбранные в S подчёркнуты.</p>
       </article>
 
       <article class="ord-panel ord-editor">
@@ -75,30 +79,32 @@
       </article>
     </div>
 
-    <section class="ord-extension" aria-labelledby="extension-title">
+    <section class="ord-duality" aria-labelledby="duality-title">
       <header class="ord-panel-head">
         <div>
-          <span class="panel-kicker">03 / Продолжение</span>
-          <h2 id="extension-title">Линейное продолжение</h2>
+          <span class="panel-kicker">03 / Разложения</span>
+          <h2 id="duality-title">Высота и ширина</h2>
         </div>
-        <span class="ord-ext-total" id="extension-total"></span>
+        <div id="witness"></div>
       </header>
-      <p class="hint">Доступен элемент, у которого все меньшие уже стоят в продолжении. Таблица показывает, кого ещё ждёт каждый элемент.</p>
-      <div class="ord-ext-body">
-        <div>
-          <span class="ord-ext-label">Построено</span>
-          <div class="ord-ext-rail" id="extension-rail" role="group" aria-label="Построенное продолжение"></div>
-          <div class="ord-ext-actions">
-            <button id="extension-undo" type="button">Шаг назад</button>
-            <button id="extension-reset" type="button">Сбросить</button>
-          </div>
+      <p class="hint">Строки — цепи Дилуорса, столбцы — уровни Мирского. Цепь берёт не больше одной клетки из столбца, антицепь — не больше одной из строки.</p>
+      <div class="ord-duality-body">
+        <div class="ord-grid-wrap">
+          <table class="ord-rook-table" id="duality-grid" aria-label="Сетка разложений: строки — цепи, столбцы — уровни"></table>
         </div>
-        <div class="ord-ext-table-wrap">
-          <span class="ord-ext-label">Оставшиеся элементы</span>
-          <table class="data ord-ext-table" id="extension-table"></table>
+        <div class="ord-duality-side">
+          <div class="ord-witness-lines" id="witness-lines"></div>
+          <p class="ord-proof">
+            <b>Почему это оптимум.</b>
+            Цепь не может взять две клетки из одного столбца: столбец — антицепь.
+            Значит, длина цепи не больше числа уровней.
+            Антицепь не может взять две клетки из одной строки: строка — цепь.
+            Значит, её размер не больше числа цепей.
+            Свидетели берут по клетке в каждом столбце и каждой строке, поэтому обе оценки достигаются.
+          </p>
         </div>
       </div>
-      <div class="status" id="extension-status"></div>
+      <div class="status" id="duality-status" hidden></div>
     </section>
   </section>
 
@@ -124,11 +130,7 @@
         </div>
       </header>
       <div id="extrema"></div>
-      <div class="ord-chain">
-        <span class="ord-chain-label">длинная цепь</span>
-        <div class="chain-rail" id="longest-chain"></div>
-      </div>
-      <p class="hint">Длинная цепь задаёт максимальную вложенную башню.</p>
+      <p class="hint">Минимальные элементы не имеют предшественников, максимальные — последователей.</p>
     </article>
   </section>
 
@@ -140,26 +142,25 @@
     <div class="ord-theory-grid">
       <article>
         <h3>Частичный порядок</h3>
-        <p>Рефлексивность, антисимметричность и транзитивность. Если хотя бы одно свойство сломано, диаграмма не строится.</p>
+        <p>Рефлексивность, антисимметричность, транзитивность. Диаграмма Хассе оставляет только покрытия; если свойство сломано, разложения не строятся.</p>
       </article>
       <article>
-        <h3>Покрытия</h3>
-        <p>Диаграмма оставляет только покрытия. Слои упорядочиваются по соседям, чтобы убрать лишние пересечения; в непланарном порядке часть пересечений неизбежна.</p>
+        <h3>Уровни (Мирский)</h3>
+        <p>Минимальные элементы образуют первый уровень, затем следующий. Уровень элемента — длина наибольшей цепи, которая в нём заканчивается; число уровней — высота.</p>
+      </article>
+      <article>
+        <h3>Цепи (Дилуорс)</h3>
+        <p>Минимальное разбиение на цепи даёт ширину. Строки сетки — эти цепи; в каждой строке элементы идут слева направо по возрастанию уровня.</p>
       </article>
       <article>
         <h3>Границы</h3>
         <p>Нижняя граница лежит под каждым элементом S, верхняя — над каждым. Наибольшая нижняя и наименьшая верхняя единственны, если существуют.</p>
-      </article>
-      <article>
-        <h3>Цепи</h3>
-        <p>Цепь это множество попарно сравнимых элементов. Линейное продолжение упорядочивает все элементы без нарушения порядка: на каждом шаге годится только минимальный из оставшихся.</p>
       </article>
     </div>
   </section>
 </main>
 
 <footer class="footer">Лаборатория · Порядок</footer>
-
 <script src="vendor/katex/katex.min.js"></script>
 <script src="site.js"></script>
 <script src="order.js"></script>

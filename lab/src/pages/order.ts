@@ -1,19 +1,21 @@
-/* Order lab: relation matrix, Hasse diagram, bounds and chains. */
+/* Order lab: relation matrix, Hasse diagram, bounds and two decompositions. */
 
 import { clear, el, keepFocus, must, setPressed, status, svg } from "../core/dom";
 import { math } from "../core/math";
-import { ribbon } from "../core/segmented";
+import { type Ribbon, ribbon } from "../core/segmented";
 import * as Order from "../domain/order";
-import { type LayoutPoint, layoutHasse, rankOf } from "../domain/order-layout";
+import { type LayoutPoint, layoutHasse } from "../domain/order-layout";
 import * as Sets from "../domain/sets";
+
+type WitnessMode = "none" | "chain" | "antichain" | "both";
 
 let n = 4;
 let R: Sets.Matrix = [];
 let focus: number | null = null;
 let selected = new Set([2, 3]);
-let extension: number[] = [];
+let witness: WitnessMode = "both";
 
-ribbon(
+const sizeRibbon: Ribbon = ribbon(
   must<HTMLElement>("#size"),
   [
     { value: "3", label: "3" },
@@ -27,10 +29,25 @@ ribbon(
     focus = null;
     R = divisibility(n);
     selected = new Set([2, 3].filter((x) => x <= n));
-    extension = [];
     renderAll();
   },
 );
+
+ribbon(
+  must<HTMLElement>("#witness"),
+  [
+    { value: "none", label: "нет" },
+    { value: "chain", label: "цепь" },
+    { value: "antichain", label: "антицепь" },
+    { value: "both", label: "обе" },
+  ],
+  "both",
+  (value) => {
+    witness = value as WitnessMode;
+    renderAll();
+  },
+);
+
 const matrixNode = must<HTMLElement>("#matrix");
 const propertiesNode = must<HTMLElement>("#properties");
 const kindNode = must<HTMLElement>("#kind");
@@ -39,16 +56,13 @@ const subsetNode = must<HTMLElement>("#subset");
 const boundsNode = must<HTMLElement>("#bounds");
 const boundMetrics = must<HTMLElement>("#bound-metrics");
 const extremaNode = must<HTMLElement>("#extrema");
-const longestNode = must<HTMLElement>("#longest-chain");
-const extensionRail = must<HTMLElement>("#extension-rail");
-const extensionTable = must<HTMLTableElement>("#extension-table");
-const extensionStatus = must<HTMLElement>("#extension-status");
-const extensionTotal = must<HTMLElement>("#extension-total");
-const extensionUndo = must<HTMLButtonElement>("#extension-undo");
-const extensionReset = must<HTMLButtonElement>("#extension-reset");
+const dualityGrid = must<HTMLTableElement>("#duality-grid");
+const witnessLines = must<HTMLElement>("#witness-lines");
+const dualityStatus = must<HTMLElement>("#duality-status");
 const elementsCount = must<HTMLElement>("#order-elements");
 const coversCount = must<HTMLElement>("#order-covers");
 const heightCount = must<HTMLElement>("#order-height");
+const widthCount = must<HTMLElement>("#order-width");
 
 function divisibility(size: number): Sets.Matrix {
   const matrix: Sets.Matrix = Array.from({ length: size }, () => new Array<boolean>(size).fill(false));
@@ -71,6 +85,21 @@ function randomPoset(size: number): Sets.Matrix {
     }
   }
   return Sets.transitiveClosure(matrix);
+}
+
+function branchAndIsolate(): Sets.Matrix {
+  const matrix = diagonal(4);
+  matrix[0][1] = true;
+  matrix[0][2] = true;
+  return matrix;
+}
+
+function chainStyle(index: number): { fill: string; stroke: string } {
+  const step = Math.min(Math.max(index, 0), 5);
+  return {
+    fill: "color-mix(in srgb, var(--accent) " + (8 + step * 3) + "%, var(--card))",
+    stroke: "color-mix(in srgb, var(--accent) " + (100 - step * 12) + "%, var(--card))",
+  };
 }
 
 function renderMatrix(): void {
@@ -98,7 +127,6 @@ function renderMatrix(): void {
       setPressed(button, R[i][j]);
       button.addEventListener("click", () => {
         R[i][j] = !R[i][j];
-        extension = [];
         renderAll();
       });
       td.appendChild(button);
@@ -137,9 +165,9 @@ function edgePath(points: LayoutPoint[]): string {
   return points.map((point, index) => (index ? "L " : "M ") + point.x.toFixed(2) + " " + point.y.toFixed(2)).join(" ");
 }
 
-function renderHasse(isPoset: boolean): void {
+function renderHasse(dec: Order.Decomposition | null): void {
   clear(hasseNode);
-  if (!isPoset) {
+  if (!dec) {
     hasseNode.appendChild(
       el("p", {
         class: "muted",
@@ -148,12 +176,32 @@ function renderHasse(isPoset: boolean): void {
     );
     return;
   }
+  const data = dec;
   const layout = layoutHasse(coverMatrix());
   const root = svg("svg", {
     viewBox: "0 0 " + layout.width + " " + layout.height,
     role: "group",
     "aria-label": "Диаграмма Хассе",
   });
+  const levelY = new Map<number, number>();
+  for (const node of layout.nodes) {
+    if (!levelY.has(node.rank)) levelY.set(node.rank, node.y);
+  }
+  for (const [rank, y] of levelY) {
+    root.appendChild(
+      svg("line", {
+        x1: 18,
+        x2: layout.width - 10,
+        y1: y,
+        y2: y,
+        class: "ord-level-line",
+        "aria-hidden": "true",
+      }),
+    );
+    root.appendChild(
+      svg("text", { x: 8, y: y - 7, class: "ord-level-label", "aria-hidden": "true" }, "L" + (rank + 1)),
+    );
+  }
   const edges: Array<{ from: number; to: number; node: SVGElement }> = [];
   for (const edge of layout.edges) {
     const path = svg("path", {
@@ -168,44 +216,46 @@ function renderHasse(isPoset: boolean): void {
   }
   const circles: SVGElement[] = [];
   const texts: SVGElement[] = [];
+  const chainSet = new Set(data.longestChain);
+  const antiSet = new Set(data.widestAntichain);
+  const showChain = witness === "chain" || witness === "both";
+  const showAnti = witness === "antichain" || witness === "both";
+  const witnessActive = showChain || showAnti;
+  const inWitness = (index: number): boolean =>
+    (showChain && chainSet.has(index + 1)) || (showAnti && antiSet.has(index + 1));
+
   function paintFocus(): void {
     const idleStroke = "color-mix(in srgb, var(--ink) 30%, var(--card))";
     const relatedFill = "color-mix(in srgb, var(--accent) 28%, var(--card))";
-    const readyFill = "color-mix(in srgb, var(--acid) 32%, var(--card))";
     const active = focus !== null;
     for (let i = 0; i < n; i++) {
       const comparable = focus === null ? false : R[focus][i] || R[i][focus];
       const isFocus = focus === i;
-      const faded = active && !isFocus && !comparable;
+      const isSelected = selected.has(i + 1);
+      const kept = inWitness(i) || isSelected;
+      const fadedByWitness = witnessActive && !kept;
       const circle = circles[i];
       const text = texts[i];
-      const isSelected = selected.has(i + 1);
-      const isTaken = extension.includes(i + 1);
-      const isFrontier = !isTaken && Order.blockers(R, extension, i + 1).length === 0;
-      circle.classList.toggle("selected", isSelected);
-      circle.style.fill = isFocus
-        ? "var(--ink)"
-        : isFrontier
-          ? readyFill
-          : isSelected
-            ? "var(--accent-soft)"
-            : comparable
-              ? relatedFill
-              : "var(--card)";
-      circle.style.stroke = isFocus || isSelected || comparable ? "var(--accent)" : idleStroke;
-      circle.style.strokeWidth = isFocus ? "3" : isSelected || comparable ? "2.4" : "1.5";
-      circle.style.opacity = isFocus ? "1" : isTaken ? "0.38" : faded ? "0.4" : "1";
+      if (!circle || !text) continue;
+      const style = chainStyle(data.chainOf[i]);
+      circle.style.fill = isFocus ? "var(--ink)" : comparable ? relatedFill : style.fill;
+      circle.style.stroke = isFocus || comparable ? "var(--accent)" : style.stroke;
+      circle.style.strokeWidth = isFocus ? "3" : comparable ? "2.4" : "1.6";
+      const opacity = isFocus ? 1 : fadedByWitness ? 0.3 : active && !comparable ? 0.4 : 1;
+      circle.style.opacity = String(opacity);
       text.style.fill = isFocus ? "var(--card)" : "var(--ink)";
-      text.style.opacity = isFocus ? "1" : isTaken ? "0.38" : faded ? "0.4" : "1";
+      text.style.opacity = String(opacity);
       text.style.fontWeight = isFocus || comparable ? "800" : "700";
     }
     for (const edge of edges) {
       const touches = focus !== null && (edge.from === focus || edge.to === focus);
+      const edgeInWitness = inWitness(edge.from) || inWitness(edge.to);
       edge.node.style.stroke = touches ? "var(--accent)" : idleStroke;
       edge.node.style.strokeWidth = touches ? "2.6" : "1.6";
-      edge.node.style.opacity = focus !== null && !touches ? "0.32" : "1";
+      edge.node.style.opacity = witnessActive && !edgeInWitness ? "0.22" : focus !== null && !touches ? "0.32" : "1";
     }
   }
+
   for (let i = 0; i < n; i++) {
     const point = layout.nodes[i];
     if (!point) continue;
@@ -226,12 +276,51 @@ function renderHasse(isPoset: boolean): void {
     );
     texts.push(text);
     root.appendChild(text);
-    const step = extension.indexOf(i + 1) + 1;
-    const isFrontier = step === 0 && Order.blockers(R, extension, i + 1).length === 0;
+    if (selected.has(i + 1)) {
+      root.appendChild(
+        svg("rect", {
+          x: point.x - 7,
+          y: point.y + 12,
+          width: 14,
+          height: 2.6,
+          rx: 1.3,
+          class: "selected ord-s-underline",
+          "aria-hidden": "true",
+        }),
+      );
+    }
+    if (showChain && chainSet.has(i + 1)) {
+      root.appendChild(
+        svg("circle", {
+          cx: point.x,
+          cy: point.y,
+          r: 23.5,
+          class: "ord-witness-ring chain",
+          "aria-hidden": "true",
+        }),
+      );
+    }
+    if (showAnti && antiSet.has(i + 1)) {
+      const both = showChain && chainSet.has(i + 1);
+      root.appendChild(
+        svg("circle", {
+          cx: point.x,
+          cy: point.y,
+          r: both ? 26.5 : 23.5,
+          class: "ord-witness-ring anti",
+          "aria-hidden": "true",
+        }),
+      );
+    }
     const comparableList: number[] = [];
     for (let j = 0; j < n; j++) {
       if (j !== i && (R[i][j] || R[j][i])) comparableList.push(j + 1);
     }
+    const marks = [
+      selected.has(i + 1) ? "выбран" : "",
+      showChain && chainSet.has(i + 1) ? "в длинной цепи" : "",
+      showAnti && antiSet.has(i + 1) ? "в широкой антицепи" : "",
+    ].filter((mark) => mark.length > 0);
     const hit = svg("circle", {
       cx: point.x,
       cy: point.y,
@@ -244,7 +333,11 @@ function renderHasse(isPoset: boolean): void {
       "aria-label":
         "Элемент " +
         (i + 1) +
-        (step > 0 ? ", шаг " + step + " продолжения" : isFrontier ? ", доступен" : "") +
+        ", цепь C" +
+        (data.chainOf[i] + 1) +
+        ", уровень L" +
+        (data.levelOf[i] + 1) +
+        (marks.length ? ", " + marks.join(", ") : "") +
         (comparableList.length ? ", сравним с " + comparableList.join(", ") : ", не сравним ни с кем"),
     });
     hit.addEventListener("mouseenter", () => {
@@ -286,7 +379,13 @@ function renderProperties(): boolean {
   return isPoset;
 }
 
-function renderSubset(isPoset: boolean): void {
+function toggleSelected(value: number): void {
+  if (selected.has(value)) selected.delete(value);
+  else selected.add(value);
+  renderAll();
+}
+
+function renderSubset(dec: Order.Decomposition | null): void {
   clear(subsetNode);
   for (let i = 0; i < n; i++) {
     const value = i + 1;
@@ -298,14 +397,10 @@ function renderSubset(isPoset: boolean): void {
       "data-focus-key": "ord-sub-" + value,
     });
     setPressed(button, selected.has(value));
-    button.addEventListener("click", () => {
-      if (selected.has(value)) selected.delete(value);
-      else selected.add(value);
-      renderAll();
-    });
+    button.addEventListener("click", () => toggleSelected(value));
     subsetNode.appendChild(button);
   }
-  if (!isPoset) {
+  if (!dec) {
     clear(boundsNode);
     clear(boundMetrics);
     boundsNode.appendChild(el("p", { class: "hint", text: "Границы определены для частичного порядка." }));
@@ -327,6 +422,7 @@ function renderSubset(isPoset: boolean): void {
   const glb = lower.find((x) => lower.every((y) => R[x - 1][y - 1]));
   const lub = upper.find((x) => upper.every((y) => R[y - 1][x - 1]));
   clear(boundsNode);
+  boundsNode.appendChild(subsetKind(chosen, dec));
   boundsNode.appendChild(el("p", { class: "hint", text: "Подмножество S = {" + chosen.join(", ") + "}" }));
   boundsNode.appendChild(
     el(
@@ -371,6 +467,38 @@ function renderSubset(isPoset: boolean): void {
   );
 }
 
+function subsetKind(chosen: number[], dec: Order.Decomposition): HTMLElement {
+  const node = el("div", { class: "ord-subset-kind" });
+  if (chosen.length === 1) {
+    node.textContent = "Один элемент — и цепь, и антицепь; для оценки нужно два.";
+    return node;
+  }
+  if (Order.isChain(R, chosen)) {
+    const tight = chosen.length === dec.height;
+    node.textContent =
+      "S — цепь длины " +
+      chosen.length +
+      ". Высота не меньше " +
+      chosen.length +
+      (tight ? ". Это максимум: высота = " + dec.height : "") +
+      ".";
+    return node;
+  }
+  if (Order.isAntichain(R, chosen)) {
+    const tight = chosen.length === dec.width;
+    node.textContent =
+      "S — антицепь размера " +
+      chosen.length +
+      ". Ширина не меньше " +
+      chosen.length +
+      (tight ? ". Это максимум: ширина = " + dec.width : "") +
+      ".";
+    return node;
+  }
+  node.textContent = "S не цепь и не антицепь: внутри есть и сравнимая, и несравнимая пара.";
+  return node;
+}
+
 function renderExtrema(isPoset: boolean): void {
   clear(extremaNode);
   if (!isPoset) {
@@ -398,149 +526,121 @@ function renderExtrema(isPoset: boolean): void {
   );
 }
 
-function renderRail(node: HTMLElement, values: number[], separator: string): void {
-  clear(node);
-  values.forEach((value, index) => {
-    if (index > 0) node.appendChild(el("span", { class: "chain-sep", text: separator }));
-    node.appendChild(el("span", { class: "chain-chip", text: String(value) }));
-  });
-}
-
-function renderChains(isPoset: boolean): void {
-  clear(longestNode);
-  if (!isPoset) {
-    longestNode.textContent = "нужен частичный порядок";
+function renderDuality(dec: Order.Decomposition | null): void {
+  clear(dualityGrid);
+  clear(witnessLines);
+  if (!dec) {
+    dualityStatus.hidden = false;
+    status(dualityStatus, "Разложения определены только для частичного порядка.", "warn");
+    witnessLines.appendChild(el("p", { class: "hint", text: "Свидетели появятся, когда свойства выполняются." }));
     return;
   }
-  const cover = coverMatrix();
-  const memo = new Map<number, number[]>();
-  function longestFrom(i: number): number[] {
-    const cached = memo.get(i);
-    if (cached) return cached;
-    let best = [i + 1];
-    for (let j = 0; j < n; j++) {
-      if (cover[i][j]) {
-        const candidate = [i + 1].concat(longestFrom(j));
-        if (candidate.length > best.length) best = candidate;
-      }
-    }
-    memo.set(i, best);
-    return best;
-  }
-  let longest: number[] = [];
-  for (let i = 0; i < n; i++) {
-    const candidate = longestFrom(i);
-    if (candidate.length > longest.length) longest = candidate;
-  }
-  renderRail(longestNode, longest, "<");
-}
+  const showChain = witness === "chain" || witness === "both";
+  const showAnti = witness === "antichain" || witness === "both";
+  const chainSet = new Set(dec.longestChain);
+  const antiSet = new Set(dec.widestAntichain);
 
-function tryStep(value: number): void {
-  const blocked = Order.blockers(R, extension, value);
-  if (blocked.length) {
-    const names = blocked.join(", ");
-    const text =
-      blocked.length === 1
-        ? "Сначала " + names + ": " + names + " < " + value + "."
-        : "Сначала " + names + ": они меньше " + value + ".";
-    status(extensionStatus, text, "bad");
-    return;
-  }
-  extension.push(value);
-  renderAll();
-  extensionTable.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
-}
-
-function renderExtension(isPoset: boolean): void {
-  clear(extensionRail);
-  clear(extensionTable);
-  extensionUndo.disabled = extension.length === 0;
-  extensionReset.disabled = extension.length === 0;
-  for (let i = 0; i < n; i++) {
-    if (i > 0) {
-      extensionRail.appendChild(el("span", { class: "ord-ext-arrow", text: "→", "aria-hidden": "true" }));
-    }
-    const value = extension[i];
-    extensionRail.appendChild(
-      el("div", {
-        class: "ord-ext-slot" + (value ? " is-filled" : ""),
-        text: value ? String(value) : "",
-        role: "img",
-        "aria-label": value ? "шаг " + (i + 1) + ": " + value : "шаг " + (i + 1) + ": пусто",
-      }),
-    );
-  }
-  if (!isPoset) {
-    extensionTotal.textContent = "—";
-    const empty = el("tbody");
-    const row = el("tr");
-    row.appendChild(el("td", { colspan: "3", class: "muted", text: "нужен частичный порядок" }));
-    empty.appendChild(row);
-    extensionTable.appendChild(empty);
-    status(extensionStatus, "Продолжение определено только для частичного порядка.", "warn");
-    return;
-  }
-  extensionTotal.textContent = "линейных продолжений: " + Order.countExtensions(R);
-  const remaining = n - extension.length;
-  if (remaining === 0) {
-    const empty = el("tbody");
-    const row = el("tr");
-    row.appendChild(el("td", { colspan: "3", class: "muted", text: "все элементы уже в продолжении" }));
-    empty.appendChild(row);
-    extensionTable.appendChild(empty);
-    status(extensionStatus, "Продолжение построено: " + extension.join(" → ") + ".", "ok");
-    return;
-  }
-
-  const head = el("tr");
-  head.appendChild(el("th", { scope: "col", text: "элемент" }));
-  head.appendChild(el("th", { scope: "col", text: "ждёт" }));
-  head.appendChild(el("th", { scope: "col", text: "взять" }));
   const thead = el("thead");
-  thead.appendChild(head);
-  extensionTable.appendChild(thead);
+  const headRow = el("tr");
+  headRow.appendChild(el("th", { scope: "col", class: "ord-corner", text: "C \\ L" }));
+  for (let level = 0; level < dec.height; level++) {
+    const marked = showChain && dec.levels[level].some((value) => chainSet.has(value));
+    const cell = el("th", { scope: "col", class: "ord-level-head" + (marked ? " is-chain-col" : "") });
+    cell.appendChild(el("span", { class: "ord-level-name", text: "L" + (level + 1) }));
+    cell.appendChild(el("span", { class: "ord-level-size", text: String(dec.levels[level].length) }));
+    headRow.appendChild(cell);
+  }
+  thead.appendChild(headRow);
+  dualityGrid.appendChild(thead);
 
   const body = el("tbody");
-  const placed = new Set(extension);
-  let ready = 0;
-  for (let x = 1; x <= n; x++) {
-    if (placed.has(x)) continue;
-    const blockers = Order.blockers(R, extension, x);
-    const tr = el("tr");
-    if (blockers.length === 0) {
-      tr.classList.add("is-ready");
-      ready++;
+  dec.chains.forEach((chain, row) => {
+    const tr = el("tr", { class: "ord-chain-row" });
+    tr.style.setProperty("--chain", chainStyle(row).stroke);
+    const marked = showAnti && chain.some((value) => antiSet.has(value));
+    const head = el("th", { scope: "row", class: "ord-chain-head" + (marked ? " is-antichain-row" : "") });
+    head.appendChild(el("span", { class: "ord-chain-dot", "aria-hidden": "true" }));
+    head.appendChild(el("span", { class: "ord-chain-name", text: "C" + (row + 1) }));
+    head.appendChild(el("span", { class: "ord-chain-len", text: "|C|=" + chain.length }));
+    tr.appendChild(head);
+    for (let level = 0; level < dec.height; level++) {
+      const cell = el("td", { class: "ord-rook-cell" });
+      const value = chain.find((item) => dec.levelOf[item - 1] === level);
+      if (value !== undefined) {
+        const classes = ["ord-rook"];
+        if (selected.has(value)) classes.push("is-selected");
+        if (showChain && chainSet.has(value)) classes.push("is-chain");
+        if (showAnti && antiSet.has(value)) classes.push("is-antichain");
+        const marks = [
+          selected.has(value) ? "выбран" : "",
+          showChain && chainSet.has(value) ? "в длинной цепи" : "",
+          showAnti && antiSet.has(value) ? "в широкой антицепи" : "",
+        ].filter((mark) => mark.length > 0);
+        const button = el("button", {
+          type: "button",
+          class: classes.join(" "),
+          text: String(value),
+          "aria-pressed": String(selected.has(value)),
+          "aria-label":
+            "Элемент " +
+            value +
+            ", цепь C" +
+            (row + 1) +
+            ", уровень L" +
+            (level + 1) +
+            (marks.length ? ", " + marks.join(", ") : ""),
+          "data-focus-key": "ord-grid-" + value,
+        });
+        button.addEventListener("click", () => toggleSelected(value));
+        cell.appendChild(button);
+      }
+      tr.appendChild(cell);
     }
-    tr.appendChild(el("td", { class: "num", text: String(x) }));
-    tr.appendChild(
-      el("td", {
-        class: blockers.length ? "wait" : "free",
-        text: blockers.length ? blockers.join(", ") : "—",
-      }),
-    );
-    const action = el("td", { class: "act" });
-    if (blockers.length === 0) {
-      const button = el("button", {
-        type: "button",
-        text: "Взять",
-        "aria-label": "Добавить элемент " + x + " в продолжение",
-      });
-      button.addEventListener("click", () => tryStep(x));
-      action.appendChild(button);
-    } else {
-      action.appendChild(el("span", { class: "muted", text: "ждёт" }));
-    }
-    tr.appendChild(action);
     body.appendChild(tr);
+  });
+  dualityGrid.appendChild(body);
+
+  if (witness === "none") {
+    witnessLines.appendChild(el("p", { class: "hint", text: "Свидетели скрыты." }));
+  } else {
+    if (showChain) {
+      const columns = dec.height === 1 ? "в единственном столбце" : "в каждом из " + dec.height + " столбцов";
+      const line = el("div", { class: "ord-witness-line" });
+      line.appendChild(el("span", { class: "ord-witness-mark chain", "aria-hidden": "true" }));
+      const body = el("span");
+      body.appendChild(el("b", { text: "Цепь" }));
+      body.appendChild(
+        document.createTextNode(
+          " " + dec.longestChain.join(" < ") + ". Длина " + dec.height + ", по одной клетке " + columns + ".",
+        ),
+      );
+      line.appendChild(body);
+      witnessLines.appendChild(line);
+    }
+    if (showAnti) {
+      const rows = dec.chains.length === 1 ? "в единственной строке" : "в каждой из " + dec.chains.length + " строк";
+      const line = el("div", { class: "ord-witness-line" });
+      line.appendChild(el("span", { class: "ord-witness-mark antichain", "aria-hidden": "true" }));
+      const body = el("span");
+      body.appendChild(el("b", { text: "Антицепь" }));
+      body.appendChild(
+        document.createTextNode(
+          " " + dec.widestAntichain.join(", ") + ". Размер " + dec.width + ", по одной клетке " + rows + ".",
+        ),
+      );
+      line.appendChild(body);
+      witnessLines.appendChild(line);
+    }
   }
-  extensionTable.appendChild(body);
-  status(extensionStatus, "Осталось " + remaining + ". Доступно " + ready + ".", "info");
+  dualityStatus.hidden = true;
 }
-function renderMetrics(isPoset: boolean): void {
+
+function renderMetrics(dec: Order.Decomposition | null): void {
   elementsCount.textContent = String(n);
-  if (!isPoset) {
+  if (!dec) {
     coversCount.textContent = "—";
     heightCount.textContent = "—";
+    widthCount.textContent = "—";
     return;
   }
   const cover = coverMatrix();
@@ -549,18 +649,19 @@ function renderMetrics(isPoset: boolean): void {
     for (let j = 0; j < n; j++) if (cover[i][j]) count++;
   }
   coversCount.textContent = String(count);
-  heightCount.textContent = String(Math.max(0, ...rankOf(cover)) + 1);
+  heightCount.textContent = String(dec.height);
+  widthCount.textContent = String(dec.width);
 }
 
 function paint(): void {
   renderMatrix();
   const isPoset = renderProperties();
-  renderMetrics(isPoset);
-  renderHasse(isPoset);
-  renderSubset(isPoset);
+  const dec = isPoset ? Order.decompose(R) : null;
+  renderMetrics(dec);
+  renderHasse(dec);
+  renderSubset(dec);
   renderExtrema(isPoset);
-  renderChains(isPoset);
-  renderExtension(isPoset);
+  renderDuality(dec);
 }
 
 function renderAll(): void {
@@ -570,27 +671,24 @@ function renderAll(): void {
 must<HTMLButtonElement>("#divisors").addEventListener("click", () => {
   focus = null;
   R = divisibility(n);
-  extension = [];
   renderAll();
 });
 must<HTMLButtonElement>("#identity").addEventListener("click", () => {
   focus = null;
   R = diagonal(n);
-  extension = [];
+  renderAll();
+});
+must<HTMLButtonElement>("#width-height").addEventListener("click", () => {
+  sizeRibbon.set("4");
+  n = 4;
+  focus = null;
+  R = branchAndIsolate();
+  selected = new Set([2, 3]);
   renderAll();
 });
 must<HTMLButtonElement>("#random-order").addEventListener("click", () => {
   focus = null;
   R = randomPoset(n);
-  extension = [];
-  renderAll();
-});
-extensionUndo.addEventListener("click", () => {
-  extension.pop();
-  renderAll();
-});
-extensionReset.addEventListener("click", () => {
-  extension = [];
   renderAll();
 });
 
