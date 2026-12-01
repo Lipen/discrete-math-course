@@ -12,7 +12,7 @@
   bdd-and, bdd-count, bdd-xor, bdd-xor-tree, robdd-majority,
 )
 
-#let cube-figure(highlight) = block(width: 4.2cm, q3-cube(highlight: highlight))
+#let cube-figure(highlight) = block(width: 4cm, q3-cube(highlight: highlight))
 
 #show: slides.with(
   title: [Минимизация и диаграммы решений],
@@ -1082,7 +1082,7 @@ BDD компактнее и за счёт пропущенных перемен�
 
 == BDD для $x and y$
 
-#align(center)[#scale(78%)[#bdd-and]]
+#align(center)[#bdd-and]
 
 При $x = 0$ сразу получается 0, при $x = 1$ проверяется $y$.
 
@@ -1170,7 +1170,7 @@ BDD сливает одинаковые подграфы и хранит общ�
 
 #grid(
   columns: (1.1fr, auto),
-  gutter: 2em,
+  gutter: 1.8em,
   align(center)[#robdd-majority],
   align(center + horizon)[
     #table(
