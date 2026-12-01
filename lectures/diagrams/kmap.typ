@@ -319,12 +319,6 @@
   rows: ("00", "01", "11", "10"),
   cols: ("0", "1"),
   values: (("0", "0"), ("1", "1"), ("1", "1"), ("0", "1")),
-  cell-labels: (
-    ("000", "100"),
-    ("001", "101"),
-    ("011", "111"),
-    ("010", "110"),
-  ),
   groups: (
     (rects: ((1, 0, 2, 1),), tone: cool),
     (rects: ((2, 1, 3, 1),), tone: green),
@@ -332,9 +326,9 @@
   legend: (($C$, cool), ($A B$, green)),
   row-name: $y z$,
   col-name: $x$,
-  s: 0.62,
-  value-size: 1em,
-  cell-label-size: 0.56em,
+  s: 0.56,
+  value-size: 0.95em,
+  cell-label-size: 0.52em,
 )
 
 // Функция большинства: три пересекающиеся пары.
