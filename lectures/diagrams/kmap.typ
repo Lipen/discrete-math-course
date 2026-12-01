@@ -213,8 +213,8 @@
     ("3", "7", "15", "11"),
     ("2", "6", "14", "10"),
   ),
-  row-name: $C D$,
-  col-name: $A B$,
+  row-name: $z w$,
+  col-name: $x y$,
   s: 0.9,
   cell-label-size: 0.7em,
 )
@@ -257,15 +257,15 @@
   groups: (
     (rects: ((0, 0, 1, 0), (0, 3, 1, 3)), tone: cool, wrap: "horizontal"),
   ),
-  legend: (($overline(B) overline(C)$, cool),),
-  row-name: $C D$,
-  col-name: $A B$,
+  legend: (($overline(y) overline(z)$, cool),),
+  row-name: $z w$,
+  col-name: $x y$,
   s: 0.75,
   value-size: 1.2em,
   cell-label-size: 0.7em,
 )
 
-// f = \bar w \bar x or y z: столбец и строка, обе группы существенны.
+// f = \bar x \bar y or z w: столбец и строка, обе группы существенны.
 #let kmap-4var-example = kmap(
   rows: ("00", "01", "11", "10"),
   cols: ("00", "01", "11", "10"),
@@ -285,9 +285,9 @@
     (rects: ((0, 0, 3, 0),), tone: cool),
     (rects: ((2, 0, 2, 3),), tone: green),
   ),
-  legend: (($overline(A) overline(B)$, cool), ($C D$, green)),
-  row-name: $C D$,
-  col-name: $A B$,
+  legend: (($overline(x) overline(y)$, cool), ($z w$, green)),
+  row-name: $z w$,
+  col-name: $x y$,
   s: 0.75,
   value-size: 1.2em,
   cell-label-size: 0.7em,
@@ -314,7 +314,7 @@
 )
 
 
-// f = C or A B: пример входа и выхода Espresso.
+// f = z or x y: пример входа и выхода Espresso.
 #let kmap-3var-espresso = kmap(
   rows: ("00", "01", "11", "10"),
   cols: ("0", "1"),
@@ -323,7 +323,7 @@
     (rects: ((1, 0, 2, 1),), tone: cool),
     (rects: ((2, 1, 3, 1),), tone: green),
   ),
-  legend: (($C$, cool), ($A B$, green)),
+  legend: (($z$, cool), ($x y$, green)),
   row-name: $y z$,
   col-name: $x$,
   s: 0.56,
