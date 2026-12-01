@@ -2,15 +2,15 @@
 #import "@preview/cetz:0.5.2": canvas, draw
 #import "style.typ": *
 
-#let k-grid = (paint: ink-soft, thickness: 0.5pt)
+#let k-grid = (paint: ink-soft, thickness: 0.4pt)
 
-#let kmap-badge(n, tone, ghost: false, size: 0.28cm, baseline: 0cm) = box(
+#let kmap-badge(n, tone, ghost: false, size: 0.3cm, baseline: 0cm) = box(
   width: size,
   height: size,
   radius: 50%,
   fill: if ghost { white } else { tone },
   stroke: if ghost {
-    (paint: tone, thickness: 1pt)
+    (paint: tone, thickness: 0.8pt)
   } else {
     none
   },
@@ -19,7 +19,7 @@
   align(
     center + horizon,
     text(
-      size: 0.56em,
+      size: 0.8em,
       fill: if ghost { tone } else { white },
       weight: "bold",
     )[#n],
@@ -35,9 +35,9 @@
   legend: (),
   row-name: [],
   col-name: [],
-  s: 0.82,
+  s: 0.8,
   value-size: 1.2em,
-  cell-label-size: 0.65em,
+  cell-label-size: 0.8em,
 ) = canvas({
   let nr = rows.len()
   let nc = cols.len()
@@ -56,7 +56,9 @@
     let do-fill = if "fill" in group { group.fill } else { true }
     let do-badge = if "badge" in group { group.badge } else { true }
     let is-ghost = if "ghost" in group { group.ghost } else { false }
-    let badge-pos = if "badge-pos" in group { group.badge-pos } else { "top-right" }
+    let badge-pos = if "badge-pos" in group { group.badge-pos } else {
+      "top-right"
+    }
     let wrap = if "wrap" in group { group.wrap } else { none }
     let frame-stroke = if is-ghost {
       (paint: group.tone, thickness: 2pt, dash: "dashed")
@@ -65,19 +67,19 @@
     }
     for (ri, r) in group.rects.enumerate() {
       let (r1, c1, r2, c2) = r
-      let lo = (c1 * s + 0.07, -r1 * s - 0.07)
-      let hi = ((c2 + 1) * s - 0.07, -(r2 + 1) * s + 0.07)
+      let lo = (c1 * s + 0.1, -r1 * s - 0.1)
+      let hi = ((c2 + 1) * s - 0.1, -(r2 + 1) * s + 0.1)
       let (lx, ly) = lo
       let (hx, hy) = hi
       let fill-tone = if do-fill and not is-ghost {
-        group.tone.transparentize(88%)
+        group.tone.transparentize(90%)
       } else {
         none
       }
       let open-left = wrap == "horizontal" and c1 == 0
       let open-right = wrap == "horizontal" and c2 == nc - 1
       if open-left or open-right {
-        draw.rect(lo, hi, radius: 0.12, fill: fill-tone, stroke: none)
+        draw.rect(lo, hi, radius: 4pt, fill: fill-tone, stroke: none)
         if not open-left {
           draw.line((lx, hy), (lx, ly), stroke: frame-stroke)
         }
@@ -87,20 +89,20 @@
         draw.line((lx, hy), (hx, hy), stroke: frame-stroke)
         draw.line((lx, ly), (hx, ly), stroke: frame-stroke)
       } else {
-        draw.rect(lo, hi, radius: 0.12, fill: fill-tone, stroke: frame-stroke)
+        draw.rect(lo, hi, radius: 4pt, fill: fill-tone, stroke: frame-stroke)
       }
       if ri == 0 and do-badge {
         let bx = if badge-pos in ("left", "top-left", "bottom-left") {
-          c1 * s + 0.23
+          c1 * s + 0.2
         } else {
-          (c2 + 1) * s - 0.23
+          (c2 + 1) * s - 0.2
         }
         let by = if badge-pos in ("bottom-left", "bottom-right") {
-          -(r2 + 1) * s + 0.23
+          -(r2 + 1) * s + 0.2
         } else if badge-pos in ("left", "right") {
           -(r1 + (r2 - r1 + 1) / 2) * s
         } else {
-          -r1 * s - 0.23
+          -r1 * s - 0.2
         }
         badges.push((
           bx,
@@ -119,8 +121,8 @@
   for j in range(nc + 1) {
     draw.line((j * s, 0), (j * s, -nr * s), stroke: k-grid)
   }
-  draw.line((0, 0), (nc * s, 0), stroke: 1pt + ink-soft)
-  draw.line((0, 0), (0, -nr * s), stroke: 1pt + ink-soft)
+  draw.line((0, 0), (nc * s, 0), stroke: 0.8pt + ink-soft)
+  draw.line((0, 0), (0, -nr * s), stroke: 0.8pt + ink-soft)
 
   for i in range(nr) {
     for j in range(nc) {
@@ -141,7 +143,7 @@
       let lab = cell-label(i, j)
       if lab != "" {
         draw.content(
-          (j * s + 0.06, -i * s - 0.06),
+          (j * s + 0.1, -i * s - 0.1),
           anchor: "north-west",
           text(size: cell-label-size, fill: ink-soft)[#lab],
         )
@@ -155,46 +157,43 @@
 
   for (i, lab) in rows.enumerate() {
     draw.content(
-      (-0.22, -(i + 0.5) * s),
+      (-0.2, -(i + 0.5) * s),
       anchor: "east",
-      text(size: 0.7em, fill: ink)[#lab],
+      text(size: 0.8em, fill: ink)[#lab],
     )
   }
   for (j, lab) in cols.enumerate() {
     draw.content(
-      (j * s + s / 2, 0.18),
+      (j * s + s / 2, 0.2),
       anchor: "south",
-      text(size: 0.7em, fill: ink)[#lab],
+      text(size: 0.8em, fill: ink)[#lab],
     )
   }
 
   if col-name != [] {
-    draw.content((nc * s / 2, 0.62), text(size: 0.8em, fill: ink)[#col-name])
+    draw.content((nc * s / 2, 0.6), text(size: 0.8em, fill: ink)[#col-name])
   }
   if row-name != [] {
-    draw.content((-0.95, -nr * s / 2), text(size: 0.8em, fill: ink)[#row-name])
+    draw.content((-1, -nr * s / 2), text(size: 0.8em, fill: ink)[#row-name])
   }
 
   for (k, entry) in legend.enumerate() {
-    let x = nc * s + 0.55
-    let y = -0.55 - k * 0.62
+    let x = nc * s + 0.5
+    let y = -0.5 - k * 0.8
     let tone = entry.at(1)
     draw.content((x, y), anchor: "west", [
-      #box(
-        width: 0.55cm,
-        align(
-          left,
-          if k == 0 {
-            text(size: 0.78em, fill: ink)[$f =$]
-          } else {
-            text(size: 0.78em, fill: ink)[$or$]
-          },
-        ),
+      #grid(
+        columns: (0.5cm, 0.8cm, auto),
+        column-gutter: 0.1cm,
+        align: (left, left, left),
+        if k == 0 { [$f$] } else { [] },
+        if k == 0 { [$=$] } else { [$or$] },
+        [
+          #kmap-badge(k + 1, tone, size: 0.3cm)
+          #h(0.1cm)
+          #text(size: 1em, fill: tone)[#entry.at(0)]
+        ],
       )
-      #h(0.06cm)
-      #kmap-badge(k + 1, tone, size: 0.30cm, baseline: -0.04cm)
-      #h(0.12cm)
-      #text(size: 0.78em, fill: tone)[#entry.at(0)]
     ])
   }
 })
@@ -213,7 +212,7 @@
   row-name: $y z$,
   col-name: $x$,
   s: 0.9,
-  cell-label-size: 0.7em,
+  cell-label-size: 0.8em,
 )
 
 // Пустая карта четырёх переменных: в клетках — номера минтермов.
@@ -229,7 +228,7 @@
   row-name: $y z$,
   col-name: $w x$,
   s: 0.9,
-  cell-label-size: 0.7em,
+  cell-label-size: 0.8em,
 )
 
 // f = x y: две соседние единицы в правой колонке.
@@ -248,7 +247,7 @@
   row-name: $y z$,
   col-name: $x$,
   s: 0.9,
-  cell-label-size: 0.7em,
+  cell-label-size: 0.8em,
 )
 
 // Группа через край: единицы на левом и правом краях, две верхние строки.
@@ -273,9 +272,9 @@
   legend: (($overline(x) overline(y)$, cool),),
   row-name: $y z$,
   col-name: $w x$,
-  s: 0.75,
+  s: 0.8,
   value-size: 1.2em,
-  cell-label-size: 0.7em,
+  cell-label-size: 0.8em,
 )
 
 // f = \bar w \bar x or y z: столбец и строка, обе группы существенны.
@@ -301,9 +300,9 @@
   legend: (($overline(w) overline(x)$, cool), ($y z$, green)),
   row-name: $y z$,
   col-name: $w x$,
-  s: 0.75,
+  s: 0.8,
   value-size: 1.2em,
-  cell-label-size: 0.7em,
+  cell-label-size: 0.8em,
 )
 
 // f = x: вся правая колонка.
@@ -321,9 +320,9 @@
   legend: (($x$, green),),
   row-name: $y z$,
   col-name: $x$,
-  s: 0.75,
+  s: 0.8,
   value-size: 1.2em,
-  cell-label-size: 0.7em,
+  cell-label-size: 0.8em,
 )
 
 
@@ -339,9 +338,8 @@
   legend: (($z$, cool), ($x y$, green)),
   row-name: $y z$,
   col-name: $x$,
-  s: 0.56,
-  value-size: 0.95em,
-  cell-label-size: 0.52em,
+  value-size: 1em,
+  cell-label-size: 0.8em,
 )
 
 // Функция большинства: три пересекающиеся пары.
@@ -370,7 +368,7 @@
   legend: (($overline(x) z$, cool),),
   row-name: $y z$,
   col-name: $x$,
-  s: 0.7,
+  s: 0.8,
   value-size: 1.2em,
 )
 
@@ -409,5 +407,5 @@
   col-name: $x$,
   s: 1.2,
   value-size: 1.2em,
-  cell-label-size: 0.7em,
+  cell-label-size: 0.8em,
 )
