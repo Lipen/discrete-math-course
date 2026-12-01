@@ -3,8 +3,8 @@
 #import "diagrams/ghosts.typ": bdd-ghost, circuit-ghost
 #import "diagrams/kmap.typ": (
   kmap-2var-or, kmap-3var-and, kmap-3var-consensus, kmap-3var-dontcare,
-  kmap-3var-empty, kmap-3var-majority, kmap-3var-x, kmap-4var-example,
-  kmap-4var-wrap,
+  kmap-3var-empty, kmap-3var-espresso, kmap-3var-majority, kmap-3var-x,
+  kmap-4var-example, kmap-4var-wrap,
 )
 #import "diagrams/circuits.typ": majority-gate
 #import "diagrams/bdd.typ": (
@@ -449,32 +449,17 @@ Espresso --- эвристический минимизатор двухуров�
   Руководство и исходники --- #link("https://ptolemy.berkeley.edu/projects/embedded/pubs/downloads/espresso/")[Espresso, UC Berkeley].
 ]
 
-#grid(
-  columns: (1fr, auto, 1fr),
-  gutter: 1.2em,
-  align: (left, center, left),
-  [
-    *Вход*
-    #raw("001 1\n011 1\n101 1\n110 1\n111 1")
-  ],
-  [
-    *Espresso*
-    #v(0.3em)
-    #text(1.2em)[$arrow.r$]
-  ],
-  [
-    *Выход*
-    #raw("--1 1\n11- 1")
-  ],
-)
+#align(center)[
+  #figure(
+    kmap-3var-espresso,
+    caption: [Функция $f = C or A B$: вход — пять единиц, выход — группы $C$ и $A B$.],
+  )
+]
 
-Это функция $f(A, B, C) = Sigma m(1, 3, 5, 6, 7)$.
-Вход перечисляет её единицы, выход даёт $C or A B$.
-Прочерк в кубе означает безразличную переменную.
-
-Цикл --- expand (расширить куб), irredundant (убрать лишние), reduce (сжать куб).
-Глобальный минимум не гарантирован, а точный режим дорог.
-Возможности --- многозначная логика, несколько выходов, режимы #box[#raw("-Dexact") и #raw("-Dsignature")].
+#important[
+  Цикл --- expand (расширить куб), irredundant (убрать лишние), reduce (сжать куб).
+  Глобальный минимум не гарантирован, а точный режим дорог.
+]
 
 == Жадный выбор
 
