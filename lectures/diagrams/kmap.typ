@@ -56,6 +56,7 @@
     let do-fill = if "fill" in group { group.fill } else { true }
     let do-badge = if "badge" in group { group.badge } else { true }
     let is-ghost = if "ghost" in group { group.ghost } else { false }
+    let badge-pos = if "badge-pos" in group { group.badge-pos } else { "top-right" }
     let wrap = if "wrap" in group { group.wrap } else { none }
     let frame-stroke = if is-ghost {
       (paint: group.tone, thickness: 2pt, dash: "dashed")
@@ -89,9 +90,21 @@
         draw.rect(lo, hi, radius: 0.12, fill: fill-tone, stroke: frame-stroke)
       }
       if ri == 0 and do-badge {
+        let bx = if badge-pos in ("left", "top-left", "bottom-left") {
+          c1 * s + 0.23
+        } else {
+          (c2 + 1) * s - 0.23
+        }
+        let by = if badge-pos in ("bottom-left", "bottom-right") {
+          -(r2 + 1) * s + 0.23
+        } else if badge-pos in ("left", "right") {
+          -(r1 + (r2 - r1 + 1) / 2) * s
+        } else {
+          -r1 * s - 0.23
+        }
         badges.push((
-          (c2 + 1) * s - 0.23,
-          -r1 * s - 0.23,
+          bx,
+          by,
           gi + 1,
           group.tone,
           is-ghost,
@@ -338,8 +351,8 @@
   values: (("0", "0"), ("0", "1"), ("1", "1"), ("0", "1")),
   groups: (
     (rects: ((1, 1, 2, 1),), tone: cool),
-    (rects: ((2, 0, 2, 1),), tone: green),
-    (rects: ((2, 1, 3, 1),), tone: warm),
+    (rects: ((2, 0, 2, 1),), tone: green, badge-pos: "bottom-left"),
+    (rects: ((2, 1, 3, 1),), tone: warm, badge-pos: "bottom-right"),
   ),
   legend: (($x z$, cool), ($y z$, green), ($x y$, warm)),
   row-name: $y z$,
