@@ -3,8 +3,8 @@
 #import "diagrams/ghosts.typ": bdd-ghost, circuit-ghost
 #import "diagrams/kmap.typ": (
   kmap-2var-or, kmap-3var-and, kmap-3var-consensus, kmap-3var-dontcare,
-  kmap-3var-empty, kmap-3var-espresso, kmap-3var-majority, kmap-3var-plain,
-  kmap-3var-x, kmap-4var-example, kmap-4var-wrap, kmap-5var-layers,
+  kmap-3var-empty, kmap-3var-espresso, kmap-3var-majority, kmap-3var-x,
+  kmap-4var-example, kmap-4var-wrap, kmap-5var-layers,
 )
 #import "diagrams/circuits.typ": majority-gate
 #import "diagrams/boolean.typ": q3-cube
@@ -253,10 +253,11 @@ $
   columns: (auto, auto),
   column-gutter: 1.8em,
   align: center + horizon,
-  [#cube-figure(("000", "100", "010", "110"))], [#kmap-3var-plain],
+  [#cube-figure(("100", "101", "110", "111"))], [#kmap-3var-x],
 )
 
 Куб $Q_3$ разворачивается в карту.
+Подсвеченная грань $x = 1$ соответствует столбцу $x = 1$.
 Соседние клетки карты --- концы одного ребра.
 Группа из $2^k$ клеток --- $k$-мерная грань куба.
 
