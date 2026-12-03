@@ -287,6 +287,53 @@
   cell-label-size: 0.8em,
 )
 
+// Пустая карта трёх переменных без выделенной группы.
+#let kmap-3var-plain = kmap(
+  rows: ("00", "01", "11", "10"),
+  cols: ("0", "1"),
+  cell-labels: (
+    ("000", "100"),
+    ("001", "101"),
+    ("011", "111"),
+    ("010", "110"),
+  ),
+  row-name: $y z$,
+  col-name: $x$,
+  s: 0.8,
+  cell-label-size: 0.7em,
+)
+
+// Пять переменных: два слоя по четыре переменные.
+#let kmap-5var-layers = {
+  let values = (
+    ("0", "0", "0", "0"),
+    ("0", "0", "0", "0"),
+    ("0", "1", "1", "0"),
+    ("0", "1", "1", "0"),
+  )
+  let layer(level) = [
+    #text(0.82em, fill: ink)[$v = #level$]
+    #v(0.2em, weak: true)
+    #kmap(
+      rows: ("00", "01", "11", "10"),
+      cols: ("00", "01", "11", "10"),
+      values: values,
+      groups: ((rects: ((2, 1, 3, 2),), tone: cool, badge: false),),
+      row-name: $y z$,
+      col-name: $w x$,
+      s: 0.72,
+      value-size: 1em,
+      cell-label-size: 0.6em,
+    )
+  ]
+  grid(
+    columns: (auto, auto),
+    column-gutter: 1.2em,
+    align: center,
+    layer(0), layer(1),
+  )
+}
+
 // f = x: вся правая колонка.
 #let kmap-3var-x = kmap(
   rows: ("00", "01", "11", "10"),
