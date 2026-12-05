@@ -173,31 +173,3 @@
     text(fill: ink)[$M(x, y, z)$],
   )
 })
-
-// ── И-НЕ как единственный вентиль: НЕ и И ──
-#let nand-basis = canvas({
-  gate((-0.5, 0), "NAND")
-  draw.line((-2.2, 0), (-1.8, 0), stroke: edge-plain)
-  draw.circle((-1.8, 0), radius: 0.035, fill: ink)
-  draw.line((-1.8, 0), (-1.025, 0.15), stroke: edge-plain)
-  draw.line((-1.8, 0), (-1.025, -0.15), stroke: edge-plain)
-  draw.content((-2.3, 0), anchor: "east", text(fill: ink)[$x$])
-  draw.line((0.025, 0), (0.9, 0), stroke: edge-plain)
-  draw.content((1.0, 0), anchor: "west", text(fill: ink)[$overline(x)$])
-  draw.content((-0.5, -0.8), text(fill: ink)[НЕ])
-
-  gate((2.2, 0), "NAND")
-  gate((4.0, 0), "NAND")
-  draw.line((0.7, 0.2), (1.675, 0.2), stroke: edge-plain)
-  draw.line((0.7, -0.2), (1.675, -0.2), stroke: edge-plain)
-  draw.content((0.55, 0.2), anchor: "east", text(fill: ink)[$x$])
-  draw.content((0.55, -0.2), anchor: "east", text(fill: ink)[$y$])
-  draw.line((2.725, 0), (3.475, 0), stroke: edge-plain)
-  draw.line((3.0, 0), (3.0, 0.15), stroke: edge-plain)
-  draw.line((3.0, 0), (3.0, -0.15), stroke: edge-plain)
-  draw.line((3.0, 0.15), (3.475, 0.15), stroke: edge-plain)
-  draw.line((3.0, -0.15), (3.475, -0.15), stroke: edge-plain)
-  draw.line((4.525, 0), (5.3, 0), stroke: edge-plain)
-  draw.content((5.4, 0), anchor: "west", text(fill: ink)[$x and y$])
-  draw.content((3.1, -0.8), text(fill: ink)[И])
-})
