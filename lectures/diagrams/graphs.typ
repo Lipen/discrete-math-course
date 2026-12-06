@@ -284,10 +284,10 @@
     (-0.589, 0.192),
   ).map(p => (p.at(0) * s, p.at(1) * s))
   for (i, p) in outer.enumerate() {
-    vnode("p" + str(i + 1), p, str(i + 1), size: 0.27 * s)
+    vnode("p" + str(i + 1), p, str(i + 1), size: 0.27)
   }
   for (i, p) in inner.enumerate() {
-    vnode("p" + str(i + 6), p, str(i + 6), size: 0.27 * s)
+    vnode("p" + str(i + 6), p, str(i + 6), size: 0.27)
   }
   for i in range(5) {
     draw.line(
