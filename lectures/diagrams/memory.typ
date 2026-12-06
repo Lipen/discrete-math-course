@@ -3,6 +3,7 @@
 #import "style.typ": *
 
 #let signal = (paint: cool, thickness: 1.4pt, cap: "round")
+#let head = (end: "stealth", fill: cool, scale: 0.9)
 
 // ── SR-защёлка: две перекрёстные NOR ──
 #let sr-latch = canvas({
@@ -20,13 +21,13 @@
   nor((1.7, 1.4), "NOR")
   nor((1.7, -1.4), "NOR")
 
-  draw.line((-0.4, 1.6), (1.0, 1.6), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((-0.4, -1.6), (1.0, -1.6), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((-0.4, 1.6), (1.0, 1.6), stroke: signal, mark: head)
+  draw.line((-0.4, -1.6), (1.0, -1.6), stroke: signal, mark: head)
   draw.content((-0.85, 1.6), anchor: "east", text(fill: ink)[$S$])
   draw.content((-0.85, -1.6), anchor: "east", text(fill: ink)[$R$])
 
-  draw.line((2.4, 1.4), (3.5, 1.4), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((2.4, -1.4), (3.5, -1.4), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((2.4, 1.4), (3.5, 1.4), stroke: signal, mark: head)
+  draw.line((2.4, -1.4), (3.5, -1.4), stroke: signal, mark: head)
   draw.content((3.65, 1.4), anchor: "west", text(fill: ink)[$Q$])
   draw.content((3.65, -1.4), anchor: "west", text(fill: ink)[$overline(Q)$])
 
@@ -34,15 +35,26 @@
   draw.circle((3.0, -1.4), radius: 0.05, fill: ink)
 
   // Q возвращается на вход нижнего NOR, Qbar --- на вход верхнего.
-  draw.line((2.85, 1.4), (2.85, 0.3), stroke: signal)
-  draw.line((2.85, 0.3), (0.7, 0.3), stroke: signal)
-  draw.line((0.7, 0.3), (0.7, -1.2), stroke: signal)
-  draw.line((0.7, -1.2), (1.0, -1.2), stroke: signal, mark: (end: "stealth", fill: cool))
-
-  draw.line((3.0, -1.4), (3.0, -2.2), stroke: signal)
-  draw.line((3.0, -2.2), (-0.55, -2.2), stroke: signal)
-  draw.line((-0.55, -2.2), (-0.55, 1.2), stroke: signal)
-  draw.line((-0.55, 1.2), (1.0, 1.2), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line(
+    (2.85, 1.4),
+    (2.85, 0.3),
+    (0.7, 0.3),
+    (0.7, -1.2),
+    (1.0, -1.2),
+    stroke: signal,
+    radius: 0.12,
+    mark: head,
+  )
+  draw.line(
+    (3.0, -1.4),
+    (3.0, -2.2),
+    (-0.55, -2.2),
+    (-0.55, 1.2),
+    (1.0, 1.2),
+    stroke: signal,
+    radius: 0.12,
+    mark: head,
+  )
 })
 
 // ── Временная диаграмма D-триггера ──
@@ -89,17 +101,23 @@
   box((0, 1.2), (2.4, 0), "регистр")
   box((3.6, 1.2), (6.0, 0), "+1")
 
-  draw.line((2.4, 0.6), (3.6, 0.6), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((6.0, 0.6), (6.7, 0.6), stroke: signal)
-  draw.line((6.7, 0.6), (6.7, -0.7), stroke: signal)
-  draw.line((6.7, -0.7), (-1.0, -0.7), stroke: signal)
-  draw.line((-1.0, -0.7), (-1.0, 0.6), stroke: signal)
-  draw.line((-1.0, 0.6), (0, 0.6), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((2.4, 0.6), (3.6, 0.6), stroke: signal, mark: head)
+  draw.line(
+    (6.0, 0.6),
+    (6.7, 0.6),
+    (6.7, -0.7),
+    (-1.0, -0.7),
+    (-1.0, 0.6),
+    (0, 0.6),
+    stroke: signal,
+    radius: 0.15,
+    mark: head,
+  )
 
-  draw.line((4.8, 1.9), (4.8, 1.2), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((4.8, 1.9), (4.8, 1.2), stroke: signal, mark: head)
   draw.content((4.8, 2.1), text(fill: ink)[$1$])
 
-  draw.line((1.2, 1.9), (1.2, 1.2), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((1.2, 1.9), (1.2, 1.2), stroke: signal, mark: head)
   draw.content((1.2, 2.1), text(fill: ink)[CLK])
 })
 
@@ -112,6 +130,6 @@
     mark(p, labels.at(i))
   }
   for (a, b) in (("g0.east", "g1.west"), ("g1.north", "g2.south"), ("g2.west", "g3.east"), ("g3.south", "g0.north")) {
-    draw.line(a, b, stroke: signal, mark: (end: "stealth", fill: cool))
+    draw.line(a, b, stroke: signal, mark: head)
   }
 })

@@ -3,6 +3,7 @@
 #import "style.typ": *
 
 #let signal = (paint: cool, thickness: 1.4pt, cap: "round")
+#let head = (end: "stealth", fill: cool, scale: 0.9)
 #let graph-edge = (paint: oklch(45%, 0.03, 265deg), thickness: 1.2pt, cap: "round")
 
 // ── Граф импликаций 2-SAT --- оба дизъюнкта ведут в y ──
@@ -43,20 +44,32 @@
 
   draw.line((-0.45, 1.55), (0.45, 1.55), stroke: signal)
   draw.line((0.45, 1.55), (0.45, -1.55), stroke: signal)
-  draw.line((0.45, 1.2), (1.3, 1.2), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((0.45, -1.2), (1.3, -1.2), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((0.45, 1.2), (1.3, 1.2), stroke: signal, mark: head)
+  draw.line((0.45, -1.2), (1.3, -1.2), stroke: signal, mark: head)
   draw.circle((0.45, 1.55), radius: 0.06, fill: ink)
   draw.content((-0.7, 1.55), anchor: "east", text(fill: ink)[$x, y$])
 
   block(1.1, $C_1$)
   block(-1.1, $C_2$)
 
-  draw.line((3.4, 1.1), (3.9, 1.1), stroke: signal)
-  draw.line((3.9, 1.1), (3.9, 0.2), stroke: signal)
-  draw.line((3.9, 0.2), (4.35, 0.2), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((3.4, -1.1), (3.9, -1.1), stroke: signal)
-  draw.line((3.9, -1.1), (3.9, -0.2), stroke: signal)
-  draw.line((3.9, -0.2), (4.35, -0.2), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line(
+    (3.4, 1.1),
+    (3.9, 1.1),
+    (3.9, 0.2),
+    (4.35, 0.2),
+    stroke: signal,
+    radius: 0.12,
+    mark: head,
+  )
+  draw.line(
+    (3.4, -1.1),
+    (3.9, -1.1),
+    (3.9, -0.2),
+    (4.35, -0.2),
+    stroke: signal,
+    radius: 0.12,
+    mark: head,
+  )
 
   draw.content((3.62, 1.34), $f_1$)
   draw.content((3.62, -1.34), $f_2$)
@@ -70,7 +83,7 @@
   )
   draw.content((4.9, 0), text(fill: ink, weight: "bold")[XOR])
 
-  draw.line((5.45, 0), (6.05, 0), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((5.45, 0), (6.05, 0), stroke: signal, mark: head)
   draw.content((6.2, 0), anchor: "west", text(fill: ink)[$m$])
 })
 
@@ -97,22 +110,19 @@
 
   // Верхний ряд спускается к средним узлам лесенкой, без диагоналей.
   for (x, side) in ((0, 1.1), (2.2, 1.1), (4.4, 5.5), (6.6, 5.5)) {
-    draw.line((x, -0.32), (x, -0.7), stroke: signal)
-    draw.line((x, -0.7), (side, -0.7), stroke: signal)
+    draw.line((x, -0.32), (x, -0.7), (side, -0.7), stroke: signal, radius: 0.12)
   }
-  draw.line((1.1, -0.7), (1.1, -1.18), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((5.5, -0.7), (5.5, -1.18), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((1.1, -0.7), (1.1, -1.18), stroke: signal, mark: head)
+  draw.line((5.5, -0.7), (5.5, -1.18), stroke: signal, mark: head)
 
   // Средние узлы сходятся к пустому дизъюнкту.
-  draw.line((1.1, -1.82), (1.1, -2.2), stroke: signal)
-  draw.line((1.1, -2.2), (3.3, -2.2), stroke: signal)
-  draw.line((5.5, -1.82), (5.5, -2.2), stroke: signal)
-  draw.line((5.5, -2.2), (3.3, -2.2), stroke: signal)
-  draw.line((3.3, -2.2), (3.3, -2.58), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((1.1, -1.82), (1.1, -2.2), (3.3, -2.2), stroke: signal, radius: 0.12)
+  draw.line((5.5, -1.82), (5.5, -2.2), (3.3, -2.2), stroke: signal, radius: 0.12)
+  draw.line((3.3, -2.2), (3.3, -2.58), stroke: signal, mark: head)
 })
 
 // ── Поток шагов: рамки со стрелками ──
-#let flow(steps, w: 2.9, gap: 0.8) = canvas({
+#let flow(steps, w: 2.9, gap: 1.1) = canvas({
   for (i, s) in steps.enumerate() {
     let x = i * (w + gap)
     draw.rect(
@@ -131,10 +141,10 @@
     }
     if i < steps.len() - 1 {
       draw.line(
-        (x + w + 0.06, 0),
-        (x + w + gap - 0.06, 0),
+        (x + w + 0.12, 0),
+        (x + w + gap - 0.12, 0),
         stroke: signal,
-        mark: (end: "stealth", fill: cool),
+        mark: head,
       )
     }
   }
@@ -199,11 +209,11 @@
 #let multiplier = canvas({
   draw.rect((0, 0.7), (2.0, -0.7), radius: 5pt, fill: panel-cool, stroke: 1.1pt + cool)
   draw.content((1.0, 0), text(fill: ink, weight: "bold", size: 1.2em)[$times$])
-  draw.line((-0.7, 0.35), (0, 0.35), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((-0.7, -0.35), (0, -0.35), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((-0.7, 0.35), (0, 0.35), stroke: signal, mark: head)
+  draw.line((-0.7, -0.35), (0, -0.35), stroke: signal, mark: head)
   draw.content((-0.85, 0.35), anchor: "east", text(fill: ink)[$p$])
   draw.content((-0.85, -0.35), anchor: "east", text(fill: ink)[$q$])
-  draw.line((2.0, 0), (2.7, 0), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((2.0, 0), (2.7, 0), stroke: signal, mark: head)
   draw.content((2.85, 0), anchor: "west", text(fill: ink)[$N = 15$])
 })
 
@@ -226,10 +236,10 @@
 
   draw.line((0, -0.35), (0, -0.65), stroke: signal)
   draw.line((-2.2, -0.65), (2.2, -0.65), stroke: signal)
-  draw.line((-2.2, -0.65), (-2.2, -1.18), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((2.2, -0.65), (2.2, -1.18), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((-2.2, -2.02), (-2.2, -2.45), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((2.2, -2.02), (2.2, -2.45), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((-2.2, -0.65), (-2.2, -1.18), stroke: signal, mark: head)
+  draw.line((2.2, -0.65), (2.2, -1.18), stroke: signal, mark: head)
+  draw.line((-2.2, -2.02), (-2.2, -2.45), stroke: signal, mark: head)
+  draw.line((2.2, -2.02), (2.2, -2.45), stroke: signal, mark: head)
 
   draw.content((-2.2, -2.7), text(fill: warm, size: 1.4em)[$square$])
   draw.content((2.2, -2.7), text(fill: warm, size: 1.4em)[$square$])
