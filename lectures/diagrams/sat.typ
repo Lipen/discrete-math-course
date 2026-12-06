@@ -51,27 +51,27 @@
   block(1.1, $C_1$)
   block(-1.1, $C_2$)
 
-  draw.line((3.4, 1.1), (3.8, 1.1), stroke: signal)
-  draw.line((3.8, 1.1), (3.8, 0.2), stroke: signal)
-  draw.line((3.8, 0.2), (4.05, 0.2), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((3.4, -1.1), (3.8, -1.1), stroke: signal)
-  draw.line((3.8, -1.1), (3.8, -0.2), stroke: signal)
-  draw.line((3.8, -0.2), (4.05, -0.2), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((3.4, 1.1), (3.9, 1.1), stroke: signal)
+  draw.line((3.9, 1.1), (3.9, 0.2), stroke: signal)
+  draw.line((3.9, 0.2), (4.35, 0.2), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((3.4, -1.1), (3.9, -1.1), stroke: signal)
+  draw.line((3.9, -1.1), (3.9, -0.2), stroke: signal)
+  draw.line((3.9, -0.2), (4.35, -0.2), stroke: signal, mark: (end: "stealth", fill: cool))
 
-  draw.content((3.78, 1.34), $f_1$)
-  draw.content((3.78, -1.34), $f_2$)
+  draw.content((3.62, 1.34), $f_1$)
+  draw.content((3.62, -1.34), $f_2$)
 
   draw.rect(
-    (4.05, 0.4),
-    (5.05, -0.4),
+    (4.35, 0.4),
+    (5.45, -0.4),
     radius: 4pt,
     fill: panel-cool,
     stroke: 1.1pt + cool,
   )
-  draw.content((4.55, 0), text(fill: ink, weight: "bold")[XOR])
+  draw.content((4.9, 0), text(fill: ink, weight: "bold")[XOR])
 
-  draw.line((5.05, 0), (5.65, 0), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.content((5.8, 0), anchor: "west", text(fill: ink)[$m$])
+  draw.line((5.45, 0), (6.05, 0), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.content((6.2, 0), anchor: "west", text(fill: ink)[$m$])
 })
 
 // ── Резолюционное опровержение ──
@@ -91,20 +91,24 @@
   node((2.2, 0), $(overline(x) or y)$)
   node((4.4, 0), $(x or overline(y))$)
   node((6.6, 0), $(overline(x) or overline(y))$)
-  node((1.1, -1.25), $(y)$, tone: cool, fill: panel-cool)
-  node((5.5, -1.25), $(overline(y))$, tone: cool, fill: panel-cool)
-  node((3.3, -2.5), text(size: 1.4em)[$square$], tone: warm, fill: panel-warm)
+  node((1.1, -1.5), $(y)$, tone: cool, fill: panel-cool)
+  node((5.5, -1.5), $(overline(y))$, tone: cool, fill: panel-cool)
+  node((3.3, -2.9), text(size: 1.4em)[$square$], tone: warm, fill: panel-warm)
 
-  for (a, b) in (
-    ((0, -0.32), (1.1, -0.93)),
-    ((2.2, -0.32), (1.1, -0.93)),
-    ((4.4, -0.32), (5.5, -0.93)),
-    ((6.6, -0.32), (5.5, -0.93)),
-    ((1.1, -1.57), (3.3, -2.18)),
-    ((5.5, -1.57), (3.3, -2.18)),
-  ) {
-    draw.line(a, b, stroke: signal, mark: (end: "stealth", fill: cool))
+  // Верхний ряд спускается к средним узлам лесенкой, без диагоналей.
+  for (x, side) in ((0, 1.1), (2.2, 1.1), (4.4, 5.5), (6.6, 5.5)) {
+    draw.line((x, -0.32), (x, -0.7), stroke: signal)
+    draw.line((x, -0.7), (side, -0.7), stroke: signal)
   }
+  draw.line((1.1, -0.7), (1.1, -1.18), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((5.5, -0.7), (5.5, -1.18), stroke: signal, mark: (end: "stealth", fill: cool))
+
+  // Средние узлы сходятся к пустому дизъюнкту.
+  draw.line((1.1, -1.82), (1.1, -2.2), stroke: signal)
+  draw.line((1.1, -2.2), (3.3, -2.2), stroke: signal)
+  draw.line((5.5, -1.82), (5.5, -2.2), stroke: signal)
+  draw.line((5.5, -2.2), (3.3, -2.2), stroke: signal)
+  draw.line((3.3, -2.2), (3.3, -2.58), stroke: signal, mark: (end: "stealth", fill: cool))
 })
 
 // ── Поток шагов: рамки со стрелками ──
@@ -217,18 +221,18 @@
   }
 
   node((0, 0), $F$, tone: ink, fill: white, w: 0.55, h: 0.35)
-  node((-2.2, -1.3), $(x = 1, quad y = 1)$)
-  node((2.2, -1.3), $(x = 0, quad y = 1)$)
+  node((-2.2, -1.6), $(x = 1, quad y = 1)$)
+  node((2.2, -1.6), $(x = 0, quad y = 1)$)
 
-  draw.line((0, -0.35), (0, -0.7), stroke: signal)
-  draw.line((-2.2, -0.7), (2.2, -0.7), stroke: signal)
-  draw.line((-2.2, -0.7), (-2.2, -0.88), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((2.2, -0.7), (2.2, -0.88), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((-2.2, -1.72), (-2.2, -2.18), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((2.2, -1.72), (2.2, -2.18), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((0, -0.35), (0, -0.65), stroke: signal)
+  draw.line((-2.2, -0.65), (2.2, -0.65), stroke: signal)
+  draw.line((-2.2, -0.65), (-2.2, -1.18), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((2.2, -0.65), (2.2, -1.18), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((-2.2, -2.02), (-2.2, -2.45), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((2.2, -2.02), (2.2, -2.45), stroke: signal, mark: (end: "stealth", fill: cool))
 
-  draw.content((-2.2, -2.55), text(fill: warm, size: 1.4em)[$square$])
-  draw.content((2.2, -2.55), text(fill: warm, size: 1.4em)[$square$])
-  draw.content((-2.2, -3.1), text(fill: ink-soft)[$(overline(x) or overline(y))$])
-  draw.content((2.2, -3.1), text(fill: ink-soft)[$(x or overline(y))$])
+  draw.content((-2.2, -2.7), text(fill: warm, size: 1.4em)[$square$])
+  draw.content((2.2, -2.7), text(fill: warm, size: 1.4em)[$square$])
+  draw.content((-2.2, -3.25), text(fill: ink-soft)[$(overline(x) or overline(y))$])
+  draw.content((2.2, -3.25), text(fill: ink-soft)[$(x or overline(y))$])
 })

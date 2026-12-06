@@ -20,10 +20,10 @@
   nor((1.7, 1.4), "NOR")
   nor((1.7, -1.4), "NOR")
 
-  draw.line((-0.3, 1.6), (1.0, 1.6), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.line((-0.3, -1.6), (1.0, -1.6), stroke: signal, mark: (end: "stealth", fill: cool))
-  draw.content((-0.45, 1.6), anchor: "east", text(fill: ink)[$S$])
-  draw.content((-0.45, -1.6), anchor: "east", text(fill: ink)[$R$])
+  draw.line((-0.4, 1.6), (1.0, 1.6), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((-0.4, -1.6), (1.0, -1.6), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.content((-0.85, 1.6), anchor: "east", text(fill: ink)[$S$])
+  draw.content((-0.85, -1.6), anchor: "east", text(fill: ink)[$R$])
 
   draw.line((2.4, 1.4), (3.5, 1.4), stroke: signal, mark: (end: "stealth", fill: cool))
   draw.line((2.4, -1.4), (3.5, -1.4), stroke: signal, mark: (end: "stealth", fill: cool))
@@ -40,9 +40,9 @@
   draw.line((0.7, -1.2), (1.0, -1.2), stroke: signal, mark: (end: "stealth", fill: cool))
 
   draw.line((3.0, -1.4), (3.0, -2.2), stroke: signal)
-  draw.line((3.0, -2.2), (0.3, -2.2), stroke: signal)
-  draw.line((0.3, -2.2), (0.3, 1.2), stroke: signal)
-  draw.line((0.3, 1.2), (1.0, 1.2), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((3.0, -2.2), (-0.55, -2.2), stroke: signal)
+  draw.line((-0.55, -2.2), (-0.55, 1.2), stroke: signal)
+  draw.line((-0.55, 1.2), (1.0, 1.2), stroke: signal, mark: (end: "stealth", fill: cool))
 })
 
 // ── Временная диаграмма D-триггера ──
@@ -92,9 +92,9 @@
   draw.line((2.4, 0.6), (3.6, 0.6), stroke: signal, mark: (end: "stealth", fill: cool))
   draw.line((6.0, 0.6), (6.7, 0.6), stroke: signal)
   draw.line((6.7, 0.6), (6.7, -0.7), stroke: signal)
-  draw.line((6.7, -0.7), (-0.5, -0.7), stroke: signal)
-  draw.line((-0.5, -0.7), (-0.5, 0.6), stroke: signal)
-  draw.line((-0.5, 0.6), (0, 0.6), stroke: signal, mark: (end: "stealth", fill: cool))
+  draw.line((6.7, -0.7), (-1.0, -0.7), stroke: signal)
+  draw.line((-1.0, -0.7), (-1.0, 0.6), stroke: signal)
+  draw.line((-1.0, 0.6), (0, 0.6), stroke: signal, mark: (end: "stealth", fill: cool))
 
   draw.line((4.8, 1.9), (4.8, 1.2), stroke: signal, mark: (end: "stealth", fill: cool))
   draw.content((4.8, 2.1), text(fill: ink)[$1$])
