@@ -81,7 +81,7 @@
     fill: panel-cool,
     stroke: 1.1pt + cool,
   )
-  draw.content((4.9, 0), text(fill: ink, weight: "bold")[XOR])
+  draw.content((4.9, 0), text(fill: ink, size: 1.4em)[$xor$])
 
   draw.line((5.45, 0), (6.05, 0), stroke: signal, mark: head)
   draw.content((6.2, 0), anchor: "west", text(fill: ink)[$m$])
