@@ -150,12 +150,12 @@
   }
 })
 
-// ── Клика: треугольник и изолированная вершина ──
+// ── Клика: треугольник внутри большего графа ──
 #let clique-graph = canvas({
-  let pos = ((0, 1.1), (-0.95, -0.55), (0.95, -0.55), (2.55, 0.15))
-  draw.line((0, 1.1), (-0.95, -0.55), stroke: graph-edge)
-  draw.line((-0.95, -0.55), (0.95, -0.55), stroke: graph-edge)
-  draw.line((0.95, -0.55), (0, 1.1), stroke: graph-edge)
+  let pos = ((0, 1.4), (-1.05, 0.35), (1.05, 0.35), (-1.9, -0.9), (0, -1.5), (1.9, -0.9))
+  for (a, b) in ((0, 1), (1, 2), (2, 0), (1, 3), (3, 4), (4, 5), (5, 2)) {
+    draw.line(pos.at(a), pos.at(b), stroke: graph-edge)
+  }
   for (i, p) in pos.enumerate() {
     let chosen = i < 3
     draw.circle(

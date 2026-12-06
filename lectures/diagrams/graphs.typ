@@ -268,26 +268,26 @@
 })
 
 // ── Граф Петерсена: пентагон, спицы, пентаграмма ──
-#let petersen = canvas({
+#let petersen(s: 1.0) = canvas({
   let outer = (
     (0, 1.2),
     (1.142, 0.371),
     (0.705, -0.971),
     (-0.705, -0.971),
     (-1.142, 0.371),
-  )
+  ).map(p => (p.at(0) * s, p.at(1) * s))
   let inner = (
     (0, 0.62),
     (0.589, 0.192),
     (0.364, -0.501),
     (-0.364, -0.501),
     (-0.589, 0.192),
-  )
+  ).map(p => (p.at(0) * s, p.at(1) * s))
   for (i, p) in outer.enumerate() {
-    vnode("p" + str(i + 1), p, str(i + 1), size: 0.27)
+    vnode("p" + str(i + 1), p, str(i + 1), size: 0.27 * s)
   }
   for (i, p) in inner.enumerate() {
-    vnode("p" + str(i + 6), p, str(i + 6), size: 0.27)
+    vnode("p" + str(i + 6), p, str(i + 6), size: 0.27 * s)
   }
   for i in range(5) {
     draw.line(
