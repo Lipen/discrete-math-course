@@ -6,14 +6,14 @@
   let xs = (0, 4.8, 9.6, 14.4)
   draw.line((0, 0), (14.4, 0), stroke: (paint: ink-soft, thickness: 0.8pt))
   for (i, x) in xs.enumerate() {
-    draw.circle((x, 0), radius: 0.07, fill: cool)
+    draw.circle((x, 0), radius: 0.09, fill: cool)
     draw.content(
-      (x, 0.5),
-      text(size: 1.4em, weight: "bold", fill: cool)[#items.at(i).at(0)],
+      (x, 0.65),
+      text(size: 1.8em, weight: "bold", fill: cool)[#items.at(i).at(0)],
     )
     draw.content(
-      (x, -0.55),
-      text(fill: ink)[#items.at(i).at(1)],
+      (x, -0.7),
+      text(size: 1.2em, fill: ink)[#items.at(i).at(1)],
     )
   }
 })
