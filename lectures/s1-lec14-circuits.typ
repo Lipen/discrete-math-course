@@ -685,8 +685,10 @@ $ Q_(t+1) = S or (not R and Q_t) . $
     stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
     table.header([*Вход*], [*$C_1$*], [*$C_2$*], [*Вердикт*]),
     [$(0, 1)$], [$1$], [$1$], [совпали],
-    [#text(fill: colors.warn)[$(1, 1)$]], [#text(fill: colors.warn)[$1$]],
-    [#text(fill: colors.warn)[$0$]], [#text(fill: colors.warn)[свидетель]],
+    [#text(fill: colors.warn)[$(1, 1)$]],
+    [#text(fill: colors.warn)[$1$]],
+    [#text(fill: colors.warn)[$0$]],
+    [#text(fill: colors.warn)[свидетель]],
   )
 ]
 
@@ -796,9 +798,17 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
   table.header([*Вентиль*], [*Функция*], [*Дизъюнкты*]),
   [NOT], [$z = overline(a)$], [$(z or a)$, $(overline(z) or overline(a))$],
-  [AND], [$z = a and b$], [$(overline(z) or a)$, $(overline(z) or b)$, $(z or overline(a) or overline(b))$],
-  [OR], [$z = a or b$], [$(z or overline(a))$, $(z or overline(b))$, $(overline(z) or a or b)$],
-  [XOR], [$z = a xor b$], [$(a or b or overline(z))$, $(a or overline(b) or z)$, $(overline(a) or b or z)$, $(overline(a) or overline(b) or overline(z))$],
+  [AND],
+  [$z = a and b$],
+  [$(overline(z) or a)$, $(overline(z) or b)$, $(z or overline(a) or overline(b))$],
+
+  [OR],
+  [$z = a or b$],
+  [$(z or overline(a))$, $(z or overline(b))$, $(overline(z) or a or b)$],
+
+  [XOR],
+  [$z = a xor b$],
+  [$(a or b or overline(z))$, $(a or overline(b) or z)$, $(overline(a) or b or z)$, $(overline(a) or overline(b) or overline(z))$],
 )
 
 == Перевод схемы в КНФ
@@ -831,7 +841,13 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
   align: center,
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
   table.header([*Переменная*], [*$x$*], [*$y$*], [*$z_1$*], [*$z_2$*], [*$m$*]),
-  [Роль], [#text(fill: colors.green)[вход]], [#text(fill: colors.green)[вход]], [внутри], [внутри], [#text(fill: colors.warn)[выход]],
+  [Роль],
+  [#text(fill: colors.green)[вход]],
+  [#text(fill: colors.green)[вход]],
+  [внутри],
+  [внутри],
+  [#text(fill: colors.warn)[выход]],
+
   [Значение], [$1$], [$1$], [$1$], [$0$], [$1$],
 )
 
@@ -1039,7 +1055,18 @@ DPLL ищет модель с возвратом.
   gutter: 1.4em,
   align: (left + top, left + top),
 )[
-  #petersen(s: 1.4, colors: (colors.green, colors.warn, colors.green, colors.warn, colors.accent, colors.warn, colors.green, colors.accent, colors.accent, colors.warn))
+  #petersen(s: 1.4, colors: (
+    colors.green,
+    colors.warn,
+    colors.green,
+    colors.warn,
+    colors.accent,
+    colors.warn,
+    colors.green,
+    colors.accent,
+    colors.accent,
+    colors.warn,
+  ))
 ][
   #Block(width: 100%)[*Хотя бы один цвет*][
     На каждую вершину --- дизъюнкт из трёх литералов.
@@ -1297,7 +1324,9 @@ DPLL ищет модель с возвратом.
   align: left,
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
   [*Задача*], [*Где читать*],
-  [Цена схем], [m11, разделы "Логические вентили и схемы" и "Схемная сложность"],
+  [Цена схем],
+  [m11, разделы "Логические вентили и схемы" и "Схемная сложность"],
+
   [Сумматор и перенос], [m11, раздел "Сумматоры"],
   [Память], [m11, раздел "Почему схеме нужна память"],
   [Код Грея], [m11, раздел "Код Грея"],
