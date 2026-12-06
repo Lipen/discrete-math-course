@@ -4,7 +4,11 @@
 
 #let signal = (paint: cool, thickness: 1.4pt, cap: "round")
 #let head = (end: "stealth", fill: cool, scale: 0.9)
-#let graph-edge = (paint: oklch(45%, 0.03, 265deg), thickness: 1.2pt, cap: "round")
+#let graph-edge = (
+  paint: oklch(45%, 0.03, 265deg),
+  thickness: 1.2pt,
+  cap: "round",
+)
 
 // ── Граф импликаций 2-SAT --- оба дизъюнкта ведут в y ──
 #let implication-graph-2sat-simple = canvas({
@@ -116,8 +120,20 @@
   draw.line((5.5, -0.7), (5.5, -1.18), stroke: signal, mark: head)
 
   // Средние узлы сходятся к пустому дизъюнкту.
-  draw.line((1.1, -1.82), (1.1, -2.2), (3.3, -2.2), stroke: signal, radius: 0.12)
-  draw.line((5.5, -1.82), (5.5, -2.2), (3.3, -2.2), stroke: signal, radius: 0.12)
+  draw.line(
+    (1.1, -1.82),
+    (1.1, -2.2),
+    (3.3, -2.2),
+    stroke: signal,
+    radius: 0.12,
+  )
+  draw.line(
+    (5.5, -1.82),
+    (5.5, -2.2),
+    (3.3, -2.2),
+    stroke: signal,
+    radius: 0.12,
+  )
   draw.line((3.3, -2.2), (3.3, -2.58), stroke: signal, mark: head)
 })
 
@@ -132,8 +148,9 @@
       fill: panel-cool,
       stroke: 1.1pt + cool,
     )
+    let ty = if s.len() > 1 { 0.22 } else { 0 }
     draw.content(
-      (x + w / 2, 0.22),
+      (x + w / 2, ty),
       text(fill: ink, weight: "bold")[#s.at(0)],
     )
     if s.len() > 1 {
@@ -152,7 +169,14 @@
 
 // ── Клика: треугольник внутри большего графа ──
 #let clique-graph = canvas({
-  let pos = ((0, 1.4), (-1.05, 0.35), (1.05, 0.35), (-1.9, -0.9), (0, -1.5), (1.9, -0.9))
+  let pos = (
+    (0, 1.4),
+    (-1.05, 0.35),
+    (1.05, 0.35),
+    (-1.9, -0.9),
+    (0, -1.5),
+    (1.9, -0.9),
+  )
   for (a, b) in ((0, 1), (1, 2), (2, 0), (1, 3), (3, 4), (4, 5), (5, 2)) {
     draw.line(pos.at(a), pos.at(b), stroke: graph-edge)
   }
@@ -171,7 +195,12 @@
 // ── Судоку: сетка с подсказками, одна клетка подсвечена ──
 #let sudoku-grid = canvas({
   let s = 0.5
-  draw.rect((2 * s, 9 * s), (3 * s, 8 * s), fill: warm.lighten(85%), stroke: none)
+  draw.rect(
+    (2 * s, 9 * s),
+    (3 * s, 8 * s),
+    fill: warm.lighten(85%),
+    stroke: none,
+  )
   for i in range(10) {
     let th = if calc.rem(i, 3) == 0 { 0.8pt } else { 0.4pt }
     draw.line(
@@ -207,7 +236,13 @@
 
 // ── Умножитель: свободные p, q и зафиксированный выход N ──
 #let multiplier = canvas({
-  draw.rect((0, 0.7), (2.0, -0.7), radius: 5pt, fill: panel-cool, stroke: 1.1pt + cool)
+  draw.rect(
+    (0, 0.7),
+    (2.0, -0.7),
+    radius: 5pt,
+    fill: panel-cool,
+    stroke: 1.1pt + cool,
+  )
   draw.content((1.0, 0), text(fill: ink, weight: "bold", size: 1.2em)[$times$])
   draw.line((-0.7, 0.35), (0, 0.35), stroke: signal, mark: head)
   draw.line((-0.7, -0.35), (0, -0.35), stroke: signal, mark: head)
@@ -243,6 +278,8 @@
 
   draw.content((-2.2, -2.7), text(fill: warm, size: 1.4em)[$square$])
   draw.content((2.2, -2.7), text(fill: warm, size: 1.4em)[$square$])
-  draw.content((-2.2, -3.25), text(fill: ink-soft)[$(overline(x) or overline(y))$])
+  draw.content((-2.2, -3.25), text(
+    fill: ink-soft,
+  )[$(overline(x) or overline(y))$])
   draw.content((2.2, -3.25), text(fill: ink-soft)[$(x or overline(y))$])
 })
