@@ -785,27 +785,9 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
   С каждым уровнем копий становится больше, и в худшем случае формула растёт экспоненциально.
 ]
 
-== Перевод схемы в КНФ
-
-Схема становится формулой, если каждому проводу дать имя.
-
-#Block(width: 100%)[*Идея*][
-  Каждому выходу вентиля сопоставляется свежая переменная, а связь с входами задаётся несколькими дизъюнктами.
-  Такой перевод называют *преобразованием Цейтина*.
-]
-
-#example[$z_1 = x or y$][
-  $(z_1 or overline(x)) and (z_1 or overline(y)) and (overline(z_1) or x or y) .$
-
-  Три дизъюнкта запрещают ровно те строки, где $z_1$ не равен $x or y$.
-]
-
-Весь митер получает пять переменных и двенадцать дизъюнктов.
-Размер КНФ линеен по числу вентилей.
-
 == Дизъюнкты вентиля
 
-Для вентиля с выходом $y$ и входами $a$, $b$ дизъюнкты запрещают ровно те строки, где $y$ не равен функции.
+Для вентиля с выходом $z$ и входами $a$, $b$ дизъюнкты запрещают ровно те строки, где $z$ не равен функции.
 
 #table(
   inset: (y: 0.28em),
@@ -813,13 +795,29 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
   align: (left, left, left),
   stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
   table.header([*Вентиль*], [*Функция*], [*Дизъюнкты*]),
-  [NOT], [$y = overline(a)$], [$(y or a)$, $(overline(y) or overline(a))$],
-  [AND], [$y = a and b$], [$(overline(y) or a)$, $(overline(y) or b)$, $(y or overline(a) or overline(b))$],
-  [OR], [$y = a or b$], [$(y or overline(a))$, $(y or overline(b))$, $(overline(y) or a or b)$],
-  [XOR], [$y = a xor b$], [$(a or b or overline(y))$, $(a or overline(b) or y)$, $(overline(a) or b or y)$, $(overline(a) or overline(b) or overline(y))$],
+  [NOT], [$z = overline(a)$], [$(z or a)$, $(overline(z) or overline(a))$],
+  [AND], [$z = a and b$], [$(overline(z) or a)$, $(overline(z) or b)$, $(z or overline(a) or overline(b))$],
+  [OR], [$z = a or b$], [$(z or overline(a))$, $(z or overline(b))$, $(overline(z) or a or b)$],
+  [XOR], [$z = a xor b$], [$(a or b or overline(z))$, $(a or overline(b) or z)$, $(overline(a) or b or z)$, $(overline(a) or overline(b) or overline(z))$],
 )
 
-Вентиль $z_1 = x or y$ из митера получает три дизъюнкта.
+== Перевод схемы в КНФ
+
+Схема становится формулой, если каждому проводу дать имя.
+
+#Block(width: 100%)[Идея][
+  Каждому выходу вентиля сопоставляется свежая переменная, а связь с входами задаётся несколькими дизъюнктами.
+  Такой перевод называют *преобразованием Цейтина*.
+]
+
+#example[$z_1 = x or y$][
+  По строке OR из таблицы --- три дизъюнкта.
+
+  $(z_1 or overline(x)) and (z_1 or overline(y)) and (overline(z_1) or x or y) .$
+]
+
+Весь митер получает пять переменных и двенадцать дизъюнктов.
+Размер КНФ линеен по числу вентилей.
 
 == Проекция модели
 
