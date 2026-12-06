@@ -1057,24 +1057,26 @@ DPLL ищет модель с возвратом.
 
 == Факторизация
 
-#grid(
-  columns: (auto, 1fr),
-  gutter: 1.4em,
-  align: (left + top, left + top),
-)[
-  #multiplier
-][
-  #table(
-    inset: (y: 0.28em),
-    columns: 3,
-    align: center,
-    stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
-    table.header([*$p$*], [*$q$*], [*$N$*]),
-    [$1$], [$15$], [$15$],
-    [$3$], [$5$], [$15$],
-    [$5$], [$3$], [$15$],
-    [$15$], [$1$], [$15$],
-  )
+#align(center)[
+  #grid(
+    columns: (auto, auto),
+    gutter: 1.4em,
+    align: (left + horizon, left + horizon),
+  )[
+    #multiplier
+  ][
+    #table(
+      inset: (y: 0.28em),
+      columns: 3,
+      align: center,
+      stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+      table.header([*$p$*], [*$q$*], [*$N$*]),
+      [$1$], [$15$], [$15$],
+      [$3$], [$5$], [$15$],
+      [$5$], [$3$], [$15$],
+      [$15$], [$1$], [$15$],
+    )
+  ]
 ]
 
 Биты выхода зафиксированы единичными дизъюнктами, а входы свободны.
