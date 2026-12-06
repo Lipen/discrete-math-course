@@ -543,15 +543,20 @@
   Слово записано тремя строками по 24 бита подряд.
 
   #block(breakable: false)[
-    Первое принятое слово:
-    #linebreak()
-    #bit-rows(ecc-one-rows)
-  ]
-
-  #block(breakable: false)[
-    Второе принятое слово:
-    #linebreak()
-    #bit-rows(ecc-two-rows)
+    #grid(
+      columns: (1fr, 1fr),
+      column-gutter: 1em,
+      [
+        Первое принятое слово:
+        #linebreak()
+        #bit-rows(ecc-one-rows)
+      ],
+      [
+        Второе принятое слово:
+        #linebreak()
+        #bit-rows(ecc-two-rows)
+      ],
+    )
   ]
 ]
 
