@@ -39,19 +39,19 @@
 
 #let riscv-formats = {
   let fills = (
-    "op": rgb("#dbeafe"),
-    "rs": rgb("#e9d5ff"),
-    "rd": rgb("#bbf7d0"),
-    "f3": rgb("#fde68a"),
-    "f7": rgb("#fed7aa"),
-    "imm": rgb("#ccfbf1"),
+    "op": rgb("#dbeafe").transparentize(30%),
+    "rs": rgb("#ede9fe").transparentize(30%),
+    "rd": rgb("#dcfce7").transparentize(30%),
+    "f3": rgb("#fef3c7").transparentize(30%),
+    "f7": rgb("#ffedd5").transparentize(30%),
+    "imm": rgb("#ccfbf1").transparentize(30%),
   )
 
   let field(label, span, kind) = table.cell(
     colspan: span,
     fill: fills.at(kind),
     align: center + horizon,
-  )[#text(size: 0.6em)[#label]]
+  )[#text(size: 0.7em)[#label]]
 
   let row-label(label) = table.cell(
     align: center + horizon,
