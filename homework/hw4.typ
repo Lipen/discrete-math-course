@@ -38,9 +38,18 @@
 // ── Форматы команд RISC-V ──
 
 #let riscv-formats = {
-  let field(label, span, fill) = table.cell(
+  let fills = (
+    "op": rgb("#dbeafe"),
+    "rs": rgb("#e9d5ff"),
+    "rd": rgb("#bbf7d0"),
+    "f3": rgb("#fde68a"),
+    "f7": rgb("#fed7aa"),
+    "imm": rgb("#ccfbf1"),
+  )
+
+  let field(label, span, kind) = table.cell(
     colspan: span,
-    fill: fill,
+    fill: fills.at(kind),
     align: center + horizon,
   )[#text(size: 0.6em)[#label]]
 
@@ -50,43 +59,49 @@
 
   table(
     columns: (0.7cm,) + range(32).map(_ => 1fr),
-    inset: (x: 0.05em, y: 0.12em),
-    stroke: (x, y) => 0.25pt + luma(78%),
+    inset: (x: 0.05em, y: 0.14em),
+    stroke: (x, y) => if y == 0 {
+      (bottom: 0.4pt + luma(70%))
+    } else if y < 4 {
+      (bottom: 0.25pt + luma(82%))
+    } else {
+      none
+    },
     align: center,
     table.header(
-      table.cell(stroke: none)[],
+      table.cell[],
       ..range(32).map(i => text(size: 0.52em, fill: luma(45%))[#(31 - i)]),
     ),
     row-label("R"),
-    field("funct7", 7, luma(86%)),
-    field("rs2", 5, luma(92%)),
-    field("rs1", 5, luma(92%)),
-    field("funct3", 3, luma(88%)),
-    field("rd", 5, luma(94%)),
-    field("opcode", 7, luma(97%)),
+    field("funct7", 7, "f7"),
+    field("rs2", 5, "rs"),
+    field("rs1", 5, "rs"),
+    field("funct3", 3, "f3"),
+    field("rd", 5, "rd"),
+    field("opcode", 7, "op"),
 
     row-label("I"),
-    field("imm", 12, luma(97%)),
-    field("rs1", 5, luma(92%)),
-    field("funct3", 3, luma(88%)),
-    field("rd", 5, luma(94%)),
-    field("opcode", 7, luma(97%)),
+    field("imm", 12, "imm"),
+    field("rs1", 5, "rs"),
+    field("funct3", 3, "f3"),
+    field("rd", 5, "rd"),
+    field("opcode", 7, "op"),
 
     row-label("S"),
-    field("imm", 7, luma(97%)),
-    field("rs2", 5, luma(92%)),
-    field("rs1", 5, luma(92%)),
-    field("funct3", 3, luma(88%)),
-    field("imm", 5, luma(97%)),
-    field("opcode", 7, luma(97%)),
+    field("imm", 7, "imm"),
+    field("rs2", 5, "rs"),
+    field("rs1", 5, "rs"),
+    field("funct3", 3, "f3"),
+    field("imm", 5, "imm"),
+    field("opcode", 7, "op"),
 
     row-label("B"),
-    field("imm", 7, luma(97%)),
-    field("rs2", 5, luma(92%)),
-    field("rs1", 5, luma(92%)),
-    field("funct3", 3, luma(88%)),
-    field("imm", 5, luma(97%)),
-    field("opcode", 7, luma(97%)),
+    field("imm", 7, "imm"),
+    field("rs2", 5, "rs"),
+    field("rs1", 5, "rs"),
+    field("funct3", 3, "f3"),
+    field("imm", 5, "imm"),
+    field("opcode", 7, "op"),
   )
 }
 
