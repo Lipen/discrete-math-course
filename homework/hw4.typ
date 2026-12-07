@@ -6,7 +6,6 @@
 #set page(
   paper: "a4",
   margin: (top: 2.5cm, rest: 2cm),
-  numbering: none,
   header-ascent: 1em,
   header: [
     #set text(10pt)
@@ -60,8 +59,7 @@
   table(
     columns: (0.7cm,) + range(32).map(_ => 1fr),
     inset: (x: 0.1em, y: 0.26em),
-    stroke: (x, y) => if y == 0 { (bottom: 0.4pt + luma(70%)) } else { none },
-    row-gutter: 0.2em,
+    stroke: (x, y) => if y == 0 { (bottom: 0.4pt + luma(70%)) },
     align: center,
     table.header(
       table.cell(stroke: none)[],
