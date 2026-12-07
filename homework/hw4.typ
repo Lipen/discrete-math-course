@@ -38,99 +38,56 @@
 // ── Форматы команд RISC-V ──
 
 #let riscv-formats = {
-  let fields = (
-    (
-      "R",
-      ("funct7", 7, "f7"),
-      ("rs2", 5, "rs"),
-      ("rs1", 5, "rs"),
-      ("f3", 3, "f3"),
-      ("rd", 5, "rd"),
-      ("opcode", 7, "op"),
+  let field(label, span, fill) = table.cell(
+    colspan: span,
+    fill: fill,
+    align: center + horizon,
+  )[#text(size: 0.6em)[#label]]
+
+  let row-label(label) = table.cell(
+    align: center + horizon,
+  )[#text(size: 0.7em, weight: "bold")[#label]]
+
+  table(
+    columns: (0.7cm,) + range(32).map(_ => 1fr),
+    inset: (x: 0.05em, y: 0.12em),
+    stroke: (x, y) => 0.25pt + luma(78%),
+    align: center,
+    table.header(
+      table.cell(stroke: none)[],
+      ..range(32).map(i => text(size: 0.52em, fill: luma(45%))[#(31 - i)]),
     ),
-    (
-      "I",
-      ("imm", 12, "imm"),
-      ("rs1", 5, "rs"),
-      ("f3", 3, "f3"),
-      ("rd", 5, "rd"),
-      ("opcode", 7, "op"),
-    ),
-    (
-      "S",
-      ("imm", 7, "imm"),
-      ("rs2", 5, "rs"),
-      ("rs1", 5, "rs"),
-      ("f3", 3, "f3"),
-      ("imm", 5, "imm"),
-      ("opcode", 7, "op"),
-    ),
-    (
-      "B",
-      ("imm", 7, "imm"),
-      ("rs2", 5, "rs"),
-      ("rs1", 5, "rs"),
-      ("f3", 3, "f3"),
-      ("imm", 5, "imm"),
-      ("opcode", 7, "op"),
-    ),
+    row-label("R"),
+    field("funct7", 7, luma(86%)),
+    field("rs2", 5, luma(92%)),
+    field("rs1", 5, luma(92%)),
+    field("funct3", 3, luma(88%)),
+    field("rd", 5, luma(94%)),
+    field("opcode", 7, luma(97%)),
+
+    row-label("I"),
+    field("imm", 12, luma(97%)),
+    field("rs1", 5, luma(92%)),
+    field("funct3", 3, luma(88%)),
+    field("rd", 5, luma(94%)),
+    field("opcode", 7, luma(97%)),
+
+    row-label("S"),
+    field("imm", 7, luma(97%)),
+    field("rs2", 5, luma(92%)),
+    field("rs1", 5, luma(92%)),
+    field("funct3", 3, luma(88%)),
+    field("imm", 5, luma(97%)),
+    field("opcode", 7, luma(97%)),
+
+    row-label("B"),
+    field("imm", 7, luma(97%)),
+    field("rs2", 5, luma(92%)),
+    field("rs1", 5, luma(92%)),
+    field("funct3", 3, luma(88%)),
+    field("imm", 5, luma(97%)),
+    field("opcode", 7, luma(97%)),
   )
-  let fills = (
-    "op": luma(90%),
-    "rs": luma(84%),
-    "rd": luma(88%),
-    "f3": luma(80%),
-    "f7": luma(76%),
-    "imm": luma(94%),
-  )
-  let unit = 0.42
-  let row-h = 0.5
-  let gap = 0.28
-  let x0 = 0.6
-  let top = 0.5
-  canvas({
-    for (idx, (fmt, ..parts)) in fields.enumerate() {
-      let y = top - idx * (row-h + gap)
-      draw.content(
-        (x0 - 0.15, y - row-h / 2),
-        text(size: 0.8em, weight: "bold")[#fmt],
-        anchor: "east",
-      )
-      let x = x0
-      for (label, width, kind) in parts {
-        let w = width * unit
-        draw.rect(
-          (x, y),
-          (x + w, y - row-h),
-          fill: fills.at(kind),
-          stroke: 0.5pt + luma(40%),
-        )
-        draw.content((x + w / 2, y - row-h / 2), text(size: 0.72em)[#label])
-        x += w
-      }
-    }
-    // Номера бит стоят над левыми рёбрами клеток R-формата, правый край --- младший бит 0.
-    let (_, ..parts) = fields.at(0)
-    let remaining = 31
-    let x = x0
-    for (i, (label, width, kind)) in parts.enumerate() {
-      let anchor = if i == 0 { "south-east" } else { "south" }
-      draw.content(
-        (x, top),
-        text(size: 0.72em)[#remaining],
-        anchor: anchor,
-        padding: 0.2,
-      )
-      x += width * unit
-      remaining -= width
-    }
-    draw.content(
-      (x, top),
-      text(size: 0.72em)[0],
-      anchor: "south-west",
-      padding: 0.2,
-    )
-  })
 }
 
 // ── Доска сапёра ──
@@ -739,7 +696,8 @@
 
 #Given[
   #block(breakable: false)[
-    - Команда занимает 32 бита, границы полей подписаны сверху.
+    - Команда занимает 32 бита.
+      Числа над сеткой --- номера битов, младший бит справа --- 0.
 
     #align(center)[#riscv-formats]
   ]
