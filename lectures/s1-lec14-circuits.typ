@@ -6,10 +6,14 @@
   clique-graph, dpll-tree, flow, miter, multiplier, resolution-dag, sudoku-grid,
 )
 #import "diagrams/circuits.typ": (
-  full-adder, half-adder, parity-chain, prefix-tree-8,
+  carry-chain, full-adder, gate-gallery, half-adder, parity-chain, parity-tree,
+  prefix-tree-8,
 )
 #import "diagrams/memory.typ": counter-loop, dff-timing, gray-cycle, sr-latch
 #import "diagrams/graphs.typ": petersen
+
+// Линия под шапкой таблицы, единая для всей деки.
+#let table-rule = (x, y) => if y == 0 { (bottom: 0.8pt) }
 
 #show: slides.with(
   title: [Схемы: логика и проверка],
@@ -39,6 +43,8 @@
 Вентиль вычисляет одну булеву операцию, а схема соединяет вентили в ориентированный ациклический граф.
 Булева функция говорит, что вычислить, а схема --- как.
 
+#align(center)[#gate-gallery]
+
 #definition[Размер схемы][
   *Размером схемы* называют число вентилей в ней.
 ]
@@ -52,23 +58,22 @@
 == Реализации одной функции
 
 Чётность восьми бит --- сумма по модулю 2, её собирают из вентилей XOR (исключающее ИЛИ).
-Обе схемы вычисляют одну функцию и содержат по семь вентилей.
+Цепочка и дерево вычисляют одну функцию и содержат по семь вентилей.
 
-#table(
-  inset: (y: 0.3em),
-  columns: 3,
-  align: (left, center, center),
-  stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
-  table.header([*Схема*], [*Размер*], [*Глубина*]),
-  [Цепочка], [7], [7],
-  [Дерево], [7], [3],
-)
-
-#align(center)[#parity-chain]
-#align(center)[#text(fill: colors.muted)[Цепочка: 7 вентилей, глубина 7]]
+#grid(
+  columns: (1fr, auto),
+  gutter: 1.6em,
+  align: (center + horizon, center + horizon),
+)[
+  #parity-chain
+  #text(fill: colors.muted)[цепочка, глубина 7]
+][
+  #parity-tree
+  #text(fill: colors.muted)[дерево, глубина 3]
+]
 
 Цепочка складывает биты по одному и ждёт семь шагов.
-Сбалансированное дерево соединяет пары и укладывается в три уровня.
+Дерево соединяет пары и укладывается в три уровня.
 Глубина не выводится из размера, это отдельный ресурс.
 
 == Схема как straight-line program
@@ -112,10 +117,10 @@
 LUT4 (lookup table, таблица поиска на четыре входа) хранит 16 бит прошивки и вычисляет любую функцию от четырёх переменных за один уровень.
 
 #table(
-  inset: (y: 0.3em),
+  inset: (x: 0.75em, y: 0.34em),
   columns: 3,
   align: (left, center, center),
-  stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+  stroke: table-rule,
   table.header([*Схема*], [*Размер*], [*Глубина*]),
   [Сумматор на вентилях], [5], [3],
   [Сумматор на LUT4], [2], [1],
@@ -146,12 +151,15 @@ LUT4 (lookup table, таблица поиска на четыре входа) х
 
 Сумма по модулю 2 --- это XOR, а перенос возникает только при двух единицах, поэтому его даёт AND (И).
 
-#grid(columns: (1fr, auto), gutter: 1.4em, align: (left + top, center + top))[
+#grid(columns: (1fr, 1fr), gutter: 1.4em, align: (
+    center + horizon,
+    center + horizon,
+  ))[
   #table(
-    inset: (y: 0.28em),
+    inset: (x: 0.6em, y: 0.3em),
     columns: 4,
     align: center,
-    stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+    stroke: table-rule,
     table.header([*$A$*], [*$B$*], [*$S$*], [*$C$*]),
     [0], [0], [0], [0],
     [0], [1], [1], [0],
@@ -160,7 +168,6 @@ LUT4 (lookup table, таблица поиска на четыре входа) х
   )
 ][
   #half-adder
-  #text(fill: colors.muted)[Схема состоит из двух вентилей и имеет глубину 1.]
 ]
 
 == Полный сумматор
@@ -180,15 +187,17 @@ LUT4 (lookup table, таблица поиска на четыре входа) х
 Полный сумматор состоит из двух XOR, двух AND и одного OR (ИЛИ).
 Вентилей пять, а уровней три.
 
-#table(
-  inset: (y: 0.3em),
-  columns: 3,
-  align: (left, center, center),
-  stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
-  table.header([*Разрядов*], [*Размер*], [*Глубина*]),
-  [4], [20], [9],
-  [64], [320], [129],
-)
+#align(center)[
+  #table(
+    inset: (x: 0.9em, y: 0.38em),
+    columns: 3,
+    align: (left, center, center),
+    stroke: table-rule,
+    table.header([*Разрядов*], [*Размер*], [*Глубина*]),
+    [4], [20], [9],
+    [64], [320], [129],
+  )
+]
 
 Цепочка из $n$ сумматоров имеет размер $5 n$ и глубину $2 n + 1$.
 Первый перенос готов за три задержки, а каждый следующий разряд добавляет две.
@@ -200,6 +209,8 @@ LUT4 (lookup table, таблица поиска на четыре входа) х
 + В разряде 0 выходит $1 + 1 + 0 = 10_2$, бит 0 и перенос 1.
 + В разрядах 1 и 2 снова $1 + 0 + 1 = 10_2$, бит 0, перенос идёт дальше.
 + В разряде 3 выходит $0 + 0 + 1 = 01_2$, бит 1 и перенос 0.
+
+#align(center)[#carry-chain]
 
 Сумма равна $1000_2 = 8$.
 Перенос прошёл через все четыре разряда и погас на старшем.
@@ -224,10 +235,10 @@ LUT4 (lookup table, таблица поиска на четыре входа) х
 Таких отображений три.
 
 #table(
-  inset: (y: 0.3em),
+  inset: (x: 0.75em, y: 0.34em),
   columns: 3,
   align: (center, center, left),
-  stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+  stroke: table-rule,
   table.header([*$G$*], [*$P$*], [*Действие блока*]),
   [0], [0], [гасит перенос],
   [1], [0], [рождает перенос],
@@ -267,16 +278,16 @@ $
 Переносы в цепочке --- это префиксы композиций блоков.
 Чтобы получить все сразу, нужна операция над последовательностью.
 
-#grid(columns: (1fr, auto), gutter: 1.2em, align: (left + top, left + top))[
-  #definition[Префикс][
-    Для последовательности $x_0, ..., x_(n-1)$ и ассоциативной операции $star$ *префиксами* называют величины $p_i = x_0 star dots.c star x_i$.
-  ]
-][
+#definition[Префикс][
+  Для последовательности $x_0, ..., x_(n-1)$ и ассоциативной операции $star$ *префиксами* называют величины $p_i = x_0 star dots.c star x_i$.
+]
+
+#align(center)[
   #table(
-    inset: (y: 0.2em),
+    inset: (x: 1.1em, y: 0.4em),
     columns: 9,
     align: center,
-    stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+    stroke: table-rule,
     table.header(
       [*$i$*], [*0*], [*1*], [*2*], [*3*], [*4*], [*5*], [*6*], [*7*]
     ),
@@ -326,16 +337,18 @@ $
 Для 1024 чисел есть три способа собрать префиксы.
 Разница между ними --- работа и время.
 
-#table(
-  inset: (y: 0.3em),
-  columns: 3,
-  align: (left, center, center),
-  stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
-  table.header([*Схема*], [*Размер*], [*Глубина*]),
-  [Цепочка], [1023], [1023],
-  [Дерево свёртки], [1023], [10],
-  [Дерево префикса], [2046], [20],
-)
+#align(center)[
+  #table(
+    inset: (x: 0.9em, y: 0.38em),
+    columns: 3,
+    align: (left, center, center),
+    stroke: table-rule,
+    table.header([*Схема*], [*Размер*], [*Глубина*]),
+    [Цепочка], [1023], [1023],
+    [Дерево свёртки], [1023], [10],
+    [Дерево префикса], [2046], [20],
+  )
+]
 
 Свёртка дешевле префикса вдвое по работе и вдвое по глубине.
 У переносов выигрыш тот же.
@@ -425,10 +438,10 @@ $
 Выход зависит от входов и от текущего состояния, поэтому таблица истинности здесь не работает.
 
 #table(
-  inset: (y: 0.3em),
+  inset: (x: 0.75em, y: 0.34em),
   columns: 4,
   align: center,
-  stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+  stroke: table-rule,
   table.header([*$S$*], [*$R$*], [*$Q_(t+1)$*], [*Действие*]),
   [0], [0], [$Q_t$], [хранение],
   [0], [1], [0], [сброс],
@@ -456,10 +469,10 @@ $ Q_(t+1) = S or (not R and Q_t) . $
 При $C = 1$ защёлка прозрачна и выход повторяет $D$, а при $C = 0$ хранит последнее значение.
 
 #table(
-  inset: (y: 0.3em),
+  inset: (x: 0.75em, y: 0.34em),
   columns: 3,
   align: center,
-  stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+  stroke: table-rule,
   table.header([*$C$*], [*$D$*], [*$Q_(t+1)$*]),
   [0], [любой], [$Q_t$],
   [1], [0], [0],
@@ -538,33 +551,32 @@ $ Q_(t+1) = S or (not R and Q_t) . $
 
 == Перевод между кодами
 
-#grid(columns: (1fr, auto), gutter: 1.2em, align: (left + top, left + top))[
+#grid(columns: (3fr, 2fr), gutter: 1.2em, align: (left + top, left + top))[
   #theorem[Через XOR][
-    Из двоичного кода в код Грея ведёт $g_i = b_i xor b_(i+1)$, старший бит сохраняется.
-    Обратно работает накопительный $xor$ от старшего бита, $b_i = g_i xor b_(i+1)$.
-  ]
-
-  #example[1011][
-    Прямой перевод даёт $g = 1110$ из $b = 1011$.
-    Обратный перевод возвращает $b = 1011$.
+    Из двоичного кода в код Грея ведёт #box[$g_i = b_i xor b_(i+1)$], старший бит сохраняется.
+    Обратно работает накопительный $xor$ от старшего бита, #box[$b_i = g_i xor b_(i+1)$].
   ]
 ][
+  #example[1011][
+    Прямой перевод даёт $g = 1110$ из $b = 1011$, обратный возвращает $b = 1011$.
+  ]
+]
+
+#align(center)[
   #table(
-    inset: (y: 0.08em),
-    columns: 6,
+    inset: (x: 0.9em, y: 0.38em),
+    columns: 9,
     align: center,
-    stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+    stroke: table-rule,
     table.header(
-      [*$b_2$*], [*$b_1$*], [*$b_0$*], [*$g_2$*], [*$g_1$*], [*$g_0$*]
+      [*Бит*], [*0*], [*1*], [*2*], [*3*], [*4*], [*5*], [*6*], [*7*]
     ),
-    [0], [0], [0], [0], [0], [0],
-    [0], [0], [1], [0], [0], [1],
-    [0], [1], [0], [0], [1], [1],
-    [0], [1], [1], [0], [1], [0],
-    [1], [0], [0], [1], [1], [0],
-    [1], [0], [1], [1], [1], [1],
-    [1], [1], [0], [1], [0], [1],
-    [1], [1], [1], [1], [0], [0],
+    [$b_2$], [0], [0], [0], [0], [1], [1], [1], [1],
+    [$b_1$], [0], [0], [1], [1], [0], [0], [1], [1],
+    [$b_0$], [0], [1], [0], [1], [0], [1], [0], [1],
+    [$g_2$], [0], [0], [0], [0], [1], [1], [1], [1],
+    [$g_1$], [0], [0], [1], [1], [1], [1], [0], [0],
+    [$g_0$], [0], [1], [1], [0], [0], [1], [1], [0],
   )
 ]
 
@@ -733,10 +745,10 @@ $ Q_(t+1) = S or (not R and Q_t) . $
   Эквивалентность --- утверждение обо всех входах сразу, и свидетеля у неё нет.
 ][
   #table(
-    inset: (y: 0.35em),
+    inset: (x: 0.8em, y: 0.34em),
     columns: 4,
     align: center,
-    stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+    stroke: table-rule,
     table.header([*Вход*], [*$C_1$*], [*$C_2$*], [*Вердикт*]),
     [$(0, 1)$], [$1$], [$1$], [совпали],
     [#text(fill: colors.warn)[$(1, 1)$]],
@@ -776,10 +788,10 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
   align: (left + top, left + top),
 )[
   #table(
-    inset: (y: 0.28em),
+    inset: (x: 0.65em, y: 0.3em),
     columns: 5,
     align: center,
-    stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+    stroke: table-rule,
     table.header([*$x$*], [*$y$*], [*$f_1$*], [*$f_2$*], [*$f_3$*]),
     $0$, $0$, $0$, $0$, $0$,
     $0$, $1$, $1$, $1$, $1$,
@@ -802,41 +814,39 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
 
 == КНФ
 
-#grid(
-  columns: (1.1fr, 1fr),
-  gutter: 1.4em,
-  align: (left + top, left + top),
-)[
-  КНФ (конъюнктивная нормальная форма, CNF) --- конъюнкция дизъюнктов.
-  Дизъюнкт --- дизъюнкция литералов, а литерал --- переменная или её отрицание.
+КНФ (конъюнктивная нормальная форма, CNF) --- конъюнкция дизъюнктов.
+Дизъюнкт --- дизъюнкция литералов, а литерал --- переменная или её отрицание.
 
+#grid(columns: (1fr, 1fr), gutter: 1.2em, align: (left + top, left + top))[
   #definition[Выполнимость][
     Формула в КНФ *выполнима*, если существует набор значений переменных, при котором истинны все её дизъюнкты.
     Такой набор называют *моделью*.
   ]
 ][
-  #Block(width: 100%)[Формула][
-    $(x_1 or overline(x_2)) and (overline(x_1) or x_3)$
-  ]
-
-  #Block(width: 100%, color: colors.green)[Модель][
+  #Block(width: 100%)[Формула и модель][
+    $(x_1 or overline(x_2)) and (overline(x_1) or x_3)$.
     Набор $(1, 0, 1)$ делает истинными оба дизъюнкта.
   ]
+]
 
+#align(center)[
   #table(
-    inset: (y: 0.08em),
-    columns: 4,
+    inset: (x: 0.75em, y: 0.32em),
+    columns: 9,
     align: center,
-    stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
-    table.header([*$x_1$*], [*$x_2$*], [*$x_3$*], [*$F$*]),
-    [0], [0], [0], [1],
-    [0], [0], [1], [1],
-    [0], [1], [0], [0],
-    [0], [1], [1], [0],
-    [1], [0], [0], [0],
-    [1], [0], [1], [1],
-    [1], [1], [0], [0],
-    [1], [1], [1], [1],
+    stroke: table-rule,
+    table.header(
+      [*Набор*],
+      [*000*],
+      [*001*],
+      [*010*],
+      [*011*],
+      [*100*],
+      [*101*],
+      [*110*],
+      [*111*],
+    ),
+    [$F$], [1], [1], [0], [0], [0], [1], [0], [1],
   )
 ]
 
@@ -862,10 +872,10 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
 Для вентиля с выходом $z$ и входами $a$, $b$ дизъюнкты запрещают ровно те строки, где $z$ не равен функции.
 
 #table(
-  inset: (y: 0.28em),
+  inset: (x: 0.8em, y: 0.42em),
   columns: (auto, auto, 1fr),
   align: (left, left, left),
-  stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+  stroke: table-rule,
   table.header([*Вентиль*], [*Функция*], [*Дизъюнкты*]),
   [NOT (НЕ)], [$z = overline(a)$], [$(z or a)$, $(overline(z) or overline(a))$],
   [AND],
@@ -878,7 +888,10 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
 
   [XOR],
   [$z = a xor b$],
-  [$(a or b or overline(z))$, $(a or overline(b) or z)$, $(overline(a) or b or z)$, $(overline(a) or overline(b) or overline(z))$],
+  [
+    $(a or b or overline(z))$, $(a or overline(b) or z)$ \
+    $(overline(a) or b or z)$, $(overline(a) or overline(b) or overline(z))$
+  ],
 )
 
 == Перевод схемы в КНФ
@@ -905,10 +918,10 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
 Проекция модели на входные переменные даёт вход схемы.
 
 #table(
-  inset: (y: 0.35em),
+  inset: (x: 1em, y: 0.34em),
   columns: 6,
   align: center,
-  stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+  stroke: table-rule,
   table.header([*Переменная*], [*$x$*], [*$y$*], [*$z_1$*], [*$z_2$*], [*$m$*]),
   [Роль],
   [#text(fill: colors.green)[вход]],
@@ -1168,10 +1181,10 @@ DPLL (Davis--Putnam--Logemann--Loveland) ищет модель с возврат
     #multiplier
   ][
     #table(
-      inset: (y: 0.28em),
+      inset: (x: 0.75em, y: 0.32em),
       columns: 3,
       align: center,
-      stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+      stroke: table-rule,
       table.header([*$p$*], [*$q$*], [*$N$*]),
       [$1$], [$15$], [$15$],
       [$3$], [$5$], [$15$],
@@ -1250,10 +1263,10 @@ DPLL (Davis--Putnam--Logemann--Loveland) ищет модель с возврат
 Формула $(x_1 or x_2) and (overline(x_1) or x_2)$ имеет две модели.
 
 #table(
-  inset: (y: 0.35em),
+  inset: (x: 0.9em, y: 0.34em),
   columns: 2,
   align: center,
-  stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+  stroke: table-rule,
   table.header([*Модель*], [*Блокирующий дизъюнкт*]),
   [$x_1 = 0, x_2 = 1$], [$(x_1 or overline(x_2))$],
   [$x_1 = 1, x_2 = 1$], [$(overline(x_1) or overline(x_2))$],
@@ -1290,10 +1303,10 @@ DPLL (Davis--Putnam--Logemann--Loveland) ищет модель с возврат
 Формула $(x or y) and (overline(x)) and (overline(y)) and (z)$ невыполнима.
 
 #table(
-  inset: (y: 0.3em),
+  inset: (x: 0.9em, y: 0.34em),
   columns: 2,
   align: (center, center),
-  stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+  stroke: table-rule,
   table.header([*Удалили*], [*Результат*]),
   [$(z)$], [#text(fill: colors.red)[невыполнима]],
   [$(x or y)$], [#text(fill: colors.green)[выполнима]],
@@ -1381,9 +1394,9 @@ DPLL (Davis--Putnam--Logemann--Loveland) ищет модель с возврат
 
 #grid(
   columns: (auto, 1fr),
-  inset: (x: 0.5em, y: 0.3em),
+  inset: (x: 0.65em, y: 0.32em),
   align: left,
-  stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+  stroke: table-rule,
   [*Задача*], [*Где читать*],
   [Цена схем],
   [m11, разделы "Логические вентили и схемы" и "Схемная сложность"],

@@ -1,80 +1,103 @@
 // Память и последовательные схемы: защёлка, триггер, счётчик, код Грея.
 #import "@preview/cetz:0.5.2": canvas, draw
 #import "style.typ": *
+#import "circuits.typ": gate, gate-out
 
 #let signal = (paint: cool, thickness: 1.4pt, cap: "round")
 #let head = (end: "stealth", fill: cool, scale: 0.9)
 
 // ── SR-защёлка: две перекрёстные NOR ──
 #let sr-latch = canvas({
-  let nor(pos, label) = {
-    draw.rect(
-      (pos.at(0) - 0.7, pos.at(1) + 0.5),
-      (pos.at(0) + 0.7, pos.at(1) - 0.5),
-      radius: 4pt,
-      fill: panel-cool,
-      stroke: 1.1pt + cool,
-    )
-    draw.content(pos, text(fill: ink, weight: "bold")[#label])
-  }
+  let (w, h) = (1.15, 0.72)
+  let top = (1.6, 1.6)
+  let bot = (1.6, -1.6)
+  let q = gate-out(top, w, negated: true)
+  let qb = gate-out(bot, w, negated: true)
 
-  nor((1.7, 1.4), "NOR")
-  nor((1.7, -1.4), "NOR")
+  // Входы S и R.
+  draw.line((-0.7, 1.82), (1.25, 1.82), stroke: signal)
+  draw.line((-0.7, -1.82), (1.25, -1.82), stroke: signal)
+  draw.content((-0.85, 1.82), anchor: "east", text(fill: ink)[$S$])
+  draw.content((-0.85, -1.82), anchor: "east", text(fill: ink)[$R$])
 
-  draw.line((-0.4, 1.6), (1.0, 1.6), stroke: signal, mark: head)
-  draw.line((-0.4, -1.6), (1.0, -1.6), stroke: signal, mark: head)
-  draw.content((-0.85, 1.6), anchor: "east", text(fill: ink)[$S$])
-  draw.content((-0.85, -1.6), anchor: "east", text(fill: ink)[$R$])
-
-  draw.line((2.4, 1.4), (3.5, 1.4), stroke: signal, mark: head)
-  draw.line((2.4, -1.4), (3.5, -1.4), stroke: signal, mark: head)
-  draw.content((3.65, 1.4), anchor: "west", text(fill: ink)[$Q$])
-  draw.content((3.65, -1.4), anchor: "west", text(fill: ink)[$overline(Q)$])
-
-  draw.circle((2.85, 1.4), radius: 0.05, fill: ink)
-  draw.circle((3.0, -1.4), radius: 0.05, fill: ink)
+  // Выходы Q и Qbar.
+  draw.line(q, (3.55, q.at(1)), stroke: signal, mark: head)
+  draw.line(qb, (3.65, qb.at(1)), stroke: signal, mark: head)
+  draw.content((3.7, q.at(1)), anchor: "west", text(fill: ink)[$Q$])
+  draw.content((3.8, qb.at(1)), anchor: "west", text(fill: ink)[$overline(Q)$])
 
   // Q возвращается на вход нижнего NOR, Qbar --- на вход верхнего.
   draw.line(
-    (2.85, 1.4),
-    (2.85, 0.3),
-    (0.7, 0.3),
-    (0.7, -1.2),
-    (1.0, -1.2),
+    (2.75, 1.6),
+    (2.75, -1.0),
+    (0.55, -1.0),
+    (0.55, -1.38),
+    (1.25, -1.38),
     stroke: signal,
     radius: 0.12,
     mark: head,
   )
   draw.line(
-    (3.0, -1.4),
-    (3.0, -2.2),
-    (-0.55, -2.2),
-    (-0.55, 1.2),
-    (1.0, 1.2),
+    (3.05, -1.6),
+    (3.05, -2.35),
+    (-0.95, -2.35),
+    (-0.95, 1.38),
+    (1.25, 1.38),
     stroke: signal,
     radius: 0.12,
     mark: head,
   )
+
+  draw.circle((2.75, 1.6), radius: 0.05, fill: ink)
+  draw.circle((3.05, -1.6), radius: 0.05, fill: ink)
+
+  gate("nor", top, w: w, h: h)
+  gate("nor", bot, w: w, h: h)
 })
 
 // ── Временная диаграмма D-триггера ──
 #let dff-timing = canvas({
   let x(t) = 0.8 + t * 1.0
   let clock = (
-    (x(0), 3.2), (x(0), 3.6), (x(1), 3.6), (x(1), 3.2),
-    (x(2), 3.2), (x(2), 3.6), (x(3), 3.6), (x(3), 3.2),
-    (x(4), 3.2), (x(4), 3.6), (x(5), 3.6), (x(5), 3.2),
-    (x(6), 3.2), (x(6), 3.6), (x(7), 3.6), (x(7), 3.2),
+    (x(0), 3.2),
+    (x(0), 3.6),
+    (x(1), 3.6),
+    (x(1), 3.2),
+    (x(2), 3.2),
+    (x(2), 3.6),
+    (x(3), 3.6),
+    (x(3), 3.2),
+    (x(4), 3.2),
+    (x(4), 3.6),
+    (x(5), 3.6),
+    (x(5), 3.2),
+    (x(6), 3.2),
+    (x(6), 3.6),
+    (x(7), 3.6),
+    (x(7), 3.2),
     (x(8), 3.2),
   )
   let data = (
-    (x(0), 2.0), (x(1.4), 2.0), (x(1.4), 2.4), (x(3.0), 2.4),
-    (x(3.0), 2.0), (x(5.2), 2.0), (x(5.2), 2.4), (x(6.6), 2.4),
-    (x(6.6), 2.0), (x(8), 2.0),
+    (x(0), 2.0),
+    (x(1.4), 2.0),
+    (x(1.4), 2.4),
+    (x(3.0), 2.4),
+    (x(3.0), 2.0),
+    (x(5.2), 2.0),
+    (x(5.2), 2.4),
+    (x(6.6), 2.4),
+    (x(6.6), 2.0),
+    (x(8), 2.0),
   )
   let out = (
-    (x(0), 0.8), (x(2), 0.8), (x(2), 1.2), (x(4), 1.2),
-    (x(4), 0.8), (x(6), 0.8), (x(6), 1.2), (x(8), 1.2),
+    (x(0), 0.8),
+    (x(2), 0.8),
+    (x(2), 1.2),
+    (x(4), 1.2),
+    (x(4), 0.8),
+    (x(6), 0.8),
+    (x(6), 1.2),
+    (x(8), 1.2),
   )
 
   for t in (2, 4, 6) {
@@ -95,7 +118,10 @@
 #let counter-loop = canvas({
   let box(from, to, label) = {
     draw.rect(from, to, radius: 4pt, fill: panel-cool, stroke: 1.1pt + cool)
-    draw.content(((from.at(0) + to.at(0)) / 2, (from.at(1) + to.at(1)) / 2), text(fill: ink, weight: "bold")[#label])
+    draw.content(
+      ((from.at(0) + to.at(0)) / 2, (from.at(1) + to.at(1)) / 2),
+      text(fill: ink, weight: "bold")[#label],
+    )
   }
 
   box((0, 1.2), (2.4, 0), "регистр")
@@ -129,7 +155,12 @@
     vertex("g" + str(i), p, size: 0.38, fill: panel-cool)
     mark(p, labels.at(i))
   }
-  for (a, b) in (("g0.east", "g1.west"), ("g1.north", "g2.south"), ("g2.west", "g3.east"), ("g3.south", "g0.north")) {
+  for (a, b) in (
+    ("g0.east", "g1.west"),
+    ("g1.north", "g2.south"),
+    ("g2.west", "g3.east"),
+    ("g3.south", "g0.north"),
+  ) {
     draw.line(a, b, stroke: signal, mark: head)
   }
 })
