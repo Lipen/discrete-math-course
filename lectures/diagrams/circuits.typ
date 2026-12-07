@@ -170,7 +170,7 @@
 
 // ── SLP: два XOR, значение u используется второй строкой ──
 #let slp-example = canvas({
-  let (w, h) = (1.0, 0.62)
+  let (w, h) = (1.1, 0.7)
   let off = 0.18
   let g1 = (0, 1.45)
   let g2 = (2.8, 1.27)
@@ -187,23 +187,18 @@
   let out1 = gate-out(g1, w)
   let pin-u = gate-in(g2, w, h, off)
   wire((out1, pin-u))
-  port(
-    ((out1.at(0) + pin-u.at(0)) / 2, pin-u.at(1) + 0.1),
-    $u$,
-    anchor: "south",
-  )
+  port((out1.at(0) + 0.35, pin-u.at(1) + 0.1), $u$, anchor: "south")
 
   let pin2 = gate-in(g2, w, h, -off)
-  let x2 = (2.0, 0.45)
-  wire((x2, (pin2.at(0), x2.at(1)), pin2))
-  port((1.85, x2.at(1)), $x_2$)
+  let start2 = (1.85, pin2.at(1))
+  wire((start2, pin2))
+  port((start2.at(0) - 0.15, pin2.at(1)), $x_2$)
 
   let out2 = gate-out(g2, w)
   wire((out2, (out2.at(0) + 0.65, out2.at(1))))
   port((out2.at(0) + 0.8, out2.at(1)), $v$, anchor: "west")
 })
 
-// ── Полусумматор: S = A xor B, C = A and B ──
 // ── Вентиль с именованными входами и выходом ──
 #let named-gate(
   kind,
