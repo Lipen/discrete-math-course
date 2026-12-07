@@ -168,6 +168,62 @@
   }
 })
 
+// ── Одна функция в двух базисах ──
+#let basis-example = canvas({
+  let left = (-3.0, 0)
+  gate("and", left, w: 1.6, h: 1.6)
+  for (i, y) in (0.6, 0.2, -0.2, -0.6).enumerate() {
+    let pin = (left.at(0) - 0.8, left.at(1) + y)
+    let start = (pin.at(0) - 0.65, pin.at(1))
+    wire((start, pin))
+    port((start.at(0) - 0.15, pin.at(1)), $x_#(i + 1)$)
+  }
+  let outl = (left.at(0) + 0.8, left.at(1))
+  wire((outl, (outl.at(0) + 0.65, outl.at(1))))
+  port((outl.at(0) + 0.8, outl.at(1)), $y$, anchor: "west")
+  draw.content((left.at(0), -1.45), text(
+    size: 1em,
+    fill: ink,
+  )[AND на 4 входа])
+  draw.content((left.at(0), -1.8), text(
+    size: 1em,
+    fill: ink,
+  )[размер 1, глубина 1])
+
+  let g1 = (0.8, 0.9)
+  let g2 = (0.8, -0.9)
+  let g3 = (3.0, 0)
+  gate("and", g1, w: 0.9, h: 0.6)
+  gate("and", g2, w: 0.9, h: 0.6)
+  gate("and", g3, w: 0.9, h: 0.6)
+
+  for (gp, labels) in ((g1, ($x_1$, $x_2$)), (g2, ($x_3$, $x_4$))) {
+    for (label, y) in (
+      (labels.at(0), gp.at(1) + 0.2),
+      (labels.at(1), gp.at(1) - 0.2),
+    ) {
+      let pin = gate-in(gp, 0.9, 0.6, y - gp.at(1))
+      let start = (pin.at(0) - 0.65, pin.at(1))
+      wire((start, pin))
+      port((start.at(0) - 0.15, pin.at(1)), label)
+    }
+  }
+
+  let a = gate-out(g1, 0.9)
+  wire((a, (2.2, a.at(1)), (2.2, 0.2), gate-in(g3, 0.9, 0.6, 0.2)))
+  let b = gate-out(g2, 0.9)
+  wire((b, (2.2, b.at(1)), (2.2, -0.2), gate-in(g3, 0.9, 0.6, -0.2)))
+  let out = gate-out(g3, 0.9)
+  wire((out, (out.at(0) + 0.65, out.at(1))))
+  port((out.at(0) + 0.8, out.at(1)), $y$, anchor: "west")
+
+  draw.content((2.0, -1.6), text(size: 1em, fill: ink)[AND на 2 входа])
+  draw.content((2.0, -1.95), text(
+    size: 1em,
+    fill: ink,
+  )[размер 3, глубина 2])
+})
+
 // ── SLP: два XOR, значение u используется второй строкой ──
 #let slp-example = canvas({
   let (w, h) = (1.1, 0.7)

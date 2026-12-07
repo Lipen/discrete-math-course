@@ -7,8 +7,8 @@
   resolution-dag, sudoku-grid,
 )
 #import "diagrams/circuits.typ": (
-  carry-chain, full-adder, gate-gallery, half-adder, parity-chain, parity-tree,
-  prefix-tree-8, slp-example,
+  basis-example, carry-chain, full-adder, gate-gallery, half-adder,
+  parity-chain, parity-tree, prefix-tree-8, slp-example,
 )
 #import "diagrams/memory.typ": counter-loop, dff-timing, gray-cycle, sr-latch
 #import "diagrams/graphs.typ": petersen
@@ -106,23 +106,12 @@ Straight-line program (SLP) --- это последовательность пр
 
 == Глубина и базис
 
-Размер и глубина определены только после выбора базиса.
-В базисе с вентилем AND на $n$ входов конъюнкция $n$ переменных стоит один вентиль и один уровень.
-LUT4 (lookup table, таблица поиска на четыре входа) хранит 16 бит прошивки и вычисляет любую функцию от четырёх переменных за один уровень.
+Базис --- это набор вентилей, из которых строится схема.
+Размер и глубина имеют смысл только внутри одного базиса.
 
-#table(
-  inset: (x: 0.5em, y: 0.3em),
-  columns: 3,
-  align: (left, center, center),
-  stroke: table-rule,
-  table.header([*Схема*], [*Размер*], [*Глубина*]),
-  [Сумматор на вентилях], [5], [3],
-  [Сумматор на LUT4], [2], [1],
-)
+Одну и ту же конъюнкцию четырёх переменных можно собрать двумя способами.
 
-Сравнивать глубины можно только внутри одного базиса.
-Нижние оценки формулируют при фиксированной входной степени --- наибольшем числе входов вентиля.
-В двоичном базисе конъюнкция $n$ переменных собирается деревом и стоит $ceil(log_2 n)$ уровней.
+#align(center)[#basis-example]
 
 = Сумматоры
 // R. W. Hamming. "Numerical Methods for Scientists and Engineers", 1962.
