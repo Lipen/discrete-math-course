@@ -93,6 +93,7 @@
 // ── Временная диаграмма D-триггера ──
 #let dff-timing = canvas({
   let x(t) = 0.8 + t * 1.0
+  let pd = 0.25
   let clock = (
     (x(0), 3.2),
     (x(0), 3.6),
@@ -116,28 +117,36 @@
     (x(0), 2.0),
     (x(1.4), 2.0),
     (x(1.4), 2.4),
-    (x(3.0), 2.4),
-    (x(3.0), 2.0),
-    (x(5.2), 2.0),
-    (x(5.2), 2.4),
-    (x(6.6), 2.4),
-    (x(6.6), 2.0),
+    (x(2.4), 2.4),
+    (x(2.4), 2.0),
+    (x(4.4), 2.0),
+    (x(4.4), 2.4),
+    (x(6.4), 2.4),
+    (x(6.4), 2.0),
     (x(8), 2.0),
   )
   let out = (
     (x(0), 0.8),
-    (x(2), 0.8),
-    (x(2), 1.2),
-    (x(4), 1.2),
-    (x(4), 0.8),
-    (x(6), 0.8),
-    (x(6), 1.2),
+    (x(2 + pd), 0.8),
+    (x(2 + pd), 1.2),
+    (x(4 + pd), 1.2),
+    (x(4 + pd), 0.8),
+    (x(6 + pd), 0.8),
+    (x(6 + pd), 1.2),
     (x(8), 1.2),
   )
 
   for t in (2, 4, 6) {
     draw.line((x(t), 0.5), (x(t), 3.9), stroke: edge-soft)
   }
+  draw.line((x(2), 1.35), (x(2 + pd), 1.35), stroke: edge-thin)
+  draw.line((x(2), 1.35), (x(2), 1.25), stroke: edge-thin)
+  draw.line((x(2 + pd), 1.35), (x(2 + pd), 1.25), stroke: edge-thin)
+  draw.line((x(2 + pd), 1.35), (x(2.45), 1.5), stroke: edge-thin)
+  draw.content((x(2.55), 1.5), anchor: "west", text(
+    size: 1em,
+    fill: ink,
+  )[$t_"pd"$])
 
   draw.line(..clock, stroke: (paint: cool, thickness: 2pt, cap: "round"))
   draw.line(..data, stroke: (paint: warm, thickness: 2pt, cap: "round"))
