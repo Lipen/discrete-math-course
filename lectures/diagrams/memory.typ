@@ -1,7 +1,7 @@
 // Память и последовательные схемы: защёлка, триггер, счётчик, код Грея.
 #import "@preview/cetz:0.5.2": canvas, draw
 #import "style.typ": *
-#import "circuits.typ": gate, gate-out
+#import "circuits.typ": gate, gate-in, gate-out
 
 #let signal = (paint: cool, thickness: 2pt, cap: "round")
 #let head = (end: "stealth", fill: cool)
@@ -13,10 +13,14 @@
   let bot = (1.6, -1.6)
   let q = gate-out(top, w, negated: true)
   let qb = gate-out(bot, w, negated: true)
+  let s-in = gate-in(top, w, h, 0.22)
+  let qb-in = gate-in(top, w, h, -0.22)
+  let q-in = gate-in(bot, w, h, 0.22)
+  let r-in = gate-in(bot, w, h, -0.22)
 
   // Входы S и R.
-  draw.line((-0.7, 1.82), (1.25, 1.82), stroke: signal)
-  draw.line((-0.7, -1.82), (1.25, -1.82), stroke: signal)
+  draw.line((-0.7, 1.82), s-in, stroke: signal)
+  draw.line((-0.7, -1.82), r-in, stroke: signal)
   draw.content((-0.85, 1.82), anchor: "east", text(fill: ink)[$S$])
   draw.content((-0.85, -1.82), anchor: "east", text(fill: ink)[$R$])
 
@@ -32,20 +36,18 @@
     (2.75, -1.0),
     (0.55, -1.0),
     (0.55, -1.38),
-    (1.25, -1.38),
+    q-in,
     stroke: signal,
     radius: 0.12,
-    mark: head,
   )
   draw.line(
     (3.05, -1.6),
     (3.05, -2.35),
-    (-0.95, -2.35),
-    (-0.95, 1.38),
-    (1.25, 1.38),
+    (-1.25, -2.35),
+    (-1.25, 1.38),
+    qb-in,
     stroke: signal,
     radius: 0.12,
-    mark: head,
   )
 
   draw.circle((2.75, 1.6), radius: 0.05, fill: ink)
