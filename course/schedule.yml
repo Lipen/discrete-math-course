@@ -1,5 +1,6 @@
 # Даты и контроль по неделям: читают и syllabus.typ, и сайт курса.
 # start — понедельник недели; конец недели через шесть дней.
+# Контроль по умолчанию приходится на субботу; поле day задаёт другую дату.
 semesters:
   - year: 2026
     weeks:
@@ -40,7 +41,7 @@ semesters:
         control: {kind: kr, n: 4}
       - week: 17
         start: '2026-12-21'
-        control: {kind: tm, n: 2}
+        control: {kind: tm, n: 2, day: '2026-12-24'}
   - year: 2027
     weeks:
       - week: 1
