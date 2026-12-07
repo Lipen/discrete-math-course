@@ -21,8 +21,8 @@
   draw.content((-0.85, -1.82), anchor: "east", text(fill: ink)[$R$])
 
   // Выходы Q и Qbar.
-  draw.line(q, (3.55, q.at(1)), stroke: signal, mark: head)
-  draw.line(qb, (3.65, qb.at(1)), stroke: signal, mark: head)
+  draw.line(q, (3.55, q.at(1)), stroke: signal)
+  draw.line(qb, (3.65, qb.at(1)), stroke: signal)
   draw.content((3.7, q.at(1)), anchor: "west", text(fill: ink)[$Q$])
   draw.content((3.8, qb.at(1)), anchor: "west", text(fill: ink)[$overline(Q)$])
 

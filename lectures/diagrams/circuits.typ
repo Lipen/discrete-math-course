@@ -156,7 +156,7 @@
     gate(kind, pos, w: 1.2, h: 0.8)
     let out = gate-out(pos, 1.2, negated: kind == "not")
     let end = (out.at(0) + 0.42, out.at(1))
-    wire((out, end), mark: arrow(edge-plain))
+    wire((out, end))
     if kind == "not" {
       let pin = gate-in(pos, 1.2, 0.8, 0)
       wire(((pin.at(0) - 0.42, pin.at(1)), pin))
@@ -202,9 +202,9 @@
   draw.circle((-0.95, yb), radius: 0.045, fill: ink)
 
   let out-x = gate-out(xor-pos, w)
-  wire((out-x, (1.7, xor-pos.at(1))), mark: arrow(edge-plain))
+  wire((out-x, (1.7, xor-pos.at(1))))
   let out-a = gate-out(and-pos, w)
-  wire((out-a, (1.7, and-pos.at(1))), mark: arrow(edge-plain))
+  wire((out-a, (1.7, and-pos.at(1))))
 
   port((-2.85, ya), $A$)
   port((-2.85, yb), $B$)
@@ -322,11 +322,7 @@
 
   let last = ((n - 1) * step, base)
   let out = gate-out(last, w)
-  wire(
-    (out, (out.at(0) + 0.5, out.at(1))),
-    stroke: edge-plain,
-    mark: arrow(edge-plain),
-  )
+  wire((out, (out.at(0) + 0.5, out.at(1))))
   port((out.at(0) + 0.64, out.at(1)), $p$, anchor: "west")
 })
 
@@ -365,7 +361,7 @@
   wire(((l2x.at(0), 2 * dy + w / 2), xor-in(root, w, h, off, dir: "up")))
   wire(((l2x.at(1), 2 * dy + w / 2), xor-in(root, w, h, -off, dir: "up")))
   let top = gate-out(root, w, dir: "up")
-  wire((top, (top.at(0), top.at(1) + 0.26)), mark: arrow(edge-plain))
+  wire((top, (top.at(0), top.at(1) + 0.26)))
   port((top.at(0), top.at(1) + 0.38), $p$, anchor: "south")
 })
 
@@ -439,7 +435,6 @@
         (x + dx, box-h / 2 + 0.42),
         (x + dx, box-h / 2),
         stroke: edge-plain,
-        mark: arrow(edge-plain),
       )
       draw.content((x + dx, box-h / 2 + 0.58), text(fill: ink)[#label])
     }
@@ -449,7 +444,6 @@
       (x + 0.32, -box-h / 2),
       (x + 0.32, -box-h / 2 - 0.42),
       stroke: edge-plain,
-      mark: arrow(edge-plain),
     )
     draw.content((x + 0.32, -box-h / 2 - 0.58), text(fill: ink)[$s_#i$])
   }
@@ -511,10 +505,6 @@
     (w / 2, 0),
     (w / 2 + 0.7, 0),
     stroke: 2pt + cool,
-    mark: (
-      end: "stealth",
-      fill: cool,
-    ),
   )
   draw.content((w / 2 + 0.85, 0), anchor: "west", text(fill: ink)[$M(x, y, z)$])
 })
