@@ -59,7 +59,7 @@
   table(
     columns: (0.7cm,) + range(32).map(_ => 1fr),
     inset: (x: 0.1em, y: 0.3em),
-    stroke: (x, y) => if y == 0 { (bottom: 0.4pt + luma(70%)) },
+    stroke: (x, y) => if x > 0 { (bottom: 0.4pt + luma(70%)) } + if y > 0 { (right: 0.4pt + luma(70%)) },
     align: center,
     table.header(
       table.cell(stroke: none)[],
