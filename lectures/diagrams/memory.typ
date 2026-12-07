@@ -140,10 +140,10 @@
     mark: head,
   )
 
-  draw.line((4.8, 1.9), (4.8, 1.2), stroke: signal, mark: head)
+  draw.line((4.8, 1.9), (4.8, 1.2), stroke: signal)
   draw.content((4.8, 2.1), text(fill: ink)[$1$])
 
-  draw.line((1.2, 1.9), (1.2, 1.2), stroke: signal, mark: head)
+  draw.line((1.2, 1.9), (1.2, 1.2), stroke: signal)
   draw.content((1.2, 2.1), text(fill: ink)[CLK])
 })
 
