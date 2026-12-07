@@ -142,8 +142,6 @@
 )
 
 // ── Обозначения вентилей ──
-#let tree-caption(body) = text(size: 0.8em, fill: ink-soft)[#body]
-
 #let gate-gallery = canvas({
   let items = (
     ("and", $a and b$),
@@ -166,7 +164,7 @@
         wire(((pin.at(0) - 0.42, pin.at(1)), pin))
       }
     }
-    draw.content((i * 3.2, -0.8), tree-caption(formula))
+    draw.content((i * 3.2, -0.8), text(size: 1em, fill: ink)[#formula])
   }
 })
 
