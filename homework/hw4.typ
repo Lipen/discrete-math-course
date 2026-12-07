@@ -51,22 +51,17 @@
     colspan: span,
     fill: fills.at(kind),
     align: center + horizon,
-  )[#text(size: 0.7em)[#label]]
+  )[#text(font: "DejaVu Sans Mono", size: 0.7em)[#label]]
 
   let row-label(label) = table.cell(
     align: center + horizon,
-  )[#text(size: 0.7em, weight: "bold")[#label]]
+  )[#text(size: 0.72em, weight: "bold")[#label]]
 
   table(
     columns: (0.7cm,) + range(32).map(_ => 1fr),
-    inset: (x: 0.05em, y: 0.14em),
-    stroke: (x, y) => if y == 0 {
-      (bottom: 0.4pt + luma(70%))
-    } else if y < 4 {
-      (bottom: 0.25pt + luma(82%))
-    } else {
-      none
-    },
+    inset: (x: 0.1em, y: 0.26em),
+    stroke: (x, y) => if y == 0 { (bottom: 0.4pt + luma(70%)) } else { none },
+    row-gutter: 0.2em,
     align: center,
     table.header(
       table.cell(stroke: none)[],
