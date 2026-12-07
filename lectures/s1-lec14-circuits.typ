@@ -128,7 +128,7 @@ LUT4 (lookup table, таблица поиска на четыре входа) х
   LUT4 заменяет четыре входа одной таблицей, поэтому глубина падает.
 ]
 
-= Сложение
+= Сумматоры
 // R. W. Hamming. "Numerical Methods for Scientists and Engineers", 1962.
 #focus-slide(
   ghost: $plus$,
@@ -962,6 +962,7 @@ UNSAT (unsatisfiable) означает, что модели нет.
   #Block(width: 100%, color: colors.green)[SAT][
     Модель даёт контрпример, вход, на котором схемы расходятся.
   ]
+][
   #Block(width: 100%, color: colors.red)[UNSAT][
     Модели нет, значит расхождения нет ни на одном входе.
   ]
