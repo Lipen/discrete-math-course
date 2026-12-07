@@ -54,16 +54,16 @@
 
   let row-label(label) = table.cell(
     align: center + horizon,
-  )[#text(size: 0.72em, weight: "bold")[#label]]
+  )[#text(size: 0.7em, weight: "bold")[#label]]
 
   table(
     columns: (0.7cm,) + range(32).map(_ => 1fr),
-    inset: (x: 0.1em, y: 0.26em),
+    inset: (x: 0.1em, y: 0.3em),
     stroke: (x, y) => if y == 0 { (bottom: 0.4pt + luma(70%)) },
     align: center,
     table.header(
       table.cell(stroke: none)[],
-      ..range(32).map(i => text(size: 0.52em, fill: luma(45%))[#(31 - i)]),
+      ..range(32).map(i => text(size: 0.5em, fill: luma(45%))[#(31 - i)]),
     ),
     row-label("R"),
     field("funct7", 7, "f7"),
@@ -642,7 +642,7 @@
   #table(
     columns: 4,
     stroke: none,
-    inset: 0.15em,
+    inset: 0.2em,
     column-gutter: 0.8em,
     [$0 -> "C"$], [$1 -> 5$], [$2 -> 6$], [$3 -> "B"$],
     [$4 -> 9$], [$5 -> 0$], [$6 -> "A"$], [$7 -> "D"$],
