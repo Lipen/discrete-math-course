@@ -3,7 +3,6 @@
 #import "style.typ": *
 
 // ── Геометрия вентиля ──
-// Кубическая кривая: точки от p0 до p3.
 #let cubic(p0, p1, p2, p3, n: 18) = {
   let at(t) = {
     let u = 1 - t
@@ -266,11 +265,11 @@
   vline(0.9, 0.4, -1.2, stroke: edge-hot)
   hline(-1.2, 0.9, 3.3, stroke: edge-hot)
   vline(3.3, -1.2, 0.19, stroke: edge-hot)
-  hline(0.19, 3.3, 4.0, stroke: edge-hot)
+  hline(0.19, 3.3, 4.2, stroke: edge-hot)
 
   hline(0.4, 3.0, 3.5, stroke: edge-hot)
   vline(3.5, 0.4, 0.61, stroke: edge-hot)
-  hline(0.61, 3.5, 4.0, stroke: edge-hot)
+  hline(0.61, 3.5, 4.2, stroke: edge-hot)
 
   hline(1.6, 3.0, 3.55, stroke: edge-cool)
   hline(0.4, 5.0, 5.55, stroke: edge-hot)
