@@ -168,6 +168,38 @@
   }
 })
 
+// ── SLP: два XOR, значение u используется второй строкой ──
+#let slp-example = canvas({
+  let (w, h) = (0.95, 0.6)
+  let off = 0.18
+  let g1 = (0, 1.2)
+  let g2 = (2.8, 1.2)
+  gate("xor", g1, w: w, h: h)
+  gate("xor", g2, w: w, h: h)
+
+  for (label, y) in (($x_0$, g1.at(1) + off), ($x_1$, g1.at(1) - off)) {
+    let pin = gate-in(g1, w, h, y - g1.at(1))
+    let start = (pin.at(0) - 0.65, y)
+    wire((start, pin))
+    port((start.at(0) - 0.15, y), label)
+  }
+
+  let out1 = gate-out(g1, w)
+  let ux = 1.2
+  let uy = g2.at(1) + off
+  wire((out1, (ux, out1.at(1)), (ux, uy), gate-in(g2, w, h, off)))
+  port((0.75, 1.28), $u$, anchor: "south")
+
+  let pin2 = gate-in(g2, w, h, -off)
+  let x2 = (2.0, 0.55)
+  wire((x2, (pin2.at(0), x2.at(1)), pin2))
+  port((1.85, x2.at(1)), $x_2$)
+
+  let out2 = gate-out(g2, w)
+  wire((out2, (out2.at(0) + 0.65, out2.at(1))))
+  port((out2.at(0) + 0.8, out2.at(1)), $v$, anchor: "west")
+})
+
 // ── Полусумматор: S = A xor B, C = A and B ──
 #let half-adder = canvas({
   let (w, h) = (1.6, 0.8)
