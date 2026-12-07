@@ -1,5 +1,6 @@
 // Логические схемы: вентили, сумматоры, деревья переноса и префикса.
 #import "@preview/cetz:0.5.2": canvas, draw
+#import "@preview/fletcher:0.5.8": diagram, edge, node
 #import "style.typ": *
 
 // ── Геометрия вентиля ──
@@ -435,71 +436,73 @@
 })
 
 // ── Дерево префикса: восемь листьев, три уровня слияния ──
-#let prefix-tree-8 = canvas({
-  let u = 1.15
-  let xs = (1, 2, 3, 4, 5, 6, 7, 8)
-  let ps = (1, 3, 6, 10, 15, 21, 28, 36)
-  let levels = ((0.5, 2.5, 4.5, 6.5), (1.5, 5.5), (3.5,))
-  let sums = ((3, 7, 11, 15), (10, 26), (36,))
+#let prefix-tree-8 = diagram(
+  node-stroke: (paint: cool, thickness: 0.8pt),
+  node-fill: panel-cool,
+  spacing: 1.3em,
+  {
+    let xs = (1, 2, 3, 4, 5, 6, 7, 8)
+    let ps = (1, 3, 6, 10, 15, 21, 28, 36)
+    let levels = ((0.5, 2.5, 4.5, 6.5), (1.5, 5.5), (3.5,))
+    let sums = ((3, 7, 11, 15), (10, 26), (36,))
+    let lname(i) = label("leaf-" + str(i))
+    let nname(level, i) = label("node-" + str(level) + "-" + str(i))
 
-  let node(pos, radius, value, name) = {
-    draw.circle(
-      pos,
-      radius: radius,
-      fill: panel-cool,
-      stroke: 0.8pt + cool,
-      name: name,
-    )
-    draw.content(pos, text(size: 0.9em, fill: ink)[#value])
-  }
-
-  let leaf-name(i) = "leaf-" + str(i)
-  let node-name(i, j) = "node-" + str(i) + "-" + str(j)
-
-  for (i, value) in xs.enumerate() {
-    node((i * u, 0), 0.28, value, leaf-name(i))
-    draw.content(
-      (i * u, -0.62),
-      text(size: 0.9em, fill: green)[#ps.at(i)],
-    )
-  }
-  draw.content((-0.75, 0), anchor: "east", text(
-    size: 0.9em,
-    fill: ink-soft,
-  )[$x_i$])
-  draw.content((-0.75, -0.62), anchor: "east", text(
-    size: 0.9em,
-    fill: green,
-  )[$p_i$])
-
-  for (i, centers) in levels.enumerate() {
-    let y = (i + 1) * u
-    for (j, x) in centers.enumerate() {
-      node((x * u, y), 0.3, sums.at(i).at(j), node-name(i, j))
-    }
-  }
-
-  for (i, centers) in levels.enumerate() {
-    let kids = if i == 0 {
-      range(8).map(k => leaf-name(k))
-    } else {
-      range(levels.at(i - 1).len()).map(k => node-name(i - 1, k))
-    }
-    for (j, x) in centers.enumerate() {
-      draw.line(
-        kids.at(2 * j) + ".north",
-        node-name(i, j) + ".south",
-        stroke: edge-plain,
+    for (i, value) in xs.enumerate() {
+      node(
+        (i, 3),
+        text(0.75em, fill: ink)[#value],
+        name: lname(i),
+        shape: circle,
+        width: 1.0em,
+        height: 1.0em,
       )
-      draw.line(
-        kids.at(2 * j + 1) + ".north",
-        node-name(i, j) + ".south",
-        stroke: edge-plain,
+      node(
+        (i, 3.7),
+        text(0.75em, fill: green)[#ps.at(i)],
+        stroke: none,
+        fill: none,
       )
     }
-  }
-})
+    node(
+      (-0.8, 3),
+      text(0.75em, fill: ink-soft)[$x_i$],
+      stroke: none,
+      fill: none,
+    )
+    node(
+      (-0.8, 3.7),
+      text(0.75em, fill: green)[$p_i$],
+      stroke: none,
+      fill: none,
+    )
 
+    for (level, centers) in levels.enumerate() {
+      for (i, x) in centers.enumerate() {
+        let y = 2 - level
+        node(
+          (x, y),
+          text(0.75em, fill: ink)[#sums.at(level).at(i)],
+          name: nname(level, i),
+          shape: circle,
+          width: 1.1em,
+          height: 1.1em,
+        )
+      }
+    }
+
+    for (i, x) in levels.at(0).enumerate() {
+      edge(nname(0, i), lname(2 * i), stroke: edge-plain)
+      edge(nname(0, i), lname(2 * i + 1), stroke: edge-plain)
+    }
+    for (i, x) in levels.at(1).enumerate() {
+      edge(nname(1, i), nname(0, 2 * i), stroke: edge-plain)
+      edge(nname(1, i), nname(0, 2 * i + 1), stroke: edge-plain)
+    }
+    edge(nname(2, 0), nname(1, 0), stroke: edge-plain)
+    edge(nname(2, 0), nname(1, 1), stroke: edge-plain)
+  },
+)
 // ── Глубина цепочки: длинный путь переноса ──
 #let chain-depth = canvas({
   let n = 8
