@@ -3,7 +3,8 @@
 #import "diagrams/ghosts.typ": circuit-ghost, miter-ghost
 #import "diagrams/outline.typ": lecture-arc
 #import "diagrams/sat.typ": (
-  clique-graph, dpll-tree, flow, miter, multiplier, resolution-dag, sudoku-grid,
+  cdcl-conflicts, clique-graph, dpll-tree, flow, miter, multiplier,
+  resolution-dag, sudoku-grid,
 )
 #import "diagrams/circuits.typ": (
   carry-chain, full-adder, gate-gallery, half-adder, parity-chain, parity-tree,
@@ -1105,24 +1106,23 @@ DPLL (Davis--Putnam--Logemann--Loveland) ищет модель с возврат
 
 == Алгоритм CDCL
 
-#grid(columns: (1fr, 1fr), gutter: 1em)[
-  #Block(width: 100%)[Первый конфликт][
-    $(overline(x) or y)$ и $(overline(x) or overline(y))$ дают $(overline(x))$.
-  ]
+#grid(
+  columns: (auto, 1fr),
+  gutter: 1.4em,
+  align: (center + horizon, left + top),
+)[
+  #cdcl-conflicts
 ][
-  #Block(width: 100%)[Второй конфликт][
-    $(x or y)$ и $(x or overline(y))$ дают $(x)$.
-  ]
-]
+  Формула та же, что у DPLL.
 
-#align(center)[
-  #Block(width: 100%, color: colors.warn)[Вместе][
-    $(x)$ и $(overline(x))$ дают $square$.
-  ]
-]
+  При $x=1$ дизъюнкты $(overline(x) or y)$ и $(overline(x) or overline(y))$ дают $y$~и~$overline(y)$.
+  При $x=0$ $(x or y)$ и $(x or overline(y))$ снова дают конфликт.
 
-#Block(width: 100%)[Что даёт обучение][
-  Выученные дизъюнкты отсекают целые подпространства поиска, поэтому CDCL (conflict-driven clause learning) справляется с большими формулами.
+  #Block(width: 100%)[Что даёт обучение][
+    Выученный дизъюнкт --- резольвента конфликта.
+    Он отсекает целую ветвь, поэтому CDCL не повторяет тот же конфликт.
+    Резольвента двух выученных дизъюнктов --- $square$.
+  ]
 ]
 
 == Кодирование задач

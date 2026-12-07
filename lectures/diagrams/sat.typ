@@ -283,3 +283,95 @@
   )[$(overline(x) or overline(y))$])
   draw.content((2.2, -3.25), text(fill: ink-soft)[$(x or overline(y))$])
 })
+
+// ── CDCL: два конфликта, два выученных дизъюнкта ──
+#let cdcl-conflicts = canvas({
+  let node(
+    pos,
+    body,
+    tone: cool,
+    fill: panel-cool,
+    w: 0.9,
+    h: 0.35,
+    size: 1em,
+  ) = {
+    draw.rect(
+      (pos.at(0) - w, pos.at(1) + h),
+      (pos.at(0) + w, pos.at(1) - h),
+      radius: 4pt,
+      fill: fill,
+      stroke: 1.1pt + tone,
+    )
+    draw.content(pos, text(size: size, fill: tone)[#body])
+  }
+
+  let literal(pos, body) = {
+    draw.circle(pos, radius: 0.26, fill: panel-cool, stroke: 1.1pt + cool)
+    draw.content(pos, text(fill: cool)[#body])
+  }
+
+  node((0, 0), $x$, w: 0.5, h: 0.33)
+  node((-2.3, -1.2), $x = 1$, w: 0.95)
+  node((2.3, -1.2), $x = 0$, w: 0.95)
+
+  literal((-3.1, -2.3), $y$)
+  literal((-1.5, -2.3), $overline(y)$)
+  literal((1.5, -2.3), $y$)
+  literal((3.1, -2.3), $overline(y)$)
+
+  node(
+    (-2.3, -3.35),
+    [конфликт],
+    tone: warm,
+    fill: panel-warm,
+    w: 0.9,
+    size: 0.8em,
+  )
+  node(
+    (2.3, -3.35),
+    [конфликт],
+    tone: warm,
+    fill: panel-warm,
+    w: 0.9,
+    size: 0.8em,
+  )
+
+  node((-2.3, -4.25), $overline(x)$, tone: green, fill: panel-green, w: 0.6)
+  node((2.3, -4.25), $x$, tone: green, fill: panel-green, w: 0.6)
+
+  node((0, -5.15), $square$, tone: warm, fill: panel-warm, w: 0.32, h: 0.32)
+
+  draw.line((0, -0.33), (0, -0.65), stroke: signal)
+  draw.line((-2.3, -0.65), (2.3, -0.65), stroke: signal)
+  draw.line((-2.3, -0.65), (-2.3, -0.85), stroke: signal, mark: head)
+  draw.line((2.3, -0.65), (2.3, -0.85), stroke: signal, mark: head)
+
+  draw.line((-2.3, -1.55), (-3.1, -2.04), stroke: signal, mark: head)
+  draw.line((-2.3, -1.55), (-1.5, -2.04), stroke: signal, mark: head)
+  draw.line((2.3, -1.55), (1.5, -2.04), stroke: signal, mark: head)
+  draw.line((2.3, -1.55), (3.1, -2.04), stroke: signal, mark: head)
+
+  draw.line((-3.1, -2.56), (-2.65, -3.0), stroke: signal, mark: head)
+  draw.line((-1.5, -2.56), (-1.95, -3.0), stroke: signal, mark: head)
+  draw.line((1.5, -2.56), (1.95, -3.0), stroke: signal, mark: head)
+  draw.line((3.1, -2.56), (2.65, -3.0), stroke: signal, mark: head)
+
+  draw.line((-2.3, -3.7), (-2.3, -3.9), stroke: signal, mark: head)
+  draw.line((2.3, -3.7), (2.3, -3.9), stroke: signal, mark: head)
+
+  draw.line(
+    (-2.3, -4.6),
+    (-2.3, -4.7),
+    (0, -4.7),
+    stroke: signal,
+    radius: 0.12,
+  )
+  draw.line(
+    (2.3, -4.6),
+    (2.3, -4.7),
+    (0, -4.7),
+    stroke: signal,
+    radius: 0.12,
+  )
+  draw.line((0, -4.7), (0, -4.83), stroke: signal, mark: head)
+})
