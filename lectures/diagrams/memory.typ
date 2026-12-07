@@ -55,6 +55,39 @@
   gate("nor", bot, w: w, h: h)
 })
 
+// ── Схема D-триггера: две защёлки в противофазе ──
+#let dff-schematic = canvas({
+  let block(pos, label) = {
+    draw.rect(
+      (pos.at(0) - 1.2, pos.at(1) + 0.55),
+      (pos.at(0) + 1.2, pos.at(1) - 0.55),
+      radius: 4pt,
+      fill: panel-cool,
+      stroke: 0.8pt + cool,
+    )
+    draw.content(pos, text(fill: ink)[#label])
+  }
+
+  let first = (0, 1.2)
+  let second = (3.6, 1.2)
+  block(first, [D-защёлка])
+  block(second, [D-защёлка])
+
+  draw.line((-1.9, 1.2), (-1.2, 1.2), stroke: signal)
+  draw.content((-2.05, 1.2), anchor: "east", text(fill: ink)[$D$])
+  draw.line((1.2, 1.2), (2.4, 1.2), stroke: signal)
+  draw.line((4.8, 1.2), (5.6, 1.2), stroke: signal)
+  draw.content((5.75, 1.2), anchor: "west", text(fill: ink)[$Q$])
+
+  draw.line((1.8, -1.05), (1.8, -0.55), stroke: signal)
+  draw.content((1.65, -1.2), anchor: "east", text(fill: ink)[$C$])
+  draw.line((0, -0.55), (3.6, -0.55), stroke: signal)
+  draw.line((0, -0.55), (0, 0.65), stroke: signal)
+  draw.line((3.6, -0.55), (3.6, 0.65), stroke: signal)
+  draw.content((0, -0.8), text(fill: ink)[$overline(C)$])
+  draw.content((3.6, -0.8), text(fill: ink)[$C$])
+})
+
 // ── Временная диаграмма D-триггера ──
 #let dff-timing = canvas({
   let x(t) = 0.8 + t * 1.0
