@@ -5,7 +5,9 @@
 #import "diagrams/sat.typ": (
   clique-graph, dpll-tree, flow, miter, multiplier, resolution-dag, sudoku-grid,
 )
-#import "diagrams/circuits.typ": full-adder, half-adder, prefix-tree-8
+#import "diagrams/circuits.typ": (
+  full-adder, half-adder, parity-chain, prefix-tree-8,
+)
 #import "diagrams/memory.typ": counter-loop, dff-timing, gray-cycle, sr-latch
 #import "diagrams/graphs.typ": petersen
 
@@ -50,7 +52,7 @@
 == Реализации одной функции
 
 Чётность восьми бит --- сумма по модулю 2, её собирают из вентилей XOR (исключающее ИЛИ).
-Обе схемы ниже вычисляют одну функцию и содержат по семь вентилей.
+Обе схемы вычисляют одну функцию и содержат по семь вентилей.
 
 #table(
   inset: (y: 0.3em),
@@ -62,6 +64,9 @@
   [Дерево], [7], [3],
 )
 
+#align(center)[#parity-chain]
+#align(center)[#text(fill: colors.muted)[Цепочка: 7 вентилей, глубина 7]]
+
 Цепочка складывает биты по одному и ждёт семь шагов.
 Сбалансированное дерево соединяет пары и укладывается в три уровня.
 Глубина не выводится из размера, это отдельный ресурс.
@@ -71,6 +76,12 @@
 Схема читается как straight-line program (программа без ветвлений и циклов).
 Каждый вентиль --- одна строка, а провод с разветвлением --- повторное использование значения.
 Размер считает строки, а глубина --- длину параллельного вычисления.
+
+#example[Полусумматор][
+  $g_1 = A xor B$,
+  $g_2 = A and B$.
+  Размер 2, глубина 1.
+]
 
 #important[
   Ациклическая схема не помнит прошлого.
@@ -112,6 +123,11 @@ LUT4 (lookup table, таблица поиска на четыре входа) х
 
 Сравнивать глубины можно только внутри одного базиса, а нижние оценки фиксируют входную степень.
 
+#note[Почему базис меняет цену][
+  В двоичном базисе конъюнкция $n$ переменных собирается деревом и стоит $ceil(log_2 n)$ уровней.
+  LUT4 заменяет четыре входа одной таблицей, поэтому глубина падает.
+]
+
 = Сложение
 // R. W. Hamming. "Numerical Methods for Scientists and Engineers", 1962.
 #focus-slide(
@@ -130,9 +146,22 @@ LUT4 (lookup table, таблица поиска на четыре входа) х
 
 Сумма по модулю 2 --- это XOR, а перенос возникает только при двух единицах, поэтому его даёт AND (И).
 
-#align(center)[#half-adder]
-
-Схема состоит из двух вентилей и имеет глубину 1.
+#grid(columns: (1fr, auto), gutter: 1.4em, align: (left + top, center + top))[
+  #table(
+    inset: (y: 0.28em),
+    columns: 4,
+    align: center,
+    stroke: (x, y) => if y == 0 { (bottom: 0.8pt) },
+    table.header([*$A$*], [*$B$*], [*$S$*], [*$C$*]),
+    [0], [0], [0], [0],
+    [0], [1], [1], [0],
+    [1], [0], [1], [0],
+    [1], [1], [0], [1],
+  )
+][
+  #half-adder
+  #text(fill: colors.muted)[Два вентиля, глубина 1.]
+]
 
 == Полный сумматор
 

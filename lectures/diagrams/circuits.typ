@@ -15,7 +15,12 @@
   draw.content(pos, text(fill: ink, weight: "bold")[#label])
 }
 
-#let wire(a, b, stroke: edge-plain) = draw.line(a, b, stroke: stroke)
+#let wire(a, b, stroke: edge-plain, ..args) = draw.line(
+  a,
+  b,
+  stroke: stroke,
+  ..args,
+)
 
 #let jdot(pos) = draw.circle(pos, radius: 0.035, fill: ink)
 
@@ -136,7 +141,10 @@
     stroke: (paint: cool, thickness: 1.1pt),
   )
   draw.content((0, 0), text(fill: ink, weight: "bold")[$M$])
-  draw.line((0.65, 0), (1.45, 0), stroke: edge-hot, mark: (end: "stealth", fill: warm))
+  draw.line((0.65, 0), (1.45, 0), stroke: edge-hot, mark: (
+    end: "stealth",
+    fill: warm,
+  ))
   draw.content(
     (1.6, 0),
     anchor: "west",
@@ -175,4 +183,28 @@
       draw.circle((x * u, (i + 1) * u), radius: 0.12, fill: cool)
     }
   }
+})
+
+// ── Цепочка чётности: семь XOR подряд ──
+#let parity-chain = canvas({
+  let step = 1.35
+  for i in range(7) {
+    let x = i * step
+    gate((x, 0), "XOR")
+    if i == 0 {
+      lab((x - 0.2, -0.55), $x_0$)
+      lab((x + 0.2, -0.55), $x_1$)
+      wire((x - 0.2, -0.55), (x - 0.2, -0.31))
+      wire((x + 0.2, -0.55), (x + 0.2, -0.31))
+    } else {
+      lab((x, -0.55), $x_#(i + 1)$)
+      wire((x, -0.55), (x, -0.31))
+      wire((x - step + 0.525, 0), (x - 0.525, 0))
+    }
+  }
+  wire((6 * step + 0.525, 0), (6 * step + 1.1, 0), stroke: edge-hot, mark: (
+    end: "stealth",
+    fill: warm,
+  ))
+  lab((6 * step + 1.2, 0), $p$, anchor: "west")
 })
