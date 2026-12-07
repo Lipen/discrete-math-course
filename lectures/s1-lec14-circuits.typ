@@ -60,16 +60,18 @@
 Чётность восьми бит --- сумма по модулю 2, её собирают из вентилей XOR (исключающее ИЛИ).
 Цепочка и дерево вычисляют одну функцию и содержат по семь вентилей.
 
-#grid(
-  columns: (1fr, auto),
-  gutter: 1.6em,
-  align: (center + horizon, center + horizon),
-)[
-  #parity-chain
-  #text(fill: colors.muted)[цепочка, глубина 7]
-][
-  #parity-tree
-  #text(fill: colors.muted)[дерево, глубина 3]
+#align(center)[
+  #grid(
+    columns: (auto, auto),
+    gutter: 1.6em,
+    align: (center + horizon, center + horizon),
+  )[
+    #parity-chain
+    #text(size: 0.8em, fill: colors.muted)[цепочка, глубина 7]
+  ][
+    #parity-tree
+    #text(size: 0.8em, fill: colors.muted)[дерево, глубина 3]
+  ]
 ]
 
 Цепочка складывает биты по одному и ждёт семь шагов.
@@ -117,7 +119,7 @@
 LUT4 (lookup table, таблица поиска на четыре входа) хранит 16 бит прошивки и вычисляет любую функцию от четырёх переменных за один уровень.
 
 #table(
-  inset: (x: 0.75em, y: 0.34em),
+  inset: (x: 0.5em, y: 0.3em),
   columns: 3,
   align: (left, center, center),
   stroke: table-rule,
@@ -156,7 +158,7 @@ LUT4 (lookup table, таблица поиска на четыре входа) х
     center + horizon,
   ))[
   #table(
-    inset: (x: 0.6em, y: 0.3em),
+    inset: (x: 0.5em, y: 0.3em),
     columns: 4,
     align: center,
     stroke: table-rule,
@@ -168,6 +170,7 @@ LUT4 (lookup table, таблица поиска на четыре входа) х
   )
 ][
   #half-adder
+  #text(size: 0.8em, fill: colors.muted)[размер 2, глубина 1]
 ]
 
 == Полный сумматор
@@ -189,7 +192,7 @@ LUT4 (lookup table, таблица поиска на четыре входа) х
 
 #align(center)[
   #table(
-    inset: (x: 0.9em, y: 0.38em),
+    inset: (x: 0.8em, y: 0.3em),
     columns: 3,
     align: (left, center, center),
     stroke: table-rule,
@@ -235,7 +238,7 @@ LUT4 (lookup table, таблица поиска на четыре входа) х
 Таких отображений три.
 
 #table(
-  inset: (x: 0.75em, y: 0.34em),
+  inset: (x: 0.5em, y: 0.3em),
   columns: 3,
   align: (center, center, left),
   stroke: table-rule,
@@ -284,7 +287,7 @@ $
 
 #align(center)[
   #table(
-    inset: (x: 1.1em, y: 0.4em),
+    inset: (x: 0.8em, y: 0.3em),
     columns: 9,
     align: center,
     stroke: table-rule,
@@ -339,7 +342,7 @@ $
 
 #align(center)[
   #table(
-    inset: (x: 0.9em, y: 0.38em),
+    inset: (x: 0.8em, y: 0.3em),
     columns: 3,
     align: (left, center, center),
     stroke: table-rule,
@@ -438,7 +441,7 @@ $
 Выход зависит от входов и от текущего состояния, поэтому таблица истинности здесь не работает.
 
 #table(
-  inset: (x: 0.75em, y: 0.34em),
+  inset: (x: 0.5em, y: 0.3em),
   columns: 4,
   align: center,
   stroke: table-rule,
@@ -469,7 +472,7 @@ $ Q_(t+1) = S or (not R and Q_t) . $
 При $C = 1$ защёлка прозрачна и выход повторяет $D$, а при $C = 0$ хранит последнее значение.
 
 #table(
-  inset: (x: 0.75em, y: 0.34em),
+  inset: (x: 0.5em, y: 0.3em),
   columns: 3,
   align: center,
   stroke: table-rule,
@@ -564,7 +567,7 @@ $ Q_(t+1) = S or (not R and Q_t) . $
 
 #align(center)[
   #table(
-    inset: (x: 0.9em, y: 0.38em),
+    inset: (x: 0.8em, y: 0.3em),
     columns: 9,
     align: center,
     stroke: table-rule,
@@ -745,7 +748,7 @@ $ Q_(t+1) = S or (not R and Q_t) . $
   Эквивалентность --- утверждение обо всех входах сразу, и свидетеля у неё нет.
 ][
   #table(
-    inset: (x: 0.8em, y: 0.34em),
+    inset: (x: 0.5em, y: 0.3em),
     columns: 4,
     align: center,
     stroke: table-rule,
@@ -788,7 +791,7 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
   align: (left + top, left + top),
 )[
   #table(
-    inset: (x: 0.65em, y: 0.3em),
+    inset: (x: 0.5em, y: 0.3em),
     columns: 5,
     align: center,
     stroke: table-rule,
@@ -831,7 +834,7 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
 
 #align(center)[
   #table(
-    inset: (x: 0.75em, y: 0.32em),
+    inset: (x: 0.8em, y: 0.3em),
     columns: 9,
     align: center,
     stroke: table-rule,
@@ -872,7 +875,7 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
 Для вентиля с выходом $z$ и входами $a$, $b$ дизъюнкты запрещают ровно те строки, где $z$ не равен функции.
 
 #table(
-  inset: (x: 0.8em, y: 0.42em),
+  inset: (x: 0.8em, y: 0.5em),
   columns: (auto, auto, 1fr),
   align: (left, left, left),
   stroke: table-rule,
@@ -918,7 +921,7 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
 Проекция модели на входные переменные даёт вход схемы.
 
 #table(
-  inset: (x: 1em, y: 0.34em),
+  inset: (x: 1em, y: 0.3em),
   columns: 6,
   align: center,
   stroke: table-rule,
@@ -1181,7 +1184,7 @@ DPLL (Davis--Putnam--Logemann--Loveland) ищет модель с возврат
     #multiplier
   ][
     #table(
-      inset: (x: 0.75em, y: 0.32em),
+      inset: (x: 0.5em, y: 0.3em),
       columns: 3,
       align: center,
       stroke: table-rule,
@@ -1263,7 +1266,7 @@ DPLL (Davis--Putnam--Logemann--Loveland) ищет модель с возврат
 Формула $(x_1 or x_2) and (overline(x_1) or x_2)$ имеет две модели.
 
 #table(
-  inset: (x: 0.9em, y: 0.34em),
+  inset: (x: 0.8em, y: 0.3em),
   columns: 2,
   align: center,
   stroke: table-rule,
@@ -1303,7 +1306,7 @@ DPLL (Davis--Putnam--Logemann--Loveland) ищет модель с возврат
 Формула $(x or y) and (overline(x)) and (overline(y)) and (z)$ невыполнима.
 
 #table(
-  inset: (x: 0.9em, y: 0.34em),
+  inset: (x: 0.8em, y: 0.3em),
   columns: 2,
   align: (center, center),
   stroke: table-rule,
@@ -1394,7 +1397,7 @@ DPLL (Davis--Putnam--Logemann--Loveland) ищет модель с возврат
 
 #grid(
   columns: (auto, 1fr),
-  inset: (x: 0.65em, y: 0.32em),
+  inset: (x: 0.5em, y: 0.3em),
   align: left,
   stroke: table-rule,
   [*Задача*], [*Где читать*],

@@ -3,8 +3,8 @@
 #import "style.typ": *
 #import "circuits.typ": gate, gate-out
 
-#let signal = (paint: cool, thickness: 1.4pt, cap: "round")
-#let head = (end: "stealth", fill: cool, scale: 0.9)
+#let signal = (paint: cool, thickness: 2pt, cap: "round")
+#let head = (end: "stealth", fill: cool)
 
 // ── SR-защёлка: две перекрёстные NOR ──
 #let sr-latch = canvas({
@@ -104,9 +104,9 @@
     draw.line((x(t), 0.5), (x(t), 3.9), stroke: edge-soft)
   }
 
-  draw.line(..clock, stroke: (paint: cool, thickness: 1.4pt, cap: "round"))
-  draw.line(..data, stroke: (paint: warm, thickness: 1.4pt, cap: "round"))
-  draw.line(..out, stroke: (paint: green, thickness: 1.4pt, cap: "round"))
+  draw.line(..clock, stroke: (paint: cool, thickness: 2pt, cap: "round"))
+  draw.line(..data, stroke: (paint: warm, thickness: 2pt, cap: "round"))
+  draw.line(..out, stroke: (paint: green, thickness: 2pt, cap: "round"))
 
   draw.content((0.55, 3.4), anchor: "east", text(fill: cool)[CLK])
   draw.content((0.55, 2.2), anchor: "east", text(fill: warm)[$D$])
@@ -117,7 +117,7 @@
 // ── Счётчик: регистр и сумматор в петле ──
 #let counter-loop = canvas({
   let box(from, to, label) = {
-    draw.rect(from, to, radius: 4pt, fill: panel-cool, stroke: 1.1pt + cool)
+    draw.rect(from, to, radius: 4pt, fill: panel-cool, stroke: 0.8pt + cool)
     draw.content(
       ((from.at(0) + to.at(0)) / 2, (from.at(1) + to.at(1)) / 2),
       text(fill: ink, weight: "bold")[#label],

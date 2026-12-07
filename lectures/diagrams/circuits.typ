@@ -79,14 +79,14 @@
 )
 
 // Вентиль: pos --- центр, dir: "right" или "up".
-#let gate(kind, pos, w: 1.05, h: 0.66, dir: "right", glyph: true) = {
+#let gate(kind, pos, w: 1, h: 0.66, dir: "right", glyph: true) = {
   let angle = if dir == "up" { 90deg } else { 0deg }
   let outline = move-pts(rotate-pts(gate-outline(kind, w, h), angle), pos)
-  draw.line(..outline, close: true, fill: panel-cool, stroke: 1.1pt + cool)
+  draw.line(..outline, close: true, fill: panel-cool, stroke: 0.8pt + cool)
 
   if kind == "xor" {
     let extra = move-pts(rotate-pts(xor-arc(w, h), angle), pos)
-    draw.line(..extra, stroke: 1.1pt + cool)
+    draw.line(..extra, stroke: 0.8pt + cool)
   }
 
   let bubble = kind in ("not", "nand", "nor")
@@ -96,12 +96,12 @@
       (pos.at(0) + b.at(0), pos.at(1) + b.at(1)),
       radius: 0.06,
       fill: panel-cool,
-      stroke: 1pt + cool,
+      stroke: 0.8pt + cool,
     )
   }
 
   if glyph and kind in ("and", "or", "xor") {
-    draw.content(pos, text(size: 0.72em, fill: cool.darken(25%))[#gate-glyph.at(
+    draw.content(pos, text(size: 0.8em, fill: cool.darken(25%))[#gate-glyph.at(
       kind,
     )])
   }
@@ -131,7 +131,7 @@
   draw.line(..pts, stroke: stroke, mark: mark)
 }
 
-#let arrow(stroke) = (end: "stealth", fill: cool, scale: 0.85)
+#let arrow(stroke) = (end: "stealth", fill: cool)
 
 #let jdot(pos) = draw.circle(pos, radius: 0.045, fill: ink)
 
@@ -142,7 +142,7 @@
 )
 
 // ── Обозначения вентилей ──
-#let tree-caption(body) = text(size: 0.85em, fill: ink-soft)[#body]
+#let tree-caption(body) = text(size: 0.8em, fill: ink-soft)[#body]
 
 #let gate-gallery = canvas({
   let items = (
@@ -152,27 +152,27 @@
     ("not", $not a$),
   )
   for (i, (kind, formula)) in items.enumerate() {
-    let pos = (i * 3.15, 0.5)
-    gate(kind, pos, w: 1.24, h: 0.78)
-    let out = gate-out(pos, 1.24, negated: kind == "not")
+    let pos = (i * 3.2, 0.5)
+    gate(kind, pos, w: 1.2, h: 0.8)
+    let out = gate-out(pos, 1.2, negated: kind == "not")
     let end = (out.at(0) + 0.42, out.at(1))
     wire((out, end), mark: arrow(edge-plain))
     if kind == "not" {
-      let pin = gate-in(pos, 1.24, 0.78, 0)
+      let pin = gate-in(pos, 1.2, 0.8, 0)
       wire(((pin.at(0) - 0.42, pin.at(1)), pin))
     } else {
       for off in (-0.2, 0.2) {
-        let pin = gate-in(pos, 1.24, 0.78, off)
+        let pin = gate-in(pos, 1.2, 0.8, off)
         wire(((pin.at(0) - 0.42, pin.at(1)), pin))
       }
     }
-    draw.content((i * 3.15, -0.78), tree-caption(formula))
+    draw.content((i * 3.2, -0.8), tree-caption(formula))
   }
 })
 
 // ── Полусумматор: S = A xor B, C = A and B ──
 #let half-adder = canvas({
-  let (w, h) = (1.55, 0.82)
+  let (w, h) = (1.6, 0.8)
   let off = 0.24
   let xor-pos = (0, 1.05)
   let and-pos = (0, -0.35)
@@ -374,8 +374,8 @@
   let u = 1.25
   let levels = ((0.5, 2.5, 4.5, 6.5), (1.5, 5.5), (3.5,))
   let node = (x, y, label) => {
-    draw.circle((x, y), radius: 0.26, fill: panel-cool, stroke: 1pt + cool)
-    draw.content((x, y), text(size: 0.95em, fill: cool.darken(25%))[#label])
+    draw.circle((x, y), radius: 0.26, fill: panel-cool, stroke: 0.8pt + cool)
+    draw.content((x, y), text(size: 1em, fill: cool.darken(25%))[#label])
   }
 
   for x in range(8) {
@@ -419,7 +419,7 @@
       (x + box-w / 2, -box-h / 2),
       radius: 4pt,
       fill: panel-cool,
-      stroke: 1pt + cool,
+      stroke: 0.8pt + cool,
     )
     draw.content((x, 0), text(fill: cool.darken(20%), weight: "bold")[$"FA"$])
 
@@ -482,13 +482,13 @@
 
 // ── Мажоритарный элемент: три входа, один выход ──
 #let majority-gate = canvas({
-  let (w, h) = (1.5, 2.1)
+  let (w, h) = (1.5, 2)
   draw.rect(
     (-w / 2, h / 2),
     (w / 2, -h / 2),
     radius: 0.12,
     fill: panel-cool,
-    stroke: 1.1pt + cool,
+    stroke: 0.8pt + cool,
   )
   draw.content((0, 0), text(fill: cool.darken(20%))[$M$])
 
@@ -500,7 +500,7 @@
   draw.line(
     (w / 2, 0),
     (w / 2 + 0.7, 0),
-    stroke: (paint: cool, thickness: 1.4pt),
+    stroke: 2pt + cool,
     mark: (
       end: "stealth",
       fill: cool,
