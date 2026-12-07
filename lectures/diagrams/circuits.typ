@@ -442,20 +442,26 @@
   let levels = ((0.5, 2.5, 4.5, 6.5), (1.5, 5.5), (3.5,))
   let sums = ((3, 7, 11, 15), (10, 26), (36,))
 
-  let node(x, y, value) = {
-    draw.circle((x, y), radius: 0.3, fill: panel-cool, stroke: 0.8pt + cool)
-    draw.content((x, y), text(size: 0.9em, fill: ink)[#value])
-  }
-
-  for (i, value) in xs.enumerate() {
+  let node(pos, radius, value, name) = {
     draw.circle(
-      (i * u, 0),
-      radius: 0.28,
+      pos,
+      radius: radius,
       fill: panel-cool,
       stroke: 0.8pt + cool,
+      name: name,
     )
-    draw.content((i * u, 0), text(size: 0.9em, fill: ink)[#value])
-    draw.content((i * u, -0.62), text(size: 0.9em, fill: green)[#ps.at(i)])
+    draw.content(pos, text(size: 0.9em, fill: ink)[#value])
+  }
+
+  let leaf-name(i) = "leaf-" + str(i)
+  let node-name(i, j) = "node-" + str(i) + "-" + str(j)
+
+  for (i, value) in xs.enumerate() {
+    node((i * u, 0), 0.28, value, leaf-name(i))
+    draw.content(
+      (i * u, -0.62),
+      text(size: 0.9em, fill: green)[#ps.at(i)],
+    )
   }
   draw.content((-0.75, 0), anchor: "east", text(
     size: 0.9em,
@@ -467,16 +473,29 @@
   )[$p_i$])
 
   for (i, centers) in levels.enumerate() {
-    let kids = if i == 0 { range(8) } else { levels.at(i - 1) }
+    let y = (i + 1) * u
     for (j, x) in centers.enumerate() {
-      let y = (i + 1) * u
-      draw.line(((kids.at(2 * j)) * u, i * u), (x * u, y), stroke: edge-plain)
+      node((x * u, y), 0.3, sums.at(i).at(j), node-name(i, j))
+    }
+  }
+
+  for (i, centers) in levels.enumerate() {
+    let kids = if i == 0 {
+      range(8).map(k => leaf-name(k))
+    } else {
+      range(levels.at(i - 1).len()).map(k => node-name(i - 1, k))
+    }
+    for (j, x) in centers.enumerate() {
       draw.line(
-        ((kids.at(2 * j + 1)) * u, i * u),
-        (x * u, y),
+        kids.at(2 * j) + ".north",
+        node-name(i, j) + ".south",
         stroke: edge-plain,
       )
-      node(x * u, y, sums.at(i).at(j))
+      draw.line(
+        kids.at(2 * j + 1) + ".north",
+        node-name(i, j) + ".south",
+        stroke: edge-plain,
+      )
     }
   }
 })
