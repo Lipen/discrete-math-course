@@ -371,37 +371,47 @@
 
 // ── Дерево префикса: восемь листьев, три уровня слияния ──
 #let prefix-tree-8 = canvas({
-  let u = 1.25
+  let u = 1.15
+  let xs = (1, 2, 3, 4, 5, 6, 7, 8)
+  let ps = (1, 3, 6, 10, 15, 21, 28, 36)
   let levels = ((0.5, 2.5, 4.5, 6.5), (1.5, 5.5), (3.5,))
-  let node = (x, y, label) => {
-    draw.circle((x, y), radius: 0.26, fill: panel-cool, stroke: 0.8pt + cool)
-    draw.content((x, y), text(size: 1em, fill: cool.darken(25%))[#label])
+  let sums = ((3, 7, 11, 15), (10, 26), (36,))
+
+  let node(x, y, value) = {
+    draw.circle((x, y), radius: 0.3, fill: panel-cool, stroke: 0.8pt + cool)
+    draw.content((x, y), text(size: 0.9em, fill: ink)[#value])
   }
 
-  for x in range(8) {
-    draw.circle((x * u, 0), radius: 0.1, fill: cool)
-    draw.content((x * u, -0.42), text(fill: ink)[$x_#x$])
+  for (i, value) in xs.enumerate() {
+    draw.circle(
+      (i * u, 0),
+      radius: 0.28,
+      fill: panel-cool,
+      stroke: 0.8pt + cool,
+    )
+    draw.content((i * u, 0), text(size: 0.9em, fill: ink)[#value])
+    draw.content((i * u, -0.62), text(size: 0.9em, fill: green)[#ps.at(i)])
   }
+  draw.content((-0.75, 0), anchor: "east", text(
+    size: 0.9em,
+    fill: ink-soft,
+  )[$x_i$])
+  draw.content((-0.75, -0.62), anchor: "east", text(
+    size: 0.9em,
+    fill: green,
+  )[$p_i$])
 
-  for (i, xs) in levels.enumerate() {
+  for (i, centers) in levels.enumerate() {
     let kids = if i == 0 { range(8) } else { levels.at(i - 1) }
-    for (j, x) in xs.enumerate() {
-      draw.line(
-        ((kids.at(2 * j)) * u, i * u),
-        (x * u, (i + 1) * u),
-        stroke: edge-plain,
-      )
+    for (j, x) in centers.enumerate() {
+      let y = (i + 1) * u
+      draw.line(((kids.at(2 * j)) * u, i * u), (x * u, y), stroke: edge-plain)
       draw.line(
         ((kids.at(2 * j + 1)) * u, i * u),
-        (x * u, (i + 1) * u),
+        (x * u, y),
         stroke: edge-plain,
       )
-    }
-  }
-
-  for (i, xs) in levels.enumerate() {
-    for x in xs {
-      node(x * u, (i + 1) * u, $star$)
+      node(x * u, y, sums.at(i).at(j))
     }
   }
 })
