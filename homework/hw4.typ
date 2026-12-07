@@ -69,7 +69,7 @@
     },
     align: center,
     table.header(
-      table.cell[],
+      table.cell(stroke: none)[],
       ..range(32).map(i => text(size: 0.52em, fill: luma(45%))[#(31 - i)]),
     ),
     row-label("R"),
