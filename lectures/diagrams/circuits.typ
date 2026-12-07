@@ -170,10 +170,10 @@
 
 // ── SLP: два XOR, значение u используется второй строкой ──
 #let slp-example = canvas({
-  let (w, h) = (0.95, 0.6)
+  let (w, h) = (1.0, 0.62)
   let off = 0.18
-  let g1 = (0, 1.2)
-  let g2 = (2.8, 1.2)
+  let g1 = (0, 1.45)
+  let g2 = (2.8, 1.27)
   gate("xor", g1, w: w, h: h)
   gate("xor", g2, w: w, h: h)
 
@@ -185,13 +185,16 @@
   }
 
   let out1 = gate-out(g1, w)
-  let ux = 1.2
-  let uy = g2.at(1) + off
-  wire((out1, (ux, out1.at(1)), (ux, uy), gate-in(g2, w, h, off)))
-  port((0.75, 1.28), $u$, anchor: "south")
+  let pin-u = gate-in(g2, w, h, off)
+  wire((out1, pin-u))
+  port(
+    ((out1.at(0) + pin-u.at(0)) / 2, pin-u.at(1) + 0.1),
+    $u$,
+    anchor: "south",
+  )
 
   let pin2 = gate-in(g2, w, h, -off)
-  let x2 = (2.0, 0.55)
+  let x2 = (2.0, 0.45)
   wire((x2, (pin2.at(0), x2.at(1)), pin2))
   port((1.85, x2.at(1)), $x_2$)
 
@@ -201,120 +204,105 @@
 })
 
 // ── Полусумматор: S = A xor B, C = A and B ──
+// ── Вентиль с именованными входами и выходом ──
+#let named-gate(
+  kind,
+  pos,
+  ins,
+  out,
+  w: 1.2,
+  h: 0.7,
+  out-stroke: edge-plain,
+) = {
+  gate(kind, pos, w: w, h: h)
+  for (i, item) in ins.enumerate() {
+    let (label, stroke) = item
+    let off = if i == 0 { 0.2 } else { -0.2 }
+    let pin = gate-in(pos, w, h, off)
+    let start = (pin.at(0) - 0.55, pin.at(1))
+    wire((start, pin), stroke: stroke)
+    draw.content((start.at(0) - 0.12, pin.at(1)), anchor: "east", text(
+      fill: ink,
+    )[#label])
+  }
+  let out-pt = gate-out(pos, w)
+  let end = (out-pt.at(0) + 0.55, out-pt.at(1))
+  wire((out-pt, end), stroke: out-stroke)
+  draw.content((end.at(0) + 0.12, out-pt.at(1)), anchor: "west", text(
+    fill: ink,
+  )[#out])
+}
+
 #let half-adder = canvas({
-  let (w, h) = (1.6, 0.8)
-  let off = 0.24
-  let xor-pos = (0, 1.05)
-  let and-pos = (0, -0.35)
-  let ya = xor-pos.at(1) + off
-  let yb = xor-pos.at(1) - off
-  let yat = and-pos.at(1) + off
-  let yab = and-pos.at(1) - off
-
-  gate("xor", xor-pos, w: w, h: h)
-  gate("and", and-pos, w: w, h: h)
-
-  // Вход A идёт в верхний вентиль и вниз к И; B --- с шунтом поверх вертикали A.
-  wire(((-2.7, ya), (xor-in(xor-pos, w, h, off).at(0), ya)))
-  wire(((-1.6, ya), (-1.6, yat), (gate-in(and-pos, w, h, off).at(0), yat)))
-  draw.circle((-1.6, ya), radius: 0.045, fill: ink)
-
-  wire(((-2.7, yb), (-1.69, yb)))
-  draw.arc(
-    (-1.6, yb),
-    start: 0deg,
-    stop: 180deg,
-    radius: 0.09,
-    stroke: edge-plain,
+  let (w, h) = (1.45, 0.8)
+  named-gate(
+    "xor",
+    (0, 1.0),
+    (($A$, edge-plain), ($B$, edge-plain)),
+    $S$,
+    w: w,
+    h: h,
+    out-stroke: edge-cool,
   )
-  wire(((-1.51, yb), (xor-in(xor-pos, w, h, -off).at(0), yb)))
-  wire(((-0.95, yb), (-0.95, yab), (gate-in(and-pos, w, h, -off).at(0), yab)))
-  draw.circle((-0.95, yb), radius: 0.045, fill: ink)
-
-  let out-x = gate-out(xor-pos, w)
-  wire((out-x, (1.7, xor-pos.at(1))))
-  let out-a = gate-out(and-pos, w)
-  wire((out-a, (1.7, and-pos.at(1))))
-
-  port((-2.85, ya), $A$)
-  port((-2.85, yb), $B$)
-  port((1.85, xor-pos.at(1)), $S$, anchor: "west")
-  port((1.85, and-pos.at(1)), $C$, anchor: "west")
+  named-gate(
+    "and",
+    (0, -0.8),
+    (($A$, edge-plain), ($B$, edge-plain)),
+    $C$,
+    w: w,
+    h: h,
+    out-stroke: edge-hot,
+  )
 })
 
 // ── Полный сумматор: сумма и перенос разведены по цветам ──
 #let full-adder = canvas({
   let (w, h) = (1.2, 0.7)
-  let off = 0.21
-  let xor1 = (0, 1.6)
-  let and1 = (0, 0.4)
-  let xor2 = (2.4, 1.6)
-  let and2 = (2.4, 0.4)
-  let or-pos = (4.4, 0.4)
-
-  let hline(y, x1, x2, stroke: edge-plain) = draw.line(
-    (x1, y),
-    (x2, y),
-    stroke: stroke,
+  named-gate(
+    "xor",
+    (0, 2.0),
+    (($A$, edge-plain), ($B$, edge-plain)),
+    $u$,
+    w: w,
+    h: h,
+    out-stroke: edge-cool,
   )
-  let vline(x, y1, y2, stroke: edge-plain) = draw.line(
-    (x, y1),
-    (x, y2),
-    stroke: stroke,
+  named-gate(
+    "and",
+    (0, 0.25),
+    (($A$, edge-plain), ($B$, edge-plain)),
+    $c_1$,
+    w: w,
+    h: h,
+    out-stroke: edge-hot,
   )
-
-  // A и B расходятся к первому ярусу.
-  hline(2.6, -2.7, -0.9)
-  vline(-0.9, 2.6, 0.61)
-  hline(1.81, -0.9, -0.6)
-  hline(0.61, -0.9, -0.6)
-  jdot((-0.9, 1.81))
-  jdot((-0.9, 0.61))
-
-  hline(1.2, -2.7, -1.3)
-  vline(-1.3, 1.39, 0.19)
-  hline(1.39, -1.3, -0.6)
-  hline(0.19, -1.3, -0.6)
-
-  // C_in идёт между ярусами; разрыв в вертикали отмечает пересечение с s1.
-  vline(1.5, -0.9, 0.54)
-  vline(1.5, 0.7, 1.39)
-  hline(0.19, 1.5, 1.8)
-  hline(1.39, 1.5, 1.8)
-  jdot((1.5, 0.19))
-
-  // Сумма: s1 = A xor B, затем S = s1 xor C_in.
-  hline(1.6, 0.6, 1.4, stroke: edge-cool)
-  vline(1.4, 0.61, 1.81, stroke: edge-cool)
-  hline(1.81, 1.4, 1.8, stroke: edge-cool)
-  hline(0.61, 1.4, 1.8, stroke: edge-cool)
-  jdot((1.4, 1.6))
-
-  // Перенос: c1 = A and B, c2 = s1 and C_in, C_out = c1 or c2.
-  hline(0.4, 0.6, 0.9, stroke: edge-hot)
-  vline(0.9, 0.4, -1.2, stroke: edge-hot)
-  hline(-1.2, 0.9, 3.3, stroke: edge-hot)
-  vline(3.3, -1.2, 0.19, stroke: edge-hot)
-  hline(0.19, 3.3, 4.2, stroke: edge-hot)
-
-  hline(0.4, 3.0, 3.5, stroke: edge-hot)
-  vline(3.5, 0.4, 0.61, stroke: edge-hot)
-  hline(0.61, 3.5, 4.2, stroke: edge-hot)
-
-  hline(1.6, 3.0, 3.55, stroke: edge-cool)
-  hline(0.4, 5.0, 5.55, stroke: edge-hot)
-
-  gate("xor", xor1, w: w, h: h)
-  gate("and", and1, w: w, h: h)
-  gate("xor", xor2, w: w, h: h)
-  gate("and", and2, w: w, h: h)
-  gate("or", or-pos, w: w, h: h)
-
-  port((-2.85, 2.6), $A$)
-  port((-2.85, 1.2), $B$)
-  port((1.62, -1.02), $C_"in"$, anchor: "west")
-  port((3.7, 1.6), $S$, anchor: "west")
-  port((5.68, 0.4), $C_"out"$, anchor: "west")
+  named-gate(
+    "xor",
+    (4.3, 2.0),
+    (($u$, edge-cool), ($C_"in"$, edge-plain)),
+    $S$,
+    w: w,
+    h: h,
+    out-stroke: edge-cool,
+  )
+  named-gate(
+    "and",
+    (4.3, 0.25),
+    (($u$, edge-cool), ($C_"in"$, edge-plain)),
+    $c_2$,
+    w: w,
+    h: h,
+    out-stroke: edge-hot,
+  )
+  named-gate(
+    "or",
+    (8.4, 0.25),
+    (($c_1$, edge-hot), ($c_2$, edge-hot)),
+    $C_"out"$,
+    w: w,
+    h: h,
+    out-stroke: edge-hot,
+  )
 })
 
 // ── Цепочка чётности: семь XOR подряд ──
