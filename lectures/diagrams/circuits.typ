@@ -481,6 +481,42 @@
   }
 })
 
+// ── Глубина цепочки: длинный путь переноса ──
+#let chain-depth = canvas({
+  let n = 8
+  let step = 1.55
+
+  for i in range(n) {
+    let x = i * step
+    draw.rect(
+      (x - 0.55, 0.35),
+      (x + 0.55, -0.35),
+      radius: 4pt,
+      fill: panel-cool,
+      stroke: 0.8pt + cool,
+    )
+    draw.content((x, 0), text(size: 0.8em, fill: ink)[FA])
+  }
+
+  let end = (n - 1) * step
+  draw.line((-0.6, 0.55), (end + 0.6, 0.55), stroke: edge-hot, mark: (
+    end: "stealth",
+    fill: warm,
+  ))
+  draw.content((-0.75, 0.55), anchor: "east", text(fill: ink)[$c_0$])
+  draw.content((end + 0.75, 0.55), anchor: "west", text(fill: ink)[$c_64$])
+  draw.content((end / 2, 0.85), text(
+    size: 1.2em,
+    fill: warm,
+    weight: "bold",
+  )[129 задержек])
+
+  draw.line((0, -0.7), (end, -0.7), stroke: edge-thin)
+  draw.line((0, -0.7), (0, -0.85), stroke: edge-thin)
+  draw.line((end, -0.7), (end, -0.85), stroke: edge-thin)
+  draw.content((end / 2, -1.05), text(fill: ink)[64 разряда])
+})
+
 // ── Цепочка переноса: четыре полных сумматора ──
 #let carry-chain = canvas({
   let step = 1.95

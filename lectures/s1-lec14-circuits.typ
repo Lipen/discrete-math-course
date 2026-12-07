@@ -7,7 +7,7 @@
   resolution-dag, sudoku-grid,
 )
 #import "diagrams/circuits.typ": (
-  basis-example, carry-chain, full-adder, gate-gallery, half-adder,
+  basis-example, carry-chain, chain-depth, full-adder, gate-gallery, half-adder,
   parity-chain, parity-tree, prefix-tree-8, slp-example,
 )
 #import "diagrams/memory.typ": (
@@ -200,13 +200,13 @@ Straight-line program (SLP) --- это последовательность пр
 
 == Глубина цепочки
 
-Каждый разряд ждёт перенос из младшего, и сигнал проходит все $n$ сумматоров подряд.
-Тактовая частота определяется самым длинным путём, поэтому 64 разряда дают 129 уровней задержки.
+Каждый разряд ждёт перенос из младшего, поэтому сигнал проходит все сумматоры подряд.
 
-#important[
-  Время растёт линейно, потому что переносы зависимы.
-  Чтобы получить логарифм, нужно считать переносы не по одному.
-]
+#align(center)[#chain-depth]
+
+У 64-разрядной цепочки --- 129 уровней задержки.
+Тактовая частота определяется самым длинным путём.
+Время растёт линейно, поэтому переносы считают группами.
 
 == Блок как отображение
 
