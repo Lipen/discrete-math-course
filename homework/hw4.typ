@@ -243,9 +243,7 @@
   }
   // Проверочные позиции --- степени двойки, поэтому проверочный бит в чужую область не попадает:
   // у позиции $2^q$ бит $p$ нулевой при $p eq.not q$.
-  let parity(p) = data
-    .filter(i => calc.rem(calc.quo(i, p), 2) == 1)
-    .fold(0, (acc, i) => calc.rem(acc + data-bit(i), 2))
+  let parity(p) = data.filter(i => calc.rem(calc.quo(i, p), 2) == 1).fold(0, (acc, i) => calc.rem(acc + data-bit(i), 2))
   let bits = range(1, ecc-length).map(pos => {
     if ecc-check.contains(pos) { parity(pos) } else { data-bit(pos) }
   })
