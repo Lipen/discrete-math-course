@@ -6530,3 +6530,135 @@ html[data-theme="dark"] .enc-word-table tr:first-child th { background: var(--su
 .enc-preset { min-width: 0; max-width: 100%; }
 .enc-preset select { max-width: min(230px, 100%); }
 .enc-quick { margin: 6px 0 8px; }
+
+/* Pipeline, tooling and solution empty state. */
+.enc-pipeline {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 0 0 16px;
+  padding: 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 84%, var(--accent-soft));
+  overflow-x: auto;
+}
+.enc-pipe-stage {
+  flex: 1 1 0;
+  min-width: 126px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition: background .2s, border-color .2s, opacity .2s;
+}
+.enc-pipe-stage.done {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--line-soft));
+}
+.enc-pipe-stage.fail { background: var(--red-soft); border-color: color-mix(in srgb, var(--red) 28%, var(--line-soft)); }
+.enc-pipe-stage.warn { background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 28%, var(--line-soft)); }
+.enc-pipe-stage.idle { opacity: .55; }
+.enc-pipe-kicker {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.enc-pipe-value { display: block; margin-top: 2px; font-size: 13px; font-weight: 650; line-height: 1.25; }
+.enc-pipe-arrow {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 16px;
+  opacity: .6;
+}
+
+.enc-mode-glyph { margin-right: 4px; font-family: var(--mono); font-size: 11px; opacity: .55; }
+.enc-modes button.active .enc-mode-glyph { opacity: 1; }
+.enc-hotkey {
+  align-self: center;
+  margin-left: 2px;
+  padding: 2px 5px;
+  border: 1px solid var(--line-soft);
+  border-radius: 5px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+#solve.is-stale { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+.enc-placeholder {
+  display: flex;
+  min-height: 220px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
+  text-align: center;
+}
+.enc-placeholder-glyph { font-family: var(--mono); font-size: 40px; line-height: 1; color: var(--accent); opacity: .65; }
+.enc-placeholder b { font-size: 14px; }
+.enc-placeholder span:last-child { max-width: 260px; color: var(--muted); font-size: 12.5px; }
+
+.enc-word-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0;
+}
+.enc-word-sort { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.enc-word-sort select { min-width: 120px; font-size: 12px; padding: 4px 6px; }
+.enc-word-bulk { gap: 4px; }
+.enc-word-bulk button { padding: 4px 9px; font-size: 12px; }
+.enc-word-bar {
+  display: flex;
+  height: 7px;
+  margin: 2px 0 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--line-soft);
+}
+.enc-word-bar i { display: block; height: 100%; }
+.enc-word-bar i.accept { background: var(--green); }
+.enc-word-bar i.reject { background: var(--red); }
+.enc-word-table tr:not(:first-child):hover td { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
+@keyframes enc-new-row {
+  from { background: var(--accent-soft); }
+  to { background: transparent; }
+}
+.enc-word-table tr.is-new td { animation: enc-new-row 1.2s ease-out; }
+
+@keyframes enc-fade-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.enc-solution > * { animation: enc-fade-up .25s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .enc-solution > *, .enc-word-table tr.is-new td { animation: none; }
+}
+
+.enc-group { border-left: 3px solid var(--term-color, var(--line)); }
+.enc-group-index {
+  background: color-mix(in srgb, var(--term-color, var(--accent)) 15%, transparent);
+  color: var(--term-color, var(--accent));
+}
+.enc-clause {
+  border-left: 2px solid color-mix(in srgb, var(--term-color, var(--line-soft)) 50%, var(--line-soft));
+}
+@media (max-width: 620px) {
+  .enc-pipeline { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; overflow: visible; }
+  .enc-pipe-arrow { display: none; }
+}
+.enc-pipe-arrow { opacity: .8; font-weight: 700; }
+.callout b { display: block; margin-bottom: 2px; }

@@ -25,6 +25,7 @@
   <section class="card">
     <div class="segmented enc-modes" id="modes" role="group" aria-label="Задача кодирования"></div>
     <div class="enc-quest" id="quest"></div>
+    <div class="enc-pipeline" id="pipeline" role="list" aria-label="Конвейер кодирования"></div>
 
     <div class="split enc-work">
       <div>
@@ -43,8 +44,9 @@
           <span class="pill" id="verdict-pill">не решено</span>
         </div>
         <div class="btn-row">
-          <button id="solve" class="active" type="button">Решить</button>
+          <button id="solve" class="active" type="button" title="Решить (Ctrl+Enter)">Решить</button>
           <button id="random" type="button">Случайно</button>
+          <span class="enc-hotkey" aria-hidden="true">Ctrl ↵</span>
         </div>
         <div class="status" id="verdict">Формула пересобрана. Нажмите «Решить».</div>
         <div class="metric-row" id="metrics"></div>

@@ -187,7 +187,7 @@ for (const page of pages) {
       if ((await tab.locator("#solution svg").count()) !== 1) failures.push("encodings: нет рисунка раскраски");
       await tab.selectOption("#preset", "c5-2");
       await tab.waitForTimeout(300);
-      const odd = await tab.locator("#verdict").textContent();
+      const odd = await tab.locator("#solution .callout").textContent();
       if (!odd?.includes("Нечётный цикл")) failures.push("encodings: нет сертификата нечётного цикла");
       await tab.click('#modes button[data-mode="graph"]');
       await tab.waitForTimeout(100);
@@ -197,7 +197,7 @@ for (const page of pages) {
       if (!graphVerdict?.includes("SAT")) failures.push("encodings: граф по степеням не построен");
       await tab.selectOption("#preset", "k4");
       await tab.waitForTimeout(300);
-      const mantel = await tab.locator("#verdict").textContent();
+      const mantel = await tab.locator("#solution .callout").textContent();
       if (!mantel?.includes("Мантель")) failures.push("encodings: нет границы Мантеля");
     }
 

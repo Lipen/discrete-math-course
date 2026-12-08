@@ -24,6 +24,7 @@ type GraphView = "circle" | "canon";
 interface ModeMeta {
   id: Mode;
   label: string;
+  glyph: string;
   question: string;
   witness: string;
 }
@@ -32,12 +33,14 @@ const MODES: ModeMeta[] = [
   {
     id: "color",
     label: "Раскраска",
+    glyph: "◉",
     question: "Сколько цветов нужно графу и какие?",
     witness: "Свидетель — цвет каждой вершины. Формула требует ровно один цвет и разные цвета на концах ребра.",
   },
   {
     id: "hamilton",
     label: "Цикл",
+    glyph: "↻",
     question: "Можно ли обойти все вершины ровно по разу и вернуться?",
     witness:
       "Свидетель — порядок вершин. Формула ставит каждую вершину на одно место и требует ребро между соседними местами.",
@@ -45,30 +48,35 @@ const MODES: ModeMeta[] = [
   {
     id: "automaton",
     label: "Автомат",
+    glyph: "q",
     question: "Сколько состояний нужно, чтобы принять одни слова и отвергнуть другие?",
     witness: "Свидетель — таблица переходов, старт и принимающие состояния. Формула прогоняет каждое слово словаря.",
   },
   {
     id: "tree",
     label: "Дерево",
+    glyph: "⋔",
     question: "Хватает ли глубины d, чтобы вычислить функцию?",
     witness: "Свидетель — переменная в каждом узле и метка листа. Каждый набор идёт по одному пути.",
   },
   {
     id: "circuit",
     label: "Схема",
+    glyph: "⊕",
     question: "Можно ли собрать функцию из g вентилей?",
     witness: "Свидетель — тип и входы каждого вентиля. Формула вычисляет все восемь строк таблицы.",
   },
   {
     id: "graph",
     label: "Граф",
+    glyph: "◇",
     question: "Существует ли простой граф с данными степенями?",
     witness: "Свидетель — матрица смежности. Формула фиксирует степени и, если нужно, запрещает треугольники.",
   },
 ];
 
 const modesNode = must<HTMLElement>("#modes");
+const pipelineNode = must<HTMLElement>("#pipeline");
 const questNode = must<HTMLElement>("#quest");
 const presetNode = must<HTMLSelectElement>("#preset");
 const editorNode = must<HTMLElement>("#editor");
@@ -93,7 +101,11 @@ let colorView: GraphView = "circle";
 let hamiltonView: GraphView = "circle";
 let treeRow = 0;
 let dfaFilter: "all" | "accept" | "reject" = "all";
+let dfaSort: "insert" | "alpha" | "length" = "insert";
 let lastWitness: unknown = null;
+let lastResult: SolveResult | null = null;
+let lastElapsed = 0;
+let lastAddedWord: number | null = null;
 let lastMin: string | null = null;
 
 const chosen: Record<Mode, string> = {
@@ -125,13 +137,95 @@ function setPill(text: string, kind: "ok" | "no" | "warn" | ""): void {
   verdictPill.textContent = text;
 }
 
+function scenarioLabel(): string {
+  if (mode === "color")
+    return `${colorState.n} вершин · ${colorState.k} ${plural(colorState.k, "цвет", "цвета", "цветов")}`;
+  if (mode === "hamilton") return `${hamiltonState.n} вершин · ${hamiltonState.edges.length} рёбер`;
+  if (mode === "automaton") return `${dfaState.words.length} слов · ${dfaState.k} сост.`;
+  if (mode === "tree") return `3 переменные · глубина ${treeState.depth}`;
+  if (mode === "circuit") return `3 переменные · ${circuitState.gates} вент.`;
+  return `${graphState.n} вершин · ${graphState.triangleFree ? "без треугольников" : "степени"}`;
+}
+
+function witnessLabel(): string {
+  if (!lastWitness) return "—";
+  if (mode === "color") {
+    const witness = lastWitness as ColorWitness;
+    const colors = new Set(witness.colors).size;
+    return `${colors} ${plural(colors, "цвет", "цвета", "цветов")}`;
+  }
+  if (mode === "hamilton") return `порядок из ${(lastWitness as HamiltonWitness).order.length}`;
+  if (mode === "automaton") {
+    const states = (lastWitness as DfaWitness).reachable.filter(Boolean).length;
+    return `ДФА на ${states} ${plural(states, "состояние", "состояния", "состояний")}`;
+  }
+  if (mode === "tree") return `дерево глубины ${(lastWitness as TreeWitness).depth}`;
+  if (mode === "circuit") {
+    const gates = (lastWitness as CircuitWitness).gates.length;
+    return `${gates} ${plural(gates, "вентиль", "вентиля", "вентилей")}`;
+  }
+  const edges = (lastWitness as GraphWitness).edges.length;
+  return `${edges} ${plural(edges, "ребро", "ребра", "рёбер")}`;
+}
+
+function renderPipeline(formula: Formula | null): void {
+  clear(pipelineNode);
+  const result = lastResult;
+  const elapsed = result ? ` · ${timeLabel(lastElapsed)}` : "";
+  const stage3 = !result
+    ? { value: "ждёт решения", state: "idle" }
+    : result.stats.limitHit
+      ? { value: `лимит · ${result.stats.nodes} уз.${elapsed}`, state: "warn" }
+      : result.model
+        ? { value: `SAT · ${result.stats.nodes} уз.${elapsed}`, state: "done" }
+        : { value: `UNSAT · ${result.stats.conflicts} конфл.${elapsed}`, state: "fail" };
+  const stage4 = !result
+    ? { value: "—", state: "idle" }
+    : result.model && lastWitness
+      ? { value: witnessLabel(), state: "done" }
+      : result.stats.limitHit
+        ? { value: "—", state: "idle" }
+        : { value: "нет", state: "fail" };
+  const stages = [
+    { label: "Задача", value: scenarioLabel(), state: "done" },
+    {
+      label: "CNF",
+      value: formula ? `${formula.vars.length} перем. · ${formula.clauses.length} клауз` : "—",
+      state: "done",
+    },
+    { label: "DPLL", ...stage3 },
+    { label: "Свидетель", ...stage4 },
+  ];
+  stages.forEach((stage, index) => {
+    if (index) pipelineNode.appendChild(el("span", { class: "enc-pipe-arrow", "aria-hidden": "true", text: "→" }));
+    const card = el("div", { class: `enc-pipe-stage ${stage.state}`, role: "listitem" });
+    card.appendChild(el("span", { class: "enc-pipe-kicker", text: stage.label }));
+    card.appendChild(el("b", { class: "enc-pipe-value", text: stage.value }));
+    pipelineNode.appendChild(card);
+  });
+}
+
+function renderSolutionPlaceholder(): void {
+  clear(solutionNode);
+  const info = metaOf(mode);
+  const card = el("div", { class: "enc-placeholder" }, [
+    el("span", { class: "enc-placeholder-glyph", "aria-hidden": "true", text: info.glyph }),
+    el("b", { text: "Свидетель появится здесь" }),
+    el("span", { text: "Нажмите «Решить», чтобы собрать объект из модели." }),
+  ]);
+  solutionNode.appendChild(card);
+}
+
 function resetSolution(message = "Формула пересобрана. Нажмите «Решить»."): void {
   lastWitness = null;
+  lastResult = null;
+  lastElapsed = 0;
   lastMin = null;
   setPill("не решено", "");
   status(verdictNode, message, "");
   clear(metricsNode);
-  clear(solutionNode);
+  renderSolutionPlaceholder();
+  solveNode.classList.add("is-stale");
 }
 
 function markEdited(): void {
@@ -141,6 +235,10 @@ function markEdited(): void {
   refreshFormula();
 }
 
+function timeLabel(elapsed: number): string {
+  return elapsed < 1 ? "<1 мс" : elapsed < 10 ? `${elapsed.toFixed(1)} мс` : `${Math.round(elapsed)} мс`;
+}
+
 function metric(label: string, value: string): HTMLElement {
   return el("div", { class: "metric" }, [
     el("span", { class: "k", text: label }),
@@ -148,7 +246,7 @@ function metric(label: string, value: string): HTMLElement {
   ]);
 }
 
-function renderMetrics(result: SolveResult, formula: Formula): void {
+function renderMetrics(result: SolveResult, formula: Formula, elapsed: number): void {
   clear(metricsNode);
   metricsNode.appendChild(metric("переменных", String(formula.vars.length)));
   metricsNode.appendChild(metric("клауз", String(formula.clauses.length)));
@@ -156,6 +254,7 @@ function renderMetrics(result: SolveResult, formula: Formula): void {
   metricsNode.appendChild(metric("пропагаций", String(result.stats.propagations)));
   metricsNode.appendChild(metric("конфликтов", String(result.stats.conflicts)));
   metricsNode.appendChild(metric("узлов", String(result.stats.nodes)));
+  metricsNode.appendChild(metric("время", timeLabel(elapsed)));
 }
 
 function renderModes(): void {
@@ -166,8 +265,9 @@ function renderModes(): void {
       class: item.id === mode ? "active" : "",
       "data-mode": item.id,
       "aria-pressed": item.id === mode ? "true" : "false",
-      text: item.label,
     });
+    button.appendChild(el("span", { class: "enc-mode-glyph", "aria-hidden": "true", text: item.glyph }));
+    button.appendChild(el("span", { text: item.label }));
     modesNode.appendChild(button);
   }
 }
@@ -393,6 +493,28 @@ function wordFilterSegmented(accepted: number, rejected: number): HTMLElement {
   return wrap;
 }
 
+function wordSortSelect(): HTMLElement {
+  const select = el("select", {
+    "data-action": "word-sort",
+    "data-focus-key": "word-sort",
+    "aria-label": "Порядок слов",
+  });
+  const options: Array<["insert" | "alpha" | "length", string]> = [
+    ["insert", "добавление"],
+    ["alpha", "A → Z"],
+    ["length", "по длине"],
+  ];
+  for (const [value, label] of options) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    option.selected = value === dfaSort;
+    select.appendChild(option);
+  }
+  select.value = dfaSort;
+  return select;
+}
+
 function renderEditor(): void {
   clear(editorNode);
   if (mode === "color") {
@@ -485,9 +607,51 @@ function renderEditor(): void {
         wordFilterSegmented(accepted, rejected),
       ]),
     );
+    editorNode.appendChild(
+      el("div", { class: "enc-word-tools" }, [
+        el("label", { class: "enc-word-sort" }, [el("span", { text: "Порядок" }), wordSortSelect()]),
+        el("div", { class: "btn-row enc-word-bulk" }, [
+          el("button", {
+            type: "button",
+            class: "ghost",
+            "data-action": "word-bulk",
+            "data-accept": "1",
+            "data-focus-key": "word-bulk-accept",
+            text: "Все в принятые",
+          }),
+          el("button", {
+            type: "button",
+            class: "ghost",
+            "data-action": "word-bulk",
+            "data-accept": "0",
+            "data-focus-key": "word-bulk-reject",
+            text: "Все в отвергнутые",
+          }),
+        ]),
+      ]),
+    );
+    const bar = el("div", {
+      class: "enc-word-bar",
+      role: "img",
+      "aria-label": `Принято ${accepted}, отвергнуто ${rejected}`,
+    });
+    if (accepted) {
+      const segment = el("i", { class: "accept" });
+      segment.style.flex = String(accepted);
+      bar.appendChild(segment);
+    }
+    if (rejected) {
+      const segment = el("i", { class: "reject" });
+      segment.style.flex = String(rejected);
+      bar.appendChild(segment);
+    }
+    editorNode.appendChild(bar);
     const visible = dfaState.words
       .map((word, index) => ({ word, index }))
       .filter(({ word }) => (dfaFilter === "all" ? true : dfaFilter === "accept" ? word.accept : !word.accept));
+    if (dfaSort === "alpha") visible.sort((a, b) => a.word.text.localeCompare(b.word.text));
+    else if (dfaSort === "length")
+      visible.sort((a, b) => a.word.text.length - b.word.text.length || a.word.text.localeCompare(b.word.text));
     if (!visible.length) {
       editorNode.appendChild(el("p", { class: "enc-empty", text: "В этом списке пока пусто." }));
     } else {
@@ -498,7 +662,9 @@ function renderEditor(): void {
       head.appendChild(el("th", { text: "" }));
       table.appendChild(head);
       for (const { word, index } of visible) {
-        const row = el("tr", { class: word.accept ? "accept" : "reject" });
+        const row = el("tr", {
+          class: `${word.accept ? "accept" : "reject"}${index === lastAddedWord ? " is-new" : ""}`,
+        });
         row.appendChild(el("td", { class: "left mono", text: word.text === "" ? "ε" : word.text }));
         const status = el("td");
         status.appendChild(
@@ -671,20 +837,24 @@ function currentFormula(): Formula {
 
 function renderFormula(formula: Formula): void {
   clear(formulaHead);
+  const counts = new Map<string, number>();
+  for (const clause of formula.clauses) counts.set(clause.group, (counts.get(clause.group) ?? 0) + 1);
+  const nonEmpty = formula.groups.filter((group) => (counts.get(group.key) ?? 0) > 0).length;
   formulaHead.appendChild(
     el("span", {
-      text: `${formula.vars.length} переменных · ${formula.clauses.length} клауз · ${formula.groups.length} групп`,
+      text:
+        `${formula.vars.length} ${plural(formula.vars.length, "переменная", "переменные", "переменных")} · ` +
+        `${formula.clauses.length} ${plural(formula.clauses.length, "клауза", "клаузы", "клауз")} · ` +
+        `${nonEmpty} ${plural(nonEmpty, "группа", "группы", "групп")}`,
     }),
   );
   clear(groupsNode);
-  const counts = new Map<string, number>();
-  for (const clause of formula.clauses) counts.set(clause.group, (counts.get(clause.group) ?? 0) + 1);
   let index = 0;
   for (const group of formula.groups) {
     const amount = counts.get(group.key) ?? 0;
     if (amount === 0) continue;
     index++;
-    const block = el("div", { class: "enc-group" });
+    const block = el("div", { class: `enc-group term-${(index - 1) % 12}` });
     const head = el("div", { class: "enc-group-head" }, [
       el("span", { class: "enc-group-index", text: String(index) }),
       el("b", { text: group.title }),
@@ -710,7 +880,9 @@ function renderFormula(formula: Formula): void {
 
 function refreshFormula(): void {
   try {
-    renderFormula(currentFormula());
+    const formula = currentFormula();
+    renderFormula(formula);
+    renderPipeline(formula);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     clear(groupsNode);
@@ -721,12 +893,17 @@ function refreshFormula(): void {
 }
 
 function solveScenario<T>(built: Built<T>, render: (witness: T) => void): void {
+  const started = performance.now();
   const result = solve(built.formula, 60000);
+  const elapsed = performance.now() - started;
+  lastResult = result;
+  lastElapsed = elapsed;
+  solveNode.classList.remove("is-stale");
   renderFormula(built.formula);
   clear(solutionNode);
   lastWitness = null;
   lastMin = null;
-  renderMetrics(result, built.formula);
+  renderMetrics(result, built.formula, elapsed);
 
   if (result.model) {
     const witness = built.decode(result.model);
@@ -738,6 +915,7 @@ function solveScenario<T>(built: Built<T>, render: (witness: T) => void): void {
     lastWitness = witness;
     setPill("SAT", "ok");
     status(verdictNode, "SAT. Свидетель собран и проверен по исходным условиям.", "ok");
+    renderPipeline(built.formula);
     render(witness);
     const minimum = probeMinimum();
     if (minimum) {
@@ -750,6 +928,7 @@ function solveScenario<T>(built: Built<T>, render: (witness: T) => void): void {
   if (result.stats.limitHit) {
     setPill("лимит", "warn");
     status(verdictNode, "Поиск остановлен по лимиту узлов. Формула не решена.", "warn");
+    renderPipeline(built.formula);
     solutionNode.appendChild(
       el("div", {
         class: "callout warn",
@@ -761,10 +940,16 @@ function solveScenario<T>(built: Built<T>, render: (witness: T) => void): void {
 
   const reason = built.unsatReason();
   setPill("UNSAT", "no");
-  status(verdictNode, reason ? "UNSAT. " + reason : "UNSAT. DPLL закрыл все ветки.", "bad");
-  solutionNode.appendChild(
-    el("div", { class: "callout bad", text: reason ?? "Модели нет: каждая ветка поиска упирается в конфликт." }),
+  status(verdictNode, "UNSAT. Модели нет.", "bad");
+  renderPipeline(built.formula);
+  const callout = el("div", { class: "callout bad" });
+  callout.appendChild(el("b", { text: "Почему" }));
+  callout.appendChild(
+    el("span", {
+      text: reason ?? "DPLL закрыл все ветки: каждая ветка поиска упирается в конфликт.",
+    }),
   );
+  solutionNode.appendChild(callout);
 }
 
 function solveCurrent(): void {
@@ -1308,6 +1493,7 @@ function applyPreset(id: string): void {
     if (!preset) return;
     dfaState = clone(preset.input);
     dfaFilter = "all";
+    lastAddedWord = null;
   } else if (mode === "tree") {
     const preset = treePresets.find((item) => item.id === id);
     if (!preset) return;
@@ -1371,6 +1557,7 @@ function randomize(): void {
     }
     dfaState.words = words;
     dfaFilter = "all";
+    lastAddedWord = null;
   } else if (mode === "tree") {
     const depth = treeState.depth;
     const leavesFrom = 2 ** depth - 1;
@@ -1469,6 +1656,10 @@ function addWord(accept: boolean): void {
     return;
   }
   dfaState.words.push({ text, accept });
+  lastAddedWord = dfaState.words.length - 1;
+  window.setTimeout(() => {
+    lastAddedWord = null;
+  }, 1600);
   dfaFilter = "all";
   markEdited();
   keepFocus(renderEditor);
@@ -1499,6 +1690,14 @@ function handleEditorClick(event: Event): void {
     keepFocus(renderEditor);
   } else if (action === "truth") {
     toggleTruth(Number(button.dataset.row));
+  } else if (action === "word-bulk") {
+    const accept = button.dataset.accept !== "0";
+    dfaState.words.forEach((word) => {
+      word.accept = accept;
+    });
+    lastAddedWord = null;
+    markEdited();
+    keepFocus(renderEditor);
   } else if (action === "word-filter") {
     const filter = button.dataset.filter;
     dfaFilter = filter === "accept" || filter === "reject" ? filter : "all";
@@ -1507,11 +1706,13 @@ function handleEditorClick(event: Event): void {
     const index = Number(button.dataset.index);
     const word = dfaState.words[index];
     if (word) word.accept = !word.accept;
+    lastAddedWord = null;
     markEdited();
     keepFocus(renderEditor);
   } else if (action === "remove-word") {
     const index = Number(button.dataset.index);
     dfaState.words.splice(index, 1);
+    lastAddedWord = null;
     markEdited();
     keepFocus(renderEditor);
   } else if (action === "add-word") {
@@ -1535,6 +1736,12 @@ function handleEditorChange(event: Event): void {
   const target = event.target;
   if (target.matches('select[data-action="param"]')) {
     applyParam(target.dataset.param ?? "", Number((target as HTMLSelectElement).value));
+    return;
+  }
+  if (target.matches('select[data-action="word-sort"]')) {
+    const value = (target as HTMLSelectElement).value;
+    dfaSort = value === "alpha" || value === "length" ? value : "insert";
+    keepFocus(renderEditor);
     return;
   }
   if (target.matches('input[data-field="triangle-free"]')) {
@@ -1569,6 +1776,7 @@ modesNode.addEventListener("click", (event) => {
   if (!next || next === mode) return;
   mode = next;
   dfaFilter = "all";
+  lastAddedWord = null;
   renderModes();
   modesNode.querySelector<HTMLElement>(`button[data-mode="${mode}"]`)?.focus();
   renderQuest();
@@ -1586,6 +1794,13 @@ editorNode.addEventListener("click", handleEditorClick);
 editorNode.addEventListener("change", handleEditorChange);
 editorNode.addEventListener("keydown", (event) => {
   if (event instanceof KeyboardEvent) handleEditorKey(event);
+});
+
+document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    solveCurrent();
+  }
 });
 
 solutionNode.addEventListener("click", (event) => {
