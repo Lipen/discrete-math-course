@@ -126,12 +126,6 @@ export function mountSiteBar(catalog: Catalog): void {
   function decorateHeader(current: LabEntry): void {
     const header = $(".lab-header");
     if (header) {
-      if (!header.querySelector(".lab-watermark")) {
-        const watermark = el("div", { class: "lab-watermark", "aria-hidden": "true" });
-        watermark.append(el("span", { class: "wm-mark", text: current.mark }));
-        header.prepend(watermark);
-      }
-
       let meta = header.querySelector<HTMLElement>(".lab-meta");
       const hadMeta = Boolean(meta);
       if (!meta) {

@@ -1,23 +1,5 @@
 /* Local variable fonts, Cyrillic and Latin subsets. */
 @font-face {
-  font-family: "Unbounded";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url("fonts/unbounded-cyrillic-wght-normal.woff2") format("woff2");
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-@font-face {
-  font-family: "Unbounded";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 900;
-  src: url("fonts/unbounded-latin-wght-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
   font-family: "Golos Text";
   font-style: normal;
   font-display: swap;
@@ -77,7 +59,7 @@
   --blue-soft: #dfe5ff;
   --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --sans: "Golos Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --display: "Unbounded", "Golos Text", "Segoe UI", system-ui, sans-serif;
+  --display: "Golos Text", "Segoe UI", system-ui, sans-serif;
   --serif: var(--display);
   --radius-lg: 18px;
   --shadow-soft: 0 18px 50px rgba(24, 34, 45, .07);
@@ -125,13 +107,13 @@ a:hover { color: #1d3b66; }
 .lab-nav .sep { color: var(--line); }
 
 h1, h2, h3 { font-family: var(--serif); font-weight: 650; letter-spacing: -.01em; }
-h1 { font-size: clamp(30px, 4vw, 46px); line-height: 1.08; margin: 0 0 12px; }
+h1 { font-size: clamp(28px, 3.2vw, 38px); line-height: 1.12; margin: 0 0 12px; }
 .lab-header h1 { max-width: 820px; }
 
 .lead {
-  max-width: 780px;
+  max-width: 760px;
   color: var(--muted);
-  font-size: 17px;
+  font-size: 16.5px;
   margin: 0 0 6px;
 }
 
@@ -564,7 +546,7 @@ svg { display: block; max-width: 100%; height: auto; }
 
 .theory-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -1093,7 +1075,7 @@ h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.015em; }
 
 .lab-header, .hub-hero, .lab-main, .footer, .lab-pager { max-width: 1200px; }
 .lab-header { padding-top: 46px; position: relative; overflow: hidden; border-top: 3px solid var(--accent); }
-.lab-header h1 { max-width: 900px; }
+.lab-header h1 { max-width: 900px; font-size: clamp(28px, 3.2vw, 38px); }
 
 .lab-nav { font-size: 13px; margin-bottom: 22px; }
 .lab-nav .here { font-weight: 700; }
@@ -1128,8 +1110,8 @@ h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.015em; }
 }
 
 .hub-hero h1 {
-  font-size: clamp(44px, 6.4vw, 82px);
-  line-height: .96;
+  font-size: clamp(34px, 4.6vw, 56px);
+  line-height: 1.02;
   max-width: 780px;
 }
 
@@ -1268,37 +1250,6 @@ button, .btn { border-radius: 9px; font-size: 13px; padding: 7px 12px; }
 .lab-meta { gap: 7px; margin-top: 14px; }
 .lab-meta .pill { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; }
 
-.lab-watermark {
-  position: absolute;
-  right: 4px;
-  top: -38px;
-  z-index: 0;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  pointer-events: none;
-  user-select: none;
-  transform: rotate(-5deg);
-  transform-origin: right top;
-}
-.lab-watermark .wm-mark {
-  font-family: var(--display);
-  font-size: clamp(120px, 18vw, 232px);
-  font-weight: 700;
-  line-height: .72;
-  letter-spacing: -.1em;
-  color: color-mix(in srgb, var(--accent) 9%, transparent);
-}
-.lab-watermark .wm-no {
-  margin-top: 50px;
-  font-family: var(--mono);
-  font-size: 10px;
-  font-style: normal;
-  letter-spacing: .12em;
-  color: color-mix(in srgb, var(--accent) 35%, transparent);
-}
-.lab-header > :not(.lab-watermark) { position: relative; z-index: 1; }
-
 .pager-title { font-family: var(--display); font-weight: 500; letter-spacing: -.03em; }
 .pager-kicker { font-family: var(--mono); font-size: 9.5px; }
 .pager-all { font-family: var(--mono); font-size: 9.5px; letter-spacing: .04em; text-transform: uppercase; }
@@ -1307,15 +1258,12 @@ button, .btn { border-radius: 9px; font-size: 13px; padding: 7px 12px; }
   .hub-hero { grid-template-columns: 1fr; gap: 28px; padding-top: 40px; }
   .hero-poster { min-height: 300px; }
   .poster-big { font-size: clamp(100px, 24vw, 140px); }
-  .lab-watermark { top: -20px; right: -8px; }
-}
+  }
 
 @media (max-width: 620px) {
-  .hub-hero h1 { font-size: clamp(38px, 12vw, 54px); }
-  .lab-header h1 { font-size: clamp(34px, 9.4vw, 48px); }
-  .lab-watermark .wm-mark { font-size: 96px; }
-  .lab-watermark .wm-no { margin-top: 22px; }
-  .card { padding: 18px 15px; }
+  .hub-hero h1 { font-size: clamp(32px, 10vw, 44px); }
+  .lab-header h1 { font-size: clamp(28px, 8vw, 34px); }
+      .card { padding: 18px 15px; }
   .module-index { font-size: 40px; top: -10px; }
   .sitebar-mark { width: 34px; height: 34px; }
 }
@@ -3199,12 +3147,6 @@ html[data-theme="dark"] body {
   letter-spacing: 0.06em;
 }
 
-.lab-watermark .wm-mark {
-  font-size: clamp(130px, 19vw, 270px);
-  font-weight: 600;
-  color: color-mix(in srgb, var(--accent) 7%, transparent);
-}
-
 .lab-main { padding: 24px 26px 76px; }
 
 .card {
@@ -3536,7 +3478,6 @@ table.data tr.bad-row td { background: var(--red-soft); }
   .lab-header h1 { font-size: clamp(31px, 9vw, 46px); }
   .lab-header .lead { font-size: 15.5px; }
   .card { padding: 17px 15px; }
-  .lab-watermark .wm-mark { font-size: 100px; }
   .hub-hero { padding: 40px 18px 24px; }
   .hub-hero h1 { font-size: clamp(35px, 10vw, 52px); }
   .hero-poster { min-height: 300px; box-shadow: 5px 5px 0 var(--accent); }
@@ -6674,19 +6615,7 @@ html[data-theme="dark"] .enc-word-table tr:first-child th { background: var(--su
 .enc-node-label-sm { font-size: 11.5px; }
 
 /* Formal page typography: sans headings, no display face. */
-body.enc-page .lab-header h1,
-body.enc-page .lab-main h2,
-body.enc-page .lab-main h3 {
-  font-family: var(--sans);
-}
-body.enc-page .lab-header h1 {
-  font-size: clamp(30px, 3.4vw, 40px);
-  font-weight: 700;
-  letter-spacing: -.02em;
-}
-body.enc-page .lab-main h2 { font-size: 21px; letter-spacing: -.01em; }
-body.enc-page .lab-main h3 { font-size: 17px; }
-body.enc-page .theory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
 @media (max-width: 820px) {
-  body.enc-page .theory-grid { grid-template-columns: 1fr; }
+  .theory-grid { grid-template-columns: 1fr; }
 }
