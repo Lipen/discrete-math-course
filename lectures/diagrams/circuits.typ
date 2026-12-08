@@ -568,15 +568,15 @@
   gate("xor", xor-pos, w: w, h: h)
   gate("xor", out-pos, w: w, h: h)
 
-  draw.line((-2.4, 1.8), (-1.5, 1.8), stroke: edge-plain)
-  draw.line((-1.5, 1.8), (-1.5, 2.3), (-0.45, 2.3), stroke: edge-plain)
-  draw.line((-1.5, 1.8), (-1.5, -0.1), (-0.45, -0.1), stroke: edge-plain)
-  draw.line((-2.4, 0.0), (-2.1, 0.0), stroke: edge-plain)
-  draw.line((-2.1, 0.0), (-2.1, 1.9), (-0.45, 1.9), stroke: edge-plain)
-  draw.line((-2.1, 0.0), (-2.1, -0.5), (-0.45, -0.5), stroke: edge-plain)
+  draw.line((-2.4, 2.3), (-1.5, 2.3), stroke: edge-plain)
+  draw.line((-1.5, 2.3), (-0.45, 2.3), stroke: edge-plain)
+  draw.line((-1.5, 2.3), (-1.5, -0.1), (-0.45, -0.1), stroke: edge-plain)
+  draw.line((-2.4, -0.5), (-2.1, -0.5), stroke: edge-plain)
+  draw.line((-2.1, -0.5), (-0.45, -0.5), stroke: edge-plain)
+  draw.line((-2.1, -0.5), (-2.1, 1.9), (-0.45, 1.9), stroke: edge-plain)
 
-  draw.content((-2.55, 1.8), anchor: "east", plate($x = 1$))
-  draw.content((-2.55, 0.0), anchor: "east", plate($y = 1$))
+  draw.content((-2.55, 2.3), anchor: "east", plate($x = 1$))
+  draw.content((-2.55, -0.5), anchor: "east", plate($y = 1$))
 
   draw.line(
     (0.45, 2.1),
