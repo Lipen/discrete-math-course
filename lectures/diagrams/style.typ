@@ -15,9 +15,22 @@
 #let panel-warm = oklch(96%, 0.02, 25deg)
 #let panel-green = oklch(96%, 0.02, 155deg)
 
-#let edge-plain = (paint: oklch(45%, 0.03, 265deg), thickness: 0.9pt, cap: "round")
-#let edge-thin = (paint: oklch(45%, 0.03, 265deg), thickness: 0.5pt, cap: "round")
-#let edge-soft = (paint: ink-soft, thickness: 0.5pt, dash: "dashed", cap: "round")
+#let edge-plain = (
+  paint: oklch(45%, 0.03, 265deg),
+  thickness: 0.9pt,
+  cap: "round",
+)
+#let edge-thin = (
+  paint: oklch(45%, 0.03, 265deg),
+  thickness: 0.5pt,
+  cap: "round",
+)
+#let edge-soft = (
+  paint: ink-soft,
+  thickness: 0.5pt,
+  dash: "dashed",
+  cap: "round",
+)
 #let edge-hot = (paint: oklch(55%, 0.17, 25deg), thickness: 2.4pt, cap: "round")
 #let edge-cool = (paint: cool, thickness: 2pt, cap: "round")
 #let edge-green = (paint: green, thickness: 2pt, cap: "round")
@@ -38,7 +51,14 @@
   name: name,
 )
 
-#let cell(name, pos, tone: cool, size: 0.29, radius: 0.1, fill: none) = draw.rect(
+#let cell(
+  name,
+  pos,
+  tone: cool,
+  size: 0.29,
+  radius: 0.1,
+  fill: none,
+) = draw.rect(
   (pos.at(0) - size, pos.at(1) - size),
   (pos.at(0) + size, pos.at(1) + size),
   radius: radius,
@@ -56,7 +76,9 @@
 
 #let label-size = 0.8em
 
+#let plate(body, inset: 1.2pt) = box(fill: white, inset: inset)[#body]
+
 #let mark(pos, body, tone: ink, size: label-size) = draw.content(
   pos,
-  text(size: size, fill: tone)[#body],
+  plate(text(size: size, fill: tone)[#body]),
 )

@@ -139,7 +139,7 @@
 #let port(pos, body, anchor: "east") = draw.content(
   pos,
   anchor: anchor,
-  text(fill: ink)[#body],
+  plate(text(fill: ink)[#body]),
 )
 
 // ── Обозначения вентилей ──
@@ -575,8 +575,8 @@
   draw.line((-1.7, 0.4), (-1.7, 1.6), (-0.45, 1.6), stroke: edge-plain)
   draw.line((-1.7, 0.4), (-1.7, -0.2), (-0.45, -0.2), stroke: edge-plain)
 
-  draw.content((-2.55, 1.5), anchor: "east", text(fill: ink)[$x = 1$])
-  draw.content((-2.55, 0.4), anchor: "east", text(fill: ink)[$y = 1$])
+  draw.content((-2.55, 1.5), anchor: "east", plate($x = 1$))
+  draw.content((-2.55, 0.4), anchor: "east", plate($y = 1$))
 
   draw.line(
     (0.45, 1.8),
@@ -586,11 +586,11 @@
     stroke: edge-plain,
   )
   draw.line((0.45, 0), (2.0, 0), (2.0, 0.7), (2.75, 0.7), stroke: edge-plain)
-  draw.content((1.25, 1.98), text(fill: cool)[$z_1 = 1$])
-  draw.content((1.25, 0.18), text(fill: cool)[$z_2 = 0$])
+  draw.content((1.25, 1.98), plate(text(fill: cool)[$z_1 = 1$]))
+  draw.content((1.25, 0.18), plate(text(fill: cool)[$z_2 = 0$]))
 
   draw.line((3.65, 0.9), (4.5, 0.9), stroke: edge-plain)
-  draw.content((4.65, 0.9), anchor: "west", text(fill: warm)[$m = 1$])
+  draw.content((4.65, 0.9), anchor: "west", plate(text(fill: warm)[$m = 1$]))
 })
 
 // ── Цепочка переноса: четыре полных сумматора ──
@@ -617,7 +617,7 @@
         (x + dx, box-h / 2),
         stroke: edge-plain,
       )
-      draw.content((x + dx, box-h / 2 + 0.58), text(fill: ink)[#label])
+      draw.content((x + dx, box-h / 2 + 0.58), plate(text(fill: ink)[#label]))
     }
 
     // Бит суммы снизу.
@@ -626,7 +626,7 @@
       (x + 0.32, -box-h / 2 - 0.42),
       stroke: edge-plain,
     )
-    draw.content((x + 0.32, -box-h / 2 - 0.58), text(fill: ink)[$s_#i$])
+    draw.content((x + 0.32, -box-h / 2 - 0.58), plate(text(fill: ink)[$s_#i$]))
   }
 
   // Переносы между разрядами.

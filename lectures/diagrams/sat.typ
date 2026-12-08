@@ -51,7 +51,7 @@
   draw.line((0.45, 1.2), (1.3, 1.2), stroke: signal, mark: head)
   draw.line((0.45, -1.2), (1.3, -1.2), stroke: signal, mark: head)
   draw.circle((0.45, 1.55), radius: 0.06, fill: ink)
-  draw.content((-0.7, 1.55), anchor: "east", text(fill: ink)[$x, y$])
+  draw.content((-0.7, 1.55), anchor: "east", plate($x, y$))
 
   block(1.1, $C_1$)
   block(-1.1, $C_2$)
@@ -75,8 +75,8 @@
     mark: head,
   )
 
-  draw.content((3.62, 1.34), $f_1$)
-  draw.content((3.62, -1.34), $f_2$)
+  draw.content((3.62, 1.34), plate($f_1$))
+  draw.content((3.62, -1.34), plate($f_2$))
 
   draw.rect(
     (4.35, 0.4),
@@ -88,7 +88,7 @@
   draw.content((4.9, 0), text(fill: ink, size: 1.4em)[$xor$])
 
   draw.line((5.45, 0), (6.05, 0), stroke: signal, mark: head)
-  draw.content((6.2, 0), anchor: "west", text(fill: ink)[$m$])
+  draw.content((6.2, 0), anchor: "west", plate($m$))
 })
 
 // ── Резолюционное опровержение ──

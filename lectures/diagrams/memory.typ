@@ -22,14 +22,14 @@
   // Входы S и R.
   draw.line((-0.7, 1.82), s-in, stroke: signal)
   draw.line((-0.7, -1.82), r-in, stroke: signal)
-  draw.content((-0.85, 1.82), anchor: "east", text(fill: ink)[$S$])
-  draw.content((-0.85, -1.82), anchor: "east", text(fill: ink)[$R$])
+  draw.content((-0.85, 1.82), anchor: "east", plate($S$))
+  draw.content((-0.85, -1.82), anchor: "east", plate($R$))
 
   // Выходы Q и Qbar.
   draw.line(q, (3.55, q.at(1)), stroke: signal)
   draw.line(qb, (3.65, qb.at(1)), stroke: signal)
-  draw.content((3.7, q.at(1)), anchor: "west", text(fill: ink)[$Q$])
-  draw.content((3.8, qb.at(1)), anchor: "west", text(fill: ink)[$overline(Q)$])
+  draw.content((3.7, q.at(1)), anchor: "west", plate($Q$))
+  draw.content((3.8, qb.at(1)), anchor: "west", plate($overline(Q)$))
 
   // Q возвращается на вход нижнего NOR, Qbar --- на вход верхнего.
   draw.line(
@@ -107,18 +107,18 @@
   block(second, [D-защёлка])
 
   draw.line((-1.9, 1.2), (-1.2, 1.2), stroke: signal)
-  draw.content((-2.05, 1.2), anchor: "east", text(fill: ink)[$D$])
+  draw.content((-2.05, 1.2), anchor: "east", plate($D$))
   draw.line((1.2, 1.2), (2.4, 1.2), stroke: signal)
   draw.line((4.8, 1.2), (5.6, 1.2), stroke: signal)
-  draw.content((5.75, 1.2), anchor: "west", text(fill: ink)[$Q$])
+  draw.content((5.75, 1.2), anchor: "west", plate($Q$))
 
   draw.line((1.8, -1.05), (1.8, -0.55), stroke: signal)
-  draw.content((1.65, -1.2), anchor: "east", text(fill: ink)[$C$])
+  draw.content((1.65, -1.2), anchor: "east", plate($C$))
   draw.line((0, -0.55), (3.6, -0.55), stroke: signal)
   draw.line((0, -0.55), (0, 0.65), stroke: signal)
   draw.line((3.6, -0.55), (3.6, 0.65), stroke: signal)
-  draw.content((0, -0.8), text(fill: ink)[$overline(C)$])
-  draw.content((3.6, -0.8), text(fill: ink)[$C$])
+  draw.content((0, -0.8), plate($overline(C)$))
+  draw.content((3.6, -0.8), plate($C$))
 })
 
 // ── Временная диаграмма D-триггера ──
@@ -203,6 +203,7 @@
   box((3.6, 1.2), (6.0, 0), "+1")
 
   draw.line((2.4, 0.6), (3.6, 0.6), stroke: signal, mark: head)
+  draw.content((3.0, 0.78), plate($Q$))
   draw.line(
     (6.0, 0.6),
     (6.7, 0.6),
@@ -214,12 +215,13 @@
     radius: 0.15,
     mark: head,
   )
+  draw.content((2.9, -0.9), plate($Q + 1$))
 
   draw.line((4.8, 1.9), (4.8, 1.2), stroke: signal)
-  draw.content((4.8, 2.1), text(fill: ink)[$1$])
+  draw.content((4.55, 1.55), anchor: "east", plate($1$))
 
   draw.line((1.2, 1.9), (1.2, 1.2), stroke: signal)
-  draw.content((1.2, 2.1), text(fill: ink)[CLK])
+  draw.content((0.95, 1.55), anchor: "east", plate([CLK]))
 })
 
 // ── Код Грея: цикл из четырёх вершин ──
