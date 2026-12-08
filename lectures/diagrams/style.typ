@@ -78,6 +78,9 @@
 
 #let plate(body, inset: 1.2pt) = body
 
+// Живая плашка только для подписи, которая обязана пересечь ребро.
+#let crossing-plate(body, inset: 1.2pt) = box(fill: white, inset: inset)[#body]
+
 #let mark(
   pos,
   body,
@@ -87,7 +90,7 @@
 ) = draw.content(
   pos,
   if backing {
-    plate(text(size: size, fill: tone)[#body])
+    crossing-plate(text(size: size, fill: tone)[#body])
   } else {
     text(size: size, fill: tone)[#body]
   },
