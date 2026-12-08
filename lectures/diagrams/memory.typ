@@ -194,6 +194,7 @@
   draw.content((1.65, -1.2), anchor: "east", plate([CLK]))
   draw.line((0, -0.55), (3.6, -0.55), stroke: signal)
   draw.line((0, -0.55), (0, 0.65), stroke: signal)
+  draw.circle((0, 0.65), radius: 0.07, fill: white, stroke: 0.8pt + cool)
   draw.line((3.6, -0.55), (3.6, 0.65), stroke: signal)
   draw.content((-0.35, -1.0), anchor: "east", plate($overline(C)$))
   draw.content((3.95, -1.0), anchor: "west", plate($C$))
