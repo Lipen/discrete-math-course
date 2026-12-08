@@ -21,63 +21,104 @@ import type { Built } from "../domain/encoding/types";
 type Mode = "color" | "hamilton" | "automaton" | "tree" | "circuit" | "graph";
 type GraphView = "circle" | "canon";
 
-interface ModeMeta {
+interface Scenario {
   id: Mode;
   label: string;
-  glyph: string;
-  question: string;
+  title: string;
+  problem: string;
   witness: string;
+  correctness: string;
+  complexity: string;
+  context: string;
 }
 
-const MODES: ModeMeta[] = [
+const SCENARIOS: Scenario[] = [
   {
     id: "color",
     label: "Раскраска",
-    glyph: "◉",
-    question: "Сколько цветов нужно графу и какие?",
-    witness: "Свидетель — цвет каждой вершины. Формула требует ровно один цвет и разные цвета на концах ребра.",
+    title: "Раскраска графа",
+    problem:
+      "Дано: граф G = (V, E) и число k. Требуется: отображение c: V → {1, …, k}, при котором c(u) ≠ c(v) для каждого ребра uv ∈ E.",
+    witness: "Свидетель — вектор цветов c(v). Переменная x(v, c) означает, что вершина v получает цвет c.",
+    correctness:
+      "Формула φ(G, k) содержит ровно один литерал x(v, c) на каждую вершину и клаузы ¬x(u, c) ∨ ¬x(v, c) на каждое ребро. Модель φ — это в точности k-раскраска: ограничения «ровно один цвет» и «концы ребра различаются» проверяются локально и независимо.",
+    complexity: "Переменных nk, клауз n(1 + C(k, 2)) + mk. Кодировка полиномиальна по n, m и k.",
+    context:
+      "k-раскраска — одна из 21 NP-полных задач Карпа (1972). Типичные приложения: распределение регистров, составление расписаний и проверка конфликтов. При k = 2 задача совпадает с проверкой двудольности и решается за линейное время.",
   },
   {
     id: "hamilton",
     label: "Цикл",
-    glyph: "↻",
-    question: "Можно ли обойти все вершины ровно по разу и вернуться?",
-    witness:
-      "Свидетель — порядок вершин. Формула ставит каждую вершину на одно место и требует ребро между соседними местами.",
+    title: "Гамильтонов цикл",
+    problem:
+      "Дано: граф G = (V, E), |V| = n. Требуется: циклическая перестановка v₀, …, vₙ₋₁ всех вершин, в которой vᵢvᵢ₊₁ ∈ E для всех i (индексы по модулю n).",
+    witness: "Свидетель — перестановка мест p(v, i): вершина v стоит на позиции i.",
+    correctness:
+      "Ограничения «ровно одно место на вершину» и «ровно одна вершина на место» задают перестановку. Клаузы смежности запрещают несмежные пары на соседних позициях; закрепление v₀ на позиции 0 убирает поворот цикла. Модель — гамильтонов цикл.",
+    complexity: "Переменных n², клауз O(n³): по одной на каждую несмежную пару и позицию.",
+    context:
+      "Гамильтонов цикл — классическая NP-полная задача из списка Карпа; она возникает в маршрутизации, сборке генома и планировании обходов. Для графа Петерсена формула невыполнима, хотя необходимые локальные условия (связность, степень не меньше 2, отсутствие мостов) выполнены.",
   },
   {
     id: "automaton",
     label: "Автомат",
-    glyph: "q",
-    question: "Сколько состояний нужно, чтобы принять одни слова и отвергнуть другие?",
-    witness: "Свидетель — таблица переходов, старт и принимающие состояния. Формула прогоняет каждое слово словаря.",
+    title: "Синтез ДФА по словарю",
+    problem:
+      "Дано: конечный словарь D ⊂ {a, b}* × {0, 1} и число k. Требуется: ДФА с не более k состояниями, который принимает слово w тогда и только тогда, когда (w, 1) ∈ D.",
+    witness:
+      "Свидетель — таблица переходов δ: Q × {a, b} → Q, стартовое состояние q₀ и множество принимающих состояний F ⊆ Q.",
+    correctness:
+      "Переменные t(q, c, p) задают детерминированный переход, трассы r(w, i, q) разворачивают прогон каждого слова по таблице, финальные клаузы связывают последнее состояние с меткой слова. Модель — ДФА, согласованный со словарём; старт закреплён за q₀ без потери общности.",
+    complexity: "Переменных O(k²|Σ| + |D|Lk), клауз O(k²|Σ| + |D|Lk²), где L — максимальная длина слова.",
+    context:
+      "Синтез автомата по примерам — ядро активного обучения (алгоритм L*), проверки моделей и восстановления регулярных языков. SAT-кодировка ищет автомат при явном ограничении на число состояний; недостижимые состояния в модели допустимы, но уменьшают минимальность.",
   },
   {
     id: "tree",
     label: "Дерево",
-    glyph: "⋔",
-    question: "Хватает ли глубины d, чтобы вычислить функцию?",
-    witness: "Свидетель — переменная в каждом узле и метка листа. Каждый набор идёт по одному пути.",
+    title: "Дерево решений",
+    problem:
+      "Дано: функция f: {0, 1}³ → {0, 1} и глубина d. Требуется: полное бинарное дерево глубины d, в каждом внутреннем узле — переменная, в листьях — 0 или 1, вычисляющее f.",
+    witness: "Свидетель — переменная теста в каждом внутреннем узле и метка каждого листа.",
+    correctness:
+      "Переменные sel(i, j) выбирают тест, lab(l) — метку листа, reach(r, i) отмечает путь набора r. Клаузы достижимости задают ровно один путь, листовые клаузы требуют lab(l) = f(r); модель — дерево решений, вычисляющее f.",
+    complexity: "Переменных O(2^d), клауз O(8·2^d); при d = 3 это 149 переменных и 492 клаузы.",
+    context:
+      "Деревья решений — базовый класс объяснимых моделей и инструмент нижних оценок: глубина задаёт число запросов к функции. Невыполнимость при малой d доказывает, что функция требует большего числа тестов.",
   },
   {
     id: "circuit",
     label: "Схема",
-    glyph: "⊕",
-    question: "Можно ли собрать функцию из g вентилей?",
-    witness: "Свидетель — тип и входы каждого вентиля. Формула вычисляет все восемь строк таблицы.",
+    title: "Синтез схемы",
+    problem:
+      "Дано: функция f: {0, 1}³ → {0, 1} и бюджет g. Требуется: схема из не более g вентилей AND, OR, XOR, NOT, вычисляющая f.",
+    witness: "Свидетель — тип каждого вентиля и два входных провода; выход — последний вентиль.",
+    correctness:
+      "Переменные типа, выбора входов и значения провода на каждом наборе задают схему. Клаузы eval вычисляют вентиль по таблице истинности, клаузы output требуют совпадения выхода с f на всех восьми наборах. Модель — корректная схема.",
+    complexity:
+      "Переменных O(g(n + g)), клауз O(8g(n + g) + 8g); кодировка линейна по числу вентилей при фиксированном n.",
+    context:
+      "Синтез схем по таблице истинности — обратная задача к анализу логических схем; он лежит в основе логического синтеза и эквивалентностной проверки. Ограничение на число вентилей делает задачу NP-трудной.",
   },
   {
     id: "graph",
     label: "Граф",
-    glyph: "◇",
-    question: "Существует ли простой граф с данными степенями?",
-    witness: "Свидетель — матрица смежности. Формула фиксирует степени и, если нужно, запрещает треугольники.",
+    title: "Граф по степеням",
+    problem:
+      "Дано: n, последовательность степеней d₁, …, dₙ и признак «без треугольников». Требуется: простой граф на n вершинах с данными степенями, не содержащий треугольников, если признак установлен.",
+    witness: "Свидетель — матрица смежности e(i, j) для i < j.",
+    correctness:
+      "Клаузы степени кодируют «хотя бы d» и «не больше d» через подмножества инцидентных рёбер; клаузы треугольника запрещают три ребра на одной тройке вершин. Модель — граф с заданными степенями; декодер проверяет степени и треугольники.",
+    complexity: "Переменных C(n, 2), клауз O(n³): степени и треугольники.",
+    context:
+      "Реализация степенной последовательности — классическая задача Эрдёша–Галлая; запрет треугольников связан с теоремой Мантеля. SAT-кодировка позволяет искать граф с дополнительными локальными ограничениями и проверять неграфичность через сертификаты.",
   },
 ];
 
 const modesNode = must<HTMLElement>("#modes");
 const pipelineNode = must<HTMLElement>("#pipeline");
 const questNode = must<HTMLElement>("#quest");
+const theoryNode = must<HTMLElement>("#theory");
 const presetNode = must<HTMLSelectElement>("#preset");
 const editorNode = must<HTMLElement>("#editor");
 const solveNode = must<HTMLButtonElement>("#solve");
@@ -121,8 +162,8 @@ function clone<T>(value: T): T {
   return structuredClone(value);
 }
 
-function metaOf(id: Mode): ModeMeta {
-  return MODES.find((item) => item.id === id) ?? MODES[0];
+function metaOf(id: Mode): Scenario {
+  return SCENARIOS.find((item) => item.id === id) ?? SCENARIOS[0];
 }
 
 function option(value: string, label: string): HTMLOptionElement {
@@ -207,11 +248,9 @@ function renderPipeline(formula: Formula | null): void {
 
 function renderSolutionPlaceholder(): void {
   clear(solutionNode);
-  const info = metaOf(mode);
   const card = el("div", { class: "enc-placeholder" }, [
-    el("span", { class: "enc-placeholder-glyph", "aria-hidden": "true", text: info.glyph }),
-    el("b", { text: "Свидетель появится здесь" }),
-    el("span", { text: "Нажмите «Решить», чтобы собрать объект из модели." }),
+    el("b", { text: "Модель не построена" }),
+    el("span", { text: "Запустите DPLL: декодер восстановит объект и проверит исходные ограничения." }),
   ]);
   solutionNode.appendChild(card);
 }
@@ -259,15 +298,14 @@ function renderMetrics(result: SolveResult, formula: Formula, elapsed: number): 
 
 function renderModes(): void {
   clear(modesNode);
-  for (const item of MODES) {
+  for (const item of SCENARIOS) {
     const button = el("button", {
       type: "button",
       class: item.id === mode ? "active" : "",
       "data-mode": item.id,
       "aria-pressed": item.id === mode ? "true" : "false",
+      text: item.label,
     });
-    button.appendChild(el("span", { class: "enc-mode-glyph", "aria-hidden": "true", text: item.glyph }));
-    button.appendChild(el("span", { text: item.label }));
     modesNode.appendChild(button);
   }
 }
@@ -275,8 +313,10 @@ function renderModes(): void {
 function renderQuest(): void {
   const info = metaOf(mode);
   clear(questNode);
-  questNode.appendChild(el("h3", { text: info.question }));
-  questNode.appendChild(el("p", { text: info.witness }));
+  questNode.appendChild(el("span", { class: "enc-kicker", text: "Постановка" }));
+  questNode.appendChild(el("h3", { text: info.title }));
+  questNode.appendChild(el("p", { class: "enc-problem", text: info.problem }));
+  questNode.appendChild(el("p", { class: "enc-witness-def", text: info.witness }));
 }
 
 function presetsFor(id: Mode): Array<{ id: string; label: string }> {
@@ -651,7 +691,7 @@ function renderEditor(): void {
     else if (dfaSort === "length")
       visible.sort((a, b) => a.word.text.length - b.word.text.length || a.word.text.localeCompare(b.word.text));
     if (!visible.length) {
-      editorNode.appendChild(el("p", { class: "enc-empty", text: "В этом списке пока пусто." }));
+      editorNode.appendChild(el("p", { class: "enc-empty", text: "Список пуст." }));
     } else {
       const table = el("table", { class: "data enc-word-table" });
       const head = el("tr");
@@ -698,7 +738,7 @@ function renderEditor(): void {
     editorNode.appendChild(
       el("p", {
         class: "hint",
-        text: "ε — пустое слово. Общий список не меняет порядок; фильтр показывает принятые или отвергнутые. Enter добавляет в принятые.",
+        text: "ε — пустое слово. Общий список сохраняет порядок; фильтр отделяет принятые слова от отвергнутых. Enter добавляет слово в принятые.",
       }),
     );
     const longest = dfaState.words.reduce((value, word) => Math.max(value, word.text.length), 0);
@@ -721,7 +761,7 @@ function renderEditor(): void {
     editorNode.appendChild(
       el("p", {
         class: "hint",
-        text: "Нажатие на значение в столбце f переключает бит. Глубина — число вопросов на самом длинном пути.",
+        text: "Клик по значению f переключает бит. Глубина — максимальное число тестов на пути.",
       }),
     );
     return;
@@ -874,6 +914,31 @@ function renderFormula(formula: Formula): void {
   const lines = [`p cnf ${formula.vars.length} ${formula.clauses.length}`];
   for (const clause of formula.clauses) lines.push(clause.lits.join(" ") + " 0");
   rawNode.textContent = lines.slice(0, 302).join("\n") + (lines.length > 302 ? "\n…" : "");
+  renderTheory(formula);
+}
+
+function renderTheory(formula: Formula): void {
+  const spec = metaOf(mode);
+  const nonEmpty = new Set(formula.clauses.map((clause) => clause.group)).size;
+  clear(theoryNode);
+  const cells: Array<[string, string]> = [
+    ["Корректность", spec.correctness],
+    [
+      "Цена",
+      `${spec.complexity} Сейчас: ${formula.vars.length} ${plural(formula.vars.length, "переменная", "переменные", "переменных")}, ${formula.clauses.length} ${plural(formula.clauses.length, "клауза", "клаузы", "клауз")}, ${nonEmpty} ${plural(nonEmpty, "группа", "группы", "групп")}.`,
+    ],
+    [
+      "Проверка",
+      "Декодер читает модель, строит объект и проверяет все ограничения. SAT означает, что свидетель прошёл проверку; UNSAT — что модели нет.",
+    ],
+    ["Контекст", spec.context],
+  ];
+  for (const [title, text] of cells) {
+    const cell = el("div");
+    cell.appendChild(el("h3", { text: title }));
+    cell.appendChild(el("p", { text }));
+    theoryNode.appendChild(cell);
+  }
 }
 
 function refreshFormula(): void {
@@ -912,7 +977,7 @@ function solveScenario<T>(built: Built<T>, render: (witness: T) => void): void {
     }
     lastWitness = witness;
     setPill("SAT", "ok");
-    status(verdictNode, "SAT. Свидетель собран и проверен по исходным условиям.", "ok");
+    status(verdictNode, "SAT. Модель декодирована, объект проверен по исходным ограничениям.", "ok");
     renderPipeline(built.formula);
     render(witness);
     const minimum = probeMinimum();
@@ -941,7 +1006,7 @@ function solveScenario<T>(built: Built<T>, render: (witness: T) => void): void {
   status(verdictNode, "UNSAT. Модели нет.", "bad");
   renderPipeline(built.formula);
   const callout = el("div", { class: "callout bad" });
-  callout.appendChild(el("b", { text: "Почему" }));
+  callout.appendChild(el("b", { text: reason ? "Сертификат" : "Причина" }));
   callout.appendChild(
     el("span", {
       text: reason ?? "DPLL закрыл все ветки: каждая ветка поиска упирается в конфликт.",

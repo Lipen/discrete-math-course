@@ -6240,14 +6240,26 @@ html[data-theme="dark"] .sets-witness-value.is-false { border-color: var(--red);
 .enc-modes button { padding: 6px 11px; }
 
 .enc-quest {
+  border: 1px solid var(--line-soft);
   border-left: 3px solid var(--accent);
   border-radius: 0 10px 10px 0;
-  background: var(--accent-soft);
-  padding: 10px 14px;
+  background: color-mix(in srgb, var(--card) 88%, var(--accent-soft));
+  padding: 12px 14px;
   margin: 0 0 16px;
 }
-.enc-quest h3 { margin: 0 0 4px; font-size: 18px; }
+.enc-kicker {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.enc-quest h3 { margin: 0 0 6px; font-size: 17px; }
 .enc-quest p { margin: 0; color: var(--muted); font-size: 13.5px; }
+.enc-problem { color: var(--ink) !important; font-size: 14px !important; }
+.enc-witness-def { margin-top: 4px !important; }
 
 .enc-work { margin-top: 4px; }
 .enc-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
@@ -6578,8 +6590,6 @@ html[data-theme="dark"] .enc-word-table tr:first-child th { background: var(--su
   opacity: .6;
 }
 
-.enc-mode-glyph { margin-right: 4px; font-family: var(--mono); font-size: 11px; opacity: .55; }
-.enc-modes button.active .enc-mode-glyph { opacity: 1; }
 .enc-hotkey {
   align-self: center;
   margin-left: 2px;
@@ -6605,7 +6615,6 @@ html[data-theme="dark"] .enc-word-table tr:first-child th { background: var(--su
   background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
   text-align: center;
 }
-.enc-placeholder-glyph { font-family: var(--mono); font-size: 40px; line-height: 1; color: var(--accent); opacity: .65; }
 .enc-placeholder b { font-size: 14px; }
 .enc-placeholder span:last-child { max-width: 260px; color: var(--muted); font-size: 12.5px; }
 
@@ -6663,3 +6672,21 @@ html[data-theme="dark"] .enc-word-table tr:first-child th { background: var(--su
 .enc-pipe-arrow { opacity: .8; font-weight: 700; }
 .callout b { display: block; margin-bottom: 2px; }
 .enc-node-label-sm { font-size: 11.5px; }
+
+/* Formal page typography: sans headings, no display face. */
+body.enc-page .lab-header h1,
+body.enc-page .lab-main h2,
+body.enc-page .lab-main h3 {
+  font-family: var(--sans);
+}
+body.enc-page .lab-header h1 {
+  font-size: clamp(30px, 3.4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+body.enc-page .lab-main h2 { font-size: 21px; letter-spacing: -.01em; }
+body.enc-page .lab-main h3 { font-size: 17px; }
+body.enc-page .theory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 820px) {
+  body.enc-page .theory-grid { grid-template-columns: 1fr; }
+}
