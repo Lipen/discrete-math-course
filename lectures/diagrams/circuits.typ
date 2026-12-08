@@ -539,6 +539,23 @@
   draw.content((end / 2, -1.05), text(fill: ink)[64 разряда])
 })
 
+// ── Разрыв нижней и верхней оценок ──
+#let gap-axis = canvas({
+  draw.line((0, 0), (10, 0), stroke: edge-plain, mark: (end: "stealth"))
+  draw.line((2.5, -0.4), (2.5, 0.4), stroke: edge-hot)
+  draw.line((7.5, -0.4), (7.5, 0.4), stroke: edge-cool)
+  draw.rect(
+    (2.5, -0.3),
+    (7.5, 0.3),
+    fill: warm.transparentize(88%),
+    stroke: none,
+  )
+  draw.content((2.5, 0.8), text(fill: warm)[$3 n$])
+  draw.content((7.5, 0.8), text(fill: cool)[$2^n \/ n$])
+  draw.content((5, 0.8), text(fill: ink-soft)[открытая задача])
+  draw.content((5, -0.7), text(fill: ink-soft)[не в масштабе])
+})
+
 // ── Цепочка переноса: четыре полных сумматора ──
 #let carry-chain = canvas({
   let step = 1.95
