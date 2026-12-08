@@ -560,37 +560,43 @@
 #let projection-circuit = canvas({
   let w = 0.9
   let h = 0.62
-  let and-pos = (0, 1.8)
-  let xor-pos = (0, 0)
-  let out-pos = (3.2, 0.9)
+  let and-pos = (0, 2.1)
+  let xor-pos = (0, -0.3)
+  let out-pos = (3.5, 0.9)
 
   gate("and", and-pos, w: w, h: h)
   gate("xor", xor-pos, w: w, h: h)
   gate("xor", out-pos, w: w, h: h)
 
-  draw.line((-2.4, 1.5), (-1.4, 1.5), stroke: edge-plain)
-  draw.line((-1.4, 1.5), (-1.4, 2.0), (-0.45, 2.0), stroke: edge-plain)
-  draw.line((-1.4, 1.5), (-1.4, 0.2), (-0.45, 0.2), stroke: edge-plain)
-  draw.line((-2.4, 0.4), (-1.7, 0.4), stroke: edge-plain)
-  draw.line((-1.7, 0.4), (-1.7, 1.6), (-0.45, 1.6), stroke: edge-plain)
-  draw.line((-1.7, 0.4), (-1.7, -0.2), (-0.45, -0.2), stroke: edge-plain)
+  draw.line((-2.4, 1.8), (-1.5, 1.8), stroke: edge-plain)
+  draw.line((-1.5, 1.8), (-1.5, 2.3), (-0.45, 2.3), stroke: edge-plain)
+  draw.line((-1.5, 1.8), (-1.5, -0.1), (-0.45, -0.1), stroke: edge-plain)
+  draw.line((-2.4, 0.0), (-2.1, 0.0), stroke: edge-plain)
+  draw.line((-2.1, 0.0), (-2.1, 1.9), (-0.45, 1.9), stroke: edge-plain)
+  draw.line((-2.1, 0.0), (-2.1, -0.5), (-0.45, -0.5), stroke: edge-plain)
 
-  draw.content((-2.55, 1.5), anchor: "east", plate($x = 1$))
-  draw.content((-2.55, 0.4), anchor: "east", plate($y = 1$))
+  draw.content((-2.55, 1.8), anchor: "east", plate($x = 1$))
+  draw.content((-2.55, 0.0), anchor: "east", plate($y = 1$))
 
   draw.line(
-    (0.45, 1.8),
-    (2.0, 1.8),
-    (2.0, 1.1),
-    (2.75, 1.1),
+    (0.45, 2.1),
+    (2.2, 2.1),
+    (2.2, 1.1),
+    (3.05, 1.1),
     stroke: edge-plain,
   )
-  draw.line((0.45, 0), (2.0, 0), (2.0, 0.7), (2.75, 0.7), stroke: edge-plain)
-  draw.content((1.25, 1.98), plate(text(fill: cool)[$z_1 = 1$]))
-  draw.content((1.25, 0.18), plate(text(fill: cool)[$z_2 = 0$]))
+  draw.line(
+    (0.45, -0.3),
+    (2.2, -0.3),
+    (2.2, 0.7),
+    (3.05, 0.7),
+    stroke: edge-plain,
+  )
+  draw.content((1.25, 2.28), plate(text(fill: cool)[$z_1 = 1$]))
+  draw.content((1.25, -0.12), plate(text(fill: cool)[$z_2 = 0$]))
 
-  draw.line((3.65, 0.9), (4.5, 0.9), stroke: edge-plain)
-  draw.content((4.65, 0.9), anchor: "west", plate(text(fill: warm)[$m = 1$]))
+  draw.line((3.95, 0.9), (4.8, 0.9), stroke: edge-plain)
+  draw.content((4.95, 0.9), anchor: "west", plate(text(fill: warm)[$m = 1$]))
 })
 
 // ── Цепочка переноса: четыре полных сумматора ──

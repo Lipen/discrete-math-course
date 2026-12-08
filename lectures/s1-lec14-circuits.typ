@@ -855,7 +855,7 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
   gutter: 1.2em,
   align: (center + horizon, left + top),
 )[
-  #projection-circuit
+  #scale(90%, reflow: true)[#projection-circuit]
 ][
   #table(
     inset: (x: 0.9em, y: 0.35em),
