@@ -13,6 +13,7 @@
 )
 #import "diagrams/memory.typ": (
   counter-loop, dff-schematic, dff-timing, gray-cycle, gray-ring-3, sr-latch,
+  toggle-loop, toggle-states,
 )
 #import "diagrams/graphs.typ": petersen
 
@@ -390,21 +391,36 @@ $
 
 == Память и состояние
 
-Комбинационная схема вычисляет функцию текущих входов и не помнит прошлого.
-Процессору нужны адрес инструкции, промежуточные результаты и содержимое памяти.
-
-#grid(columns: (1fr, 1fr), gutter: 1em)[
-  #Block(width: 100%)[Без памяти][
-    Выход --- функция входов, прошлого нет.
-  ]
+#grid(
+  columns: (auto, 1fr),
+  gutter: 1.2em,
+  align: (center + horizon, left + top),
+)[
+  #toggle-loop
 ][
+  Один и тот же вход $t$ даёт разный выход $q$.
+  $q' = q xor t$.
+  Регистр хранит состояние $q$.
+  Два раза $t = 1$ переводят $q$ из 0 в 1 и обратно в 0.
+]
+
+#grid(
+  columns: (auto, 1fr),
+  gutter: 1.2em,
+  align: (center + horizon, left + top),
+)[
+  #toggle-states
+][
+  #Block(width: 100%)[Без памяти][
+    Выход зависит только от текущих входов.
+  ]
   #Block(width: 100%)[С памятью][
-    Выход зависит от входа и прошлого состояния.
+    Выход и следующее состояние зависят от входа и состояния.
   ]
 ]
 
 #important[
-  Обратная связь превращает схему в память.
+  Обратная связь и память превращают схему в автомат.
 ]
 
 == SR-защёлка

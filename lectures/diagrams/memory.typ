@@ -7,6 +7,84 @@
 #let signal = (paint: cool, thickness: 2pt, cap: "round")
 #let head = (end: "stealth", fill: cool)
 
+// ── Тоггл: регистр и XOR в обратной связи ──
+#let toggle-loop = canvas({
+  gate("xor", (-0.4, 1.0), w: 1.0, h: 0.7)
+  draw.rect(
+    (1.2, 0.4),
+    (3.6, 1.6),
+    radius: 4pt,
+    fill: panel-cool,
+    stroke: 0.8pt + cool,
+  )
+  draw.content((2.4, 1.0), text(fill: ink, weight: "bold")[$q$])
+
+  draw.line((-2.4, 1.17), (-0.9, 1.17), stroke: signal)
+  draw.content((-2.55, 1.17), anchor: "east", plate($t$))
+  draw.line((0.1, 1.0), (1.2, 1.0), stroke: signal)
+  draw.content((0.65, 1.16), plate($q'$))
+
+  draw.line((3.6, 1.0), (4.5, 1.0), stroke: signal)
+  draw.content((4.65, 1.0), anchor: "west", plate($q$))
+
+  draw.line(
+    (4.2, 1.0),
+    (4.2, -0.4),
+    (-1.3, -0.4),
+    (-1.3, 0.83),
+    (-0.9, 0.83),
+    stroke: signal,
+    radius: 0.12,
+  )
+  draw.content((2.9, -0.55), plate($q$))
+
+  draw.line((2.4, -0.4), (2.4, 0.4), stroke: signal, mark: head)
+  draw.content((2.25, -0.55), anchor: "east", plate([CLK]))
+})
+
+// ── Тоггл: два состояния ──
+#let toggle-states = diagram(
+  spacing: 2.8em,
+  node-stroke: (paint: cool, thickness: 0.8pt),
+  node-fill: panel-cool,
+  {
+    node(
+      (0, 0),
+      [$0$],
+      name: <q0>,
+      shape: circle,
+      width: 2.4em,
+      height: 2.4em,
+    )
+    node(
+      (2.8, 0),
+      [$1$],
+      name: <q1>,
+      shape: circle,
+      width: 2.4em,
+      height: 2.4em,
+    )
+    edge(<q0>, <q1>, "-}>", label: plate($t=1$), bend: 30deg)
+    edge(<q1>, <q0>, "-}>", label: plate($t=1$), bend: -30deg)
+    edge(
+      <q0>,
+      <q0>,
+      "-}>",
+      label: plate($t=0$),
+      loop-angle: 90deg,
+      bend: 120deg,
+    )
+    edge(
+      <q1>,
+      <q1>,
+      "-}>",
+      label: plate($t=0$),
+      loop-angle: 90deg,
+      bend: 120deg,
+    )
+  },
+)
+
 // ── SR-защёлка: две перекрёстные NOR ──
 #let sr-latch = canvas({
   let (w, h) = (1.15, 0.72)
