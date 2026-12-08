@@ -19,6 +19,7 @@ import { encodeTree, type TreeInput, type TreeWitness, treePresets } from "../do
 import type { Built } from "../domain/encoding/types";
 
 type Mode = "color" | "hamilton" | "automaton" | "tree" | "circuit" | "graph";
+type GraphView = "circle" | "canon";
 
 interface ModeMeta {
   id: Mode;
@@ -88,6 +89,8 @@ let dfaState: DfaInput = clone(dfaPresets[0].input);
 let treeState: TreeInput = clone(treePresets[0].input);
 let circuitState: CircuitInput = clone(circuitPresets[0].input);
 let graphState: GraphInput = clone(graphPresets[0].input);
+let colorView: GraphView = "circle";
+let hamiltonView: GraphView = "circle";
 let treeRow = 0;
 let lastWitness: unknown = null;
 let lastMin: string | null = null;
@@ -209,6 +212,28 @@ function segmented(values: number[], active: number, param: string, labels?: str
   return wrap;
 }
 
+function viewSegmented(active: GraphView, target: "color" | "hamilton"): HTMLElement {
+  const wrap = el("div", { class: "segmented", role: "group", "aria-label": "Вид графа" });
+  for (const [value, label] of [
+    ["circle", "круг"],
+    ["canon", "канон"],
+  ] as const) {
+    wrap.appendChild(
+      el("button", {
+        type: "button",
+        class: value === active ? "active" : "",
+        "data-action": "view",
+        "data-view": value,
+        "data-target": target,
+        "data-focus-key": `view-${target}-${value}`,
+        "aria-pressed": value === active ? "true" : "false",
+        text: label,
+      }),
+    );
+  }
+  return wrap;
+}
+
 function field(label: string, body: HTMLElement): HTMLElement {
   return el("div", { class: "field" }, [el("span", { class: "field-label", text: label }), body]);
 }
@@ -236,9 +261,9 @@ function trimEdges(edges: Edge[], n: number): Edge[] {
   return edges.filter(([u, v]) => u < n && v < n);
 }
 
-function graphPreview(n: number, edges: Edge[]): HTMLElement {
+function graphPreview(n: number, edges: Edge[], view: GraphView): HTMLElement {
   const root = svg("svg", { viewBox: "0 0 320 240", role: "img", "aria-label": "Граф задачи" });
-  const points = circlePoints(n);
+  const points = graphPoints(n, view);
   for (const [u, v] of edges) {
     root.appendChild(
       svg("line", { x1: points[u].x, y1: points[u].y, x2: points[v].x, y2: points[v].y, class: "enc-edge-line" }),
@@ -320,12 +345,13 @@ function renderEditor(): void {
   if (mode === "color") {
     editorNode.appendChild(
       el("div", { class: "enc-row" }, [
-        field("Вершин", segmented([3, 4, 5, 6], colorState.n, "color-n")),
+        field("Вершин", segmented([3, 4, 5, 6, 7, 8, 9, 10], colorState.n, "color-n")),
         field("Цветов", segmented([2, 3, 4], colorState.k, "color-k")),
+        ...(colorState.n === 10 ? [field("Вид", viewSegmented(colorView, "color"))] : []),
       ]),
     );
     editorNode.appendChild(edgeMatrix(colorState.n, colorState.edges));
-    editorNode.appendChild(graphPreview(colorState.n, colorState.edges));
+    editorNode.appendChild(graphPreview(colorState.n, colorState.edges, colorView));
     editorNode.appendChild(
       el("p", {
         class: "hint",
@@ -343,10 +369,13 @@ function renderEditor(): void {
   }
   if (mode === "hamilton") {
     editorNode.appendChild(
-      el("div", { class: "enc-row" }, [field("Вершин", segmented([4, 5, 6], hamiltonState.n, "hamilton-n"))]),
+      el("div", { class: "enc-row" }, [
+        field("Вершин", segmented([4, 5, 6, 7, 8, 9, 10], hamiltonState.n, "hamilton-n")),
+        ...(hamiltonState.n === 10 ? [field("Вид", viewSegmented(hamiltonView, "hamilton"))] : []),
+      ]),
     );
     editorNode.appendChild(edgeMatrix(hamiltonState.n, hamiltonState.edges));
-    editorNode.appendChild(graphPreview(hamiltonState.n, hamiltonState.edges));
+    editorNode.appendChild(graphPreview(hamiltonState.n, hamiltonState.edges, hamiltonView));
     editorNode.appendChild(
       el("p", {
         class: "hint",
@@ -680,6 +709,24 @@ function probeMinimum(): string | null {
   return null;
 }
 
+function petersenPoints(): Array<{ x: number; y: number }> {
+  const cx = 160;
+  const cy = 120;
+  const points: Array<{ x: number; y: number }> = [];
+  for (let i = 0; i < 10; i++) {
+    const outer = i < 5;
+    const index = i % 5;
+    const angle = -Math.PI / 2 + (2 * Math.PI * index) / 5;
+    const radius = outer ? 86 : 42;
+    points.push({ x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) });
+  }
+  return points;
+}
+
+function graphPoints(n: number, view: GraphView): Array<{ x: number; y: number }> {
+  return view === "canon" && n === 10 ? petersenPoints() : circlePoints(n);
+}
+
 function circlePoints(n: number, cx = 160, cy = 118, radius = 82): Array<{ x: number; y: number }> {
   return Array.from({ length: n }, (_, index) => {
     const angle = -Math.PI / 2 + (2 * Math.PI * index) / n;
@@ -708,7 +755,7 @@ function arrowMarker(id: string): SVGElement {
 }
 
 function renderColor(witness: ColorWitness): void {
-  const points = circlePoints(colorState.n);
+  const points = graphPoints(colorState.n, colorView);
   const root = svg("svg", { viewBox: "0 0 320 250", role: "img", "aria-label": "Раскраска графа" });
   for (const [u, v] of witness.edges) {
     root.appendChild(
@@ -740,7 +787,7 @@ function renderColor(witness: ColorWitness): void {
 }
 
 function renderHamilton(witness: HamiltonWitness): void {
-  const points = circlePoints(hamiltonState.n);
+  const points = graphPoints(hamiltonState.n, hamiltonView);
   const cycle = new Set<string>();
   for (let index = 0; index < witness.order.length; index++) {
     cycle.add(edgeKey(witness.order[index], witness.order[(index + 1) % witness.order.length]));
@@ -1097,6 +1144,14 @@ function renderGraph(witness: GraphWitness): void {
   }
 }
 
+function redrawSolution(): void {
+  if (!lastWitness) return;
+  clear(solutionNode);
+  if (mode === "color") renderColor(lastWitness as ColorWitness);
+  else if (mode === "hamilton") renderHamilton(lastWitness as HamiltonWitness);
+  if (lastMin) solutionNode.appendChild(el("div", { class: "callout enc-min", text: lastMin }));
+}
+
 function applyParam(param: string, value: number): void {
   if (param === "color-n") {
     colorState.n = value;
@@ -1126,10 +1181,12 @@ function applyPreset(id: string): void {
     const preset = colorPresets.find((item) => item.id === id);
     if (!preset) return;
     colorState = clone(preset.input);
+    colorView = id.startsWith("petersen") ? "canon" : "circle";
   } else if (mode === "hamilton") {
     const preset = hamiltonPresets.find((item) => item.id === id);
     if (!preset) return;
     hamiltonState = clone(preset.input);
+    hamiltonView = id.startsWith("petersen") ? "canon" : "circle";
   } else if (mode === "automaton") {
     const preset = dfaPresets.find((item) => item.id === id);
     if (!preset) return;
@@ -1178,6 +1235,7 @@ function randomize(): void {
       }
     }
     hamiltonState.edges = edges;
+    hamiltonView = "circle";
   } else if (mode === "automaton") {
     const k = dfaState.k;
     const next = Array.from({ length: k }, () => Array.from({ length: 2 }, () => Math.floor(Math.random() * k)));
@@ -1287,6 +1345,12 @@ function handleEditorClick(event: Event): void {
   const action = button.dataset.action;
   if (action === "param") {
     applyParam(button.dataset.param ?? "", Number(button.dataset.value));
+  } else if (action === "view") {
+    const view: GraphView = button.dataset.view === "canon" ? "canon" : "circle";
+    if (button.dataset.target === "color") colorView = view;
+    else if (button.dataset.target === "hamilton") hamiltonView = view;
+    keepFocus(renderEditor);
+    redrawSolution();
   } else if (action === "edge") {
     const u = Number(button.dataset.u);
     const v = Number(button.dataset.v);

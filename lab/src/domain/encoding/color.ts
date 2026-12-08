@@ -2,6 +2,7 @@
 
 import { CnfBuilder } from "./cnf";
 import { clique, type Edge, normalizeEdges, oddCycle } from "./graph-utils";
+import { petersenEdges } from "./petersen";
 import type { Built, EncodingPreset } from "./types";
 
 export interface ColorInput {
@@ -118,6 +119,18 @@ export const colorPresets: EncodingPreset<ColorInput>[] = [
     id: "wheel-4",
     label: "Колесо W6, четыре цвета",
     input: { n: 6, k: 4, edges: wheel },
+    expect: "sat",
+  },
+  {
+    id: "petersen-2",
+    label: "Петерсен, два цвета",
+    input: { n: 10, k: 2, edges: petersenEdges },
+    expect: "unsat",
+  },
+  {
+    id: "petersen-3",
+    label: "Петерсен, три цвета",
+    input: { n: 10, k: 3, edges: petersenEdges },
     expect: "sat",
   },
   {

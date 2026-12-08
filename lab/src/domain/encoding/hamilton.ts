@@ -2,6 +2,7 @@
 
 import { CnfBuilder } from "./cnf";
 import { componentCount, degree, type Edge, findBridge, normalizeEdges } from "./graph-utils";
+import { petersenEdges } from "./petersen";
 import type { Built, EncodingPreset } from "./types";
 
 export interface HamiltonInput {
@@ -164,4 +165,5 @@ export const hamiltonPresets: EncodingPreset<HamiltonInput>[] = [
   },
   { id: "star", label: "Звезда K1,5", input: { n: 6, edges: star }, expect: "unsat" },
   { id: "k33", label: "Полный двудольный K3,3", input: { n: 6, edges: k33 }, expect: "sat" },
+  { id: "petersen", label: "Петерсен, 10 вершин", input: { n: 10, edges: petersenEdges }, expect: "unsat" },
 ];

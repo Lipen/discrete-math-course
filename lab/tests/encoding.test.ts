@@ -7,6 +7,7 @@ import { type Formula, solve, unsatisfiedClauses } from "../src/domain/encoding/
 import { colorPresets, encodeColoring } from "../src/domain/encoding/color";
 import { encodeGraph, graphPresets } from "../src/domain/encoding/graph";
 import { encodeHamilton, hamiltonPresets } from "../src/domain/encoding/hamilton";
+import { petersenEdges } from "../src/domain/encoding/petersen";
 import { encodeTree, treePresets } from "../src/domain/encoding/tree";
 import type { Built, EncodingPreset } from "../src/domain/encoding/types";
 
@@ -69,6 +70,11 @@ describe("colouring", () => {
     checkPresets(colorPresets, (input) => encodeColoring(input));
   });
 
+  test("Petersen is not two-colourable", () => {
+    const built = encodeColoring({ n: 10, k: 2, edges: petersenEdges });
+    expect(built.unsatReason()).toContain("Нечётный цикл");
+  });
+
   test("odd cycle and clique are named", () => {
     const odd = encodeColoring({
       n: 5,
@@ -101,6 +107,12 @@ describe("colouring", () => {
 describe("Hamiltonian cycle", () => {
   test("presets solve as declared", () => {
     checkPresets(hamiltonPresets, (input) => encodeHamilton(input));
+  });
+
+  test("Petersen is non-Hamiltonian without a simple certificate", () => {
+    const built = encodeHamilton({ n: 10, edges: petersenEdges });
+    expect(solve(built.formula).model).toBeNull();
+    expect(built.unsatReason()).toBeNull();
   });
 
   test("bridge and degree are named", () => {
