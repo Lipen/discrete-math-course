@@ -181,6 +181,26 @@ for (const page of pages) {
         failures.push(`${page}: активная вкладка сливается с фоном`);
     }
 
+    if (page === "encodings.html") {
+      const initialVerdict = await tab.locator("#verdict").textContent();
+      if (!initialVerdict?.includes("SAT")) failures.push("encodings: стартовая раскраска не решена");
+      if ((await tab.locator("#solution svg").count()) !== 1) failures.push("encodings: нет рисунка раскраски");
+      await tab.selectOption("#preset", "c5-2");
+      await tab.waitForTimeout(300);
+      const odd = await tab.locator("#verdict").textContent();
+      if (!odd?.includes("Нечётный цикл")) failures.push("encodings: нет сертификата нечётного цикла");
+      await tab.click('#modes button[data-mode="graph"]');
+      await tab.waitForTimeout(100);
+      await tab.click("#solve");
+      await tab.waitForTimeout(300);
+      const graphVerdict = await tab.locator("#verdict").textContent();
+      if (!graphVerdict?.includes("SAT")) failures.push("encodings: граф по степеням не построен");
+      await tab.selectOption("#preset", "k4");
+      await tab.waitForTimeout(300);
+      const mantel = await tab.locator("#verdict").textContent();
+      if (!mantel?.includes("Мантель")) failures.push("encodings: нет границы Мантеля");
+    }
+
     if (page === "relations.html") {
       await tab.click("#clear");
       await tab.click("[data-closure=reflexive]");

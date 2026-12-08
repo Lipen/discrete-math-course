@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Из задачи в CNF · лаборатория</title>
+<!-- @head -->
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html">← Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Кодировки</span>
+  </nav>
+  <h1>Из задачи в CNF</h1>
+  <p class="lead">
+    У каждой NP-задачи свидетель — конечный набор битов.
+    Проверка свидетеля раскладывается в CNF, DPLL находит биты, декодер собирает объект.
+    Шесть задач показывают одну и ту же машину с разных сторон.
+  </p>
+</header>
+
+<main class="lab-main">
+  <section class="card">
+    <div class="segmented enc-modes" id="modes" role="group" aria-label="Задача кодирования"></div>
+    <div class="enc-quest" id="quest"></div>
+
+    <div class="split enc-work">
+      <div>
+        <div class="enc-panel-head">
+          <h3>Данные</h3>
+          <label class="enc-preset">Пример
+            <select id="preset"></select>
+          </label>
+        </div>
+        <div id="editor"></div>
+      </div>
+
+      <div>
+        <div class="enc-panel-head">
+          <h3>Свидетель</h3>
+          <span class="pill" id="verdict-pill">не решено</span>
+        </div>
+        <div class="btn-row">
+          <button id="solve" class="active" type="button">Решить</button>
+          <button id="random" type="button">Случайно</button>
+        </div>
+        <div class="status" id="verdict">Формула пересобрана. Нажмите «Решить».</div>
+        <div class="metric-row" id="metrics"></div>
+        <div class="enc-solution" id="solution"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Формула</h2>
+    <div class="enc-formula-head" id="formula-head"></div>
+    <div class="enc-groups" id="groups"></div>
+    <details class="enc-raw">
+      <summary>Сырой CNF</summary>
+      <pre id="raw"></pre>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Что здесь показано</h2>
+    <div class="theory-grid">
+      <div>
+        <h3>Свидетель</h3>
+        <p>NP-задача просит объект: раскраску, порядок, автомат, дерево, схему или граф.
+        Объект кодируется конечным набором битов, а не самим рисунком.</p>
+      </div>
+      <div>
+        <h3>CNF</h3>
+        <p>Каждое локальное условие становится клаузой.
+        Вместе клаузы истинны ровно на тех наборах битов, которые собираются в правильный объект.</p>
+      </div>
+      <div>
+        <h3>DPLL</h3>
+        <p>Юнит-пропагация доопределяет литералы, ветвление выбирает переменную, конфликт закрывает ветку.
+        Счётчики показывают цену поиска, а не сложность задачи.</p>
+      </div>
+      <div>
+        <h3>Декодер</h3>
+        <p>Из модели читаются переменные: цвет вершины, место в цикле, переход автомата, тип вентиля.
+        Декодер собирает объект обратно и проверяет его по исходным условиям.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">Лаборатория · Кодировки</footer>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="site.js"></script>
+<script src="encodings.js"></script>
+</body>
+</html>

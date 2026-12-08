@@ -211,6 +211,17 @@ const labs: LabEntry[] = [
     tags: ["CNF", "DPLL", "откат"],
   },
   {
+    id: "encodings",
+    file: "encodings.html",
+    module: "boolean",
+    mark: "∃",
+    topic: "Кодировки",
+    title: "Из задачи в CNF",
+    blurb:
+      "Раскраска, гамильтонов цикл, автомат, дерево решений, схема и граф: один свидетель, одна формула, один DPLL.",
+    tags: ["CNF", "Карп", "синтез"],
+  },
+  {
     id: "hamming",
     file: "hamming.html",
     module: "codes",
