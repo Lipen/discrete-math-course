@@ -595,7 +595,7 @@
 
 // ── Цепочка переноса: четыре полных сумматора ──
 #let carry-chain = canvas({
-  let step = 1.95
+  let step = 2.7
   let box-w = 1.5
   let box-h = 1.5
 
@@ -640,9 +640,7 @@
         stroke: edge-hot,
         mark: arrow(edge-hot),
       )
-      draw.content((x - box-w / 2 - 0.85, y), anchor: "east", text(
-        fill: ink,
-      )[$c_0$])
+      draw.content((x - box-w / 2 - 0.85, y), anchor: "east", plate($c_0$))
     }
     if i < 3 {
       draw.line(
@@ -658,9 +656,7 @@
         stroke: edge-hot,
         mark: arrow(edge-hot),
       )
-      draw.content((x + box-w / 2 + 0.85, y), anchor: "west", text(
-        fill: ink,
-      )[$c_4$])
+      draw.content((x + box-w / 2 + 0.85, y), anchor: "west", plate($c_4$))
     }
   }
 })
