@@ -148,11 +148,11 @@
       let a = -90deg + i * 45deg
       node(
         (1.4 * calc.cos(a), 1.4 * calc.sin(a)),
-        text(0.7em, fill: ink)[#label],
+        text(0.62em, fill: ink)[#label],
         name: names.at(i),
         shape: circle,
-        width: 0.95em,
-        height: 0.95em,
+        width: 1.4em,
+        height: 1.4em,
       )
     }
     for i in range(8) {
