@@ -1,6 +1,7 @@
 // Память и последовательные схемы: защёлка, триггер, счётчик, код Грея.
 #import "@preview/cetz:0.5.2": canvas, draw
 #import "style.typ": *
+#import "@preview/fletcher:0.5.8": diagram, edge, node
 #import "circuits.typ": gate, gate-in, gate-out
 
 #let signal = (paint: cool, thickness: 2pt, cap: "round")
@@ -56,6 +57,36 @@
   gate("nor", top, w: w, h: h)
   gate("nor", bot, w: w, h: h)
 })
+
+// ── Кольцо Грея: цикл G3 из восьми кодов ──
+#let gray-ring-3 = diagram(
+  spacing: 2em,
+  node-stroke: (paint: cool, thickness: 0.8pt),
+  node-fill: panel-cool,
+  {
+    let labels = ($000$, $001$, $011$, $010$, $110$, $111$, $101$, $100$)
+    let names = (<v000>, <v001>, <v011>, <v010>, <v110>, <v111>, <v101>, <v100>)
+    for (i, label) in labels.enumerate() {
+      let a = -90deg + i * 45deg
+      node(
+        (1.4 * calc.cos(a), 1.4 * calc.sin(a)),
+        text(0.7em, fill: ink)[#label],
+        name: names.at(i),
+        shape: circle,
+        width: 0.95em,
+        height: 0.95em,
+      )
+    }
+    for i in range(8) {
+      edge(
+        names.at(i),
+        names.at(calc.rem(i + 1, 8)),
+        stroke: (paint: cool, thickness: 1.6pt),
+      )
+    }
+    node((0, 0), $G_3$, stroke: none, fill: none)
+  },
+)
 
 // ── Схема D-триггера: две защёлки в противофазе ──
 #let dff-schematic = canvas({
