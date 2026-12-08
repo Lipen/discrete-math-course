@@ -311,67 +311,67 @@
   }
 
   node((0, 0), $x$, w: 0.5, h: 0.33)
-  node((-2.3, -1.2), $x = 1$, w: 0.95)
-  node((2.3, -1.2), $x = 0$, w: 0.95)
+  node((-2.3, -1.9), $x = 1$, w: 0.95)
+  node((2.3, -1.9), $x = 0$, w: 0.95)
 
-  literal((-3.1, -2.3), $y$)
-  literal((-1.5, -2.3), $overline(y)$)
-  literal((1.5, -2.3), $y$)
-  literal((3.1, -2.3), $overline(y)$)
+  literal((-3.1, -3.3), $y$)
+  literal((-1.5, -3.3), $overline(y)$)
+  literal((1.5, -3.3), $y$)
+  literal((3.1, -3.3), $overline(y)$)
 
   node(
-    (-2.3, -3.35),
-    [конфликт],
-    tone: warm,
-    fill: panel-warm,
-    w: 0.9,
-    size: 0.8em,
-  )
-  node(
-    (2.3, -3.35),
-    [конфликт],
-    tone: warm,
-    fill: panel-warm,
-    w: 0.9,
-    size: 0.8em,
-  )
-
-  node((-2.3, -4.25), $overline(x)$, tone: green, fill: panel-green, w: 0.6)
-  node((2.3, -4.25), $x$, tone: green, fill: panel-green, w: 0.6)
-
-  node((0, -5.15), $square$, tone: warm, fill: panel-warm, w: 0.32, h: 0.32)
-
-  draw.line((0, -0.33), (0, -0.65), stroke: signal)
-  draw.line((-2.3, -0.65), (2.3, -0.65), stroke: signal)
-  draw.line((-2.3, -0.65), (-2.3, -0.85), stroke: signal, mark: head)
-  draw.line((2.3, -0.65), (2.3, -0.85), stroke: signal, mark: head)
-
-  draw.line((-2.3, -1.55), (-3.1, -2.04), stroke: signal, mark: head)
-  draw.line((-2.3, -1.55), (-1.5, -2.04), stroke: signal, mark: head)
-  draw.line((2.3, -1.55), (1.5, -2.04), stroke: signal, mark: head)
-  draw.line((2.3, -1.55), (3.1, -2.04), stroke: signal, mark: head)
-
-  draw.line((-3.1, -2.56), (-2.65, -3.0), stroke: signal, mark: head)
-  draw.line((-1.5, -2.56), (-1.95, -3.0), stroke: signal, mark: head)
-  draw.line((1.5, -2.56), (1.95, -3.0), stroke: signal, mark: head)
-  draw.line((3.1, -2.56), (2.65, -3.0), stroke: signal, mark: head)
-
-  draw.line((-2.3, -3.7), (-2.3, -3.9), stroke: signal, mark: head)
-  draw.line((2.3, -3.7), (2.3, -3.9), stroke: signal, mark: head)
-
-  draw.line(
     (-2.3, -4.6),
-    (-2.3, -4.7),
-    (0, -4.7),
+    [конфликт],
+    tone: warm,
+    fill: panel-warm,
+    w: 0.9,
+    size: 0.8em,
+  )
+  node(
+    (2.3, -4.6),
+    [конфликт],
+    tone: warm,
+    fill: panel-warm,
+    w: 0.9,
+    size: 0.8em,
+  )
+
+  node((-2.3, -5.9), $overline(x)$, tone: green, fill: panel-green, w: 0.6)
+  node((2.3, -5.9), $x$, tone: green, fill: panel-green, w: 0.6)
+
+  node((0, -7.5), $square$, tone: warm, fill: panel-warm, w: 0.32, h: 0.32)
+
+  draw.line((0, -0.33), (0, -1.0), stroke: signal)
+  draw.line((-2.3, -1.0), (2.3, -1.0), stroke: signal)
+  draw.line((-2.3, -1.0), (-2.3, -1.55), stroke: signal, mark: head)
+  draw.line((2.3, -1.0), (2.3, -1.55), stroke: signal, mark: head)
+
+  draw.line((-2.3, -2.25), (-3.1, -3.04), stroke: signal, mark: head)
+  draw.line((-2.3, -2.25), (-1.5, -3.04), stroke: signal, mark: head)
+  draw.line((2.3, -2.25), (1.5, -3.04), stroke: signal, mark: head)
+  draw.line((2.3, -2.25), (3.1, -3.04), stroke: signal, mark: head)
+
+  draw.line((-3.1, -3.56), (-2.65, -4.25), stroke: signal, mark: head)
+  draw.line((-1.5, -3.56), (-1.95, -4.25), stroke: signal, mark: head)
+  draw.line((1.5, -3.56), (1.95, -4.25), stroke: signal, mark: head)
+  draw.line((3.1, -3.56), (2.65, -4.25), stroke: signal, mark: head)
+
+  draw.line((-2.3, -4.95), (-2.3, -5.55), stroke: signal, mark: head)
+  draw.line((2.3, -4.95), (2.3, -5.55), stroke: signal, mark: head)
+
+  draw.line(
+    (-2.3, -6.25),
+    (-2.3, -6.9),
+    (0, -6.9),
     stroke: signal,
     radius: 0.12,
   )
   draw.line(
-    (2.3, -4.6),
-    (2.3, -4.7),
-    (0, -4.7),
+    (2.3, -6.25),
+    (2.3, -6.9),
+    (0, -6.9),
     stroke: signal,
     radius: 0.12,
   )
-  draw.line((0, -4.7), (0, -4.83), stroke: signal, mark: head)
+  draw.line((0, -6.9), (0, -7.18), stroke: signal, mark: head)
 })
