@@ -36,10 +36,10 @@
     stroke: signal,
     radius: 0.12,
   )
-  draw.content((2.9, -0.55), plate($q$))
+  draw.content((3.2, -0.55), plate($q$))
 
-  draw.line((2.4, -0.4), (2.4, 0.4), stroke: signal, mark: head)
-  draw.content((2.25, -0.55), anchor: "east", plate([CLK]))
+  draw.line((2.4, -0.9), (2.4, 0.4), stroke: signal, mark: head)
+  draw.content((2.25, -0.85), anchor: "east", plate([CLK]))
 })
 
 // ── Тоггл: два состояния ──
@@ -191,12 +191,12 @@
   draw.content((5.75, 1.2), anchor: "west", plate($Q$))
 
   draw.line((1.8, -1.05), (1.8, -0.55), stroke: signal)
-  draw.content((1.65, -1.2), anchor: "east", plate($C$))
+  draw.content((1.65, -1.2), anchor: "east", plate([CLK]))
   draw.line((0, -0.55), (3.6, -0.55), stroke: signal)
   draw.line((0, -0.55), (0, 0.65), stroke: signal)
   draw.line((3.6, -0.55), (3.6, 0.65), stroke: signal)
-  draw.content((0, -0.8), plate($overline(C)$))
-  draw.content((3.6, -0.8), plate($C$))
+  draw.content((-0.35, -1.0), anchor: "east", plate($overline(C)$))
+  draw.content((3.95, -1.0), anchor: "west", plate($C$))
 })
 
 // ── Временная диаграмма D-триггера ──
