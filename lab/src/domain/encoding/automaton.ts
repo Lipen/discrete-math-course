@@ -168,14 +168,7 @@ const evenLengthWords = labeled(
 export const dfaPresets: EncodingPreset<DfaInput>[] = [
   { id: "even-a", label: "Чётное число a", input: { k: 2, words: evenAWords }, expect: "sat" },
   { id: "ends-ab", label: "Оканчивается на ab", input: { k: 3, words: endsAbWords }, expect: "sat" },
-  { id: "ends-ab-2", label: "Оканчивается на ab, два состояния", input: { k: 2, words: endsAbWords }, expect: "unsat" },
   { id: "ends-aab", label: "Оканчивается на aab", input: { k: 4, words: endsAabWords }, expect: "sat" },
-  {
-    id: "ends-aab-3",
-    label: "Оканчивается на aab, три состояния",
-    input: { k: 3, words: endsAabWords },
-    expect: "unsat",
-  },
   { id: "even-length", label: "Чётная длина", input: { k: 2, words: evenLengthWords }, expect: "sat" },
   {
     id: "contradiction",

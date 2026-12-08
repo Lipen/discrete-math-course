@@ -559,7 +559,7 @@ function renderEditor(): void {
     editorNode.appendChild(
       el("div", { class: "enc-row" }, [
         field("Вершин", numberSelect([3, 4, 5, 6, 7, 8, 9, 10], colorState.n, "color-n", "Число вершин")),
-        field("Цветов", segmented([2, 3, 4], colorState.k, "color-k")),
+        field("Цветов", segmented([2, 3, 4, 5], colorState.k, "color-k")),
         ...(colorState.n === 10 ? [field("Вид", viewSegmented(colorView, "color"))] : []),
       ]),
     );
@@ -1579,7 +1579,9 @@ function applyPreset(id: string): void {
   if (mode === "color") {
     const preset = colorPresets.find((item) => item.id === id);
     if (!preset) return;
+    const k = colorState.k;
     colorState = clone(preset.input);
+    colorState.k = k;
     colorView = id.startsWith("petersen") ? "canon" : "circle";
   } else if (mode === "hamilton") {
     const preset = hamiltonPresets.find((item) => item.id === id);
@@ -1589,24 +1591,30 @@ function applyPreset(id: string): void {
   } else if (mode === "automaton") {
     const preset = dfaPresets.find((item) => item.id === id);
     if (!preset) return;
+    const k = dfaState.k;
     dfaState = clone(preset.input);
+    dfaState.k = k;
     dfaFilter = "all";
     lastAddedWord = null;
   } else if (mode === "tree") {
     const preset = treePresets.find((item) => item.id === id);
     if (!preset) return;
+    const depth = treeState.depth;
     treeState = clone(preset.input);
+    treeState.depth = depth;
   } else if (mode === "circuit") {
     const preset = circuitPresets.find((item) => item.id === id);
     if (!preset) return;
+    const gates = circuitState.gates;
     circuitState = clone(preset.input);
+    circuitState.gates = gates;
   } else {
     const preset = graphPresets.find((item) => item.id === id);
     if (!preset) return;
     graphState = clone(preset.input);
   }
   chosen[mode] = id;
-  resetSolution("Пример загружен. Нажмите «Решить».");
+  resetSolution("Экземпляр загружен, бюджет сохранён. Нажмите «Решить».");
   renderPresets();
   renderEditor();
   solveCurrent();

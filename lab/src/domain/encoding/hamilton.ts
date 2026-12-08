@@ -165,5 +165,5 @@ export const hamiltonPresets: EncodingPreset<HamiltonInput>[] = [
   },
   { id: "star", label: "Звезда K1,5", input: { n: 6, edges: star }, expect: "unsat" },
   { id: "k33", label: "Полный двудольный K3,3", input: { n: 6, edges: k33 }, expect: "sat" },
-  { id: "petersen", label: "Петерсен, 10 вершин", input: { n: 10, edges: petersenEdges }, expect: "unsat" },
+  { id: "petersen", label: "Петерсен", input: { n: 10, edges: petersenEdges }, expect: "unsat" },
 ];

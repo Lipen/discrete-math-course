@@ -175,38 +175,26 @@ function binary(row: number): string {
 
 export const treePresets: EncodingPreset<TreeInput>[] = [
   {
-    id: "majority-3",
-    label: "Медиана трёх, глубина 3",
+    id: "majority",
+    label: "Медиана трёх",
     input: { f: [0, 0, 0, 1, 0, 1, 1, 1], depth: 3 },
     expect: "sat",
   },
   {
-    id: "majority-2",
-    label: "Медиана трёх, глубина 2",
-    input: { f: [0, 0, 0, 1, 0, 1, 1, 1], depth: 2 },
-    expect: "unsat",
-  },
-  {
-    id: "parity-3",
-    label: "Чётность трёх, глубина 3",
+    id: "parity",
+    label: "Чётность трёх",
     input: { f: [0, 1, 1, 0, 1, 0, 0, 1], depth: 3 },
     expect: "sat",
   },
   {
-    id: "parity-2",
-    label: "Чётность трёх, глубина 2",
-    input: { f: [0, 1, 1, 0, 1, 0, 0, 1], depth: 2 },
-    expect: "unsat",
+    id: "and3",
+    label: "Конъюнкция трёх",
+    input: { f: [0, 0, 0, 0, 0, 0, 0, 1], depth: 3 },
+    expect: "sat",
   },
   {
-    id: "and3-2",
-    label: "Конъюнкция трёх, глубина 2",
-    input: { f: [0, 0, 0, 0, 0, 0, 0, 1], depth: 2 },
-    expect: "unsat",
-  },
-  {
-    id: "mux-2",
-    label: "Мультиплексор, глубина 2",
+    id: "mux",
+    label: "Мультиплексор",
     input: { f: [0, 1, 0, 1, 0, 0, 1, 1], depth: 2 },
     expect: "sat",
   },

@@ -188,38 +188,26 @@ export function encodeCircuit(input: CircuitInput): Built<CircuitWitness> {
 
 export const circuitPresets: EncodingPreset<CircuitInput>[] = [
   {
-    id: "parity-2",
-    label: "Чётность трёх, два вентиля",
+    id: "parity",
+    label: "Чётность трёх",
     input: { f: [0, 1, 1, 0, 1, 0, 0, 1], gates: 2 },
     expect: "sat",
   },
   {
-    id: "parity-1",
-    label: "Чётность трёх, один вентиль",
-    input: { f: [0, 1, 1, 0, 1, 0, 0, 1], gates: 1 },
-    expect: "unsat",
-  },
-  {
-    id: "and3-2",
-    label: "Конъюнкция трёх, два вентиля",
+    id: "and3",
+    label: "Конъюнкция трёх",
     input: { f: [0, 0, 0, 0, 0, 0, 0, 1], gates: 2 },
     expect: "sat",
   },
   {
-    id: "and3-1",
-    label: "Конъюнкция трёх, один вентиль",
-    input: { f: [0, 0, 0, 0, 0, 0, 0, 1], gates: 1 },
-    expect: "unsat",
-  },
-  {
-    id: "majority-4",
-    label: "Медиана трёх, четыре вентиля",
+    id: "majority",
+    label: "Медиана трёх",
     input: { f: [0, 0, 0, 1, 0, 1, 1, 1], gates: 4 },
     expect: "sat",
   },
   {
-    id: "mux-4",
-    label: "Мультиплексор, четыре вентиля",
+    id: "mux",
+    label: "Мультиплексор",
     input: { f: [0, 1, 0, 1, 0, 0, 1, 1], gates: 4 },
     expect: "sat",
   },

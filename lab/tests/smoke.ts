@@ -185,7 +185,10 @@ for (const page of pages) {
       const initialVerdict = await tab.locator("#verdict").textContent();
       if (!initialVerdict?.includes("SAT")) failures.push("encodings: стартовая раскраска не решена");
       if ((await tab.locator("#solution svg").count()) !== 1) failures.push("encodings: нет рисунка раскраски");
-      await tab.selectOption("#preset", "c5-2");
+      await tab.selectOption("#preset", "c5");
+      await tab.click('#editor button[data-param="color-k"][data-value="2"]');
+      await tab.waitForTimeout(150);
+      await tab.click("#solve");
       await tab.waitForTimeout(300);
       const odd = await tab.locator("#solution .callout").textContent();
       if (!odd?.includes("Нечётный цикл")) failures.push("encodings: нет сертификата нечётного цикла");

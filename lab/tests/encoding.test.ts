@@ -75,6 +75,20 @@ describe("colouring", () => {
     expect(built.unsatReason()).toContain("Нечётный цикл");
   });
 
+  test("budget changes the answer", () => {
+    const c5 = colorPresets.find((item) => item.id === "c5");
+    const wheel = colorPresets.find((item) => item.id === "wheel");
+    const k4 = colorPresets.find((item) => item.id === "k4");
+    const k5 = colorPresets.find((item) => item.id === "k5");
+    if (!c5 || !wheel || !k4 || !k5) throw new Error("нет пресета");
+    expect(solve(encodeColoring({ ...c5.input, k: 2 }).formula).model).toBeNull();
+    expect(solve(encodeColoring({ ...c5.input, k: 3 }).formula).model).not.toBeNull();
+    expect(solve(encodeColoring({ ...wheel.input, k: 3 }).formula).model).toBeNull();
+    expect(solve(encodeColoring({ ...wheel.input, k: 4 }).formula).model).not.toBeNull();
+    expect(solve(encodeColoring({ ...k4.input, k: 4 }).formula).model).not.toBeNull();
+    expect(solve(encodeColoring({ ...k5.input, k: 5 }).formula).model).not.toBeNull();
+  });
+
   test("odd cycle and clique are named", () => {
     const odd = encodeColoring({
       n: 5,
@@ -148,10 +162,12 @@ describe("DFA synthesis", () => {
     checkPresets(dfaPresets, (input) => encodeDfa(input));
   });
 
-  test("two states cannot recognise words ending in ab", () => {
-    const preset = dfaPresets.find((item) => item.id === "ends-ab-2");
-    if (!preset) throw new Error("нет пресета");
-    expect(solve(encodeDfa(preset.input).formula).model).toBeNull();
+  test("budget changes the answer", () => {
+    const endsAb = dfaPresets.find((item) => item.id === "ends-ab");
+    const endsAab = dfaPresets.find((item) => item.id === "ends-aab");
+    if (!endsAb || !endsAab) throw new Error("нет пресета");
+    expect(solve(encodeDfa({ ...endsAb.input, k: 2 }).formula).model).toBeNull();
+    expect(solve(encodeDfa({ ...endsAab.input, k: 3 }).formula).model).toBeNull();
   });
 
   test("a contradictory dictionary is explained", () => {
@@ -171,9 +187,16 @@ describe("decision tree", () => {
     checkPresets(treePresets, (input) => encodeTree(input));
   });
 
-  test("parity needs the third test", () => {
-    const built = encodeTree({ f: [0, 1, 1, 0, 1, 0, 0, 1], depth: 2 });
-    expect(built.unsatReason()).toContain("Постоянных подкубов нет");
+  test("budget changes the answer", () => {
+    const parity = treePresets.find((item) => item.id === "parity");
+    const majority = treePresets.find((item) => item.id === "majority");
+    const and3 = treePresets.find((item) => item.id === "and3");
+    if (!parity || !majority || !and3) throw new Error("нет пресета");
+    const parity2 = encodeTree({ ...parity.input, depth: 2 });
+    expect(solve(parity2.formula).model).toBeNull();
+    expect(parity2.unsatReason()).toContain("Постоянных подкубов нет");
+    expect(solve(encodeTree({ ...majority.input, depth: 2 }).formula).model).toBeNull();
+    expect(solve(encodeTree({ ...and3.input, depth: 2 }).formula).model).toBeNull();
   });
 });
 
@@ -182,10 +205,13 @@ describe("circuit synthesis", () => {
     checkPresets(circuitPresets, (input) => encodeCircuit(input));
   });
 
-  test("parity needs two XOR gates", () => {
-    const one = encodeCircuit({ f: [0, 1, 1, 0, 1, 0, 0, 1], gates: 1 });
-    expect(solve(one.formula).model).toBeNull();
-    const two = encodeCircuit({ f: [0, 1, 1, 0, 1, 0, 0, 1], gates: 2 });
+  test("budget changes the answer", () => {
+    const parity = circuitPresets.find((item) => item.id === "parity");
+    const and3 = circuitPresets.find((item) => item.id === "and3");
+    if (!parity || !and3) throw new Error("нет пресета");
+    expect(solve(encodeCircuit({ ...parity.input, gates: 1 }).formula).model).toBeNull();
+    expect(solve(encodeCircuit({ ...and3.input, gates: 1 }).formula).model).toBeNull();
+    const two = encodeCircuit({ ...parity.input, gates: 2 });
     const model = solve(two.formula).model;
     expect(model).not.toBeNull();
     if (!model) return;

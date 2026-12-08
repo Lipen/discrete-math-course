@@ -92,50 +92,26 @@ const wheel: Edge[] = [...c5, [5, 0], [5, 1], [5, 2], [5, 3], [5, 4]];
 
 export const colorPresets: EncodingPreset<ColorInput>[] = [
   {
-    id: "c5-3",
-    label: "C5, три цвета",
+    id: "c5",
+    label: "C5",
     input: { n: 5, k: 3, edges: c5 },
     expect: "sat",
   },
   {
-    id: "c5-2",
-    label: "C5, два цвета",
-    input: { n: 5, k: 2, edges: c5 },
-    expect: "unsat",
-  },
-  {
-    id: "k4-3",
-    label: "K4, три цвета",
+    id: "k4",
+    label: "K4",
     input: { n: 4, k: 3, edges: k4 },
     expect: "unsat",
   },
   {
-    id: "wheel-3",
-    label: "Колесо W6, три цвета",
-    input: { n: 6, k: 3, edges: wheel },
-    expect: "unsat",
-  },
-  {
-    id: "wheel-4",
-    label: "Колесо W6, четыре цвета",
+    id: "wheel",
+    label: "Колесо W6",
     input: { n: 6, k: 4, edges: wheel },
     expect: "sat",
   },
   {
-    id: "petersen-2",
-    label: "Петерсен, два цвета",
-    input: { n: 10, k: 2, edges: petersenEdges },
-    expect: "unsat",
-  },
-  {
-    id: "petersen-3",
-    label: "Петерсен, три цвета",
-    input: { n: 10, k: 3, edges: petersenEdges },
-    expect: "sat",
-  },
-  {
-    id: "k5-4",
-    label: "K5, четыре цвета",
+    id: "k5",
+    label: "K5",
     input: {
       n: 5,
       k: 4,
@@ -153,5 +129,11 @@ export const colorPresets: EncodingPreset<ColorInput>[] = [
       ],
     },
     expect: "unsat",
+  },
+  {
+    id: "petersen",
+    label: "Петерсен",
+    input: { n: 10, k: 3, edges: petersenEdges },
+    expect: "sat",
   },
 ];
