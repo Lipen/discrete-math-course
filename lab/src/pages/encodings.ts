@@ -212,6 +212,24 @@ function segmented(values: number[], active: number, param: string, labels?: str
   return wrap;
 }
 
+function numberSelect(values: number[], active: number, param: string, label: string): HTMLElement {
+  const select = el("select", {
+    "data-action": "param",
+    "data-param": param,
+    "data-focus-key": `param-${param}`,
+    "aria-label": label,
+  });
+  for (const value of values) {
+    const option = document.createElement("option");
+    option.value = String(value);
+    option.textContent = String(value);
+    option.selected = value === active;
+    select.appendChild(option);
+  }
+  select.value = String(active);
+  return select;
+}
+
 function viewSegmented(active: GraphView, target: "color" | "hamilton"): HTMLElement {
   const wrap = el("div", { class: "segmented", role: "group", "aria-label": "Вид графа" });
   for (const [value, label] of [
@@ -278,39 +296,31 @@ function graphPreview(n: number, edges: Edge[], view: GraphView): HTMLElement {
   return el("div", { class: "enc-draw enc-preview" }, root);
 }
 
-function edgeMatrix(n: number, edges: Edge[]): HTMLElement {
+function edgeList(n: number, edges: Edge[]): HTMLElement {
   const present = edgeSet(edges);
-  const table = el("table", { class: "enc-matrix-table" });
-  const head = el("tr");
-  head.appendChild(el("th", { text: "" }));
-  for (let v = 0; v < n; v++) head.appendChild(el("th", { text: String(v + 1) }));
-  table.appendChild(head);
-  for (let u = 0; u < n; u++) {
-    const row = el("tr");
-    row.appendChild(el("th", { text: String(u + 1) }));
-    for (let v = 0; v < n; v++) {
-      const cell = el("td");
-      if (u < v) {
-        const on = present.has(edgeKey(u, v));
-        cell.appendChild(
-          el("button", {
-            type: "button",
-            class: "enc-edge" + (on ? " on" : ""),
-            "data-action": "edge",
-            "data-u": String(u),
-            "data-v": String(v),
-            "data-focus-key": `edge-${u}-${v}`,
-            "aria-pressed": on ? "true" : "false",
-            "aria-label": `Ребро ${u + 1}–${v + 1}`,
-            text: on ? "×" : "",
-          }),
-        );
-      }
-      row.appendChild(cell);
+  const list = el("div", { class: "enc-pairs" });
+  for (let u = 0; u < n - 1; u++) {
+    const row = el("div", { class: "enc-pair-row" });
+    row.appendChild(el("span", { class: "enc-pair-head", text: String(u + 1) }));
+    for (let v = u + 1; v < n; v++) {
+      const on = present.has(edgeKey(u, v));
+      row.appendChild(
+        el("button", {
+          type: "button",
+          class: "enc-edge" + (on ? " on" : ""),
+          "data-action": "edge",
+          "data-u": String(u),
+          "data-v": String(v),
+          "data-focus-key": `edge-${u}-${v}`,
+          "aria-pressed": on ? "true" : "false",
+          "aria-label": `Ребро ${u + 1}–${v + 1}`,
+          text: String(v + 1),
+        }),
+      );
     }
-    table.appendChild(row);
+    list.appendChild(row);
   }
-  return el("div", { class: "enc-matrix" }, table);
+  return el("div", { class: "enc-pairs-wrap" }, list);
 }
 
 function truthTable(values: number[]): HTMLElement {
@@ -340,22 +350,41 @@ function truthTable(values: number[]): HTMLElement {
   return el("div", { class: "enc-tt-wrap" }, table);
 }
 
+function truthQuick(): HTMLElement {
+  return el("div", { class: "btn-row enc-quick" }, [
+    el("button", {
+      type: "button",
+      "data-action": "fill-truth",
+      "data-value": "0",
+      "data-focus-key": "truth-0",
+      text: "Все 0",
+    }),
+    el("button", {
+      type: "button",
+      "data-action": "fill-truth",
+      "data-value": "1",
+      "data-focus-key": "truth-1",
+      text: "Все 1",
+    }),
+  ]);
+}
+
 function renderEditor(): void {
   clear(editorNode);
   if (mode === "color") {
     editorNode.appendChild(
       el("div", { class: "enc-row" }, [
-        field("Вершин", segmented([3, 4, 5, 6, 7, 8, 9, 10], colorState.n, "color-n")),
+        field("Вершин", numberSelect([3, 4, 5, 6, 7, 8, 9, 10], colorState.n, "color-n", "Число вершин")),
         field("Цветов", segmented([2, 3, 4], colorState.k, "color-k")),
         ...(colorState.n === 10 ? [field("Вид", viewSegmented(colorView, "color"))] : []),
       ]),
     );
-    editorNode.appendChild(edgeMatrix(colorState.n, colorState.edges));
+    editorNode.appendChild(edgeList(colorState.n, colorState.edges));
     editorNode.appendChild(graphPreview(colorState.n, colorState.edges, colorView));
     editorNode.appendChild(
       el("p", {
         class: "hint",
-        text: "Клик по клетке включает ребро. Матрица симметрична, поэтому заполнена только верхняя половина.",
+        text: "Строка — первая вершина, число — вторая. Показаны только пары i < j; клик по числу включает ребро.",
       }),
     );
     editorNode.appendChild(
@@ -370,16 +399,16 @@ function renderEditor(): void {
   if (mode === "hamilton") {
     editorNode.appendChild(
       el("div", { class: "enc-row" }, [
-        field("Вершин", segmented([4, 5, 6, 7, 8, 9, 10], hamiltonState.n, "hamilton-n")),
+        field("Вершин", numberSelect([4, 5, 6, 7, 8, 9, 10], hamiltonState.n, "hamilton-n", "Число вершин")),
         ...(hamiltonState.n === 10 ? [field("Вид", viewSegmented(hamiltonView, "hamilton"))] : []),
       ]),
     );
-    editorNode.appendChild(edgeMatrix(hamiltonState.n, hamiltonState.edges));
+    editorNode.appendChild(edgeList(hamiltonState.n, hamiltonState.edges));
     editorNode.appendChild(graphPreview(hamiltonState.n, hamiltonState.edges, hamiltonView));
     editorNode.appendChild(
       el("p", {
         class: "hint",
-        text: "Цикл ищется по рёбрам матрицы. Вершина 1 закреплена на первом месте, это поворот цикла.",
+        text: "Цикл ищется по рёбрам списка. Вершина 1 закреплена на первом месте, это поворот цикла.",
       }),
     );
     editorNode.appendChild(
@@ -396,55 +425,83 @@ function renderEditor(): void {
         type: "text",
         "data-field": "word-input",
         "data-focus-key": "word-input",
-        placeholder: "слово из a и b",
+        placeholder: "слово из a и b или ε",
         "aria-label": "Новое слово",
         spellcheck: "false",
       }),
-      el("label", { class: "enc-check" }, [
-        el("input", {
-          type: "checkbox",
-          "data-field": "word-accept",
-          "data-focus-key": "word-accept",
-          checked: "checked",
+      el("div", { class: "enc-word-actions" }, [
+        el("button", {
+          type: "button",
+          class: "enc-add-accept",
+          "data-action": "add-word",
+          "data-accept": "1",
+          "data-focus-key": "word-add-accept",
+          text: "Принять",
         }),
-        el("span", { text: "принимать" }),
+        el("button", {
+          type: "button",
+          class: "enc-add-reject",
+          "data-action": "add-word",
+          "data-accept": "0",
+          "data-focus-key": "word-add-reject",
+          text: "Отвергнуть",
+        }),
       ]),
-      el("button", { type: "button", "data-action": "add-word", "data-focus-key": "word-add", text: "Добавить" }),
     ]);
     editorNode.appendChild(addRow);
-    const words = el("div", { class: "enc-words" });
-    dfaState.words.forEach((word, index) => {
-      const chip = el("span", { class: "enc-word " + (word.accept ? "accept" : "reject") });
-      chip.appendChild(
-        el("button", {
-          type: "button",
-          class: "sign",
-          "data-action": "toggle-word",
-          "data-index": String(index),
-          "data-focus-key": `word-${index}-sign`,
-          "aria-label": word.accept ? "Сделать отвергнутым" : "Сделать принятым",
-          text: word.accept ? "+" : "−",
-        }),
-      );
-      chip.appendChild(el("code", { text: word.text === "" ? "ε" : word.text }));
-      chip.appendChild(
-        el("button", {
-          type: "button",
-          class: "remove",
-          "data-action": "remove-word",
-          "data-index": String(index),
-          "data-focus-key": `word-${index}-remove`,
-          "aria-label": "Удалить слово",
-          text: "×",
-        }),
-      );
-      words.appendChild(chip);
-    });
-    editorNode.appendChild(words);
+    editorNode.appendChild(
+      el("div", { class: "enc-word-status", "data-field": "word-status", role: "status", "aria-live": "polite" }),
+    );
+
+    const groups = el("div", { class: "enc-word-groups" });
+    for (const accept of [true, false]) {
+      const items = dfaState.words
+        .map((word, index) => ({ word, index }))
+        .filter((item) => item.word.accept === accept)
+        .sort((a, b) => a.word.text.length - b.word.text.length || a.word.text.localeCompare(b.word.text));
+      const group = el("section", { class: "enc-word-group " + (accept ? "accept" : "reject") });
+      const head = el("h4", {}, [
+        el("span", { text: accept ? "Принятые" : "Отвергнутые" }),
+        el("span", { class: "enc-word-count", text: String(items.length) }),
+      ]);
+      group.appendChild(head);
+      const chips = el("div", { class: "enc-words" });
+      if (!items.length) chips.appendChild(el("span", { class: "enc-empty", text: "Пока пусто." }));
+      for (const { word, index } of items) {
+        const chip = el("span", { class: "enc-word " + (accept ? "accept" : "reject") });
+        chip.appendChild(
+          el("button", {
+            type: "button",
+            class: "sign",
+            "data-action": "toggle-word",
+            "data-index": String(index),
+            "data-focus-key": `word-${index}-sign`,
+            "aria-label": accept ? "Перенести в отвергнутые" : "Перенести в принятые",
+            text: accept ? "−" : "+",
+          }),
+        );
+        chip.appendChild(el("code", { text: word.text === "" ? "ε" : word.text }));
+        chip.appendChild(
+          el("button", {
+            type: "button",
+            class: "remove",
+            "data-action": "remove-word",
+            "data-index": String(index),
+            "data-focus-key": `word-${index}-remove`,
+            "aria-label": "Удалить слово",
+            text: "×",
+          }),
+        );
+        chips.appendChild(chip);
+      }
+      group.appendChild(chips);
+      groups.appendChild(group);
+    }
+    editorNode.appendChild(groups);
     editorNode.appendChild(
       el("p", {
         class: "hint",
-        text: "ε — пустое слово. Плюс означает «принять», минус — «отвергнуть». Длина слова не больше 5.",
+        text: "ε — пустое слово. Знак на слове переносит его в другую группу. Enter добавляет слово в принятые.",
       }),
     );
     const accepted = dfaState.words.filter((word) => word.accept).length;
@@ -464,6 +521,7 @@ function renderEditor(): void {
       el("div", { class: "enc-row" }, [field("Глубина", segmented([1, 2, 3], treeState.depth, "tree-depth"))]),
     );
     editorNode.appendChild(truthTable(treeState.f));
+    editorNode.appendChild(truthQuick());
     editorNode.appendChild(
       el("p", {
         class: "hint",
@@ -479,6 +537,7 @@ function renderEditor(): void {
       ]),
     );
     editorNode.appendChild(truthTable(circuitState.f));
+    editorNode.appendChild(truthQuick());
     editorNode.appendChild(
       el("p", {
         class: "hint",
@@ -508,6 +567,31 @@ function renderEditor(): void {
     );
   }
   editorNode.appendChild(degrees);
+  editorNode.appendChild(
+    el("div", { class: "btn-row enc-quick" }, [
+      el("button", {
+        type: "button",
+        "data-action": "fill-degrees",
+        "data-value": "2",
+        "data-focus-key": "degrees-2",
+        text: "Все 2",
+      }),
+      el("button", {
+        type: "button",
+        "data-action": "fill-degrees",
+        "data-value": "3",
+        "data-focus-key": "degrees-3",
+        text: "Все 3",
+      }),
+      el("button", {
+        type: "button",
+        "data-action": "fill-degrees",
+        "data-value": "0",
+        "data-focus-key": "degrees-0",
+        text: "Все 0",
+      }),
+    ]),
+  );
   const check = el("label", { class: "enc-check" }, [
     el("input", {
       type: "checkbox",
@@ -1318,24 +1402,42 @@ function toggleTruth(row: number): void {
   markEdited();
 }
 
-function addWord(): void {
+function setWordStatus(text: string, kind: "warn" | "bad" | "" = ""): void {
+  const node = editorNode.querySelector<HTMLElement>('[data-field="word-status"]');
+  if (!node) return;
+  node.className = "enc-word-status" + (kind ? " " + kind : "");
+  node.textContent = text;
+}
+
+function focusWordInput(): void {
+  editorNode.querySelector<HTMLInputElement>('[data-field="word-input"]')?.focus();
+}
+
+function addWord(accept: boolean): void {
   const input = editorNode.querySelector<HTMLInputElement>('[data-field="word-input"]');
-  const accept = editorNode.querySelector<HTMLInputElement>('[data-field="word-accept"]');
   if (!input) return;
   const text = normalizeWord(input.value);
   if (text === null) {
-    status(verdictNode, "Слово состоит из a и b, длина не больше 5.", "warn");
+    setWordStatus("Слово состоит из a и b, длина не больше 5.", "bad");
     input.focus();
     return;
   }
-  if (dfaState.words.some((word) => word.text === text)) {
-    status(verdictNode, "Такое слово уже есть в словаре.", "warn");
+  const shown = text === "" ? "ε" : text;
+  const existing = dfaState.words.find((word) => word.text === text);
+  if (existing) {
+    setWordStatus(`Слово ${shown} уже ${existing.accept ? "принято" : "отвергнуто"}. Перенесите его знаком.`, "warn");
     input.focus();
     return;
   }
-  dfaState.words.push({ text, accept: accept?.checked ?? true });
+  if (dfaState.words.length >= 24) {
+    setWordStatus("В словаре уже 24 слова: больше не поместится.", "warn");
+    input.focus();
+    return;
+  }
+  dfaState.words.push({ text, accept });
   markEdited();
   keepFocus(renderEditor);
+  focusWordInput();
 }
 
 function handleEditorClick(event: Event): void {
@@ -1372,13 +1474,28 @@ function handleEditorClick(event: Event): void {
     markEdited();
     keepFocus(renderEditor);
   } else if (action === "add-word") {
-    addWord();
+    addWord(button.dataset.accept !== "0");
+  } else if (action === "fill-truth") {
+    const value = button.dataset.value === "1" ? 1 : 0;
+    if (mode === "tree") treeState.f = new Array(8).fill(value);
+    else if (mode === "circuit") circuitState.f = new Array(8).fill(value);
+    markEdited();
+    keepFocus(renderEditor);
+  } else if (action === "fill-degrees") {
+    const value = Math.max(0, Math.min(graphState.n - 1, Number(button.dataset.value)));
+    graphState.degrees = Array.from({ length: graphState.n }, () => value);
+    markEdited();
+    keepFocus(renderEditor);
   }
 }
 
 function handleEditorChange(event: Event): void {
   if (!(event.target instanceof HTMLElement)) return;
   const target = event.target;
+  if (target.matches('select[data-action="param"]')) {
+    applyParam(target.dataset.param ?? "", Number((target as HTMLSelectElement).value));
+    return;
+  }
   if (target.matches('input[data-field="triangle-free"]')) {
     graphState.triangleFree = (target as HTMLInputElement).checked;
     markEdited();
@@ -1400,7 +1517,7 @@ function handleEditorKey(event: KeyboardEvent): void {
   if (!(event.target instanceof HTMLElement)) return;
   if (!event.target.matches('[data-field="word-input"]')) return;
   event.preventDefault();
-  addWord();
+  addWord(true);
 }
 
 modesNode.addEventListener("click", (event) => {
