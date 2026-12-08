@@ -8,7 +8,8 @@
 )
 #import "diagrams/circuits.typ": (
   basis-example, carry-chain, chain-depth, full-adder, gap-axis, gate-gallery,
-  half-adder, parity-chain, parity-tree, prefix-tree-8, slp-example,
+  half-adder, parity-chain, parity-tree, prefix-tree-8, projection-circuit,
+  slp-example,
 )
 #import "diagrams/memory.typ": (
   counter-loop, dff-schematic, dff-timing, gray-cycle, sr-latch,
@@ -818,25 +819,41 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
 
 == Проекция модели
 
-КНФ Цейтина выполнима ровно тогда, когда у схемы есть выполняющий вход, но не эквивалентна ей.
-Вспомогательных переменных у схемы нет.
-Проекция модели на входные переменные даёт вход схемы.
+Схема-митер задаётся формулами $z_1 = x and y$, $z_2 = x xor y$, $m = z_1 xor z_2$.
+Фиксируем выход $m = 1$.
 
-#table(
-  inset: (x: 1em, y: 0.3em),
-  columns: 6,
-  align: center,
-  stroke: table-rule,
-  table.header([*Переменная*], [*$x$*], [*$y$*], [*$z_1$*], [*$z_2$*], [*$m$*]),
-  [Роль],
-  [#text(fill: colors.green)[вход]],
-  [#text(fill: colors.green)[вход]],
-  [внутри],
-  [внутри],
-  [#text(fill: colors.warn)[выход]],
+#grid(
+  columns: (auto, 1fr),
+  gutter: 1.2em,
+  align: (center + horizon, left + top),
+)[
+  #projection-circuit
+][
+  #table(
+    inset: (x: 0.9em, y: 0.35em),
+    columns: 5,
+    align: center,
+    stroke: table-rule,
+    table.header(
+      [#text(fill: colors.green, weight: "bold")[$x$]],
+      [#text(fill: colors.green, weight: "bold")[$y$]],
+      [#text(fill: colors.accent, weight: "bold")[$z_1$]],
+      [#text(fill: colors.accent, weight: "bold")[$z_2$]],
+      [#text(fill: colors.warn, weight: "bold")[$m$]],
+    ),
+    [#text(fill: colors.green)[$1$]],
+    [#text(fill: colors.green)[$1$]],
+    [#text(fill: colors.accent)[$1$]],
+    [#text(fill: colors.accent)[$0$]],
+    [#text(fill: colors.warn)[$1$]],
+  )
 
-  [Значение], [$1$], [$1$], [$1$], [$0$], [$1$],
-)
+  Зелёные --- входы, синие --- вентили, оранжевый --- выход.
+]
+
+Модель КНФ задаёт значения всех переменных, включая вспомогательные $z_1, z_2$.
+Проекция на входы даёт $(x, y) = (1, 1)$.
+Подстановка $x = 1, y = 1$ даёт $z_1 = 1 and 1 = 1$, $z_2 = 1 xor 1 = 0$, $m = 1 xor 0 = 1$.
 
 #important[
   Модель КНФ --- свидетель различия, а невыполнимость --- доказательство эквивалентности.
