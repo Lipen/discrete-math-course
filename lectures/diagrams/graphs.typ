@@ -5,7 +5,7 @@
 // Кружок-вершина с подписью.
 #let vnode(name, pos, body, tone: cool, size: 0.31) = {
   vertex(name, pos, tone: tone, size: size)
-  mark(pos, body)
+  mark(pos, body, backing: false)
 }
 
 // Квадрат-вершина с подписью: вторая доля двудольного графа.
@@ -25,7 +25,7 @@
     stroke: 1.4pt + cool,
     name: "n1",
   )
-  mark((0, 0), "1")
+  mark((0, 0), "1", backing: false)
   for (i, p) in pts.enumerate() {
     if i > 0 { vnode("n" + str(i + 1), p, str(i + 1)) }
   }
@@ -127,7 +127,7 @@
       stroke: edge-thin,
       name: lab,
     )
-    mark(pts.at(lab), lab)
+    mark(pts.at(lab), lab, backing: false)
   }
   for (a, b) in (
     ("a", "r"),
@@ -161,8 +161,8 @@
   draw.rect((0.85, 0.5), (2.25, -0.5), ..bank, name: "B")
   vnode("C", (0, 0.75), "C", tone: cool)
   vnode("D", (0, -0.75), "D", tone: cool)
-  mark((-1.55, 0), "A")
-  mark((1.55, 0), "B")
+  mark((-1.55, 0), "A", backing: false)
+  mark((1.55, 0), "B", backing: false)
   tie("A", "D", (-0.55, -0.42), from: "east", to: "west")
   tie("B", "D", (0.55, -0.42), from: "west", to: "east")
   tie("C", "D", (0.1, 0), from: "south", to: "north")
@@ -207,7 +207,7 @@
     ((-0.41, -0.23), [$f_3$]),
     ((-0.81, 0.43), [$f_4$]),
   ) {
-    mark(p, lab, tone: ink-soft)
+    mark(p, lab, tone: ink-soft, backing: false)
   }
   mark((1.42, -1.4), [$f_5$], tone: ink-soft)
 })
@@ -231,7 +231,7 @@
       stroke: 1.4pt + tone,
       name: "c" + str(i),
     )
-    mark(p, str(i))
+    mark(p, str(i), backing: false)
   }
   for i in range(5) {
     draw.line("c" + str(i), "c" + str(calc.rem(i + 1, 5)), stroke: edge-plain)

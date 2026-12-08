@@ -17,10 +17,10 @@
   vertex("y", (2.9, 1.0), tone: warm, size: 0.34)
   vertex("noty", (2.9, -1.0), tone: ink-soft, size: 0.34)
 
-  mark((0, 1.0), $x$)
-  mark((0, -1.0), $overline(x)$)
-  mark((2.9, 1.0), $y$)
-  mark((2.9, -1.0), $overline(y)$)
+  mark((0, 1.0), $x$, backing: false)
+  mark((0, -1.0), $overline(x)$, backing: false)
+  mark((2.9, 1.0), $y$, backing: false)
+  mark((2.9, -1.0), $overline(y)$, backing: false)
 
   // (not x or y): x -> y;  (x or y): not x -> y.
   draw.line("x.east", "y.west", stroke: edge-hot, mark: (end: ">", fill: warm))

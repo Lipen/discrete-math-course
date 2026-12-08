@@ -78,7 +78,11 @@
 
 #let plate(body, inset: 1.2pt) = box(fill: white, inset: inset)[#body]
 
-#let mark(pos, body, tone: ink, size: label-size) = draw.content(
+#let mark(pos, body, tone: ink, size: label-size, backing: true) = draw.content(
   pos,
-  plate(text(size: size, fill: tone)[#body]),
+  if backing {
+    plate(text(size: size, fill: tone)[#body])
+  } else {
+    text(size: size, fill: tone)[#body]
+  },
 )

@@ -308,7 +308,7 @@
   let labels = ($00$, $01$, $11$, $10$)
   for (i, p) in pos.enumerate() {
     vertex("g" + str(i), p, size: 0.38, fill: panel-cool)
-    mark(p, labels.at(i))
+    mark(p, labels.at(i), backing: false)
   }
   for (a, b) in (
     ("g0.east", "g1.west"),
