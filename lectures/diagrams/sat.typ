@@ -34,7 +34,7 @@
 })
 
 // ── Митер: общие входы, XOR выходов ──
-#let miter = canvas({
+#let miter(numbers: false) = canvas({
   let block(y, label) = {
     draw.rect(
       (1.3, y + 0.9),
@@ -89,6 +89,19 @@
 
   draw.line((5.45, 0), (6.05, 0), stroke: signal, mark: head)
   draw.content((6.2, 0), anchor: "west", plate($m$))
+
+  if numbers {
+    draw.content((-0.85, 1.8), anchor: "east", text(
+      size: 0.7em,
+      fill: ink-soft,
+    )[$1,2$])
+    draw.content((3.95, 1.34), text(size: 0.7em, fill: ink-soft)[$3$])
+    draw.content((3.95, -1.34), text(size: 0.7em, fill: ink-soft)[$4$])
+    draw.content((6.55, 0), anchor: "west", text(
+      size: 0.7em,
+      fill: ink-soft,
+    )[$5$])
+  }
 })
 
 // ── Резолюционное опровержение ──

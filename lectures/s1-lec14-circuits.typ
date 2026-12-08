@@ -943,7 +943,7 @@ DIMACS (формат файлов для SAT-решателей) задаёт т
     Три дизъюнкта кодируют OR, восемь --- два XOR, последний требует $m = 1$.
   ]
   #align(center)[
-    #scale(62%, reflow: true)[#miter]
+    #scale(65%, reflow: true)[#miter(numbers: true)]
   ]
 ]
 
