@@ -92,6 +92,7 @@ let graphState: GraphInput = clone(graphPresets[0].input);
 let colorView: GraphView = "circle";
 let hamiltonView: GraphView = "circle";
 let treeRow = 0;
+let dfaFilter: "all" | "accept" | "reject" = "all";
 let lastWitness: unknown = null;
 let lastMin: string | null = null;
 
@@ -369,6 +370,29 @@ function truthQuick(): HTMLElement {
   ]);
 }
 
+function wordFilterSegmented(accepted: number, rejected: number): HTMLElement {
+  const wrap = el("div", { class: "segmented", role: "group", "aria-label": "Фильтр словаря" });
+  const items: Array<["all" | "accept" | "reject", string, number]> = [
+    ["all", "Все", accepted + rejected],
+    ["accept", "Принятые", accepted],
+    ["reject", "Отвергнутые", rejected],
+  ];
+  for (const [value, label, count] of items) {
+    wrap.appendChild(
+      el("button", {
+        type: "button",
+        class: value === dfaFilter ? "active" : "",
+        "data-action": "word-filter",
+        "data-filter": value,
+        "data-focus-key": `word-filter-${value}`,
+        "aria-pressed": value === dfaFilter ? "true" : "false",
+        text: `${label} ${count}`,
+      }),
+    );
+  }
+  return wrap;
+}
+
 function renderEditor(): void {
   clear(editorNode);
   if (mode === "color") {
@@ -453,38 +477,48 @@ function renderEditor(): void {
       el("div", { class: "enc-word-status", "data-field": "word-status", role: "status", "aria-live": "polite" }),
     );
 
-    const groups = el("div", { class: "enc-word-groups" });
-    for (const accept of [true, false]) {
-      const items = dfaState.words
-        .map((word, index) => ({ word, index }))
-        .filter((item) => item.word.accept === accept)
-        .sort((a, b) => a.word.text.length - b.word.text.length || a.word.text.localeCompare(b.word.text));
-      const group = el("section", { class: "enc-word-group " + (accept ? "accept" : "reject") });
-      const head = el("h4", {}, [
-        el("span", { text: accept ? "Принятые" : "Отвергнутые" }),
-        el("span", { class: "enc-word-count", text: String(items.length) }),
-      ]);
-      group.appendChild(head);
-      const chips = el("div", { class: "enc-words" });
-      if (!items.length) chips.appendChild(el("span", { class: "enc-empty", text: "Пока пусто." }));
-      for (const { word, index } of items) {
-        const chip = el("span", { class: "enc-word " + (accept ? "accept" : "reject") });
-        chip.appendChild(
+    const accepted = dfaState.words.filter((word) => word.accept).length;
+    const rejected = dfaState.words.length - accepted;
+    editorNode.appendChild(
+      el("div", { class: "enc-word-filter" }, [
+        el("span", { class: "field-label", text: "Показать" }),
+        wordFilterSegmented(accepted, rejected),
+      ]),
+    );
+    const visible = dfaState.words
+      .map((word, index) => ({ word, index }))
+      .filter(({ word }) => (dfaFilter === "all" ? true : dfaFilter === "accept" ? word.accept : !word.accept));
+    if (!visible.length) {
+      editorNode.appendChild(el("p", { class: "enc-empty", text: "В этом списке пока пусто." }));
+    } else {
+      const table = el("table", { class: "data enc-word-table" });
+      const head = el("tr");
+      head.appendChild(el("th", { class: "left", text: "слово" }));
+      head.appendChild(el("th", { text: "статус" }));
+      head.appendChild(el("th", { text: "" }));
+      table.appendChild(head);
+      for (const { word, index } of visible) {
+        const row = el("tr", { class: word.accept ? "accept" : "reject" });
+        row.appendChild(el("td", { class: "left mono", text: word.text === "" ? "ε" : word.text }));
+        const status = el("td");
+        status.appendChild(
           el("button", {
             type: "button",
-            class: "sign",
+            class: "enc-word-state " + (word.accept ? "accept" : "reject"),
             "data-action": "toggle-word",
             "data-index": String(index),
-            "data-focus-key": `word-${index}-sign`,
-            "aria-label": accept ? "Перенести в отвергнутые" : "Перенести в принятые",
-            text: accept ? "−" : "+",
+            "data-focus-key": `word-${index}-state`,
+            "aria-pressed": word.accept ? "true" : "false",
+            "aria-label": `Слово ${word.text === "" ? "ε" : word.text}: ${word.accept ? "принято" : "отвергнуто"}. Переключить`,
+            text: word.accept ? "принято" : "отвергнуто",
           }),
         );
-        chip.appendChild(el("code", { text: word.text === "" ? "ε" : word.text }));
-        chip.appendChild(
+        row.appendChild(status);
+        const remove = el("td");
+        remove.appendChild(
           el("button", {
             type: "button",
-            class: "remove",
+            class: "enc-word-remove",
             "data-action": "remove-word",
             "data-index": String(index),
             "data-focus-key": `word-${index}-remove`,
@@ -492,25 +526,23 @@ function renderEditor(): void {
             text: "×",
           }),
         );
-        chips.appendChild(chip);
+        row.appendChild(remove);
+        table.appendChild(row);
       }
-      group.appendChild(chips);
-      groups.appendChild(group);
+      editorNode.appendChild(el("div", { class: "enc-word-list" }, table));
     }
-    editorNode.appendChild(groups);
     editorNode.appendChild(
       el("p", {
         class: "hint",
-        text: "ε — пустое слово. Знак на слове переносит его в другую группу. Enter добавляет слово в принятые.",
+        text: "ε — пустое слово. Общий список не меняет порядок; фильтр показывает принятые или отвергнутые. Enter добавляет в принятые.",
       }),
     );
-    const accepted = dfaState.words.filter((word) => word.accept).length;
     const longest = dfaState.words.reduce((value, word) => Math.max(value, word.text.length), 0);
     editorNode.appendChild(
       statline([
         stat(`слов: ${dfaState.words.length}`),
         stat(`принято: ${accepted}`, "ok"),
-        stat(`отвергнуто: ${dfaState.words.length - accepted}`, "bad"),
+        stat(`отвергнуто: ${rejected}`, "bad"),
         stat(`макс. длина: ${longest}`),
       ]),
     );
@@ -1275,6 +1307,7 @@ function applyPreset(id: string): void {
     const preset = dfaPresets.find((item) => item.id === id);
     if (!preset) return;
     dfaState = clone(preset.input);
+    dfaFilter = "all";
   } else if (mode === "tree") {
     const preset = treePresets.find((item) => item.id === id);
     if (!preset) return;
@@ -1337,6 +1370,7 @@ function randomize(): void {
       words.push({ text, accept: accepting[state] });
     }
     dfaState.words = words;
+    dfaFilter = "all";
   } else if (mode === "tree") {
     const depth = treeState.depth;
     const leavesFrom = 2 ** depth - 1;
@@ -1435,8 +1469,11 @@ function addWord(accept: boolean): void {
     return;
   }
   dfaState.words.push({ text, accept });
+  dfaFilter = "all";
   markEdited();
   keepFocus(renderEditor);
+  const list = editorNode.querySelector<HTMLElement>(".enc-word-list");
+  if (list) list.scrollTop = list.scrollHeight;
   focusWordInput();
 }
 
@@ -1462,6 +1499,10 @@ function handleEditorClick(event: Event): void {
     keepFocus(renderEditor);
   } else if (action === "truth") {
     toggleTruth(Number(button.dataset.row));
+  } else if (action === "word-filter") {
+    const filter = button.dataset.filter;
+    dfaFilter = filter === "accept" || filter === "reject" ? filter : "all";
+    keepFocus(renderEditor);
   } else if (action === "toggle-word") {
     const index = Number(button.dataset.index);
     const word = dfaState.words[index];
@@ -1527,6 +1568,7 @@ modesNode.addEventListener("click", (event) => {
   const next = button.dataset.mode as Mode | undefined;
   if (!next || next === mode) return;
   mode = next;
+  dfaFilter = "all";
   renderModes();
   modesNode.querySelector<HTMLElement>(`button[data-mode="${mode}"]`)?.focus();
   renderQuest();
