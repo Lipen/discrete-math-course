@@ -383,15 +383,13 @@ function trimEdges(edges: Edge[], n: number): Edge[] {
 function graphPreview(n: number, edges: Edge[], view: GraphView): HTMLElement {
   const root = svg("svg", { viewBox: "0 0 320 240", role: "img", "aria-label": "Граф задачи" });
   const points = graphPoints(n, view);
-  for (const [u, v] of edges) {
-    root.appendChild(
-      svg("line", { x1: points[u].x, y1: points[u].y, x2: points[v].x, y2: points[v].y, class: "enc-edge-line" }),
-    );
-  }
+  for (const [u, v] of edges) drawGraphEdge(root, u, v, points, "enc-edge-line");
+  const radius = nodeRadius(n, view, true);
   points.forEach((point, vertex) => {
-    root.appendChild(svg("circle", { cx: point.x, cy: point.y, r: 18, class: "enc-node" }));
+    root.appendChild(svg("circle", { cx: point.x, cy: point.y, r: radius, class: "enc-node" }));
+    const labelClass = "enc-node-label" + (view === "canon" && n === 10 ? " enc-node-label-sm" : "");
     root.appendChild(
-      svg("text", { x: point.x, y: point.y + 5, class: "enc-node-label", "text-anchor": "middle" }, String(vertex + 1)),
+      svg("text", { x: point.x, y: point.y + 5, class: labelClass, "text-anchor": "middle" }, String(vertex + 1)),
     );
   });
   return el("div", { class: "enc-draw enc-preview" }, root);
@@ -1018,10 +1016,29 @@ function petersenPoints(): Array<{ x: number; y: number }> {
     const outer = i < 5;
     const index = i % 5;
     const angle = -Math.PI / 2 + (2 * Math.PI * index) / 5;
-    const radius = outer ? 86 : 42;
+    const radius = outer ? 104 : 72;
     points.push({ x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) });
   }
   return points;
+}
+
+function nodeRadius(n: number, view: GraphView, preview = false): number {
+  if (view === "canon" && n === 10) return 10;
+  if (n >= 10) return 11;
+  if (n === 9) return 14;
+  return preview ? 18 : 19;
+}
+
+function drawGraphEdge(
+  root: SVGElement,
+  u: number,
+  v: number,
+  points: Array<{ x: number; y: number }>,
+  cls: string,
+): void {
+  const a = points[u];
+  const b = points[v];
+  root.appendChild(svg("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: cls }));
 }
 
 function graphPoints(n: number, view: GraphView): Array<{ x: number; y: number }> {
@@ -1063,10 +1080,18 @@ function renderColor(witness: ColorWitness): void {
       svg("line", { x1: points[u].x, y1: points[u].y, x2: points[v].x, y2: points[v].y, class: "enc-edge-line" }),
     );
   }
+  const radius = nodeRadius(colorState.n, colorView);
   witness.colors.forEach((color, vertex) => {
     const group = svg("g", { class: `term-${color % 12}` });
-    group.appendChild(svg("circle", { cx: points[vertex].x, cy: points[vertex].y, r: 20, class: "enc-node-fill" }));
-    group.appendChild(svgText(points[vertex].x, points[vertex].y + 5, String(vertex + 1), "enc-node-label"));
+    group.appendChild(svg("circle", { cx: points[vertex].x, cy: points[vertex].y, r: radius, class: "enc-node-fill" }));
+    group.appendChild(
+      svgText(
+        points[vertex].x,
+        points[vertex].y + 5,
+        String(vertex + 1),
+        "enc-node-label" + (colorView === "canon" && colorState.n === 10 ? " enc-node-label-sm" : ""),
+      ),
+    );
     root.appendChild(group);
   });
   solutionNode.appendChild(el("div", { class: "enc-draw" }, root));
@@ -1095,19 +1120,19 @@ function renderHamilton(witness: HamiltonWitness): void {
   }
   const root = svg("svg", { viewBox: "0 0 320 250", role: "img", "aria-label": "Гамильтонов цикл" });
   for (const [u, v] of witness.edges) {
-    root.appendChild(
-      svg("line", {
-        x1: points[u].x,
-        y1: points[u].y,
-        x2: points[v].x,
-        y2: points[v].y,
-        class: cycle.has(edgeKey(u, v)) ? "enc-cycle-edge" : "enc-edge-line",
-      }),
-    );
+    drawGraphEdge(root, u, v, points, cycle.has(edgeKey(u, v)) ? "enc-cycle-edge" : "enc-edge-line");
   }
+  const radius = nodeRadius(hamiltonState.n, hamiltonView);
   witness.order.forEach((vertex, position) => {
-    root.appendChild(svg("circle", { cx: points[vertex].x, cy: points[vertex].y, r: 19, class: "enc-node" }));
-    root.appendChild(svgText(points[vertex].x, points[vertex].y + 5, String(vertex + 1), "enc-node-label"));
+    root.appendChild(svg("circle", { cx: points[vertex].x, cy: points[vertex].y, r: radius, class: "enc-node" }));
+    root.appendChild(
+      svgText(
+        points[vertex].x,
+        points[vertex].y + 5,
+        String(vertex + 1),
+        "enc-node-label" + (hamiltonView === "canon" && hamiltonState.n === 10 ? " enc-node-label-sm" : ""),
+      ),
+    );
     root.appendChild(svgText(points[vertex].x, points[vertex].y + 34, `#${position + 1}`, "enc-node-sub"));
   });
   solutionNode.appendChild(el("div", { class: "enc-draw" }, root));
@@ -1418,9 +1443,17 @@ function renderGraph(witness: GraphWitness): void {
       svg("line", { x1: points[u].x, y1: points[u].y, x2: points[v].x, y2: points[v].y, class: "enc-edge-line" }),
     );
   }
+  const radius = nodeRadius(graphState.n, "circle");
   witness.degrees.forEach((_degree, vertex) => {
-    root.appendChild(svg("circle", { cx: points[vertex].x, cy: points[vertex].y, r: 19, class: "enc-node" }));
-    root.appendChild(svgText(points[vertex].x, points[vertex].y + 5, String(vertex + 1), "enc-node-label"));
+    root.appendChild(svg("circle", { cx: points[vertex].x, cy: points[vertex].y, r: radius, class: "enc-node" }));
+    root.appendChild(
+      svgText(
+        points[vertex].x,
+        points[vertex].y + 5,
+        String(vertex + 1),
+        "enc-node-label" + (hamiltonView === "canon" && hamiltonState.n === 10 ? " enc-node-label-sm" : ""),
+      ),
+    );
   });
   solutionNode.appendChild(el("div", { class: "enc-draw" }, root));
 

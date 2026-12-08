@@ -6662,3 +6662,4 @@ html[data-theme="dark"] .enc-word-table tr:first-child th { background: var(--su
 }
 .enc-pipe-arrow { opacity: .8; font-weight: 700; }
 .callout b { display: block; margin-bottom: 2px; }
+.enc-node-label-sm { font-size: 11.5px; }
