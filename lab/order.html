@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Высота и ширина порядка · лаборатория</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html">← Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Порядок</span>
+  </nav>
+  <h1>Высота и ширина порядка</h1>
+  <p class="lead">
+    Конечный порядок раскладывается на уровни, цепи и антицепи. Лаборатория показывает высоту и ширину, разложения Мирского и Дилуорса и проверяет их оптимальность.
+  </p>
+  <div class="lab-meta">
+    <span class="pill info">Мирский</span>
+    <span class="pill">Дилуорс</span>
+    <span class="pill">свидетели</span>
+  </div>
+</header>
+
+<main class="lab-main order-page">
+  <section class="ord-stage">
+    <div class="ord-toolbar">
+      <div class="field">
+        <span class="field-label">Элементов</span>
+        <div class="segmented" id="size" role="group" aria-label="Число элементов"></div>
+      </div>
+      <div class="ord-actions">
+        <button id="divisors">Порядок делителей</button>
+        <button id="identity">Только диагональ</button>
+        <button id="width-height" title="1 &lt; 2, 1 &lt; 3, элемент 4 ни с кем не сравним">Шире высоты</button>
+        <button id="random-order">Случайный порядок</button>
+      </div>
+      <div class="ord-metrics" aria-label="Метрики порядка">
+        <span><b id="order-elements">4</b> элементов</span>
+        <span><b id="order-covers">0</b> покрытий</span>
+        <span><b id="order-height">0</b> высота</span>
+        <span><b id="order-width">0</b> ширина</span>
+      </div>
+    </div>
+
+    <div class="ord-workbench">
+      <article class="ord-panel ord-map">
+        <header class="ord-panel-head">
+          <div>
+            <span class="panel-kicker">01 / Диаграмма</span>
+            <h2>Хассе</h2>
+          </div>
+          <div class="ord-legend">
+            <span><i class="lg-chain"></i>цвет цепи</span>
+            <span><i class="lg-level"></i>уровень</span>
+            <span><i class="lg-selected"></i>S</span>
+            <span><i class="lg-cover"></i>покрытие</span>
+          </div>
+        </header>
+        <div class="graph-wrap ord-hasse" id="hasse"></div>
+        <p class="hint">Ребро соединяет только покрытие. Цвет вершины — её цепь в разбиении Дилуорса, горизонтальная линия — уровень Мирского. Наведение подсвечивает сравнимые элементы, выбранные в S подчёркнуты.</p>
+      </article>
+
+      <article class="ord-panel ord-editor">
+        <header class="ord-panel-head">
+          <div>
+            <span class="panel-kicker">02 / Матрица</span>
+            <h2>i ≤ j</h2>
+          </div>
+          <span class="ord-hint">рефлексивность, антисимметрия, транзитивность</span>
+        </header>
+        <div id="matrix"></div>
+        <div class="ord-props" id="properties"></div>
+        <div class="status" id="kind"></div>
+      </article>
+    </div>
+
+    <section class="ord-duality" aria-labelledby="duality-title">
+      <header class="ord-panel-head">
+        <div>
+          <span class="panel-kicker">03 / Разложения</span>
+          <h2 id="duality-title">Высота и ширина</h2>
+        </div>
+        <div id="witness"></div>
+      </header>
+      <p class="hint">Строки — цепи Дилуорса, столбцы — уровни Мирского. Цепь берёт не больше одной клетки из столбца, антицепь — не больше одной из строки.</p>
+      <div class="ord-duality-body">
+        <div class="ord-grid-wrap">
+          <table class="ord-rook-table" id="duality-grid" aria-label="Сетка разложений: строки — цепи, столбцы — уровни"></table>
+        </div>
+        <div class="ord-duality-side">
+          <div class="ord-witness-lines" id="witness-lines"></div>
+          <p class="ord-proof">
+            <b>Почему это оптимум.</b>
+            Цепь не может взять две клетки из одного столбца: столбец — антицепь.
+            Значит, длина цепи не больше числа уровней.
+            Антицепь не может взять две клетки из одной строки: строка — цепь.
+            Значит, её размер не больше числа цепей.
+            Свидетели берут по клетке в каждом столбце и каждой строке, поэтому обе оценки достигаются.
+          </p>
+        </div>
+      </div>
+      <div class="status" id="duality-status" hidden></div>
+    </section>
+  </section>
+
+  <section class="ord-inspector">
+    <article class="ord-panel ord-subset-panel">
+      <header class="ord-panel-head">
+        <div>
+          <span class="panel-kicker">04 / Подмножество</span>
+          <h2>S и границы</h2>
+        </div>
+        <span class="ord-hint">нажмите, чтобы включить или исключить</span>
+      </header>
+      <div class="toggle-grid" id="subset"></div>
+      <div class="metric-row" id="bound-metrics"></div>
+      <div id="bounds"></div>
+    </article>
+
+    <article class="ord-panel ord-extrema-panel">
+      <header class="ord-panel-head">
+        <div>
+          <span class="panel-kicker">05 / Крайние</span>
+          <h2>Минимумы и максимумы</h2>
+        </div>
+      </header>
+      <div id="extrema"></div>
+      <p class="hint">Минимальные элементы не имеют предшественников, максимальные — последователей.</p>
+    </article>
+  </section>
+
+  <section class="ord-theory">
+    <div class="ord-theory-head">
+      <span class="panel-kicker">06 / Справочник</span>
+      <p>Что проверяется на этой странице.</p>
+    </div>
+    <div class="ord-theory-grid">
+      <article>
+        <h3>Частичный порядок</h3>
+        <p>Рефлексивность, антисимметричность, транзитивность. Диаграмма Хассе оставляет только покрытия; если свойство сломано, разложения не строятся.</p>
+      </article>
+      <article>
+        <h3>Уровни (Мирский)</h3>
+        <p>Минимальные элементы образуют первый уровень, затем следующий. Уровень элемента — длина наибольшей цепи, которая в нём заканчивается; число уровней — высота.</p>
+      </article>
+      <article>
+        <h3>Цепи (Дилуорс)</h3>
+        <p>Минимальное разбиение на цепи даёт ширину. Строки сетки — эти цепи; в каждой строке элементы идут слева направо по возрастанию уровня.</p>
+      </article>
+      <article>
+        <h3>Границы</h3>
+        <p>Нижняя граница лежит под каждым элементом S, верхняя — над каждым. Наибольшая нижняя и наименьшая верхняя единственны, если существуют.</p>
+      </article>
+    </div>
+  </section>
+
+    <section class="card">
+    <h2>Почему высота и ширина — размеры оптимальных разложений?</h2>
+    <p>Уровни Мирского разлагают порядок на антицепи, цепи Дилуорса — на цепи. Высота равна минимальному числу антицепей, ширина — минимальному числу цепей; на сетке видно, как длинная цепь занимает столбцы, а широкая антицепь — строки.</p>
+    <p>Лаборатория проверяет каждую цепь и антицепь и сравнивает их число с высотой и шириной. Разложения считаются за полином от числа пар; для малых порядков возможен полный перебор. Теоремы Мирского и Дилуорса связывают порядок с раскрасками и паросочетаниями.</p>
+  </section>
+
+
+</main>
+
+<footer class="footer">Лаборатория · Порядок</footer>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="site.js"></script>
+<script src="order.js"></script>
+</body>
+</html>

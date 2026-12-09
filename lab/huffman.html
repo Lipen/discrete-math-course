@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дерево Хаффмана · лаборатория</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html">← Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Сжатие</span>
+  </nav>
+  <h1>Дерево Хаффмана</h1>
+  <p class="lead">
+    Префиксный код строится жадными слияниями. Лаборатория показывает дерево, длины кодов, среднюю длину и энтропию.
+  </p>
+</header>
+
+<main class="lab-main">
+  <section class="card">
+    <div class="controls">
+      <label>Готовый набор
+        <select id="preset">
+          <option value="classic" selected>классический пример</option>
+          <option value="equal">равные частоты</option>
+          <option value="skew">сильно неравные</option>
+          <option value="two">два символа</option>
+        </select>
+      </label>
+      <div class="btn-row">
+        <button id="apply" class="active">Применить</button>
+      </div>
+    </div>
+
+    <div class="split-wide-right">
+      <div>
+        <h3>Частоты</h3>
+        <textarea id="freq" rows="8" spellcheck="false" aria-label="Частоты символов" aria-describedby="freq-hint"></textarea>
+        <p class="hint" id="freq-hint">Одна строка на символ: имя и вес через пробел. Вес положительный.</p>
+        <div class="status" id="freq-status"></div>
+      </div>
+      <div>
+        <h3>Дерево</h3>
+        <div class="tree-wrap" id="tree"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Слияния</h2>
+    <div id="merges"></div>
+    <p class="hint">На каждом шаге сливаются два узла с наименьшим весом. Вес родителя равен сумме весов детей.</p>
+  </section>
+
+  <section class="card">
+    <h2>Коды</h2>
+    <div class="tt-wrap" id="codes"></div>
+  </section>
+
+  <section class="card">
+    <h2>Средняя длина и энтропия</h2>
+    <div class="metric-row" id="cost"></div>
+    <p class="hint">
+      <span data-tex="L"></span> задаёт среднюю длину кода, <span data-tex="H"></span> энтропию источника.
+      Запас <span data-tex="L - H"></span> показывает, насколько код длиннее теоретического минимума.
+    </p>
+  </section>
+
+    <section class="card">
+    <h2>Почему жадное дерево оптимально?</h2>
+    <p>Префиксный код не имеет кодов-префиксов; дерево Хаффмана минимизирует среднюю длину при заданных частотах. Жадное слияние двух минимальных весов оптимально, а средняя длина не может быть меньше энтропии источника.</p>
+    <p>Построение — O(n log n) с очередью с приоритетом; лаборатория проверяет префиксность и сравнивает среднюю длину с энтропией и границей Крафта. Хаффман — стандартный метод сжатия без потерь; префиксные коды используются в форматах файлов и протоколах.</p>
+  </section>
+
+</main>
+
+<footer class="footer">Лаборатория · Сжатие</footer>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="site.js"></script>
+<script src="huffman.js"></script>
+</body>
+</html>

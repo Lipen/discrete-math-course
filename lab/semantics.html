@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Модели и следствие · лаборатория</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html">← Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Семантика</span>
+  </nav>
+  <h1>Модели и следствие</h1>
+  <p class="lead">
+    Логическое следствие означает истинность заключения во всех моделях посылок. Лаборатория перебирает модели и показывает минимальный контрпример.
+  </p>
+  <div class="lab-meta">
+    <span class="pill info">модели</span>
+    <span class="pill">⊨</span>
+    <span class="pill">контрпример</span>
+  </div>
+</header>
+
+<main class="lab-main">
+  <section class="card">
+    <div class="controls" style="display:block">
+      <label class="field" style="margin-bottom:8px">Посылки, одна формула на строку
+        <textarea id="premises" rows="3" spellcheck="false">A → B
+A</textarea>
+      </label>
+      <label class="field">Заключение
+        <input id="conclusion" class="formula-input" value="B" spellcheck="false" autocomplete="off">
+      </label>
+      <div class="btn-row" style="margin-top:10px">
+        <button id="check" class="active">Проверить</button>
+      </div>
+    </div>
+    <div class="btn-row" id="presets"></div>
+    <div class="formula-box" id="sequent" style="margin-top:12px"></div>
+    <div class="status" id="status" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card">
+    <h2>Таблица моделей</h2>
+    <div class="split-wide-left">
+      <div class="tt-wrap" id="table"></div>
+      <div>
+        <h3>Что проверяем</h3>
+        <div id="models"></div>
+        <p class="hint">Строки с истинными посылками выделены. Если в такой строке заключение ложно, это контрпример.</p>
+      </div>
+    </div>
+  </section>
+
+    <section class="card">
+    <h2>Какая минимальная модель ломает следование?</h2>
+    <p>Γ ⊨ φ означает: в каждой модели, где истинны все посылки, истинно φ. Контрпример — модель Γ, где φ ложно; минимальная модель делает ошибку видимой и не требует перебора всех моделей.</p>
+    <p>Полный перебор — 2<sup>n</sup> моделей для n атомов; для n до 4 это точная проверка. Семантика логического следствия — основа SAT и SMT, верификации и баз знаний.</p>
+  </section>
+
+</main>
+
+<footer class="footer">Лаборатория · Семантика</footer>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="site.js"></script>
+<script src="semantics.js"></script>
+</body>
+</html>
