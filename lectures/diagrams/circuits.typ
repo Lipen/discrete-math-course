@@ -472,7 +472,7 @@
     )
     node(
       (-0.8, 3.7),
-      text(0.75em, fill: green)[$p_i$],
+      text(0.75em, fill: green)[$q_i$],
       stroke: none,
       fill: none,
     )
