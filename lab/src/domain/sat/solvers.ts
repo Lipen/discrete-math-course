@@ -1,0 +1,291 @@
+/* A complete DPLL with a trace and an incomplete WalkSAT for comparison. */
+
+import { clauseText, type Formula, literalText } from "../encoding/cnf";
+import { mulberry32 } from "./problems";
+
+export type TraceKind = "decision" | "prop" | "conflict" | "backtrack" | "sat";
+
+export interface TraceStep {
+  type: TraceKind;
+  level: number;
+  text: string;
+}
+
+export interface SolverStats {
+  decisions: number;
+  propagations: number;
+  conflicts: number;
+  nodes: number;
+  limitHit: boolean;
+}
+
+export interface DpllResult {
+  model: number[] | null;
+  stats: SolverStats;
+  trace: TraceStep[];
+  traceTruncated: boolean;
+  elapsed: number;
+}
+
+export interface DpllOptions {
+  nodeLimit?: number;
+  traceLimit?: number;
+}
+
+export function solveDpll(formula: Formula, options: DpllOptions = {}): DpllResult {
+  const nodeLimit = options.nodeLimit ?? 120000;
+  const traceLimit = options.traceLimit ?? 400;
+  const started = performance.now();
+  const n = formula.vars.length;
+  const clauses = formula.clauses;
+  const assignment = new Int8Array(n + 1);
+  const trail: number[] = [];
+  const trace: TraceStep[] = [];
+  const stats: SolverStats = { decisions: 0, propagations: 0, conflicts: 0, nodes: 0, limitHit: false };
+  let traceTruncated = false;
+
+  const score = new Float64Array(n + 1);
+  for (const clause of clauses) {
+    const weight = 2 ** -clause.lits.length;
+    for (const lit of clause.lits) score[Math.abs(lit)] += weight;
+  }
+  const order = Array.from({ length: n }, (_, index) => index + 1).sort((a, b) => score[b] - score[a]);
+
+  function push(step: TraceStep): void {
+    if (trace.length < traceLimit) trace.push(step);
+    else traceTruncated = true;
+  }
+
+  function assign(v: number, value: boolean): boolean {
+    const want = value ? 1 : -1;
+    if (assignment[v] !== 0) return assignment[v] === want;
+    assignment[v] = want;
+    trail.push(v);
+    return true;
+  }
+
+  function undo(mark: number): void {
+    while (trail.length > mark) {
+      const v = trail.pop();
+      if (v !== undefined) assignment[v] = 0;
+    }
+  }
+
+  function propagate(level: number): boolean {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const clause of clauses) {
+        let unassigned = 0;
+        let unit = 0;
+        let satisfied = false;
+        for (const lit of clause.lits) {
+          const value = assignment[Math.abs(lit)];
+          if (value === 0) {
+            unassigned++;
+            unit = lit;
+          } else if (value === (lit > 0 ? 1 : -1)) {
+            satisfied = true;
+            break;
+          }
+        }
+        if (satisfied) continue;
+        if (unassigned === 0) {
+          stats.conflicts++;
+          push({ type: "conflict", level, text: `конфликт: ${clauseText(formula, clause)}` });
+          return false;
+        }
+        if (unassigned === 1) {
+          const v = Math.abs(unit);
+          if (assignment[v] !== 0) continue;
+          assign(v, unit > 0);
+          stats.propagations++;
+          push({
+            type: "prop",
+            level,
+            text: `${literalText(formula, unit)} = 1 из ${clauseText(formula, clause)}`,
+          });
+          changed = true;
+        }
+      }
+    }
+    return true;
+  }
+
+  function search(level: number): number[] | null {
+    if (stats.nodes >= nodeLimit) {
+      stats.limitHit = true;
+      return null;
+    }
+    stats.nodes++;
+    if (!propagate(level)) return null;
+
+    let next = 0;
+    for (const id of order) {
+      if (assignment[id] === 0) {
+        next = id;
+        break;
+      }
+    }
+    if (next === 0) {
+      push({ type: "sat", level, text: "все переменные означены" });
+      return Array.from(assignment);
+    }
+
+    for (const value of [false, true]) {
+      const mark = trail.length;
+      stats.decisions++;
+      assign(next, value);
+      push({
+        type: "decision",
+        level: level + 1,
+        text: `${literalText(formula, next)} = ${value ? 1 : 0}`,
+      });
+      const found = search(level + 1);
+      if (found) return found;
+      undo(mark);
+      if (stats.limitHit) break;
+      push({
+        type: "backtrack",
+        level: level + 1,
+        text: `откат ${literalText(formula, next)}`,
+      });
+    }
+    return null;
+  }
+
+  const model = search(0);
+  return {
+    model,
+    stats,
+    trace,
+    traceTruncated,
+    elapsed: performance.now() - started,
+  };
+}
+
+export interface WalkSatOptions {
+  maxFlips?: number;
+  probability?: number;
+  seed?: number;
+  restartEvery?: number;
+}
+
+export interface WalkSatStats {
+  flips: number;
+  restarts: number;
+  best: number;
+  limitHit: boolean;
+}
+
+export interface WalkSatResult {
+  model: number[] | null;
+  stats: WalkSatStats;
+  history: number[];
+  elapsed: number;
+  complete: false;
+}
+
+export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): WalkSatResult {
+  const started = performance.now();
+  const maxFlips = options.maxFlips ?? 20000;
+  const probability = options.probability ?? 0.45;
+  const restartEvery = options.restartEvery ?? 800;
+  const rng = mulberry32(options.seed ?? 20261212);
+  const n = formula.vars.length;
+  const clauses = formula.clauses.map((clause) => clause.lits);
+  const stats: WalkSatStats = { flips: 0, restarts: 0, best: clauses.length, limitHit: false };
+  const history: number[] = [];
+  const assignment = new Array<boolean>(n + 1).fill(false);
+
+  function randomAssignment(): void {
+    for (let i = 1; i <= n; i++) assignment[i] = rng() < 0.5;
+  }
+
+  function satClause(clause: number[]): boolean {
+    return clause.some((lit) => (lit > 0 ? assignment[lit] : !assignment[-lit]));
+  }
+
+  function unsatisfied(): number[] {
+    const out: number[] = [];
+    clauses.forEach((clause, index) => {
+      if (!satClause(clause)) out.push(index);
+    });
+    return out;
+  }
+
+  function currentModel(): number[] {
+    const model = new Array<number>(n + 1).fill(-1);
+    for (let i = 1; i <= n; i++) model[i] = assignment[i] ? 1 : -1;
+    return model;
+  }
+
+  if (clauses.length === 0) {
+    return {
+      model: currentModel(),
+      stats,
+      history,
+      elapsed: performance.now() - started,
+      complete: false,
+    };
+  }
+
+  randomAssignment();
+  let nextRestart = restartEvery;
+  while (stats.flips < maxFlips) {
+    const unsat = unsatisfied();
+    stats.best = Math.min(stats.best, unsat.length);
+    history.push(unsat.length);
+    if (unsat.length === 0) {
+      return {
+        model: currentModel(),
+        stats,
+        history,
+        elapsed: performance.now() - started,
+        complete: false,
+      };
+    }
+    if (restartEvery > 0 && stats.flips >= nextRestart) {
+      stats.restarts++;
+      randomAssignment();
+      nextRestart += restartEvery;
+      continue;
+    }
+
+    const clause = clauses[unsat[Math.floor(rng() * unsat.length)]];
+    let chosen = clause[Math.floor(rng() * clause.length)];
+    if (rng() >= probability) {
+      let best = Number.POSITIVE_INFINITY;
+      const candidates: number[] = [];
+      for (const lit of clause) {
+        const variable = Math.abs(lit);
+        assignment[variable] = !assignment[variable];
+        const count = unsatisfied().length;
+        assignment[variable] = !assignment[variable];
+        if (count < best) {
+          best = count;
+          candidates.length = 0;
+          candidates.push(lit);
+        } else if (count === best) {
+          candidates.push(lit);
+        }
+      }
+      chosen = candidates[Math.floor(rng() * candidates.length)];
+    }
+    assignment[Math.abs(chosen)] = !assignment[Math.abs(chosen)];
+    stats.flips++;
+  }
+
+  stats.limitHit = true;
+  return {
+    model: null,
+    stats,
+    history,
+    elapsed: performance.now() - started,
+    complete: false,
+  };
+}
+
+export function modelSatisfies(formula: Formula, model: number[]): boolean {
+  return formula.clauses.every((clause) => clause.lits.some((lit) => model[Math.abs(lit)] === (lit > 0 ? 1 : -1)));
+}

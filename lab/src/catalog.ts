@@ -206,9 +206,10 @@ const labs: LabEntry[] = [
     mark: "SAT",
     top: true,
     topic: "SAT",
-    title: "DPLL по шагам",
-    blurb: "CNF, юнит-пропагация, конфликт и откат. Трасса и счётчики показывают цену поиска.",
-    tags: ["CNF", "DPLL", "откат"],
+    title: "SAT-плейграунд",
+    blurb:
+      "ALO, AMO, at-most-k, pairwise, sequential, totalizer и BDD. DPLL и WalkSAT решают типовые задачи, модель проверяется по клаузам.",
+    tags: ["ALO", "AMO", "BDD", "DPLL"],
   },
   {
     id: "encodings",

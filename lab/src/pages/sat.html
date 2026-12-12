@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DPLL по шагам · лаборатория</title>
-<!-- @head -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAT-плейграунд · лаборатория</title>
+  <!-- @head -->
 </head>
 <body>
 <header class="lab-header">
@@ -13,63 +13,73 @@
     <span class="sep">/</span>
     <span class="here">SAT</span>
   </nav>
-  <h1>DPLL по шагам</h1>
+  <h1>SAT-плейграунд</h1>
   <p class="lead">
-    SAT-формула в CNF решается DPLL. Лаборатория фиксирует ветвление, юнит-пропагацию, конфликт и откат и показывает цену поиска.
+    Кардинальность, CNF-кодировки и два солвера. Для набора <span data-tex="x_1,\ldots,x_n"></span> строятся ALO, AMO и at-most-k
+    в кодировках pairwise, sequential, totalizer и BDD; полный DPLL и локальный WalkSAT решают одну формулу,
+    а модель проверяется по всем клаузам.
   </p>
+  <div class="sat-badges" aria-label="Темы лаборатории">
+    <span>ALO</span><span>AMO</span><span>at-most-k</span><span>totalizer</span><span>BDD</span><span>DPLL</span><span>WalkSAT</span>
+  </div>
 </header>
 
 <main class="lab-main">
-  <section class="card">
-    <div class="controls">
-      <label>Готовая задача
-        <select id="preset">
-          <option value="pigeon" selected>голубятни 3 × 2</option>
-          <option value="color">раскраска треугольника</option>
-          <option value="random">случайная 3-SAT</option>
-        </select>
-      </label>
-      <div class="btn-row">
-        <button id="solve" class="active">Решить</button>
-        <button id="again">Ещё случайная</button>
-        <button id="reset">Сброс</button>
-      </div>
-    </div>
-
-    <div class="split-wide-left">
-      <div>
-        <h3>Формула</h3>
-        <p class="hint" id="cnf-hint">Строка задаёт клаузу, литералы разделены пробелом, минус означает отрицание.</p>
-        <textarea id="cnf" rows="9" spellcheck="false" aria-label="Формула в CNF" aria-describedby="cnf-hint"></textarea>
-        <div class="status" id="parse-status"></div>
-      </div>
-      <div>
-        <h3>Результат</h3>
-        <div class="status" id="result"></div>
-        <div class="metric-row" id="metrics"></div>
-        <h3 style="margin-top:18px">Постановка задачи</h3>
-        <div class="preset-art" id="art"></div>
-      </div>
-    </div>
+  <section class="card sat-top">
+    <div class="segmented" id="scenarios" role="group" aria-label="Сценарий"></div>
+    <div class="sat-pipeline" id="pipeline" role="list" aria-label="Конвейер SAT"></div>
   </section>
+
+  <section class="card sat-controls-card">
+    <div class="sat-controls-head">
+      <h2>Параметры</h2>
+      <span class="sat-controls-note">Изменения пересобирают CNF и запускают оба солвера.</span>
+    </div>
+    <div id="controls"></div>
+  </section>
+
+  <div class="sat-work">
+    <section class="card sat-panel sat-instance-panel">
+      <h2>Инстанс</h2>
+      <div id="instance"></div>
+    </section>
+
+    <section class="card sat-panel sat-encoding-panel">
+      <h2>Кодировка</h2>
+      <div id="encodings"></div>
+      <div id="formula"></div>
+    </section>
+
+    <section class="card sat-panel sat-solver-panel">
+      <h2>Солверы</h2>
+      <div id="solvers"></div>
+    </section>
+  </div>
 
   <section class="card">
-    <h2>Трасса</h2>
-    <div class="trace" id="trace"></div>
-    <div class="btn-row" id="trace-controls" style="margin-top:8px">
-      <button id="trace-step" class="active">Следующий шаг</button>
-      <button id="trace-all">Все шаги</button>
-      <button id="trace-reset">Сброс</button>
-    </div>
-    <p class="hint" id="trace-hint"></p>
+    <details class="sat-trace-details">
+      <summary>Трасса DPLL</summary>
+      <div id="trace"></div>
+    </details>
   </section>
 
-    <section class="card">
-    <h2>Сколько стоит поиск и где откат?</h2>
-    <p>DPLL поддерживает частичное назначение; юнит-пропагация вынуждает литералы, конфликт закрывает ветку, откат возвращает выбор. Модель проверяется на всех клаузах, поэтому SAT в лаборатории означает проверенный сертификат.</p>
-    <p>DPLL экспоненциален в худшем случае; счётчики показывают фактическую цену на данном входе. SAT — центральная NP-полная задача; DPLL и CDCL лежат в основе современных решателей и верификации.</p>
+  <section class="card sat-theory">
+    <h2>Что именно строится</h2>
+    <p>
+      <span data-tex="\mathrm{ALO}(x_1,\ldots,x_n)"></span> — один дизъюнкт: хотя бы один входной литерал истинен.
+      <span data-tex="\mathrm{AMO}"></span> запрещает две единицы; pairwise выписывает все пары, sequential ведёт
+      префиксный счётчик, totalizer складывает унарные суммы в дереве, BDD кодирует путь по числу уже выбранных.
+    </p>
+    <p>
+      At-most-k обобщает AMO: pairwise перечисляет все подмножества размера <span data-tex="k+1"></span>,
+      sequential и BDD растут как <span data-tex="O(nk)"></span>, totalizer — как унарная сумма.
+      At-least-k получается из at-most на отрицаниях, exactly-k — из двух ограничений.
+    </p>
+    <p>
+      DPLL — полный поиск: если он вернул UNSAT, модели нет. WalkSAT — локальный поиск: он быстро находит модели
+      на выполнимых формулах, но не доказывает невыполнимость. Поэтому UNSAT в плейграунде всегда означает DPLL.
+    </p>
   </section>
-
 </main>
 
 <footer class="footer">Лаборатория · SAT</footer>

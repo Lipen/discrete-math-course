@@ -3,8 +3,9 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { chromium, type Page } from "playwright";
+import type { Page } from "playwright";
 import { catalog } from "../src/catalog";
+import { launchBrowser } from "./browser";
 
 const dist = join(import.meta.dir, "..", "dist");
 const failures: string[] = [];
@@ -34,7 +35,7 @@ async function arrowGaps(tab: Page, root: string, node: string, edge: string): P
   );
 }
 
-const browser = await chromium.launch();
+const browser = await launchBrowser();
 const pages = (await readdir(dist)).filter((name) => name.endsWith(".html")).sort();
 
 for (const page of pages) {
@@ -202,6 +203,56 @@ for (const page of pages) {
       await tab.waitForTimeout(300);
       const mantel = await tab.locator("#solution .callout").textContent();
       if (!mantel?.includes("Мантель")) failures.push("encodings: нет границы Мантеля");
+    }
+
+    if (page === "sat.html") {
+      await tab.waitForTimeout(500);
+      const initialDpll = await tab.locator(".sat-solver.dpll .sat-pill").textContent();
+      if (!initialDpll?.includes("SAT")) failures.push("sat: стартовое ограничение не решено");
+      if ((await tab.locator(".sat-bit").count()) !== 5) failures.push("sat: нет пяти входных битов");
+      if ((await tab.locator("#encodings button.sat-enc-card").count()) !== 4)
+        failures.push("sat: нет четырёх кодировок");
+      if ((await tab.locator(".sat-pipe-stage").count()) !== 5) failures.push("sat: конвейер не из пяти шагов");
+
+      await tab.click('#scenarios button[data-scenario="pigeon"]');
+      await tab.waitForTimeout(700);
+      const pigeonDpll = await tab.locator(".sat-solver.dpll .sat-pill").textContent();
+      const pigeonWalk = await tab.locator(".sat-solver.walksat .sat-pill").textContent();
+      if (!pigeonDpll?.includes("UNSAT")) failures.push("sat: голубятни не UNSAT");
+      if (!pigeonWalk?.includes("не нашёл")) failures.push("sat: WalkSAT не отличается от полного солвера");
+      if ((await tab.locator(".sat-pigeon-cell").count()) !== 6) failures.push("sat: голубятни не нарисованы");
+      const pigeonVerdict = await tab.locator(".sat-verdict .callout").last().textContent();
+      if (!pigeonVerdict?.includes("Дирихле")) failures.push("sat: нет причины UNSAT по Дирихле");
+
+      await tab.click('#scenarios button[data-scenario="color"]');
+      await tab.waitForTimeout(700);
+      if ((await tab.locator(".sat-graph-node").count()) !== 5) failures.push("sat: граф C5 не нарисован");
+      const colorDpll = await tab.locator(".sat-solver.dpll .sat-pill").textContent();
+      if (!colorDpll?.includes("SAT")) failures.push("sat: C5 × 3 не решён");
+
+      await tab.click('#scenarios button[data-scenario="queens"]');
+      await tab.waitForTimeout(900);
+      if ((await tab.locator(".sat-board-cell").count()) !== 16) failures.push("sat: доска 4 × 4 не нарисована");
+      if ((await tab.locator(".sat-board-cell.is-queen").count()) !== 4) failures.push("sat: не четыре ферзя");
+
+      await tab.click('#scenarios button[data-scenario="random"]');
+      await tab.waitForTimeout(900);
+      if ((await tab.locator("#encodings button.sat-enc-card").count()) !== 0)
+        failures.push("sat: у 3-SAT остались карточки кодировок");
+      const randomDpll = await tab.locator(".sat-solver.dpll .sat-pill").textContent();
+      if (!randomDpll?.includes("SAT")) failures.push("sat: случайная 3-SAT не решена");
+
+      await tab.click('#scenarios button[data-scenario="constraint"]');
+      await tab.waitForTimeout(700);
+      await tab.locator("#encodings button.sat-enc-card").filter({ hasText: "BDD" }).click();
+      await tab.waitForTimeout(500);
+      const bddRule = await tab.locator(".sat-group-rule").filter({ hasText: "BDD" }).count();
+      if (bddRule < 1) failures.push("sat: выбор BDD не отразился в правиле");
+      for (let index = 0; index < 5; index++) {
+        await tab.locator(".sat-bit").nth(index).click();
+      }
+      const manual = await tab.locator(".sat-instance-panel .callout").last().textContent();
+      if (!manual?.includes("нарушает")) failures.push("sat: нарушение at-most-k не показано");
     }
 
     if (page === "relations.html") {

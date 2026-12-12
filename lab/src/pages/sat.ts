@@ -1,523 +1,1141 @@
-/* SAT lab: CNF presets, DPLL trace and solve metrics. */
+/* SAT playground: cardinality encodings, typical instances and two solvers. */
 
-import { fmt } from "../core/bits";
-import { clear, el, must, status, svg } from "../core/dom";
-// Side effect: renders the static [data-tex] placeholders in the page markup.
+import { clear, el, must, svg } from "../core/dom";
+import { clauseText, type Formula } from "../domain/encoding/cnf";
+import { petersenEdges } from "../domain/encoding/petersen";
+import {
+  buildCardinality,
+  CARDINALITY_ENCODINGS,
+  type CardinalityBuilt,
+  type CardinalityEncoding,
+  type ConstraintKind,
+  constraintLabel,
+  encodingLabel,
+} from "../domain/sat/cardinality";
+import {
+  buildColoring,
+  buildPigeonhole,
+  buildQueens,
+  buildRandom3Sat,
+  type ColoringBuilt,
+  type PigeonholeBuilt,
+  type QueensBuilt,
+  type RandomBuilt,
+  type Scenario,
+} from "../domain/sat/problems";
+import { type DpllResult, modelSatisfies, solveDpll, solveWalkSat, type WalkSatResult } from "../domain/sat/solvers";
 import "../core/math";
 
-type ArtKind = "pigeon" | "color" | "random";
+type Edge = [number, number];
 
-interface PresetData {
+interface ColorPreset {
+  id: string;
+  label: string;
   n: number;
-  clauses: number[][];
-  ratio: number | null;
-  art: ArtKind;
+  edges: Edge[];
 }
 
-interface ParsedCnf {
-  n: number;
-  clauses: number[][];
+interface ComparisonEntry {
+  encoding: CardinalityEncoding;
+  vars: number;
+  clauses: number;
+  aux: number;
 }
 
-interface TraceItem {
-  type: "prop" | "decision" | "conflict" | "backtrack" | "sat";
-  level: number;
-  text: string;
+interface BuiltView {
+  scenario: Scenario;
+  formula: Formula;
+  inputs: number[];
+  inputCount: number;
+  label: string;
+  encoding: CardinalityEncoding | null;
+  cardinality?: CardinalityBuilt;
+  pigeon?: PigeonholeBuilt;
+  coloring?: ColoringBuilt;
+  queens?: QueensBuilt;
+  random?: RandomBuilt;
+  comparison: ComparisonEntry[];
+  decode(model: number[]): unknown;
+  unsatReason(): string | null;
 }
 
-interface SolveResult {
-  model: number[] | null;
-  decisions: number;
-  propagations: number;
-  conflicts: number;
-  nodes: number;
-  trace: TraceItem[];
-  n: number;
-}
+const SCENARIO_LIST: Array<{ id: Scenario; label: string }> = [
+  { id: "constraint", label: "Ограничение" },
+  { id: "pigeon", label: "Голубятни" },
+  { id: "color", label: "Раскраска" },
+  { id: "queens", label: "Ферзи" },
+  { id: "random", label: "3-SAT" },
+];
 
-let currentPreset = "pigeon";
-let currentN = 6;
-let currentClauses: number[][] = [];
-let currentRatio: number | null = null;
-let randomSeed = 20261119;
-let currentTrace: TraceItem[] = [];
-let tracePos = 0;
+const KINDS: Array<[ConstraintKind, string]> = [
+  ["at-least-1", "ALO — хотя бы один"],
+  ["at-most-1", "AMO — не больше одного"],
+  ["exactly-1", "Ровно один"],
+  ["at-most-k", "Не больше k"],
+  ["at-least-k", "Не меньше k"],
+  ["exactly-k", "Ровно k"],
+];
 
-const presetNode = must<HTMLSelectElement>("#preset");
-const cnfNode = must<HTMLTextAreaElement>("#cnf");
-const parseStatus = must<HTMLElement>("#parse-status");
-const resultNode = must<HTMLElement>("#result");
-const metricsNode = must<HTMLElement>("#metrics");
+const C5: Edge[] = [
+  [0, 1],
+  [1, 2],
+  [2, 3],
+  [3, 4],
+  [4, 0],
+];
+const K4: Edge[] = [
+  [0, 1],
+  [0, 2],
+  [0, 3],
+  [1, 2],
+  [1, 3],
+  [2, 3],
+];
+const K33: Edge[] = [
+  [0, 3],
+  [0, 4],
+  [0, 5],
+  [1, 3],
+  [1, 4],
+  [1, 5],
+  [2, 3],
+  [2, 4],
+  [2, 5],
+];
+
+const COLOR_PRESETS: ColorPreset[] = [
+  { id: "c5", label: "C5", n: 5, edges: C5 },
+  { id: "k4", label: "K4", n: 4, edges: K4 },
+  { id: "k33", label: "K3,3", n: 6, edges: K33 },
+  { id: "petersen", label: "Петерсен", n: 10, edges: petersenEdges },
+];
+
+const state = {
+  scenario: "constraint" as Scenario,
+  constraint: { n: 5, kind: "at-most-k" as ConstraintKind, k: 2 },
+  pigeon: { pigeons: 3, holes: 2 },
+  color: { preset: "c5", colors: 3 },
+  queens: { n: 4 },
+  random: { n: 8, m: 20, seed: 20261212 },
+  encoding: "sequential" as CardinalityEncoding,
+  walkSeed: 20261212,
+};
+
+let current: BuiltView | null = null;
+let dpll: DpllResult | null = null;
+let walksat: WalkSatResult | null = null;
+let candidate: boolean[] | null = null;
+let solving = false;
+let runToken = 0;
+
+const scenariosNode = must<HTMLElement>("#scenarios");
+const pipelineNode = must<HTMLElement>("#pipeline");
+const controlsNode = must<HTMLElement>("#controls");
+const instanceNode = must<HTMLElement>("#instance");
+const encodingsNode = must<HTMLElement>("#encodings");
+const formulaNode = must<HTMLElement>("#formula");
+const solversNode = must<HTMLElement>("#solvers");
 const traceNode = must<HTMLElement>("#trace");
-const traceHint = must<HTMLElement>("#trace-hint");
-const artNode = must<HTMLElement>("#art");
-const traceStepButton = must<HTMLButtonElement>("#trace-step");
-const traceAllButton = must<HTMLButtonElement>("#trace-all");
+const mainNode = must<HTMLElement>(".lab-main");
 
-function pigeonhole(pigeons: number, holes: number): PresetData {
-  const clauses: number[][] = [];
-  const varOf = (p: number, h: number) => p * holes + h + 1;
-  for (let p = 0; p < pigeons; p++) {
-    const clause: number[] = [];
-    for (let h = 0; h < holes; h++) clause.push(varOf(p, h));
-    clauses.push(clause);
-  }
-  for (let h = 0; h < holes; h++) {
-    for (let p = 0; p < pigeons; p++) {
-      for (let q = p + 1; q < pigeons; q++) {
-        clauses.push([-varOf(p, h), -varOf(q, h)]);
-      }
-    }
-  }
-  return { n: pigeons * holes, clauses, ratio: null, art: "pigeon" };
+function plural(count: number, one: string, few: string, many: string): string {
+  const mod100 = count % 100;
+  const mod10 = count % 10;
+  if (mod100 >= 11 && mod100 <= 14) return many;
+  if (mod10 === 1) return one;
+  if (mod10 >= 2 && mod10 <= 4) return few;
+  return many;
 }
 
-function triangleColoring(): PresetData {
-  const clauses: number[][] = [];
-  const varOf = (v: number, c: number) => v * 2 + c + 1;
-  for (let v = 0; v < 3; v++) {
-    clauses.push([varOf(v, 0), varOf(v, 1)]);
-    clauses.push([-varOf(v, 0), -varOf(v, 1)]);
-  }
-  const edges: Array<[number, number]> = [
-    [0, 1],
-    [1, 2],
-    [0, 2],
-  ];
-  for (const [u, v] of edges) {
-    for (let c = 0; c < 2; c++) clauses.push([-varOf(u, c), -varOf(v, c)]);
-  }
-  return { n: 6, clauses, ratio: null, art: "color" };
+function formatMs(ms: number): string {
+  if (ms < 1) return "<1 мс";
+  if (ms < 10) return `${ms.toFixed(1)} мс`;
+  return `${Math.round(ms)} мс`;
 }
 
-function mulberry32(seed: number): () => number {
-  return () => {
-    seed += 0x6d2b79f5;
-    let t = seed;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+function field(label: string, body: HTMLElement): HTMLElement {
+  return el("div", { class: "field" }, [el("span", { class: "field-label", text: label }), body]);
+}
+
+function numberSelect(values: number[], value: number, fieldName: string, label: string): HTMLSelectElement {
+  const select = el("select", { "data-field": fieldName, "aria-label": label });
+  for (const item of values) select.appendChild(new Option(String(item), String(item)));
+  select.value = String(value);
+  return select;
+}
+
+function choiceSelect<T extends string>(
+  values: Array<[T, string]>,
+  value: T,
+  fieldName: string,
+  label: string,
+): HTMLSelectElement {
+  const select = el("select", { "data-field": fieldName, "aria-label": label });
+  for (const [id, text] of values) select.appendChild(new Option(text, id));
+  select.value = value;
+  return select;
+}
+
+function colorPreset(): ColorPreset {
+  return COLOR_PRESETS.find((item) => item.id === state.color.preset) ?? COLOR_PRESETS[0];
+}
+
+function scenarioLabel(scenario: Scenario): string {
+  return SCENARIO_LIST.find((item) => item.id === scenario)?.label ?? scenario;
+}
+
+function buildCurrent(): BuiltView {
+  const encoding = state.encoding;
+  if (state.scenario === "constraint") {
+    const built = buildCardinality({ ...state.constraint, encoding });
+    const comparison =
+      state.constraint.kind === "at-least-1"
+        ? []
+        : CARDINALITY_ENCODINGS.map((info) => {
+            const variant = buildCardinality({ ...state.constraint, encoding: info.id });
+            return {
+              encoding: info.id,
+              vars: variant.formula.vars.length,
+              clauses: variant.formula.clauses.length,
+              aux: variant.auxCount,
+            };
+          });
+    const suffix = ["at-most-k", "at-least-k", "exactly-k"].includes(state.constraint.kind)
+      ? ` · k = ${state.constraint.k}`
+      : "";
+    return {
+      scenario: "constraint",
+      formula: built.formula,
+      inputs: built.inputs,
+      inputCount: built.inputs.length,
+      label: `${constraintLabel(built.kind)}${suffix} · n = ${built.inputs.length}`,
+      encoding,
+      cardinality: built,
+      comparison,
+      decode: (model) => built.decode(model),
+      unsatReason: () => null,
+    };
+  }
+
+  if (state.scenario === "pigeon") {
+    const built = buildPigeonhole(state.pigeon.pigeons, state.pigeon.holes, encoding);
+    const inputs = built.cells.flat();
+    const comparison = CARDINALITY_ENCODINGS.map((info) => {
+      const variant = buildPigeonhole(state.pigeon.pigeons, state.pigeon.holes, info.id);
+      return {
+        encoding: info.id,
+        vars: variant.formula.vars.length,
+        clauses: variant.formula.clauses.length,
+        aux: variant.formula.vars.length - inputs.length,
+      };
+    });
+    return {
+      scenario: "pigeon",
+      formula: built.formula,
+      inputs,
+      inputCount: inputs.length,
+      label: `${state.pigeon.pigeons} ${plural(state.pigeon.pigeons, "голубь", "голубя", "голубей")} · ${state.pigeon.holes} ${plural(state.pigeon.holes, "нора", "норы", "нор")}`,
+      encoding,
+      pigeon: built,
+      comparison,
+      decode: (model) => built.decode(model),
+      unsatReason: () => built.unsatReason(),
+    };
+  }
+
+  if (state.scenario === "color") {
+    const preset = colorPreset();
+    const built = buildColoring(preset.n, state.color.colors, preset.edges, encoding);
+    const inputs = built.formula.vars.filter((variable) => variable.group === "vertex").map((variable) => variable.id);
+    const comparison = CARDINALITY_ENCODINGS.map((info) => {
+      const variant = buildColoring(preset.n, state.color.colors, preset.edges, info.id);
+      return {
+        encoding: info.id,
+        vars: variant.formula.vars.length,
+        clauses: variant.formula.clauses.length,
+        aux: variant.formula.vars.length - inputs.length,
+      };
+    });
+    return {
+      scenario: "color",
+      formula: built.formula,
+      inputs,
+      inputCount: inputs.length,
+      label: `${preset.label} · ${state.color.colors} ${plural(state.color.colors, "цвет", "цвета", "цветов")}`,
+      encoding,
+      coloring: built,
+      comparison,
+      decode: (model) => built.decode(model),
+      unsatReason: () => built.unsatReason(),
+    };
+  }
+
+  if (state.scenario === "queens") {
+    const built = buildQueens(state.queens.n, encoding);
+    const inputs = built.formula.vars.filter((variable) => variable.group === "row").map((variable) => variable.id);
+    const comparison = CARDINALITY_ENCODINGS.map((info) => {
+      const variant = buildQueens(state.queens.n, info.id);
+      return {
+        encoding: info.id,
+        vars: variant.formula.vars.length,
+        clauses: variant.formula.clauses.length,
+        aux: variant.formula.vars.length - inputs.length,
+      };
+    });
+    return {
+      scenario: "queens",
+      formula: built.formula,
+      inputs,
+      inputCount: inputs.length,
+      label: `${state.queens.n} ${plural(state.queens.n, "ферзь", "ферзя", "ферзей")}`,
+      encoding,
+      queens: built,
+      comparison,
+      decode: (model) => built.decode(model),
+      unsatReason: () => built.unsatReason(),
+    };
+  }
+
+  const built = buildRandom3Sat(state.random.n, state.random.m, state.random.seed);
+  const inputs = built.formula.vars.map((variable) => variable.id);
+  return {
+    scenario: "random",
+    formula: built.formula,
+    inputs,
+    inputCount: inputs.length,
+    label: `${built.n} ${plural(built.n, "переменная", "переменные", "переменных")} · ${built.m} клауз`,
+    encoding: null,
+    random: built,
+    comparison: [],
+    decode: (model) => built.decode(model),
+    unsatReason: () => built.unsatReason(),
   };
 }
 
-function random3sat(n: number, m: number, seed: number): PresetData {
-  const rng = mulberry32(seed);
-  const clauses: number[][] = [];
-  let guard = 0;
-  while (clauses.length < m && guard++ < m * 40) {
-    const chosen: number[] = [];
-    while (chosen.length < 3) {
-      const v = 1 + Math.floor(rng() * n);
-      if (!chosen.includes(v)) chosen.push(v);
-    }
-    clauses.push(chosen.map((v) => (rng() < 0.5 ? -v : v)));
-  }
-  return { n, clauses, ratio: m / n, art: "random" };
+function exampleCandidate(built: CardinalityBuilt): boolean[] {
+  const count = built.inputs.length;
+  const bits = new Array<boolean>(count).fill(false);
+  let selected = 1;
+  if (built.kind === "at-most-k") selected = Math.min(built.k, count);
+  else if (built.kind === "at-least-k" || built.kind === "exactly-k") selected = Math.min(built.k, count);
+  else if (built.kind === "at-most-1" || built.kind === "exactly-1" || built.kind === "at-least-1")
+    selected = Math.min(1, count);
+  for (let i = 0; i < selected; i++) bits[i] = true;
+  return bits;
 }
 
-function clauseText(clause: number[]): string {
-  return clause.join(" ");
+function rebuild(): void {
+  current = buildCurrent();
+  dpll = null;
+  walksat = null;
+  candidate = null;
+  solving = true;
+  const token = ++runToken;
+  renderScenarios();
+  renderControls();
+  renderAll();
+  window.setTimeout(() => runSolvers(token), 16);
 }
 
-function presetData(name: string): PresetData {
-  if (name === "pigeon") return pigeonhole(3, 2);
-  if (name === "color") return triangleColoring();
-  if (name === "random") {
-    randomSeed = (randomSeed * 1664525 + 1013904223) >>> 0;
-    return random3sat(6, 25, randomSeed);
-  }
-  return pigeonhole(3, 2);
-}
-
-function applyPreset(name: string): void {
-  currentPreset = name;
-  const data = presetData(name);
-  currentN = data.n;
-  currentClauses = data.clauses;
-  currentRatio = data.ratio;
-  cnfNode.value = currentClauses.map(clauseText).join("\n");
-  parseStatus.className = "status";
-  parseStatus.textContent = "Переменных: " + currentN + ", клауз: " + currentClauses.length + ".";
-  renderArt(data.art);
-  solveCurrent();
-}
-
-function parseCnf(text: string): ParsedCnf {
-  const clauses: number[][] = [];
-  let maxVar = 0;
-  const lines = text.split(/\r?\n/);
-  for (let lineNo = 0; lineNo < lines.length; lineNo++) {
-    const line = lines[lineNo].trim();
-    if (!line) continue;
-    if (line.startsWith("c")) continue;
-    const tokens = line.split(/\s+/).filter(Boolean);
-    const clause: number[] = [];
-    for (const token of tokens) {
-      const value = Number(token);
-      if (!Number.isInteger(value)) {
-        throw new Error("Строка " + (lineNo + 1) + ": не число: " + token);
-      }
-      if (value === 0) continue;
-      clause.push(value);
-      maxVar = Math.max(maxVar, Math.abs(value));
-    }
-    if (clause.length) clauses.push(clause);
-  }
-  if (clauses.length === 0) throw new Error("Нет ни одной клаузы.");
-  if (maxVar === 0) throw new Error("Нет ни одной переменной.");
-  if (maxVar > 20) throw new Error("Слишком много переменных для этой лаборатории: " + maxVar + ".");
-  return { n: maxVar, clauses };
-}
-
-function solveCnf(clauses: number[][], n: number): SolveResult {
-  const assignment = new Array<number>(n + 1).fill(0);
-  const trail: Array<{ v: number; level: number }> = [];
-  const trace: TraceItem[] = [];
-  let decisions = 0;
-  let propagations = 0;
-  let conflicts = 0;
-  let nodes = 0;
-
-  function assign(v: number, value: boolean, level: number): void {
-    if (assignment[v] !== 0) return;
-    assignment[v] = value ? 1 : -1;
-    trail.push({ v, level });
-  }
-
-  function undoTo(length: number): void {
-    while (trail.length > length) {
-      const item = trail.pop();
-      if (!item) break;
-      assignment[item.v] = 0;
-    }
-  }
-
-  function litValue(lit: number): number {
-    const a = assignment[Math.abs(lit)];
-    if (a === 0) return 0;
-    return (lit > 0 ? a === 1 : a === -1) ? 1 : -1;
-  }
-
-  function clauseState(clause: number[]): { satisfied: boolean; unassigned: number; unassignedLit: number } {
-    let satisfied = false;
-    let unassigned = 0;
-    let unassignedLit = 0;
-    for (const lit of clause) {
-      const value = litValue(lit);
-      if (value === 1) {
-        satisfied = true;
-        break;
-      }
-      if (value === 0) {
-        unassigned++;
-        unassignedLit = lit;
-      }
-    }
-    return { satisfied, unassigned, unassignedLit };
-  }
-
-  function propagate(level: number): boolean {
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const clause of clauses) {
-        const st = clauseState(clause);
-        if (st.satisfied) continue;
-        if (st.unassigned === 0) {
-          conflicts++;
-          trace.push({ type: "conflict", level, text: "конфликт: " + clauseText(clause) });
-          return false;
-        }
-        if (st.unassigned === 1) {
-          const lit = st.unassignedLit;
-          const v = Math.abs(lit);
-          const value = lit > 0;
-          assign(v, value, level);
-          propagations++;
-          trace.push({ type: "prop", level, text: "x" + v + " = " + (value ? 1 : 0) + " из " + clauseText(clause) });
-          changed = true;
-        }
-      }
-    }
-    return true;
-  }
-
-  function allAssigned(): boolean {
-    for (let v = 1; v <= n; v++) if (assignment[v] === 0) return false;
-    return true;
-  }
-
-  function search(level: number): number[] | null {
-    nodes++;
-    if (!propagate(level)) return null;
-    if (allAssigned()) {
-      trace.push({ type: "sat", level, text: "все переменные означены" });
-      return assignment.slice();
-    }
-    let v = 1;
-    while (v <= n && assignment[v] !== 0) v++;
-    for (const value of [false, true]) {
-      const mark = trail.length;
-      assign(v, value, level + 1);
-      decisions++;
-      trace.push({ type: "decision", level: level + 1, text: "x" + v + " = " + (value ? 1 : 0) });
-      const result = search(level + 1);
-      if (result) return result;
-      undoTo(mark);
-      trace.push({ type: "backtrack", level: level + 1, text: "откат x" + v });
-    }
-    return null;
-  }
-
-  const model = search(0);
-  return { model, decisions, propagations, conflicts, nodes, trace, n };
-}
-
-function formatModel(model: number[]): string {
-  const parts: string[] = [];
-  for (let v = 1; v < model.length; v++) {
-    if (model[v] !== 0) parts.push("x" + v + "=" + (model[v] === 1 ? 1 : 0));
-  }
-  return parts.join(", ");
-}
-
-function renderTrace(trace: TraceItem[], upto: number): void {
-  clear(traceNode);
-  if (!trace.length) {
-    traceNode.appendChild(el("div", { class: "muted", text: "Трасса пуста." }));
-    traceHint.textContent = "";
+function rerun(): void {
+  if (!current) {
+    rebuild();
     return;
   }
-  if (!upto) {
-    traceNode.appendChild(
-      el("div", { class: "muted", text: "Трасса скрыта. Нажмите «Следующий шаг», чтобы разобрать решение." }),
-    );
-    traceHint.textContent = "Шаг 0 из " + trace.length + ".";
-    traceStepButton.disabled = false;
-    traceAllButton.disabled = false;
-    return;
-  }
-  let shown = trace.slice(0, upto);
-  let skipped = 0;
-  const limit = 420;
-  if (shown.length > limit) {
-    const half = Math.floor(limit / 2);
-    shown = shown.slice(0, half).concat(shown.slice(shown.length - half));
-    skipped = upto - limit;
-  }
-  for (let i = 0; i < shown.length; i++) {
-    if (skipped && i === Math.floor(limit / 2)) {
-      traceNode.appendChild(el("div", { class: "muted", text: "… пропущено шагов: " + skipped + " …" }));
-    }
-    const item = shown[i];
-    const kind = item.type === "prop" ? "prop" : item.type;
-    const label =
-      item.type === "prop"
-        ? "юнит-пропагация"
-        : item.type === "decision"
-          ? "ветвление"
-          : item.type === "conflict"
-            ? "конфликт"
-            : item.type === "backtrack"
-              ? "откат"
-              : "SAT";
-    const line = el("div", { class: "ln" });
-    line.appendChild(el("span", { class: "lv", text: "@" + item.level }));
-    line.appendChild(el("span", { class: "kind " + kind, text: label }));
-    line.appendChild(el("span", { text: item.text }));
-    traceNode.appendChild(line);
-  }
-  traceHint.textContent = "Шаг " + upto + " из " + trace.length + ".";
-  traceStepButton.disabled = upto >= trace.length;
-  traceAllButton.disabled = upto >= trace.length;
+  dpll = null;
+  walksat = null;
+  candidate = null;
+  solving = true;
+  const token = ++runToken;
+  renderPipeline();
+  renderInstance();
+  renderSolvers();
+  renderTrace();
+  window.setTimeout(() => runSolvers(token), 16);
 }
 
-function renderArt(kind: ArtKind): void {
-  clear(artNode);
-  if (kind === "pigeon") {
-    artNode.appendChild(
-      el("p", { class: "small muted", text: "Три птицы, две дырки. Переменная x(i,h): птица i сидит в дырке h." }),
+function runSolvers(token: number): void {
+  if (!current || token !== runToken) return;
+  const built = current;
+  const dpllResult = solveDpll(built.formula, { nodeLimit: 120000, traceLimit: 360 });
+  const walkResult = solveWalkSat(built.formula, {
+    maxFlips: 12000,
+    seed: state.walkSeed,
+    restartEvery: 800,
+  });
+  if (token !== runToken) return;
+  dpll = dpllResult;
+  walksat = walkResult;
+  solving = false;
+  if (built.scenario === "constraint" && built.cardinality) {
+    candidate = exampleCandidate(built.cardinality);
+  } else {
+    candidate = null;
+  }
+  renderPipeline();
+  renderInstance();
+  renderSolvers();
+  renderTrace();
+}
+
+function renderAll(): void {
+  renderPipeline();
+  renderInstance();
+  renderEncodings();
+  renderFormula();
+  renderSolvers();
+  renderTrace();
+}
+
+function renderScenarios(): void {
+  clear(scenariosNode);
+  for (const item of SCENARIO_LIST) {
+    scenariosNode.appendChild(
+      el("button", {
+        type: "button",
+        class: item.id === state.scenario ? "active" : "",
+        "data-action": "scenario",
+        "data-scenario": item.id,
+        "aria-pressed": item.id === state.scenario ? "true" : "false",
+        text: item.label,
+      }),
     );
-    const table = el("table", { class: "data" });
-    const thead = el("thead");
-    thead.appendChild(
-      el("tr", {}, [
-        el("th", { class: "left", text: "птица" }),
-        el("th", { text: "дырка 1" }),
-        el("th", { text: "дырка 2" }),
-      ]),
+  }
+}
+
+function renderControls(): void {
+  clear(controlsNode);
+  const row = el("div", { class: "sat-control-row" });
+  const add = (label: string, body: HTMLElement): void => {
+    row.appendChild(field(label, body));
+  };
+
+  if (state.scenario === "constraint") {
+    add(
+      "Переменных",
+      numberSelect([2, 3, 4, 5, 6, 7, 8, 9, 10], state.constraint.n, "constraint-n", "Число переменных"),
     );
-    table.appendChild(thead);
-    const tbody = el("tbody");
-    for (let p = 0; p < 3; p++) {
-      const row = el("tr");
-      row.appendChild(el("td", { class: "left", text: "P" + (p + 1) }));
-      for (let h = 0; h < 2; h++) row.appendChild(el("td", { class: "mono", text: "x" + (p * 2 + h + 1) }));
-      tbody.appendChild(row);
-    }
-    table.appendChild(tbody);
-    artNode.appendChild(table);
-  } else if (kind === "color") {
-    artNode.appendChild(
-      el("p", { class: "small muted", text: "Треугольник, два цвета. Соседние вершины должны получить разные цвета." }),
-    );
-    const root = svg("svg", { viewBox: "0 0 320 220", role: "img", "aria-label": "Раскраска треугольника" });
-    const pts: Record<number, { x: number; y: number }> = {
-      0: { x: 160, y: 34 },
-      1: { x: 54, y: 178 },
-      2: { x: 266, y: 178 },
-    };
-    const edges: Array<[number, number]> = [
-      [0, 1],
-      [1, 2],
-      [2, 0],
-    ];
-    for (const [u, v] of edges) {
-      root.appendChild(
-        svg("line", { x1: pts[u].x, y1: pts[u].y, x2: pts[v].x, y2: pts[v].y, stroke: "#9d9586", "stroke-width": 2 }),
-      );
-    }
-    const colors = ["#2d5fa8", "#a76a12"];
-    for (let v = 0; v < 3; v++) {
-      const p = pts[v];
-      root.appendChild(
-        svg("circle", { cx: p.x, cy: p.y, r: 24, fill: "#fff", stroke: "#7b7366", "stroke-width": 1.5 }),
-      );
-      root.appendChild(
-        svg(
-          "text",
-          { x: p.x, y: p.y + 5, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#1d2733" },
-          String(v + 1),
+    add("Ограничение", choiceSelect(KINDS, state.constraint.kind, "constraint-kind", "Тип ограничения"));
+    if (["at-most-k", "at-least-k", "exactly-k"].includes(state.constraint.kind)) {
+      add(
+        "k",
+        numberSelect(
+          Array.from({ length: state.constraint.n + 1 }, (_, index) => index),
+          state.constraint.k,
+          "constraint-k",
+          "Граница k",
         ),
       );
-      for (let c = 0; c < 2; c++) {
-        const cx = p.x + (c === 0 ? -18 : 18);
-        const cy = p.y + 38;
-        root.appendChild(svg("circle", { cx, cy, r: 7, fill: colors[c], opacity: 0.85 }));
-        root.appendChild(
-          svg(
-            "text",
-            { x: cx, y: cy + 20, "text-anchor": "middle", "font-size": 9, fill: "#5f6d7c" },
-            "x" + (v * 2 + c + 1),
-          ),
-        );
-      }
+    } else {
+      add("k", el("span", { class: "sat-static", text: "1" }));
     }
-    artNode.appendChild(root);
-  } else {
-    const ratio = currentRatio === null ? 0 : currentRatio;
-    artNode.appendChild(
-      el("p", { class: "small muted", text: "Случайная 3-SAT: n = 6, m = 25, отношение m/n = " + fmt(ratio, 2) + "." }),
+  } else if (state.scenario === "pigeon") {
+    add("Голубей", numberSelect([2, 3, 4], state.pigeon.pigeons, "pigeon-p", "Число голубей"));
+    add("Нор", numberSelect([2, 3], state.pigeon.holes, "pigeon-h", "Число нор"));
+  } else if (state.scenario === "color") {
+    add(
+      "Граф",
+      choiceSelect(
+        COLOR_PRESETS.map((preset) => [preset.id, preset.label]),
+        state.color.preset,
+        "color-preset",
+        "Граф",
+      ),
     );
-    const bar = el("div", { class: "gaugeline" });
-    const marker = el("div", { class: "gauge-marker" });
-    marker.style.left = Math.max(0, Math.min(100, (ratio / 8) * 100)) + "%";
-    bar.appendChild(marker);
-    artNode.appendChild(bar);
-    artNode.appendChild(
-      el("div", { class: "gauge-label" }, [
-        el("span", { text: "0" }),
-        el("span", { text: "порог 4.26" }),
-        el("span", { text: "8" }),
+    add("Цветов", numberSelect([2, 3, 4, 5], state.color.colors, "color-colors", "Число цветов"));
+  } else if (state.scenario === "queens") {
+    add("Ферзей", numberSelect([4, 5, 6], state.queens.n, "queen-n", "Число ферзей"));
+  } else {
+    add("Переменных", numberSelect([5, 6, 7, 8, 9, 10, 11, 12], state.random.n, "random-n", "Число переменных"));
+    add("Клауз", numberSelect([6, 8, 10, 12, 16, 20, 24, 30, 40], state.random.m, "random-m", "Число клауз"));
+    row.appendChild(
+      el("div", { class: "field" }, [
+        el("span", { class: "field-label", text: "Seed" }),
+        el("button", { type: "button", class: "ghost", "data-action": "random-seed", text: "Новый экземпляр" }),
       ]),
     );
   }
+
+  controlsNode.appendChild(row);
+  const hints: Record<Scenario, string> = {
+    constraint: "Кодировка выбирается карточками в панели «Кодировка»; входной набор при этом не меняется.",
+    pigeon: "Голубей больше, чем нор, — UNSAT по принципу Дирихле. DPLL это докажет, WalkSAT — нет.",
+    color: "C5 не 2-раскрашивается; K4 требует четырёх цветов; Петерсен 3-раскрашиваем.",
+    queens: "Строки и столбцы — exactly-one, диагонали — at-most-one. Для n = 2, 3 решения нет.",
+    random: "m / n задаёт плотность 3-SAT. WalkSAT ищет модель локально и не доказывает UNSAT.",
+  };
+  controlsNode.appendChild(el("p", { class: "hint", text: hints[state.scenario] }));
 }
 
-function renderResult(result: SolveResult): void {
-  metricsNode.innerHTML = "";
-  metricsNode.appendChild(
-    el("div", { class: "metric" }, [
-      el("span", { class: "k", text: "ветвлений" }),
-      el("span", { class: "v", text: String(result.decisions) }),
-    ]),
-  );
-  metricsNode.appendChild(
-    el("div", { class: "metric" }, [
-      el("span", { class: "k", text: "пропагаций" }),
-      el("span", { class: "v", text: String(result.propagations) }),
-    ]),
-  );
-  metricsNode.appendChild(
-    el("div", { class: "metric" }, [
-      el("span", { class: "k", text: "конфликтов" }),
-      el("span", { class: "v", text: String(result.conflicts) }),
-    ]),
-  );
-  metricsNode.appendChild(
-    el("div", { class: "metric" }, [
-      el("span", { class: "k", text: "узлов" }),
-      el("span", { class: "v", text: String(result.nodes) }),
-    ]),
-  );
-  if (result.model) {
-    status(resultNode, "SAT. Модель: " + formatModel(result.model), "ok");
-  } else {
-    status(resultNode, "UNSAT. Все ветки закрыты конфликтом, модели нет.", "bad");
-  }
-  currentTrace = result.trace;
-  tracePos = 0;
-  renderTrace(currentTrace, tracePos);
+function pipeStage(label: string, value: string, stateClass: string): HTMLElement {
+  const card = el("div", { class: `sat-pipe-stage ${stateClass}`, role: "listitem" });
+  card.appendChild(el("span", { class: "sat-pipe-kicker", text: label }));
+  card.appendChild(el("b", { class: "sat-pipe-value", text: value }));
+  return card;
 }
 
-function solveCurrent(): void {
-  let parsed: ParsedCnf | null = null;
-  try {
-    parsed = parseCnf(cnfNode.value);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    status(parseStatus, message, "bad");
-    status(resultNode, "Формула не разобрана.", "warn");
-    metricsNode.innerHTML = "";
-    clear(traceNode);
-    currentTrace = [];
-    tracePos = 0;
-    traceHint.textContent = "";
-    traceStepButton.disabled = true;
-    traceAllButton.disabled = true;
+function renderPipeline(): void {
+  clear(pipelineNode);
+  if (!current) return;
+  const d = dpll;
+  const w = walksat;
+  const dpllValue = solving
+    ? "поиск..."
+    : !d
+      ? "ждёт"
+      : d.model
+        ? `SAT · ${d.stats.nodes} уз. · ${formatMs(d.elapsed)}`
+        : d.stats.limitHit
+          ? `лимит · ${d.stats.nodes} уз.`
+          : `UNSAT · ${d.stats.conflicts} конфл. · ${formatMs(d.elapsed)}`;
+  const walkValue = solving
+    ? "поиск..."
+    : !w
+      ? "ждёт"
+      : w.model
+        ? `SAT · ${w.stats.flips} флипов · ${formatMs(w.elapsed)}`
+        : `не нашёл · ${w.stats.flips} флипов`;
+  const dpllState = solving ? "idle" : !d ? "idle" : d.model ? "done" : d.stats.limitHit ? "warn" : "fail";
+  const walkState = solving ? "idle" : !w ? "idle" : w.model ? "done" : "warn";
+  const modelValue = solving
+    ? "—"
+    : d?.model
+      ? "проверена"
+      : d && !d.stats.limitHit
+        ? "нет (UNSAT)"
+        : w?.model
+          ? "модель WalkSAT"
+          : "—";
+  const modelState = solving
+    ? "idle"
+    : d?.model
+      ? "done"
+      : d && !d.stats.limitHit
+        ? "fail"
+        : w?.model
+          ? "done"
+          : "idle";
+
+  const stages: Array<[string, string, string]> = [
+    ["Инстанс", current.label, "done"],
+    ["CNF", `${current.formula.vars.length} пер. · ${current.formula.clauses.length} клауз`, "done"],
+    ["DPLL", dpllValue, dpllState],
+    ["WalkSAT", walkValue, walkState],
+    ["Модель", modelValue, modelState],
+  ];
+  stages.forEach(([label, value, stateClass], index) => {
+    if (index) pipelineNode.appendChild(el("span", { class: "sat-pipe-arrow", "aria-hidden": "true", text: "→" }));
+    pipelineNode.appendChild(pipeStage(label, value, stateClass));
+  });
+}
+
+function callout(text: string, kind: "ok" | "bad" | "warn" | "" = ""): HTMLElement {
+  return el("div", { class: `callout ${kind}`.trim(), text });
+}
+
+function renderInstance(): void {
+  clear(instanceNode);
+  if (!current) return;
+  const model = dpll?.model ?? walksat?.model ?? null;
+  const head = el("div", { class: "sat-instance-head" }, [
+    el("b", { text: current.label }),
+    el("span", { class: "sat-pill", text: scenarioLabel(current.scenario) }),
+  ]);
+  instanceNode.appendChild(head);
+
+  if (current.scenario === "constraint" && current.cardinality) {
+    const built = current.cardinality;
+    const bits = candidate ?? new Array(built.inputs.length).fill(false);
+    const count = bits.filter(Boolean).length;
+    const satisfied = built.isSatisfied(bits);
+    const bitsRow = el("div", { class: "sat-bits", role: "group", "aria-label": "Входные переменные" });
+    bits.forEach((on, index) => {
+      const button = el("button", {
+        type: "button",
+        class: `sat-bit${on ? " is-on" : ""}`,
+        "data-action": "bit",
+        "data-index": String(index),
+        "aria-pressed": on ? "true" : "false",
+        "aria-label": `x${index + 1}: ${on ? "1" : "0"}`,
+      });
+      button.appendChild(el("span", { class: "sat-bit-name", text: `x${index + 1}` }));
+      button.appendChild(el("span", { class: "sat-bit-value", text: on ? "1" : "0" }));
+      bitsRow.appendChild(button);
+    });
+    instanceNode.appendChild(bitsRow);
+    instanceNode.appendChild(
+      el("p", { class: "hint", text: "Клик по биту меняет кандидат; формула и солверы не перезапускаются." }),
+    );
+
+    const meter = el("div", { class: "sat-meter", role: "img", "aria-label": `Выбрано ${count} из ${bits.length}` });
+    const fill = el("i", { class: "sat-meter-fill" });
+    fill.style.width = `${(count / bits.length) * 100}%`;
+    meter.appendChild(fill);
+    const threshold = built.atMostBound ?? built.atLeastBound;
+    if (threshold !== null) {
+      const mark = el("span", { class: "sat-meter-threshold" });
+      mark.style.left = `${(threshold / bits.length) * 100}%`;
+      meter.appendChild(mark);
+    }
+    instanceNode.appendChild(meter);
+
+    const meta = el("div", { class: "sat-bit-meta" }, [
+      el("span", { text: `${constraintLabel(built.kind)} · ${encodingLabel(built.encoding)}` }),
+      el("span", { class: "sat-bit-count", text: `${count} / ${bits.length}` }),
+    ]);
+    instanceNode.appendChild(meta);
+    instanceNode.appendChild(
+      callout(
+        satisfied
+          ? `Кандидат удовлетворяет ограничению: ${count} ${plural(count, "единица", "единицы", "единиц")}.`
+          : `Кандидат нарушает ограничение: ${count} ${plural(count, "единица", "единицы", "единиц")}.`,
+        satisfied ? "ok" : "bad",
+      ),
+    );
+
+    if (dpll?.model) {
+      const modelBits = built.decode(dpll.model).bits;
+      const manual = candidate !== null && modelBits.some((bit, index) => bit !== candidate?.[index]);
+      instanceNode.appendChild(
+        el("div", { class: "sat-instance-actions" }, [
+          el("span", { class: "sat-muted", text: manual ? "пример кандидата" : "модель DPLL" }),
+          el("button", {
+            type: "button",
+            class: "ghost",
+            "data-action": "take-model",
+            text: "Взять модель DPLL",
+          }),
+        ]),
+      );
+    }
     return;
   }
-  if (!parsed) return;
-  currentN = parsed.n;
-  currentClauses = parsed.clauses;
-  status(parseStatus, "Переменных: " + currentN + ", клауз: " + currentClauses.length + ".", "ok");
-  const result = solveCnf(currentClauses, currentN);
-  renderResult(result);
-  renderArt(currentPreset === "random" ? "random" : currentPreset === "color" ? "color" : "pigeon");
+
+  if (current.scenario === "pigeon" && current.pigeon) {
+    const decoded = model ? current.pigeon.decode(model) : null;
+    const grid = el("div", { class: "sat-pigeon" });
+    grid.style.gridTemplateColumns = `34px repeat(${current.pigeon.holes}, 1fr)`;
+    grid.appendChild(el("span", { class: "sat-pigeon-head", text: "" }));
+    for (let h = 0; h < current.pigeon.holes; h++) {
+      grid.appendChild(el("span", { class: "sat-pigeon-head", text: `h${h + 1}` }));
+    }
+    for (let p = 0; p < current.pigeon.pigeons; p++) {
+      grid.appendChild(el("span", { class: "sat-pigeon-head", text: `p${p + 1}` }));
+      for (let h = 0; h < current.pigeon.holes; h++) {
+        const on = decoded?.[p]?.[h] ?? false;
+        grid.appendChild(el("span", { class: `sat-pigeon-cell${on ? " is-on" : ""}`, text: on ? "●" : "" }));
+      }
+    }
+    instanceNode.appendChild(grid);
+    const reason = current.pigeon.unsatReason();
+    if (reason) instanceNode.appendChild(callout(reason, dpll && !dpll.model && !dpll.stats.limitHit ? "bad" : "warn"));
+    return;
+  }
+
+  if (current.scenario === "color" && current.coloring) {
+    const preset = colorPreset();
+    const colors = model ? current.coloring.decode(model) : null;
+    const visual = renderGraph(preset, colors);
+    instanceNode.appendChild(visual);
+    if (colors) {
+      const legend = el("div", { class: "sat-legend" });
+      for (let c = 0; c < state.color.colors; c++) {
+        const item = el("span", { class: "sat-legend-item" });
+        item.appendChild(el("i", { class: `sat-dot term-${c % 12}` }));
+        item.appendChild(el("span", { text: `цвет ${c + 1}` }));
+        legend.appendChild(item);
+      }
+      instanceNode.appendChild(legend);
+    }
+    const reason = current.coloring.unsatReason();
+    if (reason) instanceNode.appendChild(callout(reason, dpll && !dpll.model && !dpll.stats.limitHit ? "bad" : "warn"));
+    return;
+  }
+
+  if (current.scenario === "queens" && current.queens) {
+    const board = model ? current.queens.decode(model) : null;
+    const grid = el("div", { class: "sat-board" });
+    grid.style.gridTemplateColumns = `repeat(${current.queens.n}, 1fr)`;
+    for (let r = 0; r < current.queens.n; r++) {
+      for (let c = 0; c < current.queens.n; c++) {
+        const on = board?.[r]?.[c] ?? false;
+        const cell = el("span", {
+          class: `sat-board-cell${(r + c) % 2 ? " is-dark" : ""}${on ? " is-queen" : ""}`,
+          text: on ? "♛" : "",
+        });
+        grid.appendChild(cell);
+      }
+    }
+    instanceNode.appendChild(grid);
+    const reason = current.queens.unsatReason();
+    if (reason) instanceNode.appendChild(callout(reason, dpll && !dpll.model && !dpll.stats.limitHit ? "bad" : "warn"));
+    return;
+  }
+
+  if (current.scenario === "random" && current.random) {
+    const bits = model ? current.random.decode(model) : null;
+    const density = current.random.m / current.random.n;
+    const bar = el("div", { class: "sat-density" });
+    const fill = el("i", { class: "sat-density-fill" });
+    fill.style.width = `${Math.min(100, (density / 8) * 100)}%`;
+    bar.appendChild(fill);
+    instanceNode.appendChild(bar);
+    instanceNode.appendChild(
+      el("div", { class: "sat-bit-meta" }, [
+        el("span", { text: "плотность m / n" }),
+        el("span", { class: "sat-bit-count", text: density.toFixed(2) }),
+      ]),
+    );
+    if (bits) {
+      const row = el("div", { class: "sat-bits sat-bits-static" });
+      bits.forEach((on, index) => {
+        row.appendChild(
+          el(
+            "span",
+            {
+              class: `sat-bit${on ? " is-on" : ""}`,
+              "aria-label": `x${index + 1}: ${on ? "1" : "0"}`,
+            },
+            [
+              el("span", { class: "sat-bit-name", text: `x${index + 1}` }),
+              el("span", { class: "sat-bit-value", text: on ? "1" : "0" }),
+            ],
+          ),
+        );
+      });
+      instanceNode.appendChild(row);
+    }
+    return;
+  }
 }
 
-presetNode.addEventListener("change", () => {
-  applyPreset(presetNode.value);
-});
+function renderGraph(preset: ColorPreset, colors: number[] | null): HTMLElement {
+  const width = 320;
+  const height = 250;
+  const root = svg("svg", {
+    viewBox: `0 0 ${width} ${height}`,
+    class: "sat-graph",
+    role: "img",
+    "aria-label": `Граф ${preset.label}`,
+  });
+  const points = Array.from({ length: preset.n }, (_, index) => {
+    const angle = -Math.PI / 2 + (index / preset.n) * Math.PI * 2;
+    return { x: 160 + Math.cos(angle) * 94, y: 120 + Math.sin(angle) * 86 };
+  });
+  for (const [u, v] of preset.edges) {
+    root.appendChild(
+      svg("line", { x1: points[u].x, y1: points[u].y, x2: points[v].x, y2: points[v].y, class: "sat-graph-edge" }),
+    );
+  }
+  points.forEach((point, vertex) => {
+    root.appendChild(
+      svg("circle", {
+        cx: point.x,
+        cy: point.y,
+        r: preset.n > 8 ? 12 : 16,
+        class: `sat-graph-node${colors ? ` term-${colors[vertex] % 12} is-colored` : ""}`,
+      }),
+    );
+    root.appendChild(
+      svg(
+        "text",
+        {
+          x: point.x,
+          y: point.y + 4,
+          class: `sat-graph-label${colors ? " is-colored" : ""}`,
+          "text-anchor": "middle",
+        },
+        String(vertex + 1),
+      ),
+    );
+  });
+  return el("div", { class: "sat-graph-wrap" }, root);
+}
 
-must<HTMLButtonElement>("#solve").addEventListener("click", () => {
-  solveCurrent();
-});
+function renderEncodings(): void {
+  clear(encodingsNode);
+  if (!current) return;
+  if (current.scenario === "random") {
+    encodingsNode.appendChild(
+      el("p", {
+        class: "sat-empty",
+        text: "Случайная 3-SAT: кардинальность не используется, CNF состоит только из клауз.",
+      }),
+    );
+    return;
+  }
 
-traceStepButton.addEventListener("click", () => {
-  if (tracePos < currentTrace.length) {
-    tracePos += 1;
-    renderTrace(currentTrace, tracePos);
+  if (current.scenario === "constraint" && current.cardinality && current.cardinality.kind === "at-least-1") {
+    encodingsNode.appendChild(
+      encodingCard(
+        "ALO",
+        "один дизъюнкт: хотя бы один входной литерал",
+        current.formula.vars.length,
+        current.formula.clauses.length,
+        0,
+        true,
+      ),
+    );
+    return;
+  }
+
+  const max = Math.max(1, ...current.comparison.map((item) => item.clauses));
+  const grid = el("div", { class: "sat-encoding-grid" });
+  for (const item of current.comparison) {
+    const info = CARDINALITY_ENCODINGS.find((entry) => entry.id === item.encoding);
+    const active = item.encoding === state.encoding;
+    const card = encodingCard(
+      info?.label ?? item.encoding,
+      info?.short ?? "",
+      item.vars,
+      item.clauses,
+      item.aux,
+      active,
+      Math.max(5, (item.clauses / max) * 100),
+    );
+    card.dataset.action = "encoding";
+    card.dataset.encoding = item.encoding;
+    card.disabled = false;
+    grid.appendChild(card);
+  }
+  encodingsNode.appendChild(grid);
+}
+
+function encodingCard(
+  label: string,
+  short: string,
+  vars: number,
+  clauses: number,
+  aux: number,
+  active: boolean,
+  bar = 100,
+): HTMLButtonElement {
+  const button = el("button", {
+    type: "button",
+    class: `sat-enc-card${active ? " active" : ""}`,
+    "aria-pressed": active ? "true" : "false",
+  });
+  const head = el("span", { class: "sat-enc-head" }, [
+    el("b", { text: label }),
+    el("span", { class: "sat-enc-aux", text: `${aux} aux` }),
+  ]);
+  const stats = el("span", { class: "sat-enc-stats" }, [
+    el("span", { text: `${vars} пер.` }),
+    el("span", { text: `${clauses} клауз` }),
+  ]);
+  const barNode = el("span", { class: "sat-enc-bar" });
+  const fill = el("i");
+  fill.style.width = `${bar}%`;
+  barNode.appendChild(fill);
+  button.append(head, el("span", { class: "sat-enc-short", text: short }), stats, barNode);
+  return button;
+}
+
+function renderFormula(): void {
+  clear(formulaNode);
+  if (!current) return;
+  const formula = current.formula;
+  const aux = formula.vars.length - current.inputCount;
+  const head = el("div", { class: "sat-formula-head" }, [
+    el("b", { text: "CNF" }),
+    el("span", {
+      text: `${formula.vars.length} ${plural(formula.vars.length, "переменная", "переменные", "переменных")}`,
+    }),
+    el("span", { text: `${formula.clauses.length} ${plural(formula.clauses.length, "клауза", "клаузы", "клауз")}` }),
+    el("span", { class: "sat-muted", text: `${aux} aux` }),
+  ]);
+  formulaNode.appendChild(head);
+
+  const groups = formula.groups.filter((group) => formula.clauses.some((clause) => clause.group === group.key));
+  const list = el("div", { class: "sat-groups" });
+  groups.forEach((group, groupIndex) => {
+    const clauses = formula.clauses.filter((clause) => clause.group === group.key);
+    const card = el("div", { class: `sat-group term-${groupIndex % 12}` });
+    const groupHead = el("div", { class: "sat-group-head" }, [
+      el("b", { text: group.title }),
+      el("span", { class: "sat-count", text: String(clauses.length) }),
+    ]);
+    card.appendChild(groupHead);
+    card.appendChild(el("p", { class: "sat-group-rule", text: group.rule }));
+    const chips = el("div", { class: "sat-clauses" });
+    clauses.slice(0, 8).forEach((clause) => {
+      chips.appendChild(el("code", { class: "sat-clause", text: clauseText(formula, clause) }));
+    });
+    if (clauses.length > 8) chips.appendChild(el("span", { class: "sat-more", text: `+${clauses.length - 8}` }));
+    card.appendChild(chips);
+    list.appendChild(card);
+  });
+  formulaNode.appendChild(list);
+
+  const lines = [`p cnf ${formula.vars.length} ${formula.clauses.length}`];
+  for (const clause of formula.clauses) lines.push(`${clause.lits.join(" ")} 0`);
+  const details = el("details", { class: "sat-raw" });
+  details.appendChild(el("summary", { text: "DIMACS" }));
+  details.appendChild(el("pre", { text: lines.slice(0, 260).join("\n") + (lines.length > 260 ? "\n..." : "") }));
+  formulaNode.appendChild(details);
+}
+
+function renderSolvers(): void {
+  clear(solversNode);
+  if (!current) return;
+  const toolbar = el("div", { class: "sat-solver-toolbar" }, [
+    el("button", { type: "button", class: "active", "data-action": "run", text: "Решить заново" }),
+    el("button", { type: "button", class: "ghost", "data-action": "walk-seed", text: "Новый WalkSAT seed" }),
+  ]);
+  solversNode.appendChild(toolbar);
+
+  const grid = el("div", { class: "sat-solver-grid" });
+  grid.appendChild(solverCard("dpll", dpll));
+  grid.appendChild(solverCard("walksat", walksat));
+  solversNode.appendChild(grid);
+
+  const verdict = el("div", { class: "sat-verdict" });
+  if (solving) {
+    verdict.appendChild(callout("Идёт поиск: DPLL и WalkSAT запускаются на текущей формуле.", "warn"));
+  } else if (!dpll) {
+    verdict.appendChild(callout("Результата пока нет.", ""));
+  } else if (dpll.model) {
+    const verified = modelSatisfies(current.formula, dpll.model);
+    verdict.appendChild(
+      callout(
+        verified
+          ? `SAT. Модель DPLL проверена по всем ${current.formula.clauses.length} клаузам.`
+          : "SAT, но модель не прошла проверку клауз — это ошибка декодера.",
+        verified ? "ok" : "bad",
+      ),
+    );
+    if (walksat?.model) verdict.appendChild(el("p", { class: "hint", text: "WalkSAT тоже нашёл модель." }));
+  } else if (dpll.stats.limitHit) {
+    verdict.appendChild(
+      callout(
+        walksat?.model
+          ? "DPLL упёрся в лимит, но WalkSAT нашёл модель. Это SAT; DPLL не завершил поиск."
+          : "DPLL упёрся в лимит, WalkSAT модель не нашёл. Это не доказательство UNSAT.",
+        "warn",
+      ),
+    );
+  } else {
+    const reason = current.unsatReason();
+    verdict.appendChild(callout(reason ? `UNSAT. ${reason}` : "UNSAT. DPLL закрыл все ветки поиска.", "bad"));
+    verdict.appendChild(
+      el("p", { class: "hint", text: "WalkSAT неполон: он не нашёл модель, но это не доказательство невыполнимости." }),
+    );
+  }
+  solversNode.appendChild(verdict);
+}
+
+function solverCard(kind: "dpll" | "walksat", result: DpllResult | WalkSatResult | null): HTMLElement {
+  const isDpll = kind === "dpll";
+  const title = isDpll ? "DPLL" : "WalkSAT";
+  const status = solving
+    ? { text: "поиск...", cls: "warn" }
+    : !result
+      ? { text: "ждёт", cls: "" }
+      : isDpll && "model" in result
+        ? result.model
+          ? { text: "SAT", cls: "ok" }
+          : result.stats.limitHit
+            ? { text: "лимит", cls: "warn" }
+            : { text: "UNSAT", cls: "bad" }
+        : "model" in result && result.model
+          ? { text: "SAT", cls: "ok" }
+          : { text: "не нашёл", cls: "warn" };
+
+  const card = el("div", { class: `sat-solver ${kind}` });
+  const head = el("div", { class: "sat-solver-head" }, [
+    el("b", { text: title }),
+    el("span", { class: `sat-pill ${status.cls}`, text: status.text }),
+  ]);
+  card.appendChild(head);
+  card.appendChild(
+    el("p", {
+      class: "sat-solver-note",
+      text: isDpll ? "полный поиск · UNSAT — доказательство" : "локальный поиск · не доказывает UNSAT",
+    }),
+  );
+
+  const metrics = el("div", { class: "sat-solver-metrics" });
+  if (isDpll && result) {
+    const stats = (result as DpllResult).stats;
+    metrics.append(
+      metric("узлов", String(stats.nodes)),
+      metric("ветвлений", String(stats.decisions)),
+      metric("пропагаций", String(stats.propagations)),
+      metric("конфликтов", String(stats.conflicts)),
+      metric("время", formatMs(result.elapsed)),
+    );
+  } else if (!isDpll && result) {
+    const stats = (result as WalkSatResult).stats;
+    metrics.append(
+      metric("флипов", String(stats.flips)),
+      metric("рестартов", String(stats.restarts)),
+      metric("минимум", String(stats.best)),
+      metric("время", formatMs(result.elapsed)),
+    );
+  } else {
+    metrics.append(metric("состояние", "—"));
+  }
+  card.appendChild(metrics);
+
+  if (!isDpll) {
+    const spark = sparkline(result && "history" in result ? result.history : []);
+    card.appendChild(spark);
+  }
+  return card;
+}
+
+function metric(label: string, value: string): HTMLElement {
+  return el("div", { class: "sat-metric" }, [
+    el("span", { class: "sat-metric-k", text: label }),
+    el("b", { class: "sat-metric-v", text: value }),
+  ]);
+}
+
+function sparkline(history: number[]): HTMLElement {
+  const wrap = el("div", { class: "sat-spark-wrap" });
+  const width = 260;
+  const height = 60;
+  const root = svg("svg", {
+    viewBox: `0 0 ${width} ${height}`,
+    class: "sat-spark",
+    role: "img",
+    "aria-label": "Неудовлетворённые клаузы по флипам",
+  });
+  wrap.appendChild(root);
+  if (!history.length) {
+    root.appendChild(
+      svg("text", { x: width / 2, y: height / 2 + 4, class: "sat-spark-empty", "text-anchor": "middle" }, "нет данных"),
+    );
+    return wrap;
+  }
+  const step = Math.max(1, Math.ceil(history.length / 240));
+  const points: string[] = [];
+  const max = Math.max(1, ...history);
+  for (let i = 0; i < history.length; i += step) {
+    const x = (i / Math.max(1, history.length - 1)) * width;
+    const y = height - (history[i] / max) * (height - 8) - 4;
+    points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+  root.appendChild(svg("polyline", { points: points.join(" "), class: "sat-spark-line" }));
+  wrap.appendChild(
+    el("p", {
+      class: "sat-spark-label",
+      text: `неудовлетворённых клауз: минимум ${Math.min(...history)} · ${history.length} шагов`,
+    }),
+  );
+  return wrap;
+}
+
+function renderTrace(): void {
+  clear(traceNode);
+  if (!dpll) {
+    traceNode.appendChild(el("p", { class: "hint", text: "Трасса появится после решения." }));
+    return;
+  }
+  const summary = el("p", { class: "sat-trace-summary" }, [
+    el("span", { text: `${dpll.trace.length} шагов` }),
+    dpll.traceTruncated ? el("span", { text: "показаны первые 360" }) : null,
+  ]);
+  traceNode.appendChild(summary);
+  const list = el("div", { class: "sat-trace-list" });
+  for (const step of dpll.trace) {
+    const row = el("div", { class: `sat-trace-item ${step.type}` });
+    row.appendChild(el("span", { class: "sat-trace-level", text: String(step.level) }));
+    row.appendChild(el("span", { class: "sat-trace-type", text: traceType(step.type) }));
+    row.appendChild(el("span", { class: "sat-trace-text", text: step.text }));
+    list.appendChild(row);
+  }
+  traceNode.appendChild(list);
+}
+
+function traceType(type: string): string {
+  if (type === "decision") return "ветвление";
+  if (type === "prop") return "пропагация";
+  if (type === "conflict") return "конфликт";
+  if (type === "backtrack") return "откат";
+  return "SAT";
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+mainNode.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest<HTMLElement>("button[data-action]");
+  if (!button) return;
+  const action = button.dataset.action;
+  if (action === "scenario") {
+    const next = button.dataset.scenario as Scenario | undefined;
+    if (!next || next === state.scenario) return;
+    state.scenario = next;
+    candidate = null;
+    rebuild();
+  } else if (action === "encoding") {
+    const encoding = button.dataset.encoding as CardinalityEncoding | undefined;
+    if (!encoding) return;
+    state.encoding = encoding;
+    rebuild();
+  } else if (action === "bit") {
+    if (state.scenario !== "constraint" || !current?.cardinality) return;
+    const index = Number(button.dataset.index);
+    const bits = candidate ?? new Array(current.cardinality.inputs.length).fill(false);
+    bits[index] = !bits[index];
+    candidate = bits.slice();
+    renderInstance();
+  } else if (action === "run") {
+    rerun();
+  } else if (action === "walk-seed") {
+    state.walkSeed = (state.walkSeed * 1664525 + 1013904223) >>> 0;
+    rerun();
+  } else if (action === "random-seed") {
+    state.random.seed = (state.random.seed * 1664525 + 1013904223) >>> 0;
+    rebuild();
+  } else if (action === "take-model") {
+    if (dpll?.model && current?.cardinality) {
+      candidate = current.cardinality.decode(dpll.model).bits;
+      renderInstance();
+    }
   }
 });
 
-traceAllButton.addEventListener("click", () => {
-  tracePos = currentTrace.length;
-  renderTrace(currentTrace, tracePos);
+controlsNode.addEventListener("change", (event) => {
+  if (!(event.target instanceof HTMLSelectElement)) return;
+  const fieldName = event.target.dataset.field;
+  if (!fieldName) return;
+  const value = Number(event.target.value);
+  if (fieldName === "constraint-n") {
+    state.constraint.n = clamp(value, 2, 10);
+    state.constraint.k = clamp(state.constraint.k, 0, state.constraint.n);
+  } else if (fieldName === "constraint-kind") {
+    state.constraint.kind = event.target.value as ConstraintKind;
+    state.constraint.k = state.constraint.kind.endsWith("-1") ? 1 : clamp(state.constraint.k, 0, state.constraint.n);
+  } else if (fieldName === "constraint-k") {
+    state.constraint.k = clamp(value, 0, state.constraint.n);
+  } else if (fieldName === "pigeon-p") {
+    state.pigeon.pigeons = value;
+  } else if (fieldName === "pigeon-h") {
+    state.pigeon.holes = value;
+  } else if (fieldName === "color-preset") {
+    state.color.preset = event.target.value;
+  } else if (fieldName === "color-colors") {
+    state.color.colors = value;
+  } else if (fieldName === "queen-n") {
+    state.queens.n = value;
+  } else if (fieldName === "random-n") {
+    state.random.n = value;
+  } else if (fieldName === "random-m") {
+    state.random.m = value;
+  }
+  rebuild();
 });
 
-must<HTMLButtonElement>("#trace-reset").addEventListener("click", () => {
-  tracePos = 0;
-  renderTrace(currentTrace, tracePos);
+document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    rerun();
+  }
 });
 
-must<HTMLButtonElement>("#again").addEventListener("click", () => {
-  presetNode.value = "random";
-  applyPreset("random");
-});
-
-must<HTMLButtonElement>("#reset").addEventListener("click", () => {
-  applyPreset(currentPreset);
-});
-
-applyPreset("pigeon");
+renderScenarios();
+rebuild();
