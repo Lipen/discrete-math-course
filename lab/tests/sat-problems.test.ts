@@ -135,6 +135,13 @@ describe("solvers", () => {
     }
   });
 
+  test("WalkSAT trace records the flip reason", () => {
+    const built = buildRandom3Sat(5, 10, 4);
+    const result = solveWalkSat(built.formula, { maxFlips: 2000, seed: 4 });
+    expect(result.trace.length).toBeGreaterThan(0);
+    expect(result.trace.every((step) => step.reason === "random" || step.reason === "break")).toBe(true);
+  });
+
   test("WalkSAT finds a model on a satisfiable formula", () => {
     const builder = new CnfBuilder();
     builder.group("clause", "clauses", "small");

@@ -1094,7 +1094,9 @@ function renderWalkTrace(): void {
   for (const step of walksat.trace) {
     const row = el("div", { class: "sat-trace-item walksat-step" });
     row.appendChild(el("span", { class: "sat-trace-level", text: String(step.flip) }));
-    row.appendChild(el("span", { class: "sat-trace-type", text: "флип" }));
+    row.appendChild(
+      el("span", { class: "sat-trace-type", text: step.reason === "random" ? "флип · random" : "флип · break" }),
+    );
     const clause = step.clause.map((lit) => literalText(formula, lit)).join(" ∨ ");
     const text = `${clause} → ${literalText(formula, step.literal)}; U ${step.before} → ${step.after}`;
     row.appendChild(el("span", { class: "sat-trace-text", text }));

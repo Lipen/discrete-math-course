@@ -178,6 +178,7 @@ export interface WalkSatStep {
   literal: number;
   before: number;
   after: number;
+  reason: "random" | "break";
 }
 
 export interface WalkSatStats {
@@ -201,7 +202,7 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
   const maxFlips = options.maxFlips ?? 20000;
   const probability = options.probability ?? 0.45;
   const restartEvery = options.restartEvery ?? 800;
-  const traceLimit = options.traceLimit ?? 80;
+  const traceLimit = options.traceLimit ?? 200;
   const rng = mulberry32(options.seed ?? 20261212);
   const n = formula.vars.length;
   const clauses = formula.clauses.map((clause) => clause.lits);
@@ -268,8 +269,12 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
     }
 
     const clause = clauses[unsat[Math.floor(rng() * unsat.length)]];
-    let chosen = clause[Math.floor(rng() * clause.length)];
-    if (rng() >= probability) {
+    let chosen = clause[0];
+    let reason: "random" | "break";
+    if (rng() < probability) {
+      chosen = clause[Math.floor(rng() * clause.length)];
+      reason = "random";
+    } else {
       let best = Number.POSITIVE_INFINITY;
       const candidates: number[] = [];
       for (const lit of clause) {
@@ -286,6 +291,7 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
         }
       }
       chosen = candidates[Math.floor(rng() * candidates.length)];
+      reason = "break";
     }
     assignment[Math.abs(chosen)] = !assignment[Math.abs(chosen)];
     stats.flips++;
@@ -296,6 +302,7 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
         literal: chosen,
         before,
         after: unsatisfied().length,
+        reason,
       });
     }
   }
