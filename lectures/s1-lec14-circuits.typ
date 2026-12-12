@@ -1,4 +1,4 @@
-// s1, лекция 14 --- Схемы: логика и проверка (8--9 декабря).
+// s1, лекция 14 --- Схемы (8--9 декабря).
 #import "theme.typ": *
 #import "diagrams/ghosts.typ": circuit-ghost, miter-ghost
 #import "diagrams/outline.typ": lecture-arc
@@ -21,7 +21,7 @@
 #let table-rule = (x, y) => if y == 0 { (bottom: 0.8pt) }
 
 #show: slides.with(
-  title: [Схемы: логика и проверка],
+  title: [Схемы],
   date: "Осень 2026",
   authors: "Константин Чухарев",
   module: "boolean",
