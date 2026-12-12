@@ -169,6 +169,15 @@ export interface WalkSatOptions {
   probability?: number;
   seed?: number;
   restartEvery?: number;
+  traceLimit?: number;
+}
+
+export interface WalkSatStep {
+  flip: number;
+  clause: number[];
+  literal: number;
+  before: number;
+  after: number;
 }
 
 export interface WalkSatStats {
@@ -182,6 +191,7 @@ export interface WalkSatResult {
   model: number[] | null;
   stats: WalkSatStats;
   history: number[];
+  trace: WalkSatStep[];
   elapsed: number;
   complete: false;
 }
@@ -191,11 +201,13 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
   const maxFlips = options.maxFlips ?? 20000;
   const probability = options.probability ?? 0.45;
   const restartEvery = options.restartEvery ?? 800;
+  const traceLimit = options.traceLimit ?? 80;
   const rng = mulberry32(options.seed ?? 20261212);
   const n = formula.vars.length;
   const clauses = formula.clauses.map((clause) => clause.lits);
   const stats: WalkSatStats = { flips: 0, restarts: 0, best: clauses.length, limitHit: false };
   const history: number[] = [];
+  const trace: WalkSatStep[] = [];
   const assignment = new Array<boolean>(n + 1).fill(false);
 
   function randomAssignment(): void {
@@ -225,6 +237,7 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
       model: currentModel(),
       stats,
       history,
+      trace,
       elapsed: performance.now() - started,
       complete: false,
     };
@@ -234,13 +247,15 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
   let nextRestart = restartEvery;
   while (stats.flips < maxFlips) {
     const unsat = unsatisfied();
-    stats.best = Math.min(stats.best, unsat.length);
-    history.push(unsat.length);
+    const before = unsat.length;
+    stats.best = Math.min(stats.best, before);
+    history.push(before);
     if (unsat.length === 0) {
       return {
         model: currentModel(),
         stats,
         history,
+        trace,
         elapsed: performance.now() - started,
         complete: false,
       };
@@ -274,6 +289,15 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
     }
     assignment[Math.abs(chosen)] = !assignment[Math.abs(chosen)];
     stats.flips++;
+    if (trace.length < traceLimit) {
+      trace.push({
+        flip: stats.flips,
+        clause: clause.slice(),
+        literal: chosen,
+        before,
+        after: unsatisfied().length,
+      });
+    }
   }
 
   stats.limitHit = true;
@@ -281,6 +305,7 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
     model: null,
     stats,
     history,
+    trace,
     elapsed: performance.now() - started,
     complete: false,
   };

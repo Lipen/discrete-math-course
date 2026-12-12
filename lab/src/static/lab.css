@@ -6621,17 +6621,6 @@ html[data-theme="dark"] .enc-word-table tr:first-child th { background: var(--su
 }
 
 /* SAT playground: cardinality encodings, two solvers, race dashboard. */
-.sat-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.sat-badges span {
-  border: 1px solid var(--line-soft);
-  border-radius: 999px;
-  padding: 3px 9px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: .02em;
-}
 .sat-top { padding: 12px 14px 14px; }
 .sat-pipeline {
   display: flex;
@@ -6854,3 +6843,97 @@ button.sat-enc-card.active b,
 button.sat-enc-card.active .sat-enc-short,
 button.sat-enc-card.active .sat-enc-stats,
 button.sat-enc-card.active .sat-enc-aux { color: #0a1016; }
+
+/* SAT/NP labs: readable serif prose, larger control text, TeX variable chips. */
+:root {
+  --read-serif: "Charter", "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+}
+body.np-page,
+body.sat-page { font-size: 17px; }
+body.np-page .lab-header h1,
+body.sat-page .lab-header h1,
+body.np-page .lab-main h2,
+body.sat-page .lab-main h2,
+body.np-page .lab-main h3,
+body.sat-page .lab-main h3,
+body.np-page .lead,
+body.sat-page .lead,
+body.sat-page .sat-theory p,
+body.sat-page .sat-cross { font-family: var(--read-serif); }
+body.np-page .lead,
+body.sat-page .lead { font-size: 18px; line-height: 1.65; }
+body.sat-page .sat-theory p { font-size: 16.5px; line-height: 1.7; }
+body.np-page .hint,
+body.sat-page .hint { font-size: 14px; line-height: 1.5; }
+body.sat-page .sat-controls-note { font-size: 13px; }
+body.sat-page .sat-control-row .field-label,
+body.sat-page .controls .field-label { font-size: 13px; }
+body.sat-page .sat-pipe-kicker { font-size: 11px; }
+body.sat-page .sat-pipe-value { font-size: 13.5px; }
+body.sat-page .sat-pipe-arrow { font-size: 15px; }
+body.sat-page .sat-badges span { font-size: 11.5px; padding: 4px 10px; }
+body.sat-page .sat-enc-head b { font-size: 15px; }
+body.sat-page .sat-enc-short { min-height: 32px; font-size: 12.5px; }
+body.sat-page .sat-enc-aux { font-size: 10.5px; }
+body.sat-page .sat-enc-stats { font-size: 11.5px; }
+body.sat-page .sat-formula-head b { font-size: 13px; }
+body.sat-page .sat-formula-head span { font-size: 12.5px; }
+body.sat-page .sat-group-head b { font-size: 13px; }
+body.sat-page .sat-group-rule { font-size: 12.5px; }
+body.sat-page .sat-clause { max-width: 100%; overflow-x: auto; font-size: 12.5px; }
+body.sat-page .sat-clause .katex { font-size: 1em; }
+body.sat-page .sat-metric-k { font-size: 10.5px; }
+body.sat-page .sat-metric-v { font-size: 14.5px; }
+body.sat-page .sat-solver-note { font-size: 12px; }
+body.sat-page .sat-solver-toolbar button { font-size: 13px; padding: 6px 11px; }
+body.sat-page .sat-bit { width: 42px; height: 48px; }
+body.sat-page .sat-bit-name { font-size: 10.5px; }
+body.sat-page .sat-bit-value { font-size: 15px; }
+body.sat-page .sat-muted { font-size: 13px; }
+body.sat-page .sat-pigeon-head { font-size: 11.5px; }
+body.sat-page .sat-pigeon-cell { min-height: 38px; font-size: 15px; }
+body.sat-page .sat-graph-label { font-size: 13px; }
+body.sat-page .sat-trace-item { font-size: 12px; }
+body.sat-page .sat-trace-text { font-size: 11.5px; }
+body.sat-page .sat-trace-type { font-size: 10.5px; }
+body.sat-page .sat-trace-level { font-size: 10.5px; }
+body.sat-page .sat-cross { margin-top: 14px; font-size: 15px; }
+body.sat-page .sat-cross a { text-decoration-thickness: 1px; }
+body.np-page .enc-quest p { font-size: 15px; line-height: 1.55; }
+body.np-page .enc-group-rule { font-size: 12.5px; line-height: 1.45; }
+body.np-page .enc-clause { font-size: 12px; }
+body.np-page .enc-legend-item { font-size: 12.5px; }
+body.np-page .enc-enc { font-size: 12.5px; }
+@media (max-width: 460px) {
+  body.sat-page .sat-bit { width: 38px; }
+}
+body.sat-page .sat-clauses { display: grid; gap: 4px; }
+body.sat-page .sat-clause { display: block; width: 100%; padding: 5px 8px; font-size: 14px; }
+body.sat-page .sat-clause .katex { font-size: 1.1em; }
+body.sat-page .sat-walksat-explainer p { font-family: var(--read-serif); font-size: 16px; line-height: 1.7; max-width: 950px; }
+body.sat-page .sat-algo { max-width: 950px; margin: 8px 0 12px; padding-left: 1.35em; font-family: var(--read-serif); font-size: 15.5px; line-height: 1.65; }
+body.sat-page .sat-algo li { margin: 4px 0; }
+.sat-trace-details + .sat-trace-details { margin-top: 8px; }
+.sat-trace-item.walksat-step .sat-trace-type { color: var(--violet); }
+body.sat-page .sat-trace-details summary { font-size: 14px; }
+body.sat-page button,
+body.sat-page .segmented button,
+body.sat-page .sat-enc-card,
+body.sat-page .sat-enc-head b,
+body.sat-page .sat-enc-short {
+  font-family: var(--sans);
+  text-transform: none;
+}
+body.sat-page .sat-bit { font-family: var(--mono); }
+body.sat-page .sat-bit-name { font-size: 11.5px; }
+body.sat-page .sat-metric-k { font-size: 11px; }
+body.sat-page .sat-enc-stats,
+body.sat-page .sat-enc-aux { font-size: 11px; }
+body.sat-page .sat-clause { max-width: 100%; overflow-x: auto; }
+body.np-page .enc-group-rule { font-size: 12.5px; }
+body.np-page .enc-clause { font-size: 12px; }
+body.np-page .enc-kicker { font-size: 11px; }
+body.np-page .controls .field-label,
+body.np-page .field > span { font-size: 12.5px; }
+body.np-page .lead a,
+body.sat-page .sat-theory a { display: inline-block; min-height: 24px; line-height: 24px; }

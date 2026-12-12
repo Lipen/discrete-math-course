@@ -15,6 +15,8 @@ export interface CnfVar {
   id: number;
   name: string;
   group: string;
+  /** Optional TeX label for readable subscripts in the page inspector. */
+  tex?: string;
 }
 
 export interface Formula {
@@ -35,10 +37,10 @@ export class CnfBuilder {
     this.groups.push({ key, title, rule });
   }
 
-  var(name: string, group: string): number {
+  var(name: string, group: string, tex?: string): number {
     if (!this.known.has(group)) throw new Error(`Группа ${group} не объявлена`);
     const id = this.vars.length + 1;
-    this.vars.push({ id, name, group });
+    this.vars.push({ id, name, group, tex });
     return id;
   }
 

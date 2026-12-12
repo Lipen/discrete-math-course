@@ -52,7 +52,9 @@ export function buildPigeonhole(pigeons: number, holes: number, encoding: Cardin
   const cells: number[][] = [];
   for (let p = 0; p < pigeons; p++) {
     const row: number[] = [];
-    for (let h = 0; h < holes; h++) row.push(builder.var(`p${p + 1}h${h + 1}`, "pigeon"));
+    for (let h = 0; h < holes; h++) {
+      row.push(builder.var(`p${p + 1}h${h + 1}`, "pigeon", `p_{${p + 1},${h + 1}}`));
+    }
     cells.push(row);
     builder.add(row, "pigeon");
   }
@@ -64,7 +66,7 @@ export function buildPigeonhole(pigeons: number, holes: number, encoding: Cardin
       1,
       encoding,
       "hole",
-      `hole${h + 1}`,
+      `h${h + 1}`,
     );
   }
 
@@ -102,7 +104,9 @@ export function buildColoring(
   const colorOf: number[][] = [];
   for (let v = 0; v < n; v++) {
     const row: number[] = [];
-    for (let c = 0; c < colors; c++) row.push(builder.var(`v${v + 1}c${c + 1}`, "vertex"));
+    for (let c = 0; c < colors; c++) {
+      row.push(builder.var(`v${v + 1}c${c + 1}`, "vertex", `v_{${v + 1},${c + 1}}`));
+    }
     colorOf.push(row);
     builder.add(row, "vertex");
     addAtMost(builder, row, 1, encoding, "color", `vertex${v + 1}`);
@@ -146,7 +150,9 @@ export function buildQueens(n: number, encoding: CardinalityEncoding): QueensBui
   const cell: number[][] = [];
   for (let r = 0; r < n; r++) {
     const row: number[] = [];
-    for (let c = 0; c < n; c++) row.push(builder.var(`q${r + 1}_${c + 1}`, "row"));
+    for (let c = 0; c < n; c++) {
+      row.push(builder.var(`q${r + 1}_${c + 1}`, "row", `q_{${r + 1},${c + 1}}`));
+    }
     cell.push(row);
   }
 
@@ -210,7 +216,7 @@ export function buildRandom3Sat(n: number, m: number, seed: number): RandomBuilt
   const rng = mulberry32(seed);
   const builder = new CnfBuilder();
   builder.group("clause", "Случайные 3-клаузы", "каждая клауза — дизъюнкция трёх литералов");
-  for (let i = 0; i < n; i++) builder.var(`x${i + 1}`, "clause");
+  for (let i = 0; i < n; i++) builder.var(`x${i + 1}`, "clause", `x_{${i + 1}}`);
 
   const clauses: number[][] = [];
   let guard = 0;

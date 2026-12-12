@@ -216,11 +216,11 @@ const labs: LabEntry[] = [
     file: "encodings.html",
     module: "boolean",
     mark: "∃",
-    topic: "Кодировки",
-    title: "SAT-кодировки",
+    topic: "NP-сведения",
+    title: "NP-задачи в CNF",
     blurb:
       "Шесть сведений к CNF: раскраска, гамильтонов цикл, ДФА по словарю, дерево решений, схема и граф по степеням.",
-    tags: ["CNF", "Карп", "синтез"],
+    tags: ["CNF", "Карп", "сведения"],
   },
   {
     id: "hamming",

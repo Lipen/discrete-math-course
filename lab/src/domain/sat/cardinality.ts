@@ -83,6 +83,14 @@ export function constraintLabel(kind: ConstraintKind): string {
   return "Exactly k";
 }
 
+function texPrefix(prefix: string): string {
+  if (prefix === "≤") return "\\le";
+  if (prefix === "≥") return "\\ge";
+  const diagonal = prefix.match(/^(d[12])(\d+)$/);
+  if (diagonal) return `${diagonal[1]}_{${diagonal[2]}}`;
+  return prefix;
+}
+
 export function encodingLabel(encoding: CardinalityEncoding): string {
   return CARDINALITY_ENCODINGS.find((item) => item.id === encoding)?.label ?? encoding;
 }
@@ -137,7 +145,9 @@ function addSequential(builder: CnfBuilder, lits: number[], bound: number, group
   const rows: number[][] = [];
   for (let i = 0; i < lits.length; i++) {
     const row = new Array<number>(Math.min(i + 1, bound));
-    for (let j = 0; j < row.length; j++) row[j] = builder.var(`s_${prefix}_${i + 1}_${j + 1}`, "aux");
+    for (let j = 0; j < row.length; j++) {
+      row[j] = builder.var(`s${prefix}${i + 1},${j + 1}`, "aux", `s^{${texPrefix(prefix)}}_{${i + 1},${j + 1}}`);
+    }
     rows.push(row);
   }
 
@@ -194,7 +204,9 @@ function mergeUnary(
 ): number[] {
   const size = Math.min(left.length + right.length, limit);
   const out = new Array<number>(size);
-  for (let i = 0; i < size; i++) out[i] = builder.var(`t_${prefix}_${serial}_${i + 1}`, "aux");
+  for (let i = 0; i < size; i++) {
+    out[i] = builder.var(`t${prefix}${serial},${i + 1}`, "aux", `t^{${texPrefix(prefix)}}_{${serial},${i + 1}}`);
+  }
 
   for (let i = 0; i < left.length; i++) builder.add([-left[i], out[i]], group);
   for (let j = 0; j < right.length; j++) builder.add([-right[j], out[j]], group);
@@ -210,7 +222,9 @@ function addBdd(builder: CnfBuilder, lits: number[], bound: number, group: strin
   const nodes: number[][] = [];
   for (let i = 0; i <= lits.length; i++) {
     const row = new Array<number>(Math.min(i, bound) + 1);
-    for (let c = 0; c < row.length; c++) row[c] = builder.var(`b_${prefix}_${i}_${c}`, "aux");
+    for (let c = 0; c < row.length; c++) {
+      row[c] = builder.var(`b${prefix}${i},${c}`, "aux", `b^{${texPrefix(prefix)}}_{${i},${c}}`);
+    }
     nodes.push(row);
   }
 
@@ -271,14 +285,14 @@ export function buildCardinality(input: CardinalityInput): CardinalityBuilt {
   const inputNames = new Array<string>(n);
   for (let i = 0; i < n; i++) {
     inputNames[i] = `x${i + 1}`;
-    inputs[i] = builder.var(inputNames[i], "input");
+    inputs[i] = builder.var(inputNames[i], "input", `x_{${i + 1}}`);
   }
 
   if (usesAlo) {
     builder.add(inputs, "alo");
   }
   if (usesAtMost) {
-    addAtMost(builder, inputs, limits.atMost ?? 0, encoding, "atMost", "atMost");
+    addAtMost(builder, inputs, limits.atMost ?? 0, encoding, "atMost", "≤");
   }
   if (usesAtLeast) {
     addAtMost(
@@ -287,7 +301,7 @@ export function buildCardinality(input: CardinalityInput): CardinalityBuilt {
       n - (limits.atLeast ?? 0),
       encoding,
       "atLeast",
-      "atLeast",
+      "≥",
     );
   }
 

@@ -1,7 +1,8 @@
 /* SAT playground: cardinality encodings, typical instances and two solvers. */
 
 import { clear, el, must, svg } from "../core/dom";
-import { clauseText, type Formula } from "../domain/encoding/cnf";
+import { math } from "../core/math";
+import { type Clause, type Formula, literalText } from "../domain/encoding/cnf";
 import { petersenEdges } from "../domain/encoding/petersen";
 import {
   buildCardinality,
@@ -24,7 +25,6 @@ import {
   type Scenario,
 } from "../domain/sat/problems";
 import { type DpllResult, modelSatisfies, solveDpll, solveWalkSat, type WalkSatResult } from "../domain/sat/solvers";
-import "../core/math";
 
 type Edge = [number, number];
 
@@ -136,7 +136,27 @@ const encodingsNode = must<HTMLElement>("#encodings");
 const formulaNode = must<HTMLElement>("#formula");
 const solversNode = must<HTMLElement>("#solvers");
 const traceNode = must<HTMLElement>("#trace");
+const walkTraceNode = must<HTMLElement>("#walk-trace");
 const mainNode = must<HTMLElement>(".lab-main");
+
+const SUBSCRIPT = "₀₁₂₃₄₅₆₇₈₉";
+
+function subscript(value: number): string {
+  return String(value)
+    .split("")
+    .map((digit) => SUBSCRIPT[Number(digit)])
+    .join("");
+}
+
+function clauseTex(formula: Formula, clause: Clause): string {
+  return clause.lits
+    .map((lit) => {
+      const variable = formula.vars[Math.abs(lit) - 1];
+      const label = variable?.tex ?? variable?.name ?? `x${Math.abs(lit)}`;
+      return `${lit < 0 ? "\\neg " : ""}${label}`;
+    })
+    .join(" \\lor ");
+}
 
 function plural(count: number, one: string, few: string, many: string): string {
   const mod100 = count % 100;
@@ -558,7 +578,7 @@ function renderInstance(): void {
         "aria-pressed": on ? "true" : "false",
         "aria-label": `x${index + 1}: ${on ? "1" : "0"}`,
       });
-      button.appendChild(el("span", { class: "sat-bit-name", text: `x${index + 1}` }));
+      button.appendChild(el("span", { class: "sat-bit-name", text: `x${subscript(index + 1)}` }));
       button.appendChild(el("span", { class: "sat-bit-value", text: on ? "1" : "0" }));
       bitsRow.appendChild(button);
     });
@@ -697,7 +717,7 @@ function renderInstance(): void {
               "aria-label": `x${index + 1}: ${on ? "1" : "0"}`,
             },
             [
-              el("span", { class: "sat-bit-name", text: `x${index + 1}` }),
+              el("span", { class: "sat-bit-name", text: `x${subscript(index + 1)}` }),
               el("span", { class: "sat-bit-value", text: on ? "1" : "0" }),
             ],
           ),
@@ -859,7 +879,9 @@ function renderFormula(): void {
     card.appendChild(el("p", { class: "sat-group-rule", text: group.rule }));
     const chips = el("div", { class: "sat-clauses" });
     clauses.slice(0, 8).forEach((clause) => {
-      chips.appendChild(el("code", { class: "sat-clause", text: clauseText(formula, clause) }));
+      const chip = el("span", { class: "sat-clause" });
+      chip.appendChild(math(clauseTex(formula, clause)));
+      chips.appendChild(chip);
     });
     if (clauses.length > 8) chips.appendChild(el("span", { class: "sat-more", text: `+${clauses.length - 8}` }));
     card.appendChild(chips);
@@ -1028,24 +1050,60 @@ function sparkline(history: number[]): HTMLElement {
 
 function renderTrace(): void {
   clear(traceNode);
+  clear(walkTraceNode);
   if (!dpll) {
     traceNode.appendChild(el("p", { class: "hint", text: "Трасса появится после решения." }));
+  } else {
+    const summary = el("p", { class: "sat-trace-summary" }, [
+      el("span", { text: `${dpll.trace.length} ${plural(dpll.trace.length, "шаг", "шага", "шагов")}` }),
+      dpll.traceTruncated ? el("span", { text: "показаны первые 360" }) : null,
+    ]);
+    traceNode.appendChild(summary);
+    const list = el("div", { class: "sat-trace-list" });
+    for (const step of dpll.trace) {
+      const row = el("div", { class: `sat-trace-item ${step.type}` });
+      row.appendChild(el("span", { class: "sat-trace-level", text: String(step.level) }));
+      row.appendChild(el("span", { class: "sat-trace-type", text: traceType(step.type) }));
+      row.appendChild(el("span", { class: "sat-trace-text", text: step.text }));
+      list.appendChild(row);
+    }
+    traceNode.appendChild(list);
+  }
+  renderWalkTrace();
+}
+
+function renderWalkTrace(): void {
+  if (!walksat || !current) {
+    walkTraceNode.appendChild(el("p", { class: "hint", text: "Трасса WalkSAT появится после решения." }));
     return;
   }
+  const formula = current.formula;
   const summary = el("p", { class: "sat-trace-summary" }, [
-    el("span", { text: `${dpll.trace.length} ${plural(dpll.trace.length, "шаг", "шага", "шагов")}` }),
-    dpll.traceTruncated ? el("span", { text: "показаны первые 360" }) : null,
+    el("span", { text: `${walksat.stats.flips} ${plural(walksat.stats.flips, "флип", "флипа", "флипов")}` }),
+    el("span", {
+      text: `${walksat.stats.restarts} ${plural(walksat.stats.restarts, "рестарт", "рестарта", "рестартов")}`,
+    }),
+    el("span", { text: `лучшее: ${walksat.stats.best}` }),
   ]);
-  traceNode.appendChild(summary);
+  walkTraceNode.appendChild(summary);
+  if (!walksat.trace.length) {
+    walkTraceNode.appendChild(el("p", { class: "hint", text: "Стартовое назначение уже удовлетворяло формуле." }));
+    return;
+  }
   const list = el("div", { class: "sat-trace-list" });
-  for (const step of dpll.trace) {
-    const row = el("div", { class: `sat-trace-item ${step.type}` });
-    row.appendChild(el("span", { class: "sat-trace-level", text: String(step.level) }));
-    row.appendChild(el("span", { class: "sat-trace-type", text: traceType(step.type) }));
-    row.appendChild(el("span", { class: "sat-trace-text", text: step.text }));
+  for (const step of walksat.trace) {
+    const row = el("div", { class: "sat-trace-item walksat-step" });
+    row.appendChild(el("span", { class: "sat-trace-level", text: String(step.flip) }));
+    row.appendChild(el("span", { class: "sat-trace-type", text: "флип" }));
+    const clause = step.clause.map((lit) => literalText(formula, lit)).join(" ∨ ");
+    const text = `${clause} → ${literalText(formula, step.literal)}; U ${step.before} → ${step.after}`;
+    row.appendChild(el("span", { class: "sat-trace-text", text }));
     list.appendChild(row);
   }
-  traceNode.appendChild(list);
+  walkTraceNode.appendChild(list);
+  if (walksat.trace.length < walksat.stats.flips) {
+    walkTraceNode.appendChild(el("p", { class: "hint", text: `показаны первые ${walksat.trace.length} флипов` }));
+  }
 }
 
 function traceType(type: string): string {
