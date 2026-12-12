@@ -6844,22 +6844,9 @@ button.sat-enc-card.active .sat-enc-short,
 button.sat-enc-card.active .sat-enc-stats,
 button.sat-enc-card.active .sat-enc-aux { color: #0a1016; }
 
-/* SAT/NP labs: readable serif prose, larger control text, TeX variable chips. */
-:root {
-  --read-serif: "Charter", "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
-}
+/* SAT/NP labs: larger sans prose, TeX variable chips. */
 body.np-page,
 body.sat-page { font-size: 17px; }
-body.np-page .lab-header h1,
-body.sat-page .lab-header h1,
-body.np-page .lab-main h2,
-body.sat-page .lab-main h2,
-body.np-page .lab-main h3,
-body.sat-page .lab-main h3,
-body.np-page .lead,
-body.sat-page .lead,
-body.sat-page .sat-theory p,
-body.sat-page .sat-cross { font-family: var(--read-serif); }
 body.np-page .lead,
 body.sat-page .lead { font-size: 18px; line-height: 1.65; }
 body.sat-page .sat-theory p { font-size: 16.5px; line-height: 1.7; }
@@ -6910,8 +6897,8 @@ body.np-page .enc-enc { font-size: 12.5px; }
 body.sat-page .sat-clauses { display: grid; gap: 4px; }
 body.sat-page .sat-clause { display: block; width: 100%; padding: 5px 8px; font-size: 14px; }
 body.sat-page .sat-clause .katex { font-size: 1.1em; }
-body.sat-page .sat-walksat-explainer p { font-family: var(--read-serif); font-size: 16px; line-height: 1.7; max-width: 950px; }
-body.sat-page .sat-algo { max-width: 950px; margin: 8px 0 12px; padding-left: 1.35em; font-family: var(--read-serif); font-size: 15.5px; line-height: 1.65; }
+body.sat-page .sat-walksat-explainer p { font-size: 16px; line-height: 1.7; max-width: 950px; }
+body.sat-page .sat-algo { max-width: 950px; margin: 8px 0 12px; padding-left: 1.35em; font-size: 15.5px; line-height: 1.65; }
 body.sat-page .sat-algo li { margin: 4px 0; }
 .sat-trace-details + .sat-trace-details { margin-top: 8px; }
 .sat-trace-item.walksat-step .sat-trace-type { color: var(--violet); }
