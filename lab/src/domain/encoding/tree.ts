@@ -157,7 +157,7 @@ function subcubeWitness(f: number[], depth: number): string | null {
       ? "свободных переменных нет"
       : `${free.map((variable) => `x${variable + 1}`).join(", ")} ${free.length === 1 ? "свободна" : "свободны"}`;
   return (
-    `Лист глубины ${depth} фиксирует не больше ${targetFixed} переменных и содержит подкуб с ${targetFixed} фиксациями. ` +
+    `Лист глубины ${depth} фиксирует не больше ${targetFixed === 1 ? "одной переменной" : `${targetFixed} переменных`} и содержит подкуб с ${targetFixed === 1 ? "одной фиксацией" : `${targetFixed} фиксациями`}. ` +
     `Постоянных подкубов нет: например, ${fixedText} (${freeText}) содержит наборы ` +
     `${binary(witness.rowA)} и ${binary(witness.rowB)} со значениями ${f[witness.rowA]} и ${f[witness.rowB]}.`
   );

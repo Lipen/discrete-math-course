@@ -40,7 +40,11 @@ export function encodeCircuit(input: CircuitInput): Built<CircuitWitness> {
     "каждый из двух входов — ровно один провод слева от вентиля",
   );
   builder.group("eval", "Значение вентиля однозначно", "тип и значения входов задают значение выхода вентиля");
-  builder.group("usage", "Каждый вентиль участвует", "выход каждого вентиля читает более поздний вентиль");
+  builder.group(
+    "usage",
+    "Каждый вентиль участвует",
+    "выход каждого вентиля читает более поздний вентиль как a или как b двоичного вентиля",
+  );
   builder.group("output", "Выход совпадает с таблицей", "последний вентиль равен f на каждом из восьми наборов");
 
   const ty: number[][] = [];
@@ -121,7 +125,11 @@ export function encodeCircuit(input: CircuitInput): Built<CircuitWitness> {
   for (let gate = 0; gate < g - 1; gate++) {
     const uses: number[] = [];
     for (let later = gate + 1; later < g; later++) {
-      uses.push(selA[later][n + gate], selB[later][n + gate]);
+      uses.push(selA[later][n + gate]);
+      const useB = builder.var(`u${later + 1}g${gate + 1}`, "usage");
+      builder.add([-useB, selB[later][n + gate]], "usage");
+      builder.add([-useB, -ty[later][3]], "usage");
+      uses.push(useB);
     }
     builder.add(uses, "usage");
   }

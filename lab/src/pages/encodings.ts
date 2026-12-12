@@ -41,7 +41,7 @@ const SCENARIOS: Scenario[] = [
       "Дано: граф G = (V, E) и число k. Требуется: отображение c: V → {1, …, k}, при котором c(u) ≠ c(v) для каждого ребра uv ∈ E.",
     witness: "Свидетель — вектор цветов c(v). Переменная x(v, c) означает, что вершина v получает цвет c.",
     correctness:
-      "Формула φ(G, k) содержит ровно один литерал x(v, c) на каждую вершину и клаузы ¬x(u, c) ∨ ¬x(v, c) на каждое ребро. Модель φ — это в точности k-раскраска: ограничения «ровно один цвет» и «концы ребра различаются» проверяются локально и независимо.",
+      "Формула φ(G, k) содержит k переменных x(v, 1), …, x(v, k) на каждую вершину, из которых ровно один литерал истинен и клаузы ¬x(u, c) ∨ ¬x(v, c) на каждое ребро. Модель φ — это в точности k-раскраска: ограничения «ровно один цвет» и «концы ребра различаются» проверяются локально и независимо.",
     complexity: "Переменных nk, клауз n(1 + C(k, 2)) + mk. Кодировка полиномиальна по n, m и k.",
     context:
       "k-раскраска — одна из 21 NP-полных задач Карпа (1972). Типичные приложения: распределение регистров, составление расписаний и проверка конфликтов. При k = 2 задача совпадает с проверкой двудольности и решается за линейное время.",
@@ -62,14 +62,14 @@ const SCENARIOS: Scenario[] = [
   {
     id: "automaton",
     label: "Автомат",
-    title: "Синтез ДФА по словарю",
+    title: "Синтез ДКА по словарю",
     problem:
-      "Дано: конечный словарь D ⊂ {a, b}* × {0, 1} и число k. Требуется: ДФА с не более k состояниями, который принимает слово w тогда и только тогда, когда (w, 1) ∈ D.",
+      "Дано: конечный словарь D ⊂ {a, b}* × {0, 1} и число k. Требуется: ДКА с не более k состояниями, который на каждом слове w из словаря D даёт ответ, совпадающий с меткой: w принимается тогда и только тогда, когда (w, 1) ∈ D.",
     witness:
       "Свидетель — таблица переходов δ: Q × {a, b} → Q, стартовое состояние q₀ и множество принимающих состояний F ⊆ Q.",
     correctness:
-      "Переменные t(q, c, p) задают детерминированный переход, трассы r(w, i, q) разворачивают прогон каждого слова по таблице, финальные клаузы связывают последнее состояние с меткой слова. Модель — ДФА, согласованный со словарём; старт закреплён за q₀ без потери общности.",
-    complexity: "Переменных O(k²|Σ| + |D|Lk), клауз O(k²|Σ| + |D|Lk²), где L — максимальная длина слова.",
+      "Переменные t(q, c, p) задают детерминированный переход, трассы r(w, i, q) разворачивают прогон каждого слова по таблице, финальные клаузы связывают последнее состояние с меткой слова. Модель — ДКА, согласованный со словарём; старт закреплён за q₀ без потери общности.",
+    complexity: "Переменных O(k²|Σ| + |D|Lk), клауз O(k³|Σ| + |D|Lk²), где L — максимальная длина слова.",
     context:
       "Синтез автомата по примерам — ядро активного обучения (алгоритм L*), проверки моделей и восстановления регулярных языков. SAT-кодировка ищет автомат при явном ограничении на число состояний; недостижимые состояния в модели допустимы, но уменьшают минимальность.",
   },
@@ -95,8 +95,7 @@ const SCENARIOS: Scenario[] = [
     witness: "Свидетель — тип каждого вентиля и два входных провода; выход — последний вентиль.",
     correctness:
       "Переменные типа, выбора входов и значения провода на каждом наборе задают схему. Клаузы eval вычисляют вентиль по таблице истинности, клаузы output требуют совпадения выхода с f на всех восьми наборах. Модель — корректная схема.",
-    complexity:
-      "Переменных O(g(n + g)), клауз O(8g(n + g) + 8g); кодировка линейна по числу вентилей при фиксированном n.",
+    complexity: "Переменных O(g(n + g)), клауз O(8g(n + g) + 8g); кодировка квадратична по g при фиксированном n.",
     context:
       "Синтез схем по таблице истинности — обратная задача к анализу логических схем; он лежит в основе логического синтеза и эквивалентностной проверки. Ограничение на число вентилей делает задачу NP-трудной.",
   },
@@ -109,7 +108,8 @@ const SCENARIOS: Scenario[] = [
     witness: "Свидетель — матрица смежности e(i, j) для i < j.",
     correctness:
       "Клаузы степени кодируют «хотя бы d» и «не больше d» через подмножества инцидентных рёбер; клаузы треугольника запрещают три ребра на одной тройке вершин. Модель — граф с заданными степенями; декодер проверяет степени и треугольники.",
-    complexity: "Переменных C(n, 2), клауз O(n³): степени и треугольники.",
+    complexity:
+      "Переменных C(n, 2); для n ≤ 6 клауз O(n³), в общем случае подмножества инцидентных рёбер дают до O(n · 2ⁿ) клауз.",
     context:
       "Реализация степенной последовательности — классическая задача Эрдёша–Галлая; запрет треугольников связан с теоремой Мантеля. SAT-кодировка позволяет искать граф с дополнительными локальными ограничениями и проверять неграфичность через сертификаты.",
   },
@@ -180,12 +180,14 @@ function setPill(text: string, kind: "ok" | "no" | "warn" | ""): void {
 
 function scenarioLabel(): string {
   if (mode === "color")
-    return `${colorState.n} вершин · ${colorState.k} ${plural(colorState.k, "цвет", "цвета", "цветов")}`;
-  if (mode === "hamilton") return `${hamiltonState.n} вершин · ${hamiltonState.edges.length} рёбер`;
-  if (mode === "automaton") return `${dfaState.words.length} слов · ${dfaState.k} сост.`;
+    return `${colorState.n} ${plural(colorState.n, "вершина", "вершины", "вершин")} · ${colorState.k} ${plural(colorState.k, "цвет", "цвета", "цветов")}`;
+  if (mode === "hamilton")
+    return `${hamiltonState.n} ${plural(hamiltonState.n, "вершина", "вершины", "вершин")} · ${hamiltonState.edges.length} ${plural(hamiltonState.edges.length, "ребро", "ребра", "рёбер")}`;
+  if (mode === "automaton")
+    return `${dfaState.words.length} ${plural(dfaState.words.length, "слово", "слова", "слов")} · ${dfaState.k} сост.`;
   if (mode === "tree") return `3 переменные · глубина ${treeState.depth}`;
   if (mode === "circuit") return `3 переменные · ${circuitState.gates} вент.`;
-  return `${graphState.n} вершин · ${graphState.triangleFree ? "без треугольников" : "степени"}`;
+  return `${graphState.n} ${plural(graphState.n, "вершина", "вершины", "вершин")} · ${graphState.triangleFree ? "без треугольников" : "степени"}`;
 }
 
 function witnessLabel(): string {
@@ -198,7 +200,7 @@ function witnessLabel(): string {
   if (mode === "hamilton") return `порядок из ${(lastWitness as HamiltonWitness).order.length}`;
   if (mode === "automaton") {
     const states = (lastWitness as DfaWitness).reachable.filter(Boolean).length;
-    return `ДФА на ${states} ${plural(states, "состояние", "состояния", "состояний")}`;
+    return `ДКА на ${states} ${plural(states, "состояние", "состояния", "состояний")}`;
   }
   if (mode === "tree") return `дерево глубины ${(lastWitness as TreeWitness).depth}`;
   if (mode === "circuit") {
@@ -319,7 +321,13 @@ function renderQuest(): void {
   questNode.appendChild(el("p", { class: "enc-witness-def", text: info.witness }));
 }
 
-function presetsFor(id: Mode): Array<{ id: string; label: string }> {
+type PresetOption = {
+  id: string;
+  label: string;
+  input?: unknown;
+};
+
+function presetsFor(id: Mode): PresetOption[] {
   if (id === "color") return colorPresets;
   if (id === "hamilton") return hamiltonPresets;
   if (id === "automaton") return dfaPresets;
@@ -331,12 +339,29 @@ function presetsFor(id: Mode): Array<{ id: string; label: string }> {
 function renderPresets(): void {
   clear(presetNode);
   presetNode.appendChild(option("custom", "своя"));
-  for (const item of presetsFor(mode)) presetNode.appendChild(option(item.id, item.label));
+  for (const item of presetsFor(mode)) {
+    const input = item.input as { k?: number; depth?: number; gates?: number } | undefined;
+    const reference =
+      mode === "color" || mode === "automaton"
+        ? input?.k
+        : mode === "tree"
+          ? input?.depth
+          : mode === "circuit"
+            ? input?.gates
+            : undefined;
+    const unit = mode === "color" || mode === "automaton" ? "k" : mode === "tree" ? "d" : "g";
+    presetNode.appendChild(option(item.id, `${item.label}${reference === undefined ? "" : ` · ${unit}=${reference}`}`));
+  }
   presetNode.value = chosen[mode];
 }
 
 function segmented(values: number[], active: number, param: string, labels?: string[]): HTMLElement {
-  const wrap = el("div", { class: "segmented", role: "group", "aria-label": param });
+  const names: Record<string, string> = {
+    "color-k": "Цветов",
+    "tree-depth": "Глубина",
+    "circuit-gates": "Вентилей",
+  };
+  const wrap = el("div", { class: "segmented", role: "group", "aria-label": names[param] ?? param });
   values.forEach((value, index) => {
     const button = el("button", {
       type: "button",
@@ -995,7 +1020,7 @@ function solveScenario<T>(built: Built<T>, render: (witness: T) => void): void {
     solutionNode.appendChild(
       el("div", {
         class: "callout warn",
-        text: "Увеличьте бюджет или упростите задачу: DPLL не успел закрыть все ветки.",
+        text: "Упростите задачу: DPLL не успел закрыть все ветки, а лимит узлов здесь фиксирован.",
       }),
     );
     return;
@@ -1059,7 +1084,7 @@ function probeMinimum(): string | null {
       if (result.model) best = depth;
       else if (result.stats.limitHit) return null;
     }
-    return `Минимальная глубина: ${best}.`;
+    return `Минимальная глубина в диапазоне 1–3: ${best}.`;
   }
   if (mode === "circuit") {
     let best = circuitState.gates;
@@ -1313,7 +1338,10 @@ function renderDfa(witness: DfaWitness): void {
     solutionNode.appendChild(
       el("div", {
         class: "callout warn",
-        text: `Состояния ${unreachable.map((q) => `q${q}`).join(", ")} недостижимы: их можно удалить, словарь не изменится.`,
+        text:
+          unreachable.length === 1
+            ? `Состояние q${unreachable[0]} недостижимо: его можно удалить, словарь не изменится.`
+            : `Состояния ${unreachable.map((q) => `q${q}`).join(", ")} недостижимы: их можно удалить, словарь не изменится.`,
       }),
     );
   }
@@ -1394,6 +1422,7 @@ function renderTree(witness: TreeWitness): void {
         class: "enc-row-btn" + (row === treeRow ? " active" : ""),
         "data-action": "tree-row",
         "data-row": String(row),
+        "data-focus-key": `tree-row-${row}`,
         "aria-pressed": row === treeRow ? "true" : "false",
         text: row.toString(2).padStart(3, "0"),
       }),
@@ -1432,10 +1461,14 @@ function renderCircuit(witness: CircuitWitness): void {
   for (let gate = 0; gate < gates; gate++) {
     const x = gateX(gate);
     const y = gateY(gate);
-    for (const [slot, source] of [
-      [0, witness.gates[gate].a],
-      [1, witness.gates[gate].b],
-    ] as const) {
+    const slots =
+      witness.gates[gate].type === "NOT"
+        ? ([[0, witness.gates[gate].a]] as const)
+        : ([
+            [0, witness.gates[gate].a],
+            [1, witness.gates[gate].b],
+          ] as const);
+    for (const [slot, source] of slots) {
       const from = sourcePoint(source);
       const to = { x: x - 35, y: y - 9 + slot * 18 };
       root.appendChild(svg("path", { d: wirePath(from, to), class: "enc-wire" }));
@@ -1614,7 +1647,7 @@ function applyPreset(id: string): void {
     graphState = clone(preset.input);
   }
   chosen[mode] = id;
-  resetSolution("Экземпляр загружен, бюджет сохранён. Нажмите «Решить».");
+  resetSolution("Экземпляр загружен, бюджет сохранён. Ориентир примера — в названии. Нажмите «Решить».");
   renderPresets();
   renderEditor();
   solveCurrent();
@@ -1870,6 +1903,7 @@ function handleEditorKey(event: KeyboardEvent): void {
   if (event.key !== "Enter") return;
   if (!(event.target instanceof HTMLElement)) return;
   if (!event.target.matches('[data-field="word-input"]')) return;
+  if (event.ctrlKey || event.metaKey) return;
   event.preventDefault();
   addWord(true);
 }
@@ -1914,9 +1948,11 @@ solutionNode.addEventListener("click", (event) => {
   const button = event.target.closest<HTMLElement>('button[data-action="tree-row"]');
   if (!button || mode !== "tree" || !lastWitness) return;
   treeRow = Number(button.dataset.row);
-  clear(solutionNode);
-  renderTree(lastWitness as TreeWitness);
-  if (lastMin) solutionNode.appendChild(el("div", { class: "callout enc-min", text: lastMin }));
+  keepFocus(() => {
+    clear(solutionNode);
+    renderTree(lastWitness as TreeWitness);
+    if (lastMin) solutionNode.appendChild(el("div", { class: "callout enc-min", text: lastMin }));
+  });
 });
 
 renderModes();

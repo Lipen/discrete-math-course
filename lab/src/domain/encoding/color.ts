@@ -64,7 +64,7 @@ export function encodeColoring(input: ColorInput): Built<ColorWitness> {
       const found = clique(n, edges, k + 1);
       if (found) {
         const vertices = found.map((vertex) => vertex + 1).join(", ");
-        return `Клика K${k + 1} на вершинах ${vertices}: каждая пара соседняя, поэтому нужно ${k + 1} цветов.`;
+        return `Клика K${k + 1} на вершинах ${vertices}: каждая пара соседняя, поэтому нужно не менее ${k + 1} цветов.`;
       }
       return null;
     },
