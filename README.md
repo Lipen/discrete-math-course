@@ -32,7 +32,7 @@
 | [![Лекция 13 - Minimization](https://img.shields.io/badge/Лекция_13-Minimization-blue?style=flat-square)](https://lipen.github.io/discrete-math-course/s1-lec13-minimization.pdf) | [![Лекция 13 - Counting](https://img.shields.io/badge/Лекция_13-Counting-orange?style=flat-square)](https://lipen.github.io/discrete-math-course/s2-lec13-counting.pdf) |
 | [![Лекция 14 - Circuits](https://img.shields.io/badge/Лекция_14-Circuits-blue?style=flat-square)](https://lipen.github.io/discrete-math-course/s1-lec14-circuits.pdf) | [![Лекция 14 - Binomial](https://img.shields.io/badge/Лекция_14-Binomial-orange?style=flat-square)](https://lipen.github.io/discrete-math-course/s2-lec14-binomial.pdf) |
 | [![Лекция 15 - Codes](https://img.shields.io/badge/Лекция_15-Codes-blue?style=flat-square)](https://lipen.github.io/discrete-math-course/s1-lec15-codes.pdf) | [![Лекция 15 - GenFun](https://img.shields.io/badge/Лекция_15-GenFun-orange?style=flat-square)](https://lipen.github.io/discrete-math-course/s2-lec15-genfun.pdf) |
-| [![Лекция 16 - Huffman](https://img.shields.io/badge/Лекция_16-Huffman-blue?style=flat-square)](https://lipen.github.io/discrete-math-course/s1-lec16-huffman.pdf) | [![Лекция 16 - Ramsey](https://img.shields.io/badge/Лекция_16-Ramsey-orange?style=flat-square)](https://lipen.github.io/discrete-math-course/s2-lec16-ramsey.pdf) |
+| [![Лекция 16 - SAT](https://img.shields.io/badge/Лекция_16-SAT-blue?style=flat-square)](https://lipen.github.io/discrete-math-course/s1-lec16-sat.pdf) | [![Лекция 16 - Ramsey](https://img.shields.io/badge/Лекция_16-Ramsey-orange?style=flat-square)](https://lipen.github.io/discrete-math-course/s2-lec16-ramsey.pdf) |
 
 ## 📝 Домашние задания
 
