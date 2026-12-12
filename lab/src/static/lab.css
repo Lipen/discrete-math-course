@@ -6858,7 +6858,6 @@ body.sat-page .controls .field-label { font-size: 13px; }
 body.sat-page .sat-pipe-kicker { font-size: 11px; }
 body.sat-page .sat-pipe-value { font-size: 13.5px; }
 body.sat-page .sat-pipe-arrow { font-size: 15px; }
-body.sat-page .sat-badges span { font-size: 11.5px; padding: 4px 10px; }
 body.sat-page .sat-enc-head b { font-size: 15px; }
 body.sat-page .sat-enc-short { min-height: 32px; font-size: 12.5px; }
 body.sat-page .sat-enc-aux { font-size: 10.5px; }
@@ -6887,10 +6886,8 @@ body.sat-page .sat-trace-level { font-size: 10.5px; }
 body.sat-page .sat-cross { margin-top: 14px; font-size: 15px; }
 body.sat-page .sat-cross a { text-decoration-thickness: 1px; }
 body.np-page .enc-quest p { font-size: 15px; line-height: 1.55; }
-body.np-page .enc-group-rule { font-size: 12.5px; line-height: 1.45; }
 body.np-page .enc-clause { font-size: 12px; }
 body.np-page .enc-legend-item { font-size: 12.5px; }
-body.np-page .enc-enc { font-size: 12.5px; }
 @media (max-width: 460px) {
   body.sat-page .sat-bit { width: 38px; }
 }
@@ -6917,10 +6914,106 @@ body.sat-page .sat-metric-k { font-size: 11px; }
 body.sat-page .sat-enc-stats,
 body.sat-page .sat-enc-aux { font-size: 11px; }
 body.sat-page .sat-clause { max-width: 100%; overflow-x: auto; }
-body.np-page .enc-group-rule { font-size: 12.5px; }
 body.np-page .enc-clause { font-size: 12px; }
 body.np-page .enc-kicker { font-size: 11px; }
 body.np-page .controls .field-label,
 body.np-page .field > span { font-size: 12.5px; }
 body.np-page .lead a,
 body.sat-page .sat-theory a { display: inline-block; min-height: 24px; line-height: 24px; }
+
+/* Normal reading scale: the editorial layer made display headings poster-sized
+   and several chrome labels micro-sized. Keep the hierarchy, restore legibility. */
+.lab-header h1 {
+  max-width: 900px;
+  font-size: clamp(32px, 3.2vw, 44px);
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+.hub-hero h1 {
+  max-width: 760px;
+  font-size: clamp(40px, 4.8vw, 64px);
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+.lab-nav { font-size: 12px; letter-spacing: 0.04em; }
+.lab-meta .pill { font-size: 11px; }
+.lab-card p { font-size: 14.5px; line-height: 1.55; }
+.lab-card .tag { font-size: 10.5px; }
+.lab-card .go { font-size: 10.5px; }
+.filter { font-size: 11.5px; }
+.section-head p { font-size: 15px; }
+.pager-kicker, .pager-all { font-size: 10.5px; }
+.pager-title { font-size: 16px; }
+
+/* Normal reading scale, final layer: no micro-caps for real labels, readable
+   controls, light/dark surfaces, and consistent SAT/NP chrome. */
+:root {
+  --surface: #f8f6f0;
+  --surface-soft: #f7f4ec;
+  --surface-raised: #fcfbf8;
+  --surface-input: #fff;
+  --on-accent: #fff;
+}
+button, .btn { font-size: 14px; text-transform: none; }
+.segmented button { font-size: 13px; text-transform: none; }
+.lab-nav { font-size: 13px; text-transform: none; letter-spacing: 0.02em; }
+.footer, .pager-kicker, .pager-all, .lab-card .go, .lab-card .tag,
+.lab-card .topic, .filter, .sitebar-nav, table.data th, .pill,
+.lab-meta .pill, .panel-kicker, .rel-hint, .ord-hint,
+.rel-delta-label, .ord-chain-label, .ord-metrics, .rel-legend,
+.ord-legend, .sitebar-title small, .sitebar-mark {
+  font-size: 12.5px;
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+button, .btn, .controls label, .field > span, .field-label, .field label {
+  font-size: 14px;
+}
+.metric .k, .metric .v + .k { font-size: 12.5px; text-transform: none; }
+.hint, .small { font-size: 14px; }
+.section-head p { font-size: 15px; }
+.lab-card .tag, .lab-card .go { font-size: 12px; }
+.filter { font-size: 12.5px; }
+body.np-page button,
+body.np-page .segmented button { font-family: var(--sans); text-transform: none; }
+body.np-page .segmented button { font-size: 13px; }
+body.np-page .enc-problem { font-size: 15px !important; }
+body.np-page .enc-pipe-kicker,
+body.np-page .enc-stat,
+body.np-page .enc-kicker,
+body.np-page .enc-rule { font-size: 12px; text-transform: none; }
+body.np-page .enc-rule { font-size: 12px; }
+body.sat-page .sat-metric-k { font-size: 12px; }
+body.sat-page .sat-enc-stats,
+body.sat-page .sat-enc-aux { font-size: 12px; }
+body.sat-page .sat-spark-label,
+body.sat-page .sat-trace-summary { font-size: 12.5px; }
+body.sat-page .sat-trace-type { font-size: 12px; }
+body.sat-page .sat-trace-text { font-size: 12.5px; }
+.sat-graph-label.is-colored { fill: var(--on-accent); }
+.enc-node-fill + .enc-node-label { fill: var(--on-accent); }
+.sat-bit.is-on { color: var(--on-accent); }
+button.bit.on { color: var(--on-accent); }
+.enc-edge.on { color: var(--on-accent); }
+:root[data-theme="dark"] {
+  --surface: #0f151d;
+  --surface-soft: #111820;
+  --surface-raised: #151d27;
+  --surface-input: #0b1017;
+  --on-accent: #0a1016;
+}
+.fun-edit,
+.sets-syntax,
+.fol-preset-name,
+.fol-preset-formula,
+.fol-scenario-name,
+.fol-scenario-formula,
+.fol-scenario-note { font-size: 12px; text-transform: none; }
+.sat-solver-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.sat-solver, .sat-metric { min-width: 0; }
+button.sat-enc-card:disabled { cursor: default; }
+button.sat-enc-card:disabled:hover { background: var(--accent-soft); border-color: var(--accent); }
+.enc-gate-label { font-size: 11.5px; }
+body.sat-page .sat-pill { font-size: 12px; }
+body.sat-page .sat-trace-level { font-size: 12px; }
+body.sat-page .sat-bit-name { font-size: 12.5px; opacity: .85; }
