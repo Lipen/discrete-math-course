@@ -1150,7 +1150,8 @@ function renderWalkTrace(): void {
       el("span", { class: "sat-trace-type", text: step.reason === "random" ? "флип · random" : "флип · break" }),
     );
     const clause = step.clause.map((lit) => literalText(formula, lit)).join(" ∨ ");
-    const text = `${clause} → ${literalText(formula, step.literal)}; U ${step.before} → ${step.after}`;
+    const breakText = step.reason === "break" && step.breakCount !== undefined ? `; break ${step.breakCount}` : "";
+    const text = `${clause} → ${literalText(formula, step.literal)}; U ${step.before} → ${step.after}${breakText}`;
     row.appendChild(el("span", { class: "sat-trace-text", text }));
     list.appendChild(row);
   }

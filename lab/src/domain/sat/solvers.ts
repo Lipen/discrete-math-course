@@ -179,6 +179,8 @@ export interface WalkSatStep {
   before: number;
   after: number;
   reason: "random" | "break";
+  breakCount?: number;
+  candidateBreaks?: Array<{ literal: number; breaks: number }>;
 }
 
 export interface WalkSatStats {
@@ -271,6 +273,8 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
     const clause = clauses[unsat[Math.floor(rng() * unsat.length)]];
     let chosen = clause[0];
     let reason: "random" | "break";
+    let chosenBreak: number | undefined;
+    let scoredBreaks: Array<{ literal: number; breaks: number }> | undefined;
     if (rng() < probability) {
       chosen = clause[Math.floor(rng() * clause.length)];
       reason = "random";
@@ -278,6 +282,7 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
       const satisfiedBefore = clauses.map((item) => item.some((lit) => assignment[Math.abs(lit)] === lit > 0));
       let best = Number.POSITIVE_INFINITY;
       const candidates: number[] = [];
+      const scored: Array<{ literal: number; breaks: number }> = [];
       for (const lit of clause) {
         const variable = Math.abs(lit);
         assignment[variable] = !assignment[variable];
@@ -288,6 +293,7 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
           if (!item.some((other) => assignment[Math.abs(other)] === other > 0)) breaks++;
         }
         assignment[variable] = !assignment[variable];
+        scored.push({ literal: lit, breaks });
         if (breaks < best) {
           best = breaks;
           candidates.length = 0;
@@ -298,6 +304,8 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
       }
       chosen = candidates[Math.floor(rng() * candidates.length)];
       reason = "break";
+      chosenBreak = best;
+      scoredBreaks = scored;
     }
     assignment[Math.abs(chosen)] = !assignment[Math.abs(chosen)];
     stats.flips++;
@@ -309,6 +317,7 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
         before,
         after: unsatisfied().length,
         reason,
+        ...(reason === "break" ? { breakCount: chosenBreak, candidateBreaks: scoredBreaks } : {}),
       });
     }
   }

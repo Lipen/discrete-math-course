@@ -150,6 +150,26 @@ describe("solvers", () => {
     if (result.model) expect(modelSatisfies(built.formula, result.model)).toBe(true);
   });
 
+  test("WalkSAT greedy flips minimize break count", () => {
+    const built = buildRandom3Sat(6, 12, 5);
+    const result = solveWalkSat(built.formula, { maxFlips: 2000, seed: 5, probability: 0 });
+    const breakSteps = result.trace.filter((step) => step.reason === "break");
+    expect(breakSteps.length).toBeGreaterThan(0);
+    for (const step of breakSteps) {
+      if (!step.candidateBreaks) continue;
+      const chosen = step.candidateBreaks.find((item) => item.literal === step.literal);
+      expect(chosen?.breaks).toBe(Math.min(...step.candidateBreaks.map((item) => item.breaks)));
+      expect(step.breakCount).toBe(chosen?.breaks);
+    }
+  });
+
+  test("queens BDD TeX labels use d1/d2 subscripts", () => {
+    const built = buildQueens(4, "bdd");
+    const diagonal = built.formula.vars.map((variable) => variable.tex ?? "").filter((tex) => /d[12]_/.test(tex));
+    expect(diagonal.length).toBeGreaterThan(0);
+    expect(diagonal.every((tex) => /d[12]_\{-?\d+\}/.test(tex))).toBe(true);
+  });
+
   test("WalkSAT finds a model on a satisfiable formula", () => {
     const builder = new CnfBuilder();
     builder.group("clause", "clauses", "small");

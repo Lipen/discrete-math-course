@@ -13,6 +13,7 @@ import type { Built, EncodingPreset } from "../src/domain/encoding/types";
 
 function checkBuilt<T>(built: Built<T>, expectSat: boolean): T | null {
   const result = solve(built.formula);
+  expect(result.stats.limitHit).toBe(false);
   expect(result.model !== null).toBe(expectSat);
   if (!result.model) return null;
   expect(unsatisfiedClauses(built.formula, result.model)).toEqual([]);
