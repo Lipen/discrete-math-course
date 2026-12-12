@@ -2,7 +2,13 @@
 
 import { describe, expect, test } from "bun:test";
 import { CnfBuilder } from "../src/domain/encoding/cnf";
-import { buildColoring, buildPigeonhole, buildQueens, buildRandom3Sat } from "../src/domain/sat/problems";
+import {
+  buildColoring,
+  buildPigeonhole,
+  buildQueens,
+  buildRandom3Sat,
+  type RandomBuilt,
+} from "../src/domain/sat/problems";
 import { modelSatisfies, solveDpll, solveWalkSat } from "../src/domain/sat/solvers";
 
 const C5: Array<[number, number]> = [
@@ -53,6 +59,17 @@ describe("typical instances", () => {
     }
   });
 
+  test("problem auxiliary names are unique", () => {
+    for (const built of [
+      buildPigeonhole(4, 3, "sequential"),
+      buildColoring(5, 3, C5, "bdd"),
+      buildQueens(6, "totalizer"),
+    ]) {
+      const names = built.formula.vars.map((variable) => variable.name);
+      expect(new Set(names).size).toBe(names.length);
+    }
+  });
+
   test("four queens are satisfiable and three are not", () => {
     const four = buildQueens(4, "pairwise");
     const three = buildQueens(3, "bdd");
@@ -70,6 +87,16 @@ describe("typical instances", () => {
   });
 });
 
+function bruteSat(built: RandomBuilt): boolean {
+  for (let mask = 0; mask < 2 ** built.n; mask++) {
+    const bits = Array.from({ length: built.n }, (_, index) => ((mask >> index) & 1) === 1);
+    if (built.clauses.every((clause) => clause.some((lit) => (lit > 0 ? bits[lit - 1] : !bits[-lit - 1])))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 describe("solvers", () => {
   test("DPLL returns a checked model and a trace on a simple SAT formula", () => {
     const builder = new CnfBuilder();
@@ -85,11 +112,27 @@ describe("solvers", () => {
     expect(result.trace.length).toBeGreaterThan(0);
   });
 
-  test("DPLL proves the pigeonhole instance UNSAT", () => {
-    const built = buildPigeonhole(3, 2, "pairwise");
-    const result = solveDpll(built.formula);
-    expect(result.model).toBeNull();
-    expect(result.stats.conflicts).toBeGreaterThan(0);
+  test("DPLL proves the pigeonhole instances UNSAT", () => {
+    for (const [pigeons, holes] of [
+      [3, 2],
+      [4, 3],
+    ] as const) {
+      const built = buildPigeonhole(pigeons, holes, "pairwise");
+      const result = solveDpll(built.formula);
+      expect(result.model).toBeNull();
+      expect(result.stats.conflicts).toBeGreaterThan(0);
+    }
+  });
+
+  test("DPLL agrees with brute force on random 3-SAT", () => {
+    for (let seed = 1; seed <= 24; seed++) {
+      const built = buildRandom3Sat(6, 2 + (seed % 12), seed);
+      const expected = bruteSat(built);
+      const result = solveDpll(built.formula);
+      expect(result.stats.limitHit).toBe(false);
+      expect(result.model !== null).toBe(expected);
+      if (result.model) expect(modelSatisfies(built.formula, result.model)).toBe(true);
+    }
   });
 
   test("WalkSAT finds a model on a satisfiable formula", () => {
@@ -105,10 +148,28 @@ describe("solvers", () => {
     if (result.model) expect(modelSatisfies(formula, result.model)).toBe(true);
   });
 
-  test("WalkSAT does not claim a proof on UNSAT pigeonhole", () => {
-    const built = buildPigeonhole(3, 2, "pairwise");
-    const result = solveWalkSat(built.formula, { maxFlips: 3000, seed: 7 });
-    expect(result.model).toBeNull();
-    expect(result.complete).toBe(false);
+  test("WalkSAT does not claim a proof on UNSAT pigeonholes", () => {
+    for (const [pigeons, holes] of [
+      [3, 2],
+      [4, 3],
+    ] as const) {
+      const built = buildPigeonhole(pigeons, holes, "pairwise");
+      const result = solveWalkSat(built.formula, { maxFlips: 4000, seed: 7 });
+      expect(result.model).toBeNull();
+      expect(result.complete).toBe(false);
+    }
+  });
+
+  test("WalkSAT returns checked models on satisfiable random 3-SAT", () => {
+    let checked = 0;
+    for (let seed = 1; seed <= 24 && checked < 4; seed++) {
+      const built = buildRandom3Sat(6, 2 + (seed % 12), seed);
+      if (!bruteSat(built)) continue;
+      const result = solveWalkSat(built.formula, { maxFlips: 12000, seed });
+      expect(result.model).not.toBeNull();
+      if (result.model) expect(modelSatisfies(built.formula, result.model)).toBe(true);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 });

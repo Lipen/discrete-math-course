@@ -1020,7 +1020,7 @@ function sparkline(history: number[]): HTMLElement {
   wrap.appendChild(
     el("p", {
       class: "sat-spark-label",
-      text: `неудовлетворённых клауз: минимум ${Math.min(...history)} · ${history.length} шагов`,
+      text: `неудовлетворённых клауз: минимум ${Math.min(...history)} · ${history.length} ${plural(history.length, "шаг", "шага", "шагов")}`,
     }),
   );
   return wrap;
@@ -1033,7 +1033,7 @@ function renderTrace(): void {
     return;
   }
   const summary = el("p", { class: "sat-trace-summary" }, [
-    el("span", { text: `${dpll.trace.length} шагов` }),
+    el("span", { text: `${dpll.trace.length} ${plural(dpll.trace.length, "шаг", "шага", "шагов")}` }),
     dpll.traceTruncated ? el("span", { text: "показаны первые 360" }) : null,
   ]);
   traceNode.appendChild(summary);

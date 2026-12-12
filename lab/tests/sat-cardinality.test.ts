@@ -31,7 +31,7 @@ describe("cardinality encodings", () => {
   for (const kind of KINDS) {
     for (const encoding of ENCODINGS) {
       test(`${kind} / ${encoding} agrees with the truth table`, () => {
-        for (let n = 1; n <= 4; n++) {
+        for (let n = 1; n <= 8; n++) {
           for (let k = 0; k <= n; k++) {
             const built = buildCardinality({ n, kind, k, encoding });
             for (let mask = 0; mask < 2 ** n; mask++) {
@@ -44,6 +44,21 @@ describe("cardinality encodings", () => {
       });
     }
   }
+
+  test("auxiliary names are unique when two encodings share a formula", () => {
+    for (const encoding of ["sequential", "totalizer", "bdd"] as CardinalityEncoding[]) {
+      const built = buildCardinality({ n: 7, kind: "exactly-k", k: 3, encoding });
+      const names = built.formula.vars.map((variable) => variable.name);
+      expect(new Set(names).size).toBe(names.length);
+    }
+  });
+
+  test("unused groups are not emitted", () => {
+    const alo = buildCardinality({ n: 5, kind: "at-least-1", k: 1, encoding: "pairwise" });
+    const ex1 = buildCardinality({ n: 5, kind: "exactly-1", k: 1, encoding: "pairwise" });
+    expect(alo.formula.groups.some((group) => group.key === "atLeast")).toBe(false);
+    expect(ex1.formula.groups.some((group) => group.key === "atLeast")).toBe(false);
+  });
 
   test("ALO/AMO/exactly-one have the expected shape", () => {
     const alo = buildCardinality({ n: 4, kind: "at-least-1", k: 1, encoding: "pairwise" });

@@ -64,6 +64,7 @@ export function buildPigeonhole(pigeons: number, holes: number, encoding: Cardin
       1,
       encoding,
       "hole",
+      `hole${h + 1}`,
     );
   }
 
@@ -104,7 +105,7 @@ export function buildColoring(
     for (let c = 0; c < colors; c++) row.push(builder.var(`v${v + 1}c${c + 1}`, "vertex"));
     colorOf.push(row);
     builder.add(row, "vertex");
-    addAtMost(builder, row, 1, encoding, "color");
+    addAtMost(builder, row, 1, encoding, "color", `vertex${v + 1}`);
   }
 
   for (const [u, v] of edges) {
@@ -151,12 +152,12 @@ export function buildQueens(n: number, encoding: CardinalityEncoding): QueensBui
 
   for (let r = 0; r < n; r++) {
     builder.add(cell[r], "row");
-    addAtMost(builder, cell[r], 1, encoding, "row");
+    addAtMost(builder, cell[r], 1, encoding, "row", `row${r + 1}`);
   }
   for (let c = 0; c < n; c++) {
     const column = cell.map((row) => row[c]);
     builder.add(column, "col");
-    addAtMost(builder, column, 1, encoding, "col");
+    addAtMost(builder, column, 1, encoding, "col", `col${c + 1}`);
   }
 
   for (let d = 0; d <= 2 * (n - 1); d++) {
@@ -165,7 +166,7 @@ export function buildQueens(n: number, encoding: CardinalityEncoding): QueensBui
       const c = d - r;
       if (c >= 0 && c < n) diagonal.push(cell[r][c]);
     }
-    if (diagonal.length > 1) addAtMost(builder, diagonal, 1, encoding, "diag");
+    if (diagonal.length > 1) addAtMost(builder, diagonal, 1, encoding, "diag", `diag1_${d}`);
   }
   for (let d = -(n - 1); d <= n - 1; d++) {
     const diagonal: number[] = [];
@@ -173,7 +174,7 @@ export function buildQueens(n: number, encoding: CardinalityEncoding): QueensBui
       const c = r - d;
       if (c >= 0 && c < n) diagonal.push(cell[r][c]);
     }
-    if (diagonal.length > 1) addAtMost(builder, diagonal, 1, encoding, "diag");
+    if (diagonal.length > 1) addAtMost(builder, diagonal, 1, encoding, "diag", `diag2_${d}`);
   }
 
   const formula = builder.finish();

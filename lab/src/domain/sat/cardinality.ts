@@ -98,6 +98,7 @@ export function addAtMost(
   bound: number,
   encoding: CardinalityEncoding,
   group: string,
+  prefix = group,
 ): void {
   if (bound < 0) {
     builder.add([], group);
@@ -120,23 +121,23 @@ export function addAtMost(
   }
 
   if (encoding === "sequential") {
-    addSequential(builder, lits, bound, group);
+    addSequential(builder, lits, bound, group, prefix);
     return;
   }
 
   if (encoding === "totalizer") {
-    addTotalizer(builder, lits, bound, group);
+    addTotalizer(builder, lits, bound, group, prefix);
     return;
   }
 
-  addBdd(builder, lits, bound, group);
+  addBdd(builder, lits, bound, group, prefix);
 }
 
-function addSequential(builder: CnfBuilder, lits: number[], bound: number, group: string): void {
+function addSequential(builder: CnfBuilder, lits: number[], bound: number, group: string, prefix: string): void {
   const rows: number[][] = [];
   for (let i = 0; i < lits.length; i++) {
     const row = new Array<number>(Math.min(i + 1, bound));
-    for (let j = 0; j < row.length; j++) row[j] = builder.var(`s_${i + 1}_${j + 1}`, "aux");
+    for (let j = 0; j < row.length; j++) row[j] = builder.var(`s_${prefix}_${i + 1}_${j + 1}`, "aux");
     rows.push(row);
   }
 
@@ -160,7 +161,7 @@ function addSequential(builder: CnfBuilder, lits: number[], bound: number, group
   }
 }
 
-function addTotalizer(builder: CnfBuilder, lits: number[], bound: number, group: string): void {
+function addTotalizer(builder: CnfBuilder, lits: number[], bound: number, group: string, prefix: string): void {
   const limit = bound + 1;
   let serial = 0;
   let nodes: number[][] = lits.map((lit) => [lit]);
@@ -173,7 +174,7 @@ function addTotalizer(builder: CnfBuilder, lits: number[], bound: number, group:
         continue;
       }
       serial += 1;
-      next.push(mergeUnary(builder, nodes[i], nodes[i + 1], limit, group, serial));
+      next.push(mergeUnary(builder, nodes[i], nodes[i + 1], limit, group, prefix, serial));
     }
     nodes = next;
   }
@@ -188,11 +189,12 @@ function mergeUnary(
   right: number[],
   limit: number,
   group: string,
+  prefix: string,
   serial: number,
 ): number[] {
   const size = Math.min(left.length + right.length, limit);
   const out = new Array<number>(size);
-  for (let i = 0; i < size; i++) out[i] = builder.var(`t_${serial}_${i + 1}`, "aux");
+  for (let i = 0; i < size; i++) out[i] = builder.var(`t_${prefix}_${serial}_${i + 1}`, "aux");
 
   for (let i = 0; i < left.length; i++) builder.add([-left[i], out[i]], group);
   for (let j = 0; j < right.length; j++) builder.add([-right[j], out[j]], group);
@@ -204,11 +206,11 @@ function mergeUnary(
   return out;
 }
 
-function addBdd(builder: CnfBuilder, lits: number[], bound: number, group: string): void {
+function addBdd(builder: CnfBuilder, lits: number[], bound: number, group: string, prefix: string): void {
   const nodes: number[][] = [];
   for (let i = 0; i <= lits.length; i++) {
     const row = new Array<number>(Math.min(i, bound) + 1);
-    for (let c = 0; c < row.length; c++) row[c] = builder.var(`b_${i}_${c}`, "aux");
+    for (let c = 0; c < row.length; c++) row[c] = builder.var(`b_${prefix}_${i}_${c}`, "aux");
     nodes.push(row);
   }
 
@@ -247,14 +249,22 @@ export function buildCardinality(input: CardinalityInput): CardinalityBuilt {
   const limits = constraintsForKind(kind, k, n);
   const builder = new CnfBuilder();
 
+  const usesAlo = kind === "at-least-1" || kind === "exactly-1";
+  const usesAtMost = limits.atMost !== null;
+  const usesAtLeast = limits.atLeast !== null && kind !== "at-least-1" && kind !== "exactly-1";
+
   builder.group("input", "Входные переменные", "x_i = 1 означает, что элемент i выбран");
-  builder.group("alo", "At least one", "хотя бы один входной литерал истинен");
-  builder.group("atMost", "Ограничение сверху", `не больше ${limits.atMost ?? "—"}; ${encodingLabel(encoding)}`);
-  builder.group(
-    "atLeast",
-    "Ограничение снизу",
-    `не меньше ${limits.atLeast ?? "—"}; ${encodingLabel(encoding)} на отрицаниях`,
-  );
+  if (usesAlo) builder.group("alo", "At least one", "хотя бы один входной литерал истинен");
+  if (usesAtMost) {
+    builder.group("atMost", "Ограничение сверху", `не больше ${limits.atMost}; ${encodingLabel(encoding)}`);
+  }
+  if (usesAtLeast) {
+    builder.group(
+      "atLeast",
+      "Ограничение снизу",
+      `не меньше ${limits.atLeast}; ${encodingLabel(encoding)} на отрицаниях`,
+    );
+  }
   builder.group("aux", "Вспомогательные переменные", "счётчики, узлы BDD или суммы");
 
   const inputs = new Array<number>(n);
@@ -264,18 +274,19 @@ export function buildCardinality(input: CardinalityInput): CardinalityBuilt {
     inputs[i] = builder.var(inputNames[i], "input");
   }
 
-  if (kind === "at-least-1" || kind === "exactly-1") {
+  if (usesAlo) {
     builder.add(inputs, "alo");
   }
-  if (limits.atMost !== null) {
-    addAtMost(builder, inputs, limits.atMost, encoding, "atMost");
+  if (usesAtMost) {
+    addAtMost(builder, inputs, limits.atMost ?? 0, encoding, "atMost", "atMost");
   }
-  if (limits.atLeast !== null && kind !== "at-least-1" && kind !== "exactly-1") {
+  if (usesAtLeast) {
     addAtMost(
       builder,
       inputs.map((id) => -id),
-      n - limits.atLeast,
+      n - (limits.atLeast ?? 0),
       encoding,
+      "atLeast",
       "atLeast",
     );
   }
