@@ -133,9 +133,16 @@ export function buildColoring(
       return out;
     },
     unsatReason() {
-      const complete = n === 4 && edges.length === 6 && colors === 3;
-      if (complete) return "K4 требует четырёх цветов: все четыре вершины попарно смежны.";
-      return n === 3 && edges.length === 3 && colors === 2 ? "K3 содержит нечётный цикл и не 2-раскрашивается." : null;
+      const valid = edges.every(
+        ([u, v]) => Number.isInteger(u) && Number.isInteger(v) && u !== v && u >= 0 && v >= 0 && u < n && v < n,
+      );
+      if (!valid) return null;
+      const pairs = new Set(edges.map(([u, v]) => (u < v ? `${u},${v}` : `${v},${u}`)));
+      if (n === 4 && colors <= 3 && pairs.size === 6)
+        return "K4 требует четырёх цветов: все четыре вершины попарно смежны.";
+      if (n === 3 && colors <= 2 && pairs.size === 3) return "K3 содержит нечётный цикл и не 2-раскрашивается.";
+      if (colors <= 2 && !isBipartite(n, edges)) return "Граф не двудольный: в нём есть нечётный цикл.";
+      return null;
     },
   };
 }
@@ -172,7 +179,7 @@ export function buildQueens(n: number, encoding: CardinalityEncoding): QueensBui
       const c = d - r;
       if (c >= 0 && c < n) diagonal.push(cell[r][c]);
     }
-    if (diagonal.length > 1) addAtMost(builder, diagonal, 1, encoding, "diag", `diag1_${d}`);
+    if (diagonal.length > 1) addAtMost(builder, diagonal, 1, encoding, "diag", `d1_${d}`);
   }
   for (let d = -(n - 1); d <= n - 1; d++) {
     const diagonal: number[] = [];
@@ -180,7 +187,7 @@ export function buildQueens(n: number, encoding: CardinalityEncoding): QueensBui
       const c = r - d;
       if (c >= 0 && c < n) diagonal.push(cell[r][c]);
     }
-    if (diagonal.length > 1) addAtMost(builder, diagonal, 1, encoding, "diag", `diag2_${d}`);
+    if (diagonal.length > 1) addAtMost(builder, diagonal, 1, encoding, "diag", `d2_${d + n - 1}`);
   }
 
   const formula = builder.finish();
@@ -213,6 +220,7 @@ export function buildQueens(n: number, encoding: CardinalityEncoding): QueensBui
 }
 
 export function buildRandom3Sat(n: number, m: number, seed: number): RandomBuilt {
+  if (n < 3) throw new Error("buildRandom3Sat: n must be at least 3");
   const rng = mulberry32(seed);
   const builder = new CnfBuilder();
   builder.group("clause", "Случайные 3-клаузы", "каждая клауза — дизъюнкция трёх литералов");
@@ -247,6 +255,32 @@ export function buildRandom3Sat(n: number, m: number, seed: number): RandomBuilt
       return null;
     },
   };
+}
+
+function isBipartite(n: number, edges: Array<[number, number]>): boolean {
+  const graph: number[][] = Array.from({ length: n }, () => []);
+  for (const [u, v] of edges) {
+    graph[u].push(v);
+    graph[v].push(u);
+  }
+  const color = new Array<number>(n).fill(-1);
+  for (let start = 0; start < n; start++) {
+    if (color[start] !== -1) continue;
+    color[start] = 0;
+    const queue = [start];
+    for (let head = 0; head < queue.length; head++) {
+      const u = queue[head];
+      for (const v of graph[u]) {
+        if (color[v] === -1) {
+          color[v] = 1 - color[u];
+          queue.push(v);
+        } else if (color[v] === color[u]) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
 }
 
 export function mulberry32(seed: number): () => number {

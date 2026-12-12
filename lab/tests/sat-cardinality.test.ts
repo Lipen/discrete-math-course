@@ -1,7 +1,6 @@
 /* Cardinality encodings: exhaustive equivalence to the truth-table constraint. */
 
 import { describe, expect, test } from "bun:test";
-import { solve } from "../src/domain/encoding/cnf";
 import {
   buildCardinality,
   CARDINALITY_ENCODINGS,
@@ -10,6 +9,7 @@ import {
   type ConstraintKind,
   isSatisfied,
 } from "../src/domain/sat/cardinality";
+import { solveDpll } from "../src/domain/sat/solvers";
 
 const KINDS: ConstraintKind[] = ["at-least-1", "at-most-1", "exactly-1", "at-most-k", "at-least-k", "exactly-k"];
 
@@ -24,14 +24,14 @@ function isSatWith(built: CardinalityBuilt, bits: boolean[]): boolean {
     ...built.formula,
     clauses: [...built.formula.clauses, ...fixedInput(bits).map((lit) => ({ lits: [lit], group: "input" }))],
   };
-  return solve(formula, 200000).model !== null;
+  return solveDpll(formula, { nodeLimit: 200000, traceLimit: 0 }).model !== null;
 }
 
 describe("cardinality encodings", () => {
   for (const kind of KINDS) {
     for (const encoding of ENCODINGS) {
       test(`${kind} / ${encoding} agrees with the truth table`, () => {
-        for (let n = 1; n <= 8; n++) {
+        for (let n = 1; n <= 10; n++) {
           for (let k = 0; k <= n; k++) {
             const built = buildCardinality({ n, kind, k, encoding });
             for (let mask = 0; mask < 2 ** n; mask++) {

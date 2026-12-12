@@ -135,11 +135,19 @@ describe("solvers", () => {
     }
   });
 
-  test("WalkSAT trace records the flip reason", () => {
+  test("WalkSAT trace records both random and break flips", () => {
     const built = buildRandom3Sat(5, 10, 4);
     const result = solveWalkSat(built.formula, { maxFlips: 2000, seed: 4 });
     expect(result.trace.length).toBeGreaterThan(0);
-    expect(result.trace.every((step) => step.reason === "random" || step.reason === "break")).toBe(true);
+    expect(new Set(result.trace.map((step) => step.reason))).toEqual(new Set(["random", "break"]));
+  });
+
+  test("WalkSAT returns a model found on the final allowed flip", () => {
+    const built = buildRandom3Sat(3, 1, 1);
+    const result = solveWalkSat(built.formula, { maxFlips: 1, seed: 18 });
+    expect(result.stats.limitHit).toBe(false);
+    expect(result.model).not.toBeNull();
+    if (result.model) expect(modelSatisfies(built.formula, result.model)).toBe(true);
   });
 
   test("WalkSAT finds a model on a satisfiable formula", () => {

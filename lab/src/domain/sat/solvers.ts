@@ -275,18 +275,24 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
       chosen = clause[Math.floor(rng() * clause.length)];
       reason = "random";
     } else {
+      const satisfiedBefore = clauses.map((item) => item.some((lit) => assignment[Math.abs(lit)] === lit > 0));
       let best = Number.POSITIVE_INFINITY;
       const candidates: number[] = [];
       for (const lit of clause) {
         const variable = Math.abs(lit);
         assignment[variable] = !assignment[variable];
-        const count = unsatisfied().length;
+        let breaks = 0;
+        for (let index = 0; index < clauses.length; index++) {
+          if (!satisfiedBefore[index]) continue;
+          const item = clauses[index];
+          if (!item.some((other) => assignment[Math.abs(other)] === other > 0)) breaks++;
+        }
         assignment[variable] = !assignment[variable];
-        if (count < best) {
-          best = count;
+        if (breaks < best) {
+          best = breaks;
           candidates.length = 0;
           candidates.push(lit);
-        } else if (count === best) {
+        } else if (breaks === best) {
           candidates.push(lit);
         }
       }
@@ -307,6 +313,19 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
     }
   }
 
+  const finalUnsat = unsatisfied();
+  stats.best = Math.min(stats.best, finalUnsat.length);
+  history.push(finalUnsat.length);
+  if (finalUnsat.length === 0) {
+    return {
+      model: currentModel(),
+      stats,
+      history,
+      trace,
+      elapsed: performance.now() - started,
+      complete: false,
+    };
+  }
   stats.limitHit = true;
   return {
     model: null,

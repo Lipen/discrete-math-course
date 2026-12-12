@@ -1,6 +1,6 @@
 /* SAT playground: cardinality encodings, typical instances and two solvers. */
 
-import { clear, el, must, svg } from "../core/dom";
+import { clear, el, keepFocus, must, svg } from "../core/dom";
 import { math } from "../core/math";
 import { type Clause, type Formula, literalText } from "../domain/encoding/cnf";
 import { petersenEdges } from "../domain/encoding/petersen";
@@ -178,7 +178,11 @@ function field(label: string, body: HTMLElement): HTMLElement {
 }
 
 function numberSelect(values: number[], value: number, fieldName: string, label: string): HTMLSelectElement {
-  const select = el("select", { "data-field": fieldName, "aria-label": label });
+  const select = el("select", {
+    "data-field": fieldName,
+    "data-focus-key": `control-${fieldName}`,
+    "aria-label": label,
+  });
   for (const item of values) select.appendChild(new Option(String(item), String(item)));
   select.value = String(value);
   return select;
@@ -190,7 +194,11 @@ function choiceSelect<T extends string>(
   fieldName: string,
   label: string,
 ): HTMLSelectElement {
-  const select = el("select", { "data-field": fieldName, "aria-label": label });
+  const select = el("select", {
+    "data-field": fieldName,
+    "data-focus-key": `control-${fieldName}`,
+    "aria-label": label,
+  });
   for (const [id, text] of values) select.appendChild(new Option(text, id));
   select.value = value;
   return select;
@@ -344,16 +352,18 @@ function exampleCandidate(built: CardinalityBuilt): boolean[] {
   return bits;
 }
 
-function rebuild(): void {
+function rebuild(preserveCandidate = false): void {
   current = buildCurrent();
   dpll = null;
   walksat = null;
-  candidate = null;
+  if (!preserveCandidate) candidate = null;
   solving = true;
   const token = ++runToken;
-  renderScenarios();
-  renderControls();
-  renderAll();
+  keepFocus(() => {
+    renderScenarios();
+    renderControls();
+    renderAll();
+  });
   window.setTimeout(() => runSolvers(token), 16);
 }
 
@@ -364,13 +374,14 @@ function rerun(): void {
   }
   dpll = null;
   walksat = null;
-  candidate = null;
   solving = true;
   const token = ++runToken;
-  renderPipeline();
-  renderInstance();
-  renderSolvers();
-  renderTrace();
+  keepFocus(() => {
+    renderPipeline();
+    renderInstance();
+    renderSolvers();
+    renderTrace();
+  });
   window.setTimeout(() => runSolvers(token), 16);
 }
 
@@ -388,14 +399,18 @@ function runSolvers(token: number): void {
   walksat = walkResult;
   solving = false;
   if (built.scenario === "constraint" && built.cardinality) {
-    candidate = exampleCandidate(built.cardinality);
+    if (candidate === null || candidate.length !== built.cardinality.inputs.length) {
+      candidate = exampleCandidate(built.cardinality);
+    }
   } else {
     candidate = null;
   }
-  renderPipeline();
-  renderInstance();
-  renderSolvers();
-  renderTrace();
+  keepFocus(() => {
+    renderPipeline();
+    renderInstance();
+    renderSolvers();
+    renderTrace();
+  });
 }
 
 function renderAll(): void {
@@ -416,6 +431,7 @@ function renderScenarios(): void {
         class: item.id === state.scenario ? "active" : "",
         "data-action": "scenario",
         "data-scenario": item.id,
+        "data-focus-key": `scenario-${item.id}`,
         "aria-pressed": item.id === state.scenario ? "true" : "false",
         text: item.label,
       }),
@@ -464,14 +480,20 @@ function renderControls(): void {
     );
     add("Цветов", numberSelect([2, 3, 4, 5], state.color.colors, "color-colors", "Число цветов"));
   } else if (state.scenario === "queens") {
-    add("Ферзей", numberSelect([4, 5, 6], state.queens.n, "queen-n", "Число ферзей"));
+    add("Ферзей", numberSelect([2, 3, 4, 5, 6], state.queens.n, "queen-n", "Число ферзей"));
   } else {
     add("Переменных", numberSelect([5, 6, 7, 8, 9, 10, 11, 12], state.random.n, "random-n", "Число переменных"));
     add("Клауз", numberSelect([6, 8, 10, 12, 16, 20, 24, 30, 40], state.random.m, "random-m", "Число клауз"));
     row.appendChild(
       el("div", { class: "field" }, [
         el("span", { class: "field-label", text: "Seed" }),
-        el("button", { type: "button", class: "ghost", "data-action": "random-seed", text: "Новый экземпляр" }),
+        el("button", {
+          type: "button",
+          class: "ghost",
+          "data-action": "random-seed",
+          "data-focus-key": "random-seed",
+          text: "Новый экземпляр",
+        }),
       ]),
     );
   }
@@ -513,8 +535,8 @@ function renderPipeline(): void {
     : !w
       ? "ждёт"
       : w.model
-        ? `SAT · ${w.stats.flips} флипов · ${formatMs(w.elapsed)}`
-        : `не нашёл · ${w.stats.flips} флипов`;
+        ? `SAT · ${w.stats.flips} ${plural(w.stats.flips, "флип", "флипа", "флипов")} · ${formatMs(w.elapsed)}`
+        : `не нашёл · ${w.stats.flips} ${plural(w.stats.flips, "флип", "флипа", "флипов")}`;
   const dpllState = solving ? "idle" : !d ? "idle" : d.model ? "done" : d.stats.limitHit ? "warn" : "fail";
   const walkState = solving ? "idle" : !w ? "idle" : w.model ? "done" : "warn";
   const modelValue = solving
@@ -538,7 +560,16 @@ function renderPipeline(): void {
 
   const stages: Array<[string, string, string]> = [
     ["Инстанс", current.label, "done"],
-    ["CNF", `${current.formula.vars.length} пер. · ${current.formula.clauses.length} клауз`, "done"],
+    [
+      "CNF",
+      `${current.formula.vars.length} пер. · ${current.formula.clauses.length} ${plural(
+        current.formula.clauses.length,
+        "клауза",
+        "клаузы",
+        "клауз",
+      )}`,
+      "done",
+    ],
     ["DPLL", dpllValue, dpllState],
     ["WalkSAT", walkValue, walkState],
     ["Модель", modelValue, modelState],
@@ -575,6 +606,7 @@ function renderInstance(): void {
         class: `sat-bit${on ? " is-on" : ""}`,
         "data-action": "bit",
         "data-index": String(index),
+        "data-focus-key": `bit-${index}`,
         "aria-pressed": on ? "true" : "false",
         "aria-label": `x${index + 1}: ${on ? "1" : "0"}`,
       });
@@ -600,7 +632,12 @@ function renderInstance(): void {
     instanceNode.appendChild(meter);
 
     const meta = el("div", { class: "sat-bit-meta" }, [
-      el("span", { text: `${constraintLabel(built.kind)} · ${encodingLabel(built.encoding)}` }),
+      el("span", {
+        text:
+          built.kind === "at-least-1"
+            ? constraintLabel(built.kind)
+            : `${constraintLabel(built.kind)} · ${encodingLabel(built.encoding)}`,
+      }),
       el("span", { class: "sat-bit-count", text: `${count} / ${bits.length}` }),
     ]);
     instanceNode.appendChild(meta);
@@ -623,6 +660,7 @@ function renderInstance(): void {
             type: "button",
             class: "ghost",
             "data-action": "take-model",
+            "data-focus-key": "take-model",
             text: "Взять модель DPLL",
           }),
         ]),
@@ -786,16 +824,17 @@ function renderEncodings(): void {
   }
 
   if (current.scenario === "constraint" && current.cardinality && current.cardinality.kind === "at-least-1") {
-    encodingsNode.appendChild(
-      encodingCard(
-        "ALO",
-        "один дизъюнкт: хотя бы один входной литерал",
-        current.formula.vars.length,
-        current.formula.clauses.length,
-        0,
-        true,
-      ),
+    const alo = encodingCard(
+      "ALO",
+      "один дизъюнкт: хотя бы один входной литерал",
+      current.formula.vars.length,
+      current.formula.clauses.length,
+      0,
+      true,
     );
+    alo.disabled = true;
+    alo.dataset.focusKey = "encoding-alo";
+    encodingsNode.appendChild(alo);
     return;
   }
 
@@ -815,6 +854,7 @@ function renderEncodings(): void {
     );
     card.dataset.action = "encoding";
     card.dataset.encoding = item.encoding;
+    card.dataset.focusKey = `encoding-${item.encoding}`;
     card.disabled = false;
     grid.appendChild(card);
   }
@@ -841,7 +881,7 @@ function encodingCard(
   ]);
   const stats = el("span", { class: "sat-enc-stats" }, [
     el("span", { text: `${vars} пер.` }),
-    el("span", { text: `${clauses} клауз` }),
+    el("span", { text: `${clauses} ${plural(clauses, "клауза", "клаузы", "клауз")}` }),
   ]);
   const barNode = el("span", { class: "sat-enc-bar" });
   const fill = el("i");
@@ -901,8 +941,20 @@ function renderSolvers(): void {
   clear(solversNode);
   if (!current) return;
   const toolbar = el("div", { class: "sat-solver-toolbar" }, [
-    el("button", { type: "button", class: "active", "data-action": "run", text: "Решить заново" }),
-    el("button", { type: "button", class: "ghost", "data-action": "walk-seed", text: "Новый WalkSAT seed" }),
+    el("button", {
+      type: "button",
+      class: "active",
+      "data-action": "run",
+      "data-focus-key": "run",
+      text: "Решить заново",
+    }),
+    el("button", {
+      type: "button",
+      class: "ghost",
+      "data-action": "walk-seed",
+      "data-focus-key": "walk-seed",
+      text: "Новый WalkSAT seed",
+    }),
   ]);
   solversNode.appendChild(toolbar);
 
@@ -921,7 +973,7 @@ function renderSolvers(): void {
     verdict.appendChild(
       callout(
         verified
-          ? `SAT. Модель DPLL проверена по всем ${current.formula.clauses.length} клаузам.`
+          ? `SAT. Модель DPLL проверена на всех клаузах (${current.formula.clauses.length}).`
           : "SAT, но модель не прошла проверку клауз — это ошибка декодера.",
         verified ? "ok" : "bad",
       ),
@@ -1135,14 +1187,14 @@ mainNode.addEventListener("click", (event) => {
     const encoding = button.dataset.encoding as CardinalityEncoding | undefined;
     if (!encoding) return;
     state.encoding = encoding;
-    rebuild();
+    rebuild(true);
   } else if (action === "bit") {
     if (state.scenario !== "constraint" || !current?.cardinality) return;
     const index = Number(button.dataset.index);
     const bits = candidate ?? new Array(current.cardinality.inputs.length).fill(false);
     bits[index] = !bits[index];
     candidate = bits.slice();
-    renderInstance();
+    keepFocus(renderInstance);
   } else if (action === "run") {
     rerun();
   } else if (action === "walk-seed") {
@@ -1154,7 +1206,7 @@ mainNode.addEventListener("click", (event) => {
   } else if (action === "take-model") {
     if (dpll?.model && current?.cardinality) {
       candidate = current.cardinality.decode(dpll.model).bits;
-      renderInstance();
+      keepFocus(renderInstance);
     }
   }
 });
