@@ -30,7 +30,7 @@ export function encodeTree(input: TreeInput): Built<TreeWitness> {
   builder.group(
     "test",
     "Внутренний узел выбирает переменную",
-    "для каждого узла i: ровно одна переменная x1, x2 или x3",
+    "для каждого узла $i$: ровно одна переменная $x_1, x_2$ или $x_3$",
   );
   builder.group("path", "Набор идёт по одному пути", "достижимость спускается от корня к ровно одному ребёнку");
   builder.group("leaf", "Лист даёт значение функции", "если набор дошёл до листа, его метка равна f(набор)");
@@ -39,16 +39,18 @@ export function encodeTree(input: TreeInput): Built<TreeWitness> {
   const sel: number[][] = [];
   for (let node = 0; node < leavesFrom; node++) {
     const row = new Array<number>(N);
-    for (let variable = 0; variable < N; variable++) row[variable] = builder.var(`d${node}v${variable + 1}`, "test");
+    for (let variable = 0; variable < N; variable++)
+      row[variable] = builder.var(`d${node}v${variable + 1}`, "test", `d_{${node},${variable + 1}}`);
     builder.exactlyOne(row, "test");
     sel.push(row);
   }
   const label = new Array<number>(nodeCount).fill(0);
-  for (let leaf = leavesFrom; leaf < nodeCount; leaf++) label[leaf] = builder.var(`l${leaf}`, "leaf");
+  for (let leaf = leavesFrom; leaf < nodeCount; leaf++) label[leaf] = builder.var(`l${leaf}`, "leaf", `l_{${leaf}}`);
   const reach: number[][] = [];
   for (let row = 0; row < 1 << N; row++) {
     const nodes = new Array<number>(nodeCount);
-    for (let node = 0; node < nodeCount; node++) nodes[node] = builder.var(`r${row}_${node}`, "path");
+    for (let node = 0; node < nodeCount; node++)
+      nodes[node] = builder.var(`r${row}_${node}`, "path", `r_{${row},${node}}`);
     reach.push(nodes);
     builder.add([nodes[0]], "root");
   }

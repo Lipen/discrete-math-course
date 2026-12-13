@@ -24,17 +24,17 @@ export function encodeHamilton(input: HamiltonInput): Built<HamiltonWitness> {
   builder.group(
     "place",
     "У каждой вершины ровно одно место",
-    "для каждой вершины v: p(v,1) ∨ … ∨ p(v,n) и попарно ¬p(v,i) ∨ ¬p(v,i′)",
+    "для каждой вершины $v$: $p(v,1) \\lor \\dots \\lor p(v,n)$ и попарно $\\neg p(v,i) \\lor \\neg p(v,i')$",
   );
   builder.group(
     "position",
     "На каждом месте ровно одна вершина",
-    "для каждой позиции i: p(1,i) ∨ … ∨ p(n,i) и попарно ¬p(u,i) ∨ ¬p(v,i)",
+    "для каждой позиции $i$: $p(1,i) \\lor \\dots \\lor p(n,i)$ и попарно $\\neg p(u,i) \\lor \\neg p(v,i)$",
   );
   builder.group(
     "adjacent",
     "Соседние позиции соединены ребром",
-    "для каждой пары несмежных вершин u, v и позиции i: ¬p(u,i) ∨ ¬p(v,i+1)",
+    "для каждой пары несмежных вершин $u, v$ и позиции $i$: $\\neg p(u,i) \\lor \\neg p(v,i+1)$",
   );
   builder.group(
     "anchor",
@@ -44,7 +44,7 @@ export function encodeHamilton(input: HamiltonInput): Built<HamiltonWitness> {
 
   const p: number[][] = Array.from({ length: n }, () => []);
   for (let v = 0; v < n; v++) {
-    for (let i = 0; i < n; i++) p[v].push(builder.var(`v${v + 1}p${i}`, "place"));
+    for (let i = 0; i < n; i++) p[v].push(builder.var(`v${v + 1}p${i}`, "place", `p_{${v + 1},${i}}`));
     builder.exactlyOne(p[v], "place");
   }
   for (let i = 0; i < n; i++) {

@@ -1,6 +1,7 @@
 /* Encoding lab: a scenario rail over six NP problems, one CNF pipeline. */
 
 import { clear, el, keepFocus, must, status, svg } from "../core/dom";
+import { math } from "../core/math";
 import { type DfaInput, type DfaWitness, dfaPresets, encodeDfa, normalizeWord } from "../domain/encoding/automaton";
 import {
   type CircuitInput,
@@ -10,7 +11,7 @@ import {
   GATE_TYPES,
   type GateType,
 } from "../domain/encoding/circuit";
-import { clauseText, type Formula, type SolveResult, solve } from "../domain/encoding/cnf";
+import { type Formula, type SolveResult, solve } from "../domain/encoding/cnf";
 import { type ColorInput, type ColorWitness, colorPresets, encodeColoring } from "../domain/encoding/color";
 import { encodeGraph, type GraphInput, type GraphWitness, graphPresets } from "../domain/encoding/graph";
 import { type Edge, edgeKey, graphical, mantelBound } from "../domain/encoding/graph-utils";
@@ -898,6 +899,30 @@ function currentFormula(): Formula {
   return encodeGraph(graphState).formula;
 }
 
+function clauseTex(formula: Formula, clause: { lits: number[] }): string {
+  return clause.lits
+    .map((lit) => {
+      const variable = formula.vars[Math.abs(lit) - 1];
+      const label = variable?.tex ?? variable?.name ?? `x${Math.abs(lit)}`;
+      return `${lit < 0 ? "\\neg " : ""}${label}`;
+    })
+    .join(" \\lor ");
+}
+
+function ruleNode(text: string): HTMLElement {
+  const node = el("p", { class: "enc-rule" });
+  const parts = text.split(/(\$[^$]*\$)/g);
+  for (const part of parts) {
+    if (!part) continue;
+    if (part.startsWith("$") && part.endsWith("$") && part.length > 2) {
+      node.appendChild(math(part.slice(1, -1)));
+    } else {
+      node.appendChild(document.createTextNode(part));
+    }
+  }
+  return node;
+}
+
 function renderFormula(formula: Formula): void {
   clear(formulaHead);
   const counts = new Map<string, number>();
@@ -921,14 +946,20 @@ function renderFormula(formula: Formula): void {
     const head = el("div", { class: "enc-group-head" }, [
       el("span", { class: "enc-group-index", text: String(index) }),
       el("b", { text: group.title }),
-      el("span", { class: "enc-count", text: `${amount} клауз` }),
+      el("span", {
+        class: "enc-count",
+        text: `${amount} ${plural(amount, "клауза", "клаузы", "клауз")}`,
+      }),
     ]);
     block.appendChild(head);
-    block.appendChild(el("p", { class: "enc-rule", text: group.rule }));
+    block.appendChild(ruleNode(group.rule));
     const clauses = formula.clauses.filter((clause) => clause.group === group.key);
     const list = el("div", { class: "enc-clauses" });
-    for (const clause of clauses.slice(0, 6))
-      list.appendChild(el("code", { class: "enc-clause", text: clauseText(formula, clause) }));
+    for (const clause of clauses.slice(0, 6)) {
+      const item = el("span", { class: "enc-clause" });
+      item.appendChild(math(clauseTex(formula, clause)));
+      list.appendChild(item);
+    }
     if (clauses.length > 6) list.appendChild(el("span", { class: "enc-more", text: `+${clauses.length - 6}` }));
     block.appendChild(list);
     groupsNode.appendChild(block);

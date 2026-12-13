@@ -33,7 +33,11 @@ export function encodeCircuit(input: CircuitInput): Built<CircuitWitness> {
   const n = 3;
   const g = input.gates;
   const builder = new CnfBuilder();
-  builder.group("type", "У вентиля ровно один тип", "для каждого вентиля: ровно один из AND, OR, XOR, NOT");
+  builder.group(
+    "type",
+    "У вентиля ровно один тип",
+    "для каждого вентиля: ровно один из $\\mathrm{AND}, \\mathrm{OR}, \\mathrm{XOR}, \\mathrm{NOT}$",
+  );
   builder.group(
     "inputs",
     "Входы выбраны из более ранних проводов",
@@ -57,15 +61,20 @@ export function encodeCircuit(input: CircuitInput): Built<CircuitWitness> {
   for (let gate = 0; gate < g; gate++) {
     const wires = n + gate;
     const types = new Array<number>(4);
-    for (let type = 0; type < 4; type++) types[type] = builder.var(`g${gate + 1}${GATE_TYPES[type]}`, "type");
+    for (let type = 0; type < 4; type++)
+      types[type] = builder.var(
+        `g${gate + 1}${GATE_TYPES[type]}`,
+        "type",
+        `g_{${gate + 1},\\mathrm{${GATE_TYPES[type]}}}`,
+      );
     builder.exactlyOne(types, "type");
     ty.push(types);
 
     const aRow = new Array<number>(wires);
     const bRow = new Array<number>(wires);
     for (let wire = 0; wire < wires; wire++) {
-      aRow[wire] = builder.var(`a${gate + 1}w${wire + 1}`, "inputs");
-      bRow[wire] = builder.var(`b${gate + 1}w${wire + 1}`, "inputs");
+      aRow[wire] = builder.var(`a${gate + 1}w${wire + 1}`, "inputs", `a_{${gate + 1},${wire + 1}}`);
+      bRow[wire] = builder.var(`b${gate + 1}w${wire + 1}`, "inputs", `b_{${gate + 1},${wire + 1}}`);
     }
     builder.exactlyOne(aRow, "inputs");
     builder.exactlyOne(bRow, "inputs");
@@ -76,9 +85,9 @@ export function encodeCircuit(input: CircuitInput): Built<CircuitWitness> {
     const bvRow = new Array<number>(1 << n);
     const valRow = new Array<number>(1 << n);
     for (let row = 0; row < 1 << n; row++) {
-      avRow[row] = builder.var(`av${gate + 1}r${row}`, "eval");
-      bvRow[row] = builder.var(`bv${gate + 1}r${row}`, "eval");
-      valRow[row] = builder.var(`v${gate + 1}r${row}`, "eval");
+      avRow[row] = builder.var(`av${gate + 1}r${row}`, "eval", `av_{${gate + 1},${row}}`);
+      bvRow[row] = builder.var(`bv${gate + 1}r${row}`, "eval", `bv_{${gate + 1},${row}}`);
+      valRow[row] = builder.var(`v${gate + 1}r${row}`, "eval", `v_{${gate + 1},${row}}`);
     }
     av.push(avRow);
     bv.push(bvRow);
@@ -126,7 +135,7 @@ export function encodeCircuit(input: CircuitInput): Built<CircuitWitness> {
     const uses: number[] = [];
     for (let later = gate + 1; later < g; later++) {
       uses.push(selA[later][n + gate]);
-      const useB = builder.var(`u${later + 1}g${gate + 1}`, "usage");
+      const useB = builder.var(`u${later + 1}g${gate + 1}`, "usage", `u_{${later + 1},${gate + 1}}`);
       builder.add([-useB, selB[later][n + gate]], "usage");
       builder.add([-useB, -ty[later][3]], "usage");
       uses.push(useB);

@@ -24,13 +24,17 @@ export function encodeColoring(input: ColorInput): Built<ColorWitness> {
   builder.group(
     "vertex",
     "Вершина получает ровно один цвет",
-    "для каждой вершины v: x(v,1) ∨ … ∨ x(v,k) и попарно ¬x(v,c) ∨ ¬x(v,c′)",
+    "для каждой вершины $v$: $x(v,1) \\lor \\dots \\lor x(v,k)$ и попарно $\\neg x(v,c) \\lor \\neg x(v,c')$",
   );
-  builder.group("edge", "Концы ребра различаются", "для каждого ребра (u,v) и каждого цвета c: ¬x(u,c) ∨ ¬x(v,c)");
+  builder.group(
+    "edge",
+    "Концы ребра различаются",
+    "для каждого ребра $(u,v)$ и каждого цвета $c$: $\\neg x(u,c) \\lor \\neg x(v,c)$",
+  );
 
   const x: number[][] = Array.from({ length: n }, () => []);
   for (let v = 0; v < n; v++) {
-    for (let c = 0; c < k; c++) x[v].push(builder.var(`x${v + 1}c${c + 1}`, "vertex"));
+    for (let c = 0; c < k; c++) x[v].push(builder.var(`x${v + 1}c${c + 1}`, "vertex", `x_{${v + 1},${c + 1}}`));
     builder.exactlyOne(x[v], "vertex");
   }
   for (const [u, v] of edges) {

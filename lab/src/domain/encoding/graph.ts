@@ -46,15 +46,19 @@ export function encodeGraph(input: GraphInput): Built<GraphWitness> {
   builder.group(
     "degree",
     "Степень каждой вершины",
-    "для каждой вершины: ровно d(v) инцидентных рёбер; кодируется через «хотя бы» и «не больше»",
+    "для каждой вершины: ровно $d(v)$ инцидентных рёбер; кодируется через «хотя бы» и «не больше»",
   );
-  builder.group("triangle", "Треугольников нет", "для каждой тройки вершин: ¬e(i,j) ∨ ¬e(i,k) ∨ ¬e(j,k)");
+  builder.group(
+    "triangle",
+    "Треугольников нет",
+    "для каждой тройки вершин: $\\neg e(i,j) \\lor \\neg e(i,k) \\lor \\neg e(j,k)$",
+  );
 
   const edge: number[][] = Array.from({ length: n }, () => new Array<number>(n).fill(0));
   const incident: number[][] = Array.from({ length: n }, () => []);
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
-      const id = builder.var(`e${i + 1}${j + 1}`, "degree");
+      const id = builder.var(`e${i + 1}${j + 1}`, "degree", `e_{${i + 1},${j + 1}}`);
       edge[i][j] = id;
       edge[j][i] = id;
       incident[i].push(id);

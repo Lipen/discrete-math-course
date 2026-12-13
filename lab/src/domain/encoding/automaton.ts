@@ -37,8 +37,8 @@ export function encodeDfa(input: DfaInput): Built<DfaWitness> {
     "Переход определён",
     "для каждого состояния q и буквы c ровно одно следующее состояние p",
   );
-  builder.group("trace", "Прогон слова идёт по одному состоянию", "на каждом шаге ровно одно состояние; старт — q0");
-  builder.group("step", "Шаг следует таблице", "если слово в состоянии q читает c, дальше стоит p из t(q,c,p)");
+  builder.group("trace", "Прогон слова идёт по одному состоянию", "на каждом шаге ровно одно состояние; старт — $q_0$");
+  builder.group("step", "Шаг следует таблице", "если слово в состоянии $q$ читает $c$, дальше стоит $p$ из $t(q,c,p)$");
   builder.group(
     "accept",
     "Финал согласован со словарём",
@@ -50,19 +50,25 @@ export function encodeDfa(input: DfaInput): Built<DfaWitness> {
   );
   for (let q = 0; q < k; q++) {
     for (let c = 0; c < 2; c++) {
-      for (let p = 0; p < k; p++) t[q][c][p] = builder.var(`t${q}${c === 0 ? "a" : "b"}${p}`, "transition");
+      for (let p = 0; p < k; p++)
+        t[q][c][p] = builder.var(
+          `t${q}${c === 0 ? "a" : "b"}${p}`,
+          "transition",
+          `t_{${q},${c === 0 ? "a" : "b"},${p}}`,
+        );
       builder.exactlyOne(t[q][c], "transition");
     }
   }
   const f = new Array<number>(k);
-  for (let q = 0; q < k; q++) f[q] = builder.var(`f${q}`, "accept");
+  for (let q = 0; q < k; q++) f[q] = builder.var(`f${q}`, "accept", `f_{${q}}`);
 
   words.forEach((word, wordIndex) => {
     const length = word.text.length;
     const r: number[][] = [];
     for (let i = 0; i <= length; i++) {
       const row = new Array<number>(k);
-      for (let q = 0; q < k; q++) row[q] = builder.var(`r${wordIndex}_${i}_${q}`, "trace");
+      for (let q = 0; q < k; q++)
+        row[q] = builder.var(`r${wordIndex}_${i}_${q}`, "trace", `r_{${wordIndex},${i},${q}}`);
       r.push(row);
     }
     builder.add([r[0][0]], "trace");
