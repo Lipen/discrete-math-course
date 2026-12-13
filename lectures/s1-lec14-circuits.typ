@@ -5,7 +5,6 @@
 #import "diagrams/circuits.typ": (
   basis-example, carry-chain, chain-depth, full-adder, gap-axis, gate-gallery,
   half-adder, parity-chain, parity-tree, prefix-tree-8, projection-circuit,
-  slp-example,
 )
 #import "diagrams/memory.typ": (
   counter-loop, dff-schematic, dff-timing, gray-cycle, gray-ring-3, sr-latch,
@@ -78,31 +77,6 @@
 Дерево соединяет пары и укладывается в три уровня.
 Глубина не выводится из размера, это отдельный ресурс.
 
-== Схема как программа без ветвлений
-
-Straight-line program (SLP) --- это последовательность присваиваний без условных переходов и циклов.
-Каждая строка вычисляет новое значение из входов или из предыдущих строк, а граф зависимостей ацикличен.
-Схема --- это тот же SLP, в котором строка обозначает вентиль, а значение --- провод.
-
-#example[Чётность трёх бит][
-  #grid(
-    columns: (auto, 1fr),
-    gutter: 1.2em,
-    align: (center + horizon, left + top),
-  )[
-    #slp-example
-  ][
-    $
-      u & = x_0 xor x_1, \
-      v & = u xor x_2 .
-    $
-    Размер 2, глубина 2, потому что вторая строка ждёт первую.
-  ]
-]
-
-Размер --- число строк, а глубина --- длина самой длинной цепочки зависимостей.
-Строки без зависимостей вычисляются одновременно, поэтому глубина --- это параллельное время.
-
 == Глубина и базис
 
 Базис --- это набор вентилей, из которых строится схема.
@@ -111,6 +85,8 @@ Straight-line program (SLP) --- это последовательность пр
 Одну и ту же конъюнкцию четырёх переменных можно собрать двумя способами.
 
 #align(center)[#basis-example]
+
+Вентили на одном уровне не зависят друг от друга, поэтому глубина --- это параллельное время.
 
 = Сумматоры
 // R. W. Hamming. "Numerical Methods for Scientists and Engineers", 1962.

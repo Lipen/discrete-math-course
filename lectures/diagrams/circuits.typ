@@ -225,37 +225,6 @@
   )[размер 3, глубина 2])
 })
 
-// ── SLP: два XOR, значение u используется второй строкой ──
-#let slp-example = canvas({
-  let (w, h) = (1.1, 0.7)
-  let off = 0.18
-  let g1 = (0, 1.45)
-  let g2 = (2.8, 1.27)
-  gate("xor", g1, w: w, h: h)
-  gate("xor", g2, w: w, h: h)
-
-  for (label, y) in (($x_0$, g1.at(1) + off), ($x_1$, g1.at(1) - off)) {
-    let pin = gate-in(g1, w, h, y - g1.at(1))
-    let start = (pin.at(0) - 0.65, y)
-    wire((start, pin))
-    port((start.at(0) - 0.15, y), label)
-  }
-
-  let out1 = gate-out(g1, w)
-  let pin-u = gate-in(g2, w, h, off)
-  wire((out1, pin-u))
-  port((out1.at(0) + 0.35, pin-u.at(1) + 0.1), $u$, anchor: "south")
-
-  let pin2 = gate-in(g2, w, h, -off)
-  let start2 = (1.85, pin2.at(1))
-  wire((start2, pin2))
-  port((start2.at(0) - 0.15, pin2.at(1)), $x_2$)
-
-  let out2 = gate-out(g2, w)
-  wire((out2, (out2.at(0) + 0.65, out2.at(1))))
-  port((out2.at(0) + 0.8, out2.at(1)), $v$, anchor: "west")
-})
-
 // ── Вентиль с именованными входами и выходом ──
 #let named-gate(
   kind,
