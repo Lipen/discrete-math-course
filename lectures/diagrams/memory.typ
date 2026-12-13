@@ -80,29 +80,25 @@
   draw.content((4.05, q-out.at(1)), anchor: "west", plate($Q$))
   draw.content((4.15, qb-out.at(1)), anchor: "west", plate($overline(Q)$))
 
-  // Q возвращается на верхний вход нижнего NOR.
+  // Q возвращается на верхний вход нижнего NOR и пересекает Qbar в середине.
   draw.line(
     (3.1, q-out.at(1)),
     (3.1, 0.45),
-    (0.95, 0.45),
+    (1.8, 0.45),
+    (1.8, -0.9),
+    (0.95, -0.9),
     (0.95, q-in.at(1)),
     q-in,
     stroke: feedback,
     radius: 0.12,
   )
-  // Qbar возвращается на нижний вход верхнего NOR.
-  // Белая подложка показывает, что горизонталь проходит поверх вертикали Q.
+  // Qbar возвращается на нижний вход верхнего NOR и пересекает Q в середине.
   let back = (
     (3.3, qb-out.at(1)),
-    (3.3, -0.45),
-    (0.5, -0.45),
+    (3.3, 0),
+    (0.5, 0),
     (0.5, qb-in.at(1)),
     qb-in,
-  )
-  draw.line(
-    ..back,
-    stroke: (paint: white, thickness: 3pt, cap: "round"),
-    radius: 0.12,
   )
   draw.line(..back, stroke: feedback, radius: 0.12)
 

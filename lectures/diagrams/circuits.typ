@@ -345,8 +345,8 @@
       stroke: (paint: ink-soft, thickness: 0.6pt, dash: "dashed"),
     )
     draw.content(
-      ((from.at(0) + to.at(0)) / 2, to.at(1) + 0.16),
-      text(size: 0.68em, fill: ink-soft)[#label],
+      ((from.at(0) + to.at(0)) / 2, to.at(1) + 0.18),
+      text(size: 0.74em, fill: cool.darken(20%), weight: "bold")[#label],
     )
   }
 
