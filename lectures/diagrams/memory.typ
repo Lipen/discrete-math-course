@@ -1,7 +1,6 @@
-// Память и последовательные схемы: защёлка, триггер, регистр, счётчик, код Грея.
+// Память и последовательные схемы: защёлка, триггер, регистр, счётчик.
 #import "@preview/cetz:0.5.2": canvas, draw
 #import "style.typ": *
-#import "@preview/fletcher:0.5.8": diagram, edge, node
 #import "circuits.typ": gate, gate-in, gate-out
 
 #let signal = (paint: cool, thickness: 2pt, cap: "round")
@@ -127,19 +126,48 @@
   }
 
   let clock = (
-    (x(0), yc), (x(1), yc), (x(1), yc + h), (x(2.2), yc + h), (x(2.2), yc),
-    (x(3.4), yc), (x(3.4), yc + h), (x(4.6), yc + h), (x(4.6), yc),
-    (x(5.8), yc), (x(5.8), yc + h), (x(7), yc + h), (x(7), yc), (x(8), yc),
+    (x(0), yc),
+    (x(1), yc),
+    (x(1), yc + h),
+    (x(2.2), yc + h),
+    (x(2.2), yc),
+    (x(3.4), yc),
+    (x(3.4), yc + h),
+    (x(4.6), yc + h),
+    (x(4.6), yc),
+    (x(5.8), yc),
+    (x(5.8), yc + h),
+    (x(7), yc + h),
+    (x(7), yc),
+    (x(8), yc),
   )
   let data = (
-    (x(0), yd), (x(0.5), yd), (x(0.5), yd + h), (x(2.8), yd + h), (x(2.8), yd),
-    (x(4), yd), (x(4), yd + h), (x(5.2), yd + h), (x(5.2), yd),
-    (x(6.4), yd), (x(6.4), yd + h), (x(8), yd + h),
+    (x(0), yd),
+    (x(0.5), yd),
+    (x(0.5), yd + h),
+    (x(2.8), yd + h),
+    (x(2.8), yd),
+    (x(4), yd),
+    (x(4), yd + h),
+    (x(5.2), yd + h),
+    (x(5.2), yd),
+    (x(6.4), yd),
+    (x(6.4), yd + h),
+    (x(8), yd + h),
   )
   let out = (
-    (x(0), yq), (x(1), yq), (x(1), yq + h), (x(3.4), yq + h), (x(3.4), yq),
-    (x(4), yq), (x(4), yq + h), (x(5.8), yq + h), (x(5.8), yq),
-    (x(6.4), yq), (x(6.4), yq + h), (x(8), yq + h),
+    (x(0), yq),
+    (x(1), yq),
+    (x(1), yq + h),
+    (x(3.4), yq + h),
+    (x(3.4), yq),
+    (x(4), yq),
+    (x(4), yq + h),
+    (x(5.8), yq + h),
+    (x(5.8), yq),
+    (x(6.4), yq),
+    (x(6.4), yq + h),
+    (x(8), yq + h),
   )
 
   draw.line(..clock, stroke: (paint: cool, thickness: 2pt, cap: "round"))
@@ -325,51 +353,3 @@
   draw.line((1.2, 1.9), (1.2, 1.2), stroke: signal, mark: head)
   draw.content((0.95, 1.55), anchor: "east", plate([CLK]))
 })
-
-// ── Код Грея: цикл из четырёх вершин ──
-#let gray-cycle = canvas({
-  let pos = ((0, 0), (2.2, 0), (2.2, 2.2), (0, 2.2))
-  let labels = ($00$, $01$, $11$, $10$)
-  for (i, p) in pos.enumerate() {
-    vertex("g" + str(i), p, size: 0.38, fill: panel-cool)
-    mark(p, labels.at(i), backing: false)
-  }
-  for (a, b) in (
-    ("g0.east", "g1.west"),
-    ("g1.north", "g2.south"),
-    ("g2.west", "g3.east"),
-    ("g3.south", "g0.north"),
-  ) {
-    draw.line(a, b, stroke: signal, mark: head)
-  }
-})
-
-// ── Кольцо Грея: цикл G3 из восьми кодов ──
-#let gray-ring-3 = diagram(
-  spacing: 2em,
-  node-stroke: (paint: cool, thickness: 0.8pt),
-  node-fill: panel-cool,
-  {
-    let labels = ($000$, $001$, $011$, $010$, $110$, $111$, $101$, $100$)
-    let names = (<v000>, <v001>, <v011>, <v010>, <v110>, <v111>, <v101>, <v100>)
-    for (i, label) in labels.enumerate() {
-      let a = -90deg + i * 45deg
-      node(
-        (1.4 * calc.cos(a), 1.4 * calc.sin(a)),
-        text(0.8em, fill: ink)[#label],
-        name: names.at(i),
-        shape: circle,
-        width: 1.6em,
-        height: 1.6em,
-      )
-    }
-    for i in range(8) {
-      edge(
-        names.at(i),
-        names.at(calc.rem(i + 1, 8)),
-        stroke: (paint: cool, thickness: 1.6pt),
-      )
-    }
-    node((0, 0), $G_3$, stroke: none, fill: none)
-  },
-)
