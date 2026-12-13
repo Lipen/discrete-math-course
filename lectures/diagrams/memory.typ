@@ -1,4 +1,4 @@
-// Память и последовательные схемы: защёлка, триггер, счётчик, код Грея.
+// Память и последовательные схемы: защёлка, триггер, регистр, счётчик, код Грея.
 #import "@preview/cetz:0.5.2": canvas, draw
 #import "style.typ": *
 #import "@preview/fletcher:0.5.8": diagram, edge, node
@@ -6,198 +6,183 @@
 
 #let signal = (paint: cool, thickness: 2pt, cap: "round")
 #let head = (end: "stealth", fill: cool)
+#let feedback = (paint: warm, thickness: 2pt, cap: "round")
+#let state-line = (paint: green, thickness: 2pt, cap: "round")
 
-// ── Тоггл: регистр и XOR в обратной связи ──
-#let toggle-loop = canvas({
-  gate("xor", (-0.4, 1.0), w: 1.0, h: 0.7)
-  draw.rect(
-    (1.2, 0.4),
-    (3.6, 1.6),
-    radius: 4pt,
-    fill: panel-cool,
-    stroke: 0.8pt + cool,
+// ── Комбинационная и последовательная схема ──
+#let sequential-block = canvas({
+  let box(from, to, body, fill: panel-cool, tone: cool) = {
+    draw.rect(from, to, radius: 0.12, fill: fill, stroke: 0.8pt + tone)
+    draw.content(
+      ((from.at(0) + to.at(0)) / 2, (from.at(1) + to.at(1)) / 2),
+      body,
+    )
+  }
+
+  box(
+    (0, 0),
+    (4.4, 2.0),
+    text(size: 0.8em, fill: ink)[комбинационная логика],
   )
-  draw.content((2.4, 1.0), text(fill: ink, weight: "bold")[$q$])
+  box(
+    (1.2, -2.2),
+    (3.6, -1.0),
+    text(size: 0.8em, fill: ink)[регистр],
+    fill: panel-green,
+    tone: green,
+  )
 
-  draw.line((-2.4, 1.17), (-0.9, 1.17), stroke: signal)
-  draw.content((-2.55, 1.17), anchor: "east", plate($t$))
-  draw.line((0.1, 1.0), (1.2, 1.0), stroke: signal)
-  draw.content((0.65, 1.16), plate($q'$))
+  draw.line((-1.8, 1.4), (0, 1.4), stroke: signal, mark: head)
+  draw.content((-1.95, 1.4), anchor: "east", plate($X$))
+  draw.line((4.4, 1.4), (6.2, 1.4), stroke: signal, mark: head)
+  draw.content((6.35, 1.4), anchor: "west", plate($Y$))
 
-  draw.line((3.6, 1.0), (4.5, 1.0), stroke: signal)
-  draw.content((4.65, 1.0), anchor: "west", plate($q$))
-
+  draw.line((3.2, 0), (3.2, -1.0), stroke: state-line, mark: head)
   draw.line(
-    (4.2, 1.0),
-    (4.2, -0.4),
-    (-1.3, -0.4),
-    (-1.3, 0.83),
-    (-0.9, 0.83),
-    stroke: signal,
-    radius: 0.12,
+    (1.6, -1.0),
+    (1.6, -0.45),
+    (0.5, -0.45),
+    (0.5, 0),
+    stroke: state-line,
+    mark: head,
   )
-  draw.content((3.2, -0.55), plate($q$))
+  draw.content(
+    (0.3, -0.2),
+    anchor: "east",
+    text(size: 0.8em, fill: green)[состояние],
+  )
 
-  draw.line((2.4, -0.9), (2.4, 0.4), stroke: signal, mark: head)
-  draw.content((2.25, -0.85), anchor: "east", plate([CLK]))
+  draw.line((2.4, -2.8), (2.4, -2.2), stroke: signal, mark: head)
+  draw.content((2.4, -3.0), anchor: "north", plate([CLK]))
 })
-
-// ── Тоггл: два состояния ──
-#let toggle-states = diagram(
-  spacing: 2.8em,
-  node-stroke: (paint: cool, thickness: 0.8pt),
-  node-fill: panel-cool,
-  {
-    node(
-      (0, 0),
-      [$0$],
-      name: <q0>,
-      shape: circle,
-      width: 2.4em,
-      height: 2.4em,
-    )
-    node(
-      (2.8, 0),
-      [$1$],
-      name: <q1>,
-      shape: circle,
-      width: 2.4em,
-      height: 2.4em,
-    )
-    edge(<q0>, <q1>, "-}>", label: plate($t=1$), bend: 30deg)
-    edge(<q1>, <q0>, "-}>", label: plate($t=1$), bend: -30deg)
-    edge(
-      <q0>,
-      <q0>,
-      "-}>",
-      label: plate($t=0$),
-      loop-angle: 90deg,
-      bend: 120deg,
-    )
-    edge(
-      <q1>,
-      <q1>,
-      "-}>",
-      label: plate($t=0$),
-      loop-angle: 90deg,
-      bend: 120deg,
-    )
-  },
-)
 
 // ── SR-защёлка: две перекрёстные NOR ──
 #let sr-latch = canvas({
-  let (w, h) = (1.15, 0.72)
-  let top = (1.6, 1.6)
-  let bot = (1.6, -1.6)
-  let q = gate-out(top, w, negated: true)
-  let qb = gate-out(bot, w, negated: true)
-  let s-in = gate-in(top, w, h, 0.22)
-  let qb-in = gate-in(top, w, h, -0.22)
-  let q-in = gate-in(bot, w, h, 0.22)
-  let r-in = gate-in(bot, w, h, -0.22)
-
-  // Входы S и R.
-  draw.line((-0.7, 1.82), s-in, stroke: signal)
-  draw.line((-0.7, -1.82), r-in, stroke: signal)
-  draw.content((-0.85, 1.82), anchor: "east", plate($S$))
-  draw.content((-0.85, -1.82), anchor: "east", plate($R$))
-
-  // Выходы Q и Qbar.
-  draw.line(q, (3.55, q.at(1)), stroke: signal)
-  draw.line(qb, (3.65, qb.at(1)), stroke: signal)
-  draw.content((3.7, q.at(1)), anchor: "west", plate($Q$))
-  draw.content((3.8, qb.at(1)), anchor: "west", plate($overline(Q)$))
-
-  // Q возвращается на вход нижнего NOR, Qbar --- на вход верхнего.
-  draw.line(
-    (2.75, 1.6),
-    (2.75, -1.0),
-    (0.55, -1.0),
-    (0.55, -1.38),
-    q-in,
-    stroke: signal,
-    radius: 0.12,
-  )
-  draw.line(
-    (3.05, -1.6),
-    (3.05, -2.35),
-    (-1.25, -2.35),
-    (-1.25, 1.38),
-    qb-in,
-    stroke: signal,
-    radius: 0.12,
-  )
-
-  draw.circle((2.75, 1.6), radius: 0.05, fill: ink)
-  draw.circle((3.05, -1.6), radius: 0.05, fill: ink)
+  let (w, h) = (1.4, 0.9)
+  let top = (1.8, 1.5)
+  let bot = (1.8, -1.5)
+  let s-in = gate-in(top, w, h, 0.24)
+  let qb-in = gate-in(top, w, h, -0.24)
+  let q-in = gate-in(bot, w, h, 0.24)
+  let r-in = gate-in(bot, w, h, -0.24)
+  let q-out = gate-out(top, w, negated: true)
+  let qb-out = gate-out(bot, w, negated: true)
 
   gate("nor", top, w: w, h: h)
   gate("nor", bot, w: w, h: h)
+
+  draw.line((-1.0, s-in.at(1)), s-in, stroke: signal)
+  draw.line((-1.0, r-in.at(1)), r-in, stroke: signal)
+  draw.content((-1.15, s-in.at(1)), anchor: "east", plate($S$))
+  draw.content((-1.15, r-in.at(1)), anchor: "east", plate($R$))
+
+  draw.line(q-out, (3.9, q-out.at(1)), stroke: signal)
+  draw.line(qb-out, (4.0, qb-out.at(1)), stroke: signal)
+  draw.content((4.05, q-out.at(1)), anchor: "west", plate($Q$))
+  draw.content((4.15, qb-out.at(1)), anchor: "west", plate($overline(Q)$))
+
+  // Q возвращается на верхний вход нижнего NOR.
+  draw.line(
+    (3.1, q-out.at(1)),
+    (3.1, 0.45),
+    (0.95, 0.45),
+    (0.95, q-in.at(1)),
+    q-in,
+    stroke: feedback,
+    radius: 0.12,
+  )
+  // Qbar возвращается на нижний вход верхнего NOR.
+  // Белая подложка показывает, что горизонталь проходит поверх вертикали Q.
+  let back = (
+    (3.3, qb-out.at(1)),
+    (3.3, -0.45),
+    (0.5, -0.45),
+    (0.5, qb-in.at(1)),
+    qb-in,
+  )
+  draw.line(
+    ..back,
+    stroke: (paint: white, thickness: 3pt, cap: "round"),
+    radius: 0.12,
+  )
+  draw.line(..back, stroke: feedback, radius: 0.12)
+
+  draw.circle((3.1, q-out.at(1)), radius: 0.05, fill: warm)
+  draw.circle((3.3, qb-out.at(1)), radius: 0.05, fill: warm)
 })
 
-// ── Кольцо Грея: цикл G3 из восьми кодов ──
-#let gray-ring-3 = diagram(
-  spacing: 2em,
-  node-stroke: (paint: cool, thickness: 0.8pt),
-  node-fill: panel-cool,
-  {
-    let labels = ($000$, $001$, $011$, $010$, $110$, $111$, $101$, $100$)
-    let names = (<v000>, <v001>, <v011>, <v010>, <v110>, <v111>, <v101>, <v100>)
-    for (i, label) in labels.enumerate() {
-      let a = -90deg + i * 45deg
-      node(
-        (1.4 * calc.cos(a), 1.4 * calc.sin(a)),
-        text(0.7em, fill: ink)[#label],
-        name: names.at(i),
-        shape: circle,
-        width: 1.4em,
-        height: 1.4em,
-      )
-    }
-    for i in range(8) {
-      edge(
-        names.at(i),
-        names.at(calc.rem(i + 1, 8)),
-        stroke: (paint: cool, thickness: 1.6pt),
-      )
-    }
-    node((0, 0), $G_3$, stroke: none, fill: none)
-  },
-)
+// ── Временная диаграмма D-защёлки ──
+#let d-latch-timing = canvas({
+  let x(t) = 0.7 + t * 0.9
+  let (yc, yd, yq) = (3.2, 2.1, 1.0)
+  let h = 0.45
+
+  for (a, b) in ((1.0, 2.2), (3.4, 4.6), (5.8, 7.0)) {
+    draw.rect(
+      (x(a), 0.6),
+      (x(b), 3.85),
+      fill: green.transparentize(88%),
+      stroke: none,
+    )
+  }
+
+  let clock = (
+    (x(0), yc), (x(1), yc), (x(1), yc + h), (x(2.2), yc + h), (x(2.2), yc),
+    (x(3.4), yc), (x(3.4), yc + h), (x(4.6), yc + h), (x(4.6), yc),
+    (x(5.8), yc), (x(5.8), yc + h), (x(7), yc + h), (x(7), yc), (x(8), yc),
+  )
+  let data = (
+    (x(0), yd), (x(0.5), yd), (x(0.5), yd + h), (x(2.8), yd + h), (x(2.8), yd),
+    (x(4), yd), (x(4), yd + h), (x(5.2), yd + h), (x(5.2), yd),
+    (x(6.4), yd), (x(6.4), yd + h), (x(8), yd + h),
+  )
+  let out = (
+    (x(0), yq), (x(1), yq), (x(1), yq + h), (x(3.4), yq + h), (x(3.4), yq),
+    (x(4), yq), (x(4), yq + h), (x(5.8), yq + h), (x(5.8), yq),
+    (x(6.4), yq), (x(6.4), yq + h), (x(8), yq + h),
+  )
+
+  draw.line(..clock, stroke: (paint: cool, thickness: 2pt, cap: "round"))
+  draw.line(..data, stroke: (paint: warm, thickness: 2pt, cap: "round"))
+  draw.line(..out, stroke: (paint: green, thickness: 2pt, cap: "round"))
+
+  draw.content((0.3, yc + 0.2), anchor: "east", text(fill: cool)[$C$])
+  draw.content((0.3, yd + 0.2), anchor: "east", text(fill: warm)[$D$])
+  draw.content((0.3, yq + 0.2), anchor: "east", text(fill: green)[$Q$])
+})
 
 // ── Схема D-триггера: две защёлки в противофазе ──
 #let dff-schematic = canvas({
-  let block(pos, label) = {
+  let block(pos, body) = {
     draw.rect(
-      (pos.at(0) - 1.2, pos.at(1) + 0.55),
-      (pos.at(0) + 1.2, pos.at(1) - 0.55),
-      radius: 4pt,
+      (pos.at(0) - 1.5, pos.at(1) + 0.6),
+      (pos.at(0) + 1.5, pos.at(1) - 0.6),
+      radius: 0.12,
       fill: panel-cool,
       stroke: 0.8pt + cool,
     )
-    draw.content(pos, text(fill: ink)[#label])
+    draw.content(pos, text(size: 0.8em, fill: ink)[#body])
   }
 
-  let first = (0, 1.2)
-  let second = (3.6, 1.2)
-  block(first, [D-защёлка])
-  block(second, [D-защёлка])
+  let first = (0, 0.8)
+  let second = (4.2, 0.8)
+  block(first, [1-я D-защёлка])
+  block(second, [2-я D-защёлка])
 
-  draw.line((-1.9, 1.2), (-1.2, 1.2), stroke: signal)
-  draw.content((-2.05, 1.2), anchor: "east", plate($D$))
-  draw.line((1.2, 1.2), (2.4, 1.2), stroke: signal)
-  draw.line((4.8, 1.2), (5.6, 1.2), stroke: signal)
-  draw.content((5.75, 1.2), anchor: "west", plate($Q$))
+  draw.line((-2.2, 0.8), (-1.5, 0.8), stroke: signal, mark: head)
+  draw.content((-2.35, 0.8), anchor: "east", plate($D$))
+  draw.line((1.5, 0.8), (2.7, 0.8), stroke: signal, mark: head)
+  draw.line((5.7, 0.8), (6.5, 0.8), stroke: signal, mark: head)
+  draw.content((6.65, 0.8), anchor: "west", plate($Q$))
 
-  draw.line((1.8, -1.05), (1.8, -0.55), stroke: signal)
-  draw.content((1.65, -1.2), anchor: "east", plate([CLK]))
-  draw.line((0, -0.55), (3.6, -0.55), stroke: signal)
-  draw.line((0, -0.55), (0, 0.65), stroke: signal)
-  draw.circle((0, 0.65), radius: 0.07, fill: white, stroke: 0.8pt + cool)
-  draw.line((3.6, -0.55), (3.6, 0.65), stroke: signal)
-  draw.content((-0.35, -1.0), anchor: "east", plate($overline(C)$))
-  draw.content((3.95, -1.0), anchor: "west", plate($C$))
+  draw.line((-1.3, -1.3), (4.2, -1.3), stroke: signal)
+  draw.content((-1.45, -1.3), anchor: "east", plate([CLK]))
+  draw.line((0, -1.3), (0, 0.06), stroke: signal)
+  draw.circle((0, 0.13), radius: 0.07, fill: white, stroke: 0.8pt + cool)
+  draw.content((-0.22, -0.1), anchor: "east", plate($overline(C)$))
+  draw.line((4.2, -1.3), (4.2, 0.2), stroke: signal)
+  draw.content((4.45, -0.1), anchor: "west", plate($C$))
+  draw.circle((0, -1.3), radius: 0.05, fill: cool)
 })
 
 // ── Временная диаграмма D-триггера ──
@@ -265,7 +250,45 @@
   draw.content((0.55, 3.4), anchor: "east", text(fill: cool)[CLK])
   draw.content((0.55, 2.2), anchor: "east", text(fill: warm)[$D$])
   draw.content((0.55, 1.0), anchor: "east", text(fill: green)[$Q$])
-  draw.content((x(2), 4.1), text(fill: ink-soft)[фронт])
+  draw.content((x(2), 4.1), text(fill: cool)[фронт])
+})
+
+// ── Регистр: n D-триггеров с общим тактом ──
+#let register-schematic = canvas({
+  let flip(y, i, last: false) = {
+    draw.rect(
+      (-1.5, y + 0.5),
+      (1.5, y - 0.5),
+      radius: 0.12,
+      fill: panel-cool,
+      stroke: 0.8pt + cool,
+    )
+    draw.content((0, y), text(size: 0.8em, fill: ink)[D-триггер])
+    let d = if last { $D_(n-1)$ } else { $D_#i$ }
+    let q = if last { $Q_(n-1)$ } else { $Q_#i$ }
+    draw.line((-2.5, y), (-1.5, y), stroke: signal, mark: head)
+    draw.content((-2.65, y), anchor: "east", plate(d))
+    draw.line((1.5, y), (2.5, y), stroke: signal, mark: head)
+    draw.content((2.65, y), anchor: "west", plate(q))
+  }
+
+  flip(3.6, 0)
+  flip(1.8, 1)
+  flip(0, 2, last: true)
+
+  draw.line((3.8, -0.7), (3.8, 2.9), stroke: signal)
+  draw.content((3.8, -0.98), anchor: "north", plate([CLK]))
+  for y in (0, 1.8, 3.6) {
+    draw.line(
+      (3.8, y - 0.7),
+      (0.7, y - 0.7),
+      (0.7, y - 0.5),
+      stroke: signal,
+      mark: head,
+      radius: 0.1,
+    )
+    draw.circle((3.8, y - 0.7), radius: 0.05, fill: cool)
+  }
 })
 
 // ── Счётчик: регистр и сумматор в петле ──
@@ -296,10 +319,10 @@
   )
   draw.content((2.9, -0.9), plate($Q + 1$))
 
-  draw.line((4.8, 1.9), (4.8, 1.2), stroke: signal)
+  draw.line((4.8, 1.9), (4.8, 1.2), stroke: signal, mark: head)
   draw.content((4.55, 1.55), anchor: "east", plate($1$))
 
-  draw.line((1.2, 1.9), (1.2, 1.2), stroke: signal)
+  draw.line((1.2, 1.9), (1.2, 1.2), stroke: signal, mark: head)
   draw.content((0.95, 1.55), anchor: "east", plate([CLK]))
 })
 
@@ -320,3 +343,33 @@
     draw.line(a, b, stroke: signal, mark: head)
   }
 })
+
+// ── Кольцо Грея: цикл G3 из восьми кодов ──
+#let gray-ring-3 = diagram(
+  spacing: 2em,
+  node-stroke: (paint: cool, thickness: 0.8pt),
+  node-fill: panel-cool,
+  {
+    let labels = ($000$, $001$, $011$, $010$, $110$, $111$, $101$, $100$)
+    let names = (<v000>, <v001>, <v011>, <v010>, <v110>, <v111>, <v101>, <v100>)
+    for (i, label) in labels.enumerate() {
+      let a = -90deg + i * 45deg
+      node(
+        (1.4 * calc.cos(a), 1.4 * calc.sin(a)),
+        text(0.8em, fill: ink)[#label],
+        name: names.at(i),
+        shape: circle,
+        width: 1.6em,
+        height: 1.6em,
+      )
+    }
+    for i in range(8) {
+      edge(
+        names.at(i),
+        names.at(calc.rem(i + 1, 8)),
+        stroke: (paint: cool, thickness: 1.6pt),
+      )
+    }
+    node((0, 0), $G_3$, stroke: none, fill: none)
+  },
+)
