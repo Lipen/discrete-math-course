@@ -97,7 +97,7 @@
   spacing: 7em,
   node((0, 0), text(size: s-node, fill: c-ink)[$G$], name: <g>),
   node((1, 0), text(size: s-node, fill: c-ink)[$H$], name: <h>),
-  node((0, 1), text(size: s-node, fill: c-ink)[$G / "ker"(phi)$], name: <gk>),
+  node((0, 1), text(size: s-node, fill: c-ink)[$G \/ "ker"(phi)$], name: <gk>),
   node((1, 1), text(size: s-node, fill: c-ink)[$"im"(phi)$], name: <im>),
   edge(<g>, <h>, "->", stroke: e-stroke, label: text(
     size: s-cap,

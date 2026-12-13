@@ -357,11 +357,11 @@
   draw.content((s / 2, -0.95), text(
     size: s-cap,
     fill: c-ink,
-  )[относительное расстояние $delta = d / n$])
+  )[относительное расстояние $delta = d \/ n$])
   draw.content((-1.05, s / 2), angle: 90deg, text(
     size: s-cap,
     fill: c-ink,
-  )[скорость $R = k / n$])
+  )[скорость $R = k \/ n$])
 
   draw.content((1.2, 1.15), frame: "rect", fill: c-white, text(
     size: s-cap,

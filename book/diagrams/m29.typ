@@ -92,8 +92,8 @@
     num-node((-2.1, 2), $-1$, <minus-one>),
     num-node((2.1, 2), $1$, <one>),
     num-node((-4.2, 4), $-2$, <minus-two>),
-    num-node((-1.95, 4), $-1/2$, <minus-half>),
-    num-node((1.95, 4), $1/2$, <half>),
+    num-node((-1.95, 4), $-1\/2$, <minus-half>),
+    num-node((1.95, 4), $1\/2$, <half>),
     num-node((4.2, 4), $2$, <two>),
     // $omega$ и $epsilon$ --- рождения дня $omega$: тёплый контур выделяет новый сорт чисел.
     num-node((-0.75, 6.2), $epsilon$, <eps>, hot: true),
