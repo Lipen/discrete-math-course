@@ -1,5 +1,6 @@
 // SAT: граф импликаций 2-SAT, митер, резолюция, потоки, кодировки.
 #import "@preview/cetz:0.5.2": canvas, draw
+#import "@preview/fletcher:0.5.8": diagram, edge, node, shapes
 #import "style.typ": *
 
 #let signal = (paint: cool, thickness: 1.4pt, cap: "round")
@@ -48,34 +49,34 @@
   // Цикл B: not x <-> not z.
   draw.bezier(
     (-2.45, 0.65),
+    (-2.45, -0.65),
     (-3.0, 0.3),
     (-3.0, -0.3),
-    (-2.45, -0.65),
     stroke: b-edge,
     mark: b-head,
   )
   draw.bezier(
     (-1.95, -0.65),
+    (-1.95, 0.65),
     (-1.45, -0.3),
     (-1.45, 0.3),
-    (-1.95, 0.65),
     stroke: b-edge,
     mark: b-head,
   )
   // Цикл A: z <-> x.
   draw.bezier(
     (2.45, 0.65),
+    (2.45, -0.65),
     (3.0, 0.3),
     (3.0, -0.3),
-    (2.45, -0.65),
     stroke: a-edge,
     mark: a-head,
   )
   draw.bezier(
     (1.95, -0.65),
+    (1.95, 0.65),
     (1.45, -0.3),
     (1.45, 0.3),
-    (1.95, 0.65),
     stroke: a-edge,
     mark: a-head,
   )
@@ -126,17 +127,17 @@
   let y = (0, 1.35)
   let a = (2.1, 0)
 
+  box(b, $B$, 1, sub: $overline(x), overline(z)$)
+  box(ny, $overline(y)$, 2, tone: ink)
+  box(y, $y$, 3, tone: ink)
+  box(a, $A$, 4, tone: warm, sub: $x, z$)
+
   let edge = (paint: ink-soft, thickness: 1.4pt, cap: "round")
   let edge-head = (end: "stealth", fill: ink-soft)
   draw.line((-1.0, 0.25), (-0.25, 0.95), stroke: edge, mark: edge-head)
   draw.line((-1.0, -0.25), (-0.25, -0.95), stroke: edge, mark: edge-head)
   draw.line((0.25, 0.95), (1.0, 0.25), stroke: edge, mark: edge-head)
   draw.line((0.25, -0.95), (1.0, -0.25), stroke: edge, mark: edge-head)
-
-  box(b, $B$, 1, sub: $overline(x), overline(z)$)
-  box(ny, $overline(y)$, 2, tone: ink)
-  box(y, $y$, 3, tone: ink)
-  box(a, $A$, 4, tone: warm, sub: $x, z$)
 })
 
 // ── Митер: общие входы, XOR выходов ──
@@ -386,14 +387,14 @@
 
   // Откат: из конфликта обратно к корню.
   draw.bezier(
-    (-3.7, -3.2),
-    (-4.7, -1.7),
-    (-1.6, -0.25),
-    (-0.4, 0.0),
+    (-3.8, -3.2),
+    (-3.9, -1.9),
+    (-4.7, -2.7),
+    (-4.4, -2.2),
     stroke: (paint: warm, thickness: 1.2pt, dash: "dashed", cap: "round"),
     mark: (end: "stealth", fill: warm),
   )
-  draw.content((-4.45, -1.75), text(size: 0.75em, fill: warm)[откат])
+  draw.content((-4.55, -2.55), text(size: 0.75em, fill: warm)[откат])
 
   draw.line((0, -0.35), (0, -0.8), stroke: signal)
   draw.line((0, -0.8), (-2.7, -0.8), (-2.7, -1.05), stroke: signal, mark: head)
@@ -424,93 +425,60 @@
 })
 
 // ── CDCL: два конфликта, два выученных дизъюнкта ──
-#let cdcl-conflicts = canvas({
-  let node(
-    pos,
-    body,
-    tone: cool,
-    fill: panel-cool,
-    w: 0.9,
-    h: 0.35,
-    size: 1em,
-  ) = {
-    draw.rect(
-      (pos.at(0) - w, pos.at(1) + h),
-      (pos.at(0) + w, pos.at(1) - h),
-      radius: 4pt,
-      fill: fill,
-      stroke: 1.1pt + tone,
-    )
-    draw.content(pos, text(size: size, fill: tone)[#body])
-  }
+#let flow-node(
+  pos,
+  body,
+  name,
+  tone: cool,
+  shape: shapes.rect,
+  size: 0.8em,
+) = node(
+  pos,
+  text(size: size, fill: ink)[#body],
+  name: name,
+  shape: shape,
+  fill: tone.lighten(88%),
+  stroke: 1pt + tone,
+  inset: 4pt,
+)
 
-  let literal(pos, body) = {
-    draw.circle(pos, radius: 0.26, fill: panel-cool, stroke: 1.1pt + cool)
-    draw.content(pos, text(fill: cool)[#body])
-  }
+#let sat-flow(prop, action, action-tone: warm) = diagram(
+  spacing: (2.8em, 1.7em),
+  node-corner-radius: 3pt,
+  edge-stroke: (paint: ink-soft, thickness: 1pt),
+  mark-scale: 80%,
+  flow-node((0, 0), [Старт], <start>, tone: violet),
+  flow-node((0, 1), prop, <prop>),
+  flow-node(
+    (0, 2),
+    [Конфликт?],
+    <conflict>,
+    tone: amber,
+    shape: shapes.diamond,
+  ),
+  flow-node(
+    (-1, 2),
+    [Все \ переменные?],
+    <all>,
+    tone: amber,
+    shape: shapes.diamond,
+  ),
+  flow-node((-1, 3), [SAT], <sat>, tone: green, shape: shapes.parallelogram),
+  flow-node((-1, 1), [Решение $L$], <decide>),
+  flow-node((1, 2), [Уровень 0?], <level>, tone: amber, shape: shapes.diamond),
+  flow-node((1, 3), [UNSAT], <unsat>, tone: warm, shape: shapes.parallelogram),
+  flow-node((1, 1), action, <action>, tone: action-tone),
+  edge(<start>, <prop>, "-|>"),
+  edge(<prop>, <conflict>, "-|>"),
+  edge(<conflict>, <all>, "-|>", label: [нет]),
+  edge(<all>, <sat>, "-|>", label: [да]),
+  edge(<all>, <decide>, "-|>", label: [нет]),
+  edge(<decide>, <prop>, "-|>"),
+  edge(<conflict>, <level>, "-|>", label: [да]),
+  edge(<level>, <unsat>, "-|>", label: [да]),
+  edge(<level>, <action>, "-|>", label: [нет]),
+  edge(<action>, <prop>, "-|>"),
+)
 
-  node((0, 0), $x$, w: 0.5, h: 0.33)
-  node((-2.3, -1.9), $x = 1$, w: 0.95)
-  node((2.3, -1.9), $x = 0$, w: 0.95)
-
-  literal((-3.1, -3.3), $y$)
-  literal((-1.5, -3.3), $overline(y)$)
-  literal((1.5, -3.3), $y$)
-  literal((3.1, -3.3), $overline(y)$)
-
-  node(
-    (-2.3, -4.6),
-    [конфликт],
-    tone: warm,
-    fill: panel-warm,
-    w: 0.9,
-    size: 0.8em,
-  )
-  node(
-    (2.3, -4.6),
-    [конфликт],
-    tone: warm,
-    fill: panel-warm,
-    w: 0.9,
-    size: 0.8em,
-  )
-
-  node((-2.3, -5.9), $overline(x)$, tone: green, fill: panel-green, w: 0.6)
-  node((2.3, -5.9), $x$, tone: green, fill: panel-green, w: 0.6)
-
-  node((0, -7.5), $square$, tone: warm, fill: panel-warm, w: 0.32, h: 0.32)
-
-  draw.line((0, -0.33), (0, -1.0), stroke: signal)
-  draw.line((-2.3, -1.0), (2.3, -1.0), stroke: signal)
-  draw.line((-2.3, -1.0), (-2.3, -1.55), stroke: signal, mark: head)
-  draw.line((2.3, -1.0), (2.3, -1.55), stroke: signal, mark: head)
-
-  draw.line((-2.3, -2.25), (-3.1, -3.04), stroke: signal, mark: head)
-  draw.line((-2.3, -2.25), (-1.5, -3.04), stroke: signal, mark: head)
-  draw.line((2.3, -2.25), (1.5, -3.04), stroke: signal, mark: head)
-  draw.line((2.3, -2.25), (3.1, -3.04), stroke: signal, mark: head)
-
-  draw.line((-3.1, -3.56), (-2.65, -4.25), stroke: signal, mark: head)
-  draw.line((-1.5, -3.56), (-1.95, -4.25), stroke: signal, mark: head)
-  draw.line((1.5, -3.56), (1.95, -4.25), stroke: signal, mark: head)
-  draw.line((3.1, -3.56), (2.65, -4.25), stroke: signal, mark: head)
-
-  draw.line((-2.3, -4.95), (-2.3, -5.55), stroke: signal, mark: head)
-  draw.line((2.3, -4.95), (2.3, -5.55), stroke: signal, mark: head)
-
-  draw.line(
-    (-2.3, -6.25),
-    (-2.3, -6.9),
-    (0, -6.9),
-    stroke: signal,
-    radius: 0.12,
-  )
-  draw.line(
-    (2.3, -6.25),
-    (2.3, -6.9),
-    (0, -6.9),
-    stroke: signal,
-    radius: 0.12,
-  )
-  draw.line((0, -6.9), (0, -7.18), stroke: signal, mark: head)
-})
+#let dpll-flow = sat-flow([Упростить], [Откат])
+#let cdcl-flow = sat-flow([Распространение], [Анализ \ обучение \ backjump])
