@@ -76,7 +76,7 @@
   {
     node((0, 0), text[$G$], name: <g>)
     node((3, 0), text[$H$], name: <h>)
-    node((0, 2), text[$G / "ker"(phi)$], name: <gk>)
+    node((0, 2), text[$G \/ "ker"(phi)$], name: <gk>)
     node((3, 2), text[$"im"(phi)$], name: <im>)
     edge(<g>, <h>, "->", label: $phi$, stroke: edge-plain)
     edge(<g>, <gk>, "->", label: $pi$, stroke: edge-plain)

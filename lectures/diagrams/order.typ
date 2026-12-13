@@ -376,7 +376,7 @@
   for k in range(1, 13) {
     draw.circle((12 / k, 0), radius: 0.09, fill: ink, stroke: none)
   }
-  let labels = ((1, $1$), (2, $1/2$), (3, $1/3$), (4, $1/4$))
+  let labels = ((1, $1$), (2, $1\/2$), (3, $1\/3$), (4, $1\/4$))
   for (k, lab) in labels {
     draw.content((12 / k, -0.45), text(size: 0.8em, fill: ink)[#lab])
   }
