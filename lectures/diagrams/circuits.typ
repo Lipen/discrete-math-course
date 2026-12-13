@@ -73,14 +73,8 @@
   cubic((x, r), (x + 0.16, 0.55 * r), (x + 0.16, -0.55 * r), (x, -r), n: 12)
 }
 
-#let gate-glyph = (
-  "and": $and$,
-  "or": $or$,
-  "xor": $xor$,
-)
-
 // Вентиль: pos --- центр, dir: "right" или "up".
-#let gate(kind, pos, w: 1, h: 0.66, dir: "right", glyph: true) = {
+#let gate(kind, pos, w: 1, h: 0.66, dir: "right") = {
   let angle = if dir == "up" { 90deg } else { 0deg }
   let outline = move-pts(rotate-pts(gate-outline(kind, w, h), angle), pos)
   draw.line(..outline, close: true, fill: panel-cool, stroke: 0.8pt + cool)
@@ -99,12 +93,6 @@
       fill: panel-cool,
       stroke: 0.8pt + cool,
     )
-  }
-
-  if glyph and kind in ("and", "or", "xor") {
-    draw.content(pos, text(size: 0.8em, fill: cool.darken(25%))[#gate-glyph.at(
-      kind,
-    )])
   }
 }
 
@@ -387,9 +375,8 @@
     } else {
       let prev = ((i - 1) * step, base)
       let out = xor-node-out(prev, r)
-      let pin = xor-node-in(pos, r, off)
-      let corner = (pin.at(0) - 0.26, out.at(1))
-      wire((out, (corner.at(0), out.at(1)), corner, pin))
+      let pin = xor-node-in(pos, r, 0)
+      wire((out, pin))
       let pin-low = xor-node-in(pos, r, -off)
       wire(((pin-low.at(0), pin-low.at(1) - 0.52), pin-low))
       port(
@@ -412,13 +399,6 @@
   let off = 0.13
   let dx = 0.58
   let dy = 0.92
-  let branch(from, to, bus) = wire((
-    from,
-    (from.at(0), bus),
-    (to.at(0), bus),
-    to,
-  ))
-
   for i in range(8) {
     draw.circle((i * dx, 0), radius: 0.05, fill: cool)
     port((i * dx, -0.24), $x_#i$, anchor: "north")
@@ -431,45 +411,39 @@
   for j in range(4) {
     let pos = (l1x.at(j), dy)
     xor-node(pos, r: r)
-    branch(
+    wire((
       (2 * j * dx, 0),
-      xor-node-in(pos, r, off, dir: "up"),
-      pos.at(1) - r - 0.18,
-    )
-    branch(
-      ((2 * j + 1) * dx, 0),
       xor-node-in(pos, r, -off, dir: "up"),
-      pos.at(1) - r - 0.18,
-    )
+    ))
+    wire((
+      ((2 * j + 1) * dx, 0),
+      xor-node-in(pos, r, off, dir: "up"),
+    ))
   }
 
   for j in range(2) {
     let pos = (l2x.at(j), 2 * dy)
     xor-node(pos, r: r)
-    branch(
+    wire((
       (l1x.at(2 * j), dy + r),
-      xor-node-in(pos, r, off, dir: "up"),
-      pos.at(1) - r - 0.18,
-    )
-    branch(
-      (l1x.at(2 * j + 1), dy + r),
       xor-node-in(pos, r, -off, dir: "up"),
-      pos.at(1) - r - 0.18,
-    )
+    ))
+    wire((
+      (l1x.at(2 * j + 1), dy + r),
+      xor-node-in(pos, r, off, dir: "up"),
+    ))
   }
 
   let root = (l3x, 3 * dy)
   xor-node(root, r: r)
-  branch(
+  wire((
     (l2x.at(0), 2 * dy + r),
-    xor-node-in(root, r, off, dir: "up"),
-    root.at(1) - r - 0.18,
-  )
-  branch(
-    (l2x.at(1), 2 * dy + r),
     xor-node-in(root, r, -off, dir: "up"),
-    root.at(1) - r - 0.18,
-  )
+  ))
+  wire((
+    (l2x.at(1), 2 * dy + r),
+    xor-node-in(root, r, off, dir: "up"),
+  ))
   let top = xor-node-out(root, r, dir: "up")
   wire((top, (top.at(0), top.at(1) + 0.26)))
   port((top.at(0), top.at(1) + 0.4), $p$, anchor: "south")
