@@ -115,9 +115,32 @@
 
 #let gate-out(pos, w, dir: "right", negated: false) = {
   let d = if negated { 0.12 } else { 0 }
-  if dir == "up" { (pos.at(0), pos.at(1) + w / 2 + d) } else {
+  if dir == "up" {
+    (pos.at(0), pos.at(1) + w / 2 + d)
+  } else {
     (pos.at(0) + w / 2 + d, pos.at(1))
   }
+}
+
+// Узел XOR для сетей чётности: круг с глифом, без геометрии вентиля.
+#let xor-node(pos, r: 0.3) = {
+  draw.circle(pos, radius: r, fill: panel-cool, stroke: 0.8pt + cool)
+  draw.content(pos, text(size: 1em, fill: cool.darken(25%))[$xor$])
+}
+
+#let xor-node-in(pos, r, off, dir: "right") = {
+  let d = calc.sqrt(r * r - off * off)
+  if dir == "up" {
+    (pos.at(0) + off, pos.at(1) - d)
+  } else {
+    (pos.at(0) - d, pos.at(1) + off)
+  }
+}
+
+#let xor-node-out(pos, r, dir: "right") = if dir == "up" {
+  (pos.at(0), pos.at(1) + r)
+} else {
+  (pos.at(0) + r, pos.at(1))
 }
 
 // Вход исключающего ИЛИ садится на вторую дугу, ИЛИ --- внутрь щита.
@@ -347,27 +370,27 @@
 // ── Цепочка чётности: семь XOR подряд ──
 #let parity-chain = canvas({
   let n = 7
-  let step = 1.3
-  let (w, h) = (0.8, 0.56)
-  let off = 0.15
+  let step = 1.25
+  let r = 0.28
+  let off = 0.13
   let base = 0
 
   for i in range(n) {
     let pos = (i * step, base)
-    gate("xor", pos, w: w, h: h)
+    xor-node(pos, r: r)
     if i == 0 {
-      for (off-y, label) in ((off, $x_0$), (-off, $x_1$)) {
-        let pin = xor-in(pos, w, h, off-y)
+      for (dy, label) in ((0.18, $x_0$), (-0.18, $x_1$)) {
+        let pin = xor-node-in(pos, r, dy)
         wire(((pin.at(0) - 0.85, pin.at(1)), pin))
         port((pin.at(0) - 0.98, pin.at(1)), label)
       }
     } else {
       let prev = ((i - 1) * step, base)
-      let out = gate-out(prev, w)
-      let pin = xor-in(pos, w, h, off)
-      let corner = (pin.at(0) - 0.24, pin.at(1))
+      let out = xor-node-out(prev, r)
+      let pin = xor-node-in(pos, r, off)
+      let corner = (pin.at(0) - 0.26, out.at(1))
       wire((out, (corner.at(0), out.at(1)), corner, pin))
-      let pin-low = xor-in(pos, w, h, -off)
+      let pin-low = xor-node-in(pos, r, -off)
       wire(((pin-low.at(0), pin-low.at(1) - 0.52), pin-low))
       port(
         (pin-low.at(0) + 0.08, pin-low.at(1) - 0.66),
@@ -378,21 +401,27 @@
   }
 
   let last = ((n - 1) * step, base)
-  let out = gate-out(last, w)
+  let out = xor-node-out(last, r)
   wire((out, (out.at(0) + 0.5, out.at(1))))
   port((out.at(0) + 0.64, out.at(1)), $p$, anchor: "west")
 })
 
 // ── Дерево чётности: восемь листьев, три уровня ──
 #let parity-tree = canvas({
-  let (w, h) = (0.66, 0.46)
-  let off = 0.12
-  let dx = 0.52
-  let dy = 0.8
+  let r = 0.3
+  let off = 0.13
+  let dx = 0.58
+  let dy = 0.92
+  let branch(from, to, bus) = wire((
+    from,
+    (from.at(0), bus),
+    (to.at(0), bus),
+    to,
+  ))
 
   for i in range(8) {
     draw.circle((i * dx, 0), radius: 0.05, fill: cool)
-    port((i * dx, -0.2), $x_#i$, anchor: "north")
+    port((i * dx, -0.24), $x_#i$, anchor: "north")
   }
 
   let l1x = range(4).map(j => (2 * j + 0.5) * dx)
@@ -401,25 +430,49 @@
 
   for j in range(4) {
     let pos = (l1x.at(j), dy)
-    gate("xor", pos, w: w, h: h, dir: "up")
-    wire(((2 * j * dx, 0), xor-in(pos, w, h, off, dir: "up")))
-    wire((((2 * j + 1) * dx, 0), xor-in(pos, w, h, -off, dir: "up")))
+    xor-node(pos, r: r)
+    branch(
+      (2 * j * dx, 0),
+      xor-node-in(pos, r, off, dir: "up"),
+      pos.at(1) - r - 0.18,
+    )
+    branch(
+      ((2 * j + 1) * dx, 0),
+      xor-node-in(pos, r, -off, dir: "up"),
+      pos.at(1) - r - 0.18,
+    )
   }
 
   for j in range(2) {
     let pos = (l2x.at(j), 2 * dy)
-    gate("xor", pos, w: w, h: h, dir: "up")
-    wire(((l1x.at(2 * j), dy + w / 2), xor-in(pos, w, h, off, dir: "up")))
-    wire(((l1x.at(2 * j + 1), dy + w / 2), xor-in(pos, w, h, -off, dir: "up")))
+    xor-node(pos, r: r)
+    branch(
+      (l1x.at(2 * j), dy + r),
+      xor-node-in(pos, r, off, dir: "up"),
+      pos.at(1) - r - 0.18,
+    )
+    branch(
+      (l1x.at(2 * j + 1), dy + r),
+      xor-node-in(pos, r, -off, dir: "up"),
+      pos.at(1) - r - 0.18,
+    )
   }
 
   let root = (l3x, 3 * dy)
-  gate("xor", root, w: w, h: h, dir: "up")
-  wire(((l2x.at(0), 2 * dy + w / 2), xor-in(root, w, h, off, dir: "up")))
-  wire(((l2x.at(1), 2 * dy + w / 2), xor-in(root, w, h, -off, dir: "up")))
-  let top = gate-out(root, w, dir: "up")
+  xor-node(root, r: r)
+  branch(
+    (l2x.at(0), 2 * dy + r),
+    xor-node-in(root, r, off, dir: "up"),
+    root.at(1) - r - 0.18,
+  )
+  branch(
+    (l2x.at(1), 2 * dy + r),
+    xor-node-in(root, r, -off, dir: "up"),
+    root.at(1) - r - 0.18,
+  )
+  let top = xor-node-out(root, r, dir: "up")
   wire((top, (top.at(0), top.at(1) + 0.26)))
-  port((top.at(0), top.at(1) + 0.38), $p$, anchor: "south")
+  port((top.at(0), top.at(1) + 0.4), $p$, anchor: "south")
 })
 
 // ── Дерево префикса: восемь листьев, три уровня слияния ──
