@@ -260,8 +260,8 @@
   let ball(center, tone) = draw.circle(
     center,
     radius: r,
-    fill: tone.lighten(86%),
-    stroke: 1pt + tone,
+    fill: tone.transparentize(72%),
+    stroke: 1.2pt + tone,
   )
   let mark-pos(pos, body, tone: ink, size: 12pt) = draw.content(
     pos,
