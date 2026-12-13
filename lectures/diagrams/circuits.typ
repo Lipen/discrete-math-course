@@ -324,6 +324,24 @@
     h: h,
     out-stroke: edge-hot,
   )
+
+  let group(from, to, label) = {
+    draw.rect(
+      from,
+      to,
+      radius: 0.12,
+      fill: none,
+      stroke: (paint: ink-soft, thickness: 0.6pt, dash: "dashed"),
+    )
+    draw.content(
+      ((from.at(0) + to.at(0)) / 2, to.at(1) + 0.16),
+      text(size: 0.68em, fill: ink-soft)[#label],
+    )
+  }
+
+  group((-0.8, -0.15), (0.8, 2.55), [1-й полусумматор])
+  group((3.5, -0.15), (5.1, 2.55), [2-й полусумматор])
+  group((7.7, -0.15), (9.1, 0.65), [OR])
 })
 
 // ── Цепочка чётности: семь XOR подряд ──
