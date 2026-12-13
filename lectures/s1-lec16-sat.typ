@@ -1,6 +1,6 @@
 // s1, лекция 16 --- SAT: DPLL и CDCL (22--23 декабря).
 #import "theme.typ": *
-#import "diagrams/ghosts.typ": sat-ghost
+#import "diagrams/ghosts.typ": graph-ghost, sat-ghost
 #import "diagrams/sat.typ": (
   cdcl-conflicts, clique-graph, dpll-tree, flow, implication-graph-2sat-simple,
   multiplier, resolution-dag, sudoku-grid,
@@ -93,6 +93,13 @@ SAT даёт общий язык для таких вопросов.
   Пустой дизъюнкт $square$ означает, что модели нет.
 ]
 
+= 2-SAT
+#focus-slide(
+  ghost: $arrow.double.r$,
+  epigraph: [Карта не территория.],
+  epigraph-author: [Альфред Коржибски],
+)
+
 == 2-SAT и импликации
 
 В 2-КНФ каждый дизъюнкт содержит два литерала.
@@ -138,6 +145,13 @@ $
   2-SAT решается за линейное время, а 3-SAT NP-полна.
   Один лишний литерал меняет структуру задачи.
 ]
+
+= DPLL и CDCL
+#focus-slide(
+  ghost: $square$,
+  epigraph: [Опыт --- это имя, которое каждый даёт своим ошибкам.],
+  epigraph-author: [Оскар Уайльд],
+)
 
 == Единичное распространение
 
@@ -234,6 +248,13 @@ WalkSAT ищет модель, а не доказательство.
 #important[
   На выполнимых формулах локальный поиск бывает быстрее DPLL, но невыполнимость он не доказывает.
 ]
+
+= SAT и задачи
+#focus-slide(
+  ghost: graph-ghost,
+  epigraph: [Всё следует упрощать до тех пор, пока это возможно, но не более того.],
+  epigraph-author: [Альберт Эйнштейн],
+)
 
 == Кодирование задач
 
