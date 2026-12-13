@@ -10,27 +10,133 @@
   cap: "round",
 )
 
-// ── Граф импликаций 2-SAT --- оба дизъюнкта ведут в y ──
-#let implication-graph-2sat-simple = canvas({
-  vertex("x", (0, 1.0), size: 0.34)
-  vertex("notx", (0, -1.0), size: 0.34)
-  vertex("y", (2.9, 1.0), tone: warm, size: 0.34)
-  vertex("noty", (2.9, -1.0), tone: ink-soft, size: 0.34)
+// ── Граф импликаций 2-SAT: формула, два цикла и четыре перехода ──
+#let implication-graph-2sat-full = canvas({
+  let node(pos, body, tone: cool) = {
+    draw.circle(pos, radius: 0.3, fill: panel-cool, stroke: 1.1pt + tone)
+    draw.content(pos, text(fill: ink)[#body])
+  }
+  let b-edge = (paint: cool, thickness: 1.6pt, cap: "round")
+  let a-edge = (paint: warm, thickness: 1.6pt, cap: "round")
+  let cross = (paint: ink-soft, thickness: 1.2pt, cap: "round")
+  let b-head = (end: "stealth", fill: cool)
+  let a-head = (end: "stealth", fill: warm)
+  let ink-head = (end: "stealth", fill: ink-soft)
 
-  mark((0, 1.0), $x$, backing: false)
-  mark((0, -1.0), $overline(x)$, backing: false)
-  mark((2.9, 1.0), $y$, backing: false)
-  mark((2.9, -1.0), $overline(y)$, backing: false)
+  let nx = (-2.2, 0.8)
+  let nz = (-2.2, -0.8)
+  let y = (0, 1.45)
+  let ny = (0, -1.45)
+  let z = (2.2, 0.8)
+  let x = (2.2, -0.8)
 
-  // (not x or y): x -> y;  (x or y): not x -> y.
-  draw.line("x.east", "y.west", stroke: edge-hot, mark: (end: ">", fill: warm))
-  draw.bezier("notx.east", "y.south", (1.4, -0.6), stroke: edge-hot, mark: (
-    end: ">",
-    fill: warm,
-  ))
+  draw.rect(
+    (-3.15, 1.25),
+    (-1.25, -1.25),
+    radius: 0.35,
+    fill: cool.transparentize(90%),
+    stroke: (paint: cool, thickness: 0.9pt, dash: "dashed"),
+  )
+  draw.rect(
+    (1.25, 1.25),
+    (3.15, -1.25),
+    radius: 0.35,
+    fill: warm.transparentize(90%),
+    stroke: (paint: warm, thickness: 0.9pt, dash: "dashed"),
+  )
 
-  mark((1.45, 1.38), $not x or y$)
-  mark((1.42, -1.22), $x or y$)
+  // Цикл B: not x <-> not z.
+  draw.bezier(
+    (-2.45, 0.65),
+    (-3.0, 0.3),
+    (-3.0, -0.3),
+    (-2.45, -0.65),
+    stroke: b-edge,
+    mark: b-head,
+  )
+  draw.bezier(
+    (-1.95, -0.65),
+    (-1.45, -0.3),
+    (-1.45, 0.3),
+    (-1.95, 0.65),
+    stroke: b-edge,
+    mark: b-head,
+  )
+  // Цикл A: z <-> x.
+  draw.bezier(
+    (2.45, 0.65),
+    (3.0, 0.3),
+    (3.0, -0.3),
+    (2.45, -0.65),
+    stroke: a-edge,
+    mark: a-head,
+  )
+  draw.bezier(
+    (1.95, -0.65),
+    (1.45, -0.3),
+    (1.45, 0.3),
+    (1.95, 0.65),
+    stroke: a-edge,
+    mark: a-head,
+  )
+
+  // not x -> y -> z, not z -> not y -> x.
+  draw.line((-1.9, 0.85), (-0.3, 1.3), stroke: cross, mark: ink-head)
+  draw.line((0.3, 1.3), (1.9, 0.85), stroke: cross, mark: ink-head)
+  draw.line((-1.9, -0.85), (-0.3, -1.3), stroke: cross, mark: ink-head)
+  draw.line((0.3, -1.3), (1.9, -0.85), stroke: cross, mark: ink-head)
+
+  node(nx, $overline(x)$)
+  node(nz, $overline(z)$)
+  node(y, $y$, tone: ink)
+  node(ny, $overline(y)$, tone: ink)
+  node(z, $z$, tone: warm)
+  node(x, $x$, tone: warm)
+
+  draw.content((-2.2, 1.55), text(fill: cool, weight: "bold")[$B$])
+  draw.content((2.2, 1.55), text(fill: warm, weight: "bold")[$A$])
+})
+
+// ── Конденсация: B -> not y / y -> A ──
+#let condensation-2sat = canvas({
+  let box(pos, label, order, tone: cool, sub: none) = {
+    draw.rect(
+      (pos.at(0) - 1.0, pos.at(1) + 0.5),
+      (pos.at(0) + 1.0, pos.at(1) - 0.5),
+      radius: 0.15,
+      fill: panel-cool,
+      stroke: 1.1pt + tone,
+    )
+    draw.content((pos.at(0), pos.at(1) + 0.1), text(fill: ink)[#label])
+    if sub != none {
+      draw.content((pos.at(0), pos.at(1) - 0.24), text(
+        size: 0.7em,
+        fill: ink-soft,
+      )[#sub])
+    }
+    draw.circle((pos.at(0) - 0.75, pos.at(1) + 0.3), radius: 0.12, fill: tone)
+    draw.content(
+      (pos.at(0) - 0.75, pos.at(1) + 0.3),
+      text(size: 0.7em, fill: white)[#order],
+    )
+  }
+
+  let b = (-2.1, 0)
+  let ny = (0, -1.35)
+  let y = (0, 1.35)
+  let a = (2.1, 0)
+
+  let edge = (paint: ink-soft, thickness: 1.4pt, cap: "round")
+  let edge-head = (end: "stealth", fill: ink-soft)
+  draw.line((-1.0, 0.25), (-0.25, 0.95), stroke: edge, mark: edge-head)
+  draw.line((-1.0, -0.25), (-0.25, -0.95), stroke: edge, mark: edge-head)
+  draw.line((0.25, 0.95), (1.0, 0.25), stroke: edge, mark: edge-head)
+  draw.line((0.25, -0.95), (1.0, -0.25), stroke: edge, mark: edge-head)
+
+  box(b, $B$, 1, sub: $overline(x), overline(z)$)
+  box(ny, $overline(y)$, 2, tone: ink)
+  box(y, $y$, 3, tone: ink)
+  box(a, $A$, 4, tone: warm, sub: $x, z$)
 })
 
 // ── Митер: общие входы, XOR выходов ──

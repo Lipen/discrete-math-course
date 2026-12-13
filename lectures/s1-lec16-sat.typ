@@ -2,8 +2,8 @@
 #import "theme.typ": *
 #import "diagrams/ghosts.typ": graph-ghost, sat-ghost
 #import "diagrams/sat.typ": (
-  cdcl-conflicts, clique-graph, dpll-tree, flow, implication-graph-2sat-simple,
-  multiplier, resolution-dag, sudoku-grid,
+  cdcl-conflicts, clique-graph, condensation-2sat, dpll-tree, flow,
+  implication-graph-2sat-full, multiplier, resolution-dag, sudoku-grid,
 )
 #import "diagrams/graphs.typ": petersen
 
@@ -111,29 +111,64 @@ $
 Вершины графа --- литералы, рёбра --- импликации.
 Формула невыполнима тогда и только тогда, когда некоторая переменная и её отрицание лежат в одной компоненте сильной связности.
 
-== Граф импликаций
+== Граф и компоненты
 
-#align(center)[#implication-graph-2sat-simple]
+$ F = (x or y) and (not x or z) and (not y or z) and (not z or x) . $
 
-Для формулы $(x or y) and (overline(x) or y)$ оба дизъюнкта ведут в $y$.
-Пара $y, overline(y)$ лежит в разных компонентах, поэтому формула выполнима.
+#grid(columns: (1.25fr, 0.75fr), gutter: 1.2em, align: (
+    center + horizon,
+    left + top,
+  ))[
+  #scale(120%, reflow: true)[#implication-graph-2sat-full]
+  #trap[
+    Если $x$ и $overline(x)$ лежат в одной компоненте, цикл замыкает противоречие, и модели нет.
+  ]
+][
+  #Block[Компоненты][
+    Компонента $A$ содержит $x$ и $z$, компонента $B$ --- $overline(x)$ и $overline(z)$.
+    Циклы $x <-> z$ и $overline(x) <-> overline(z)$ не смешивают литерал с отрицанием.
+  ]
 
-#important[
-  Проверка 2-SAT --- это поиск компонент сильной связности за $O(n + m)$.
+  #Block[Проверка][
+    $x$ и $overline(x)$ лежат в разных компонентах сильной связности.
+    Формула выполнима.
+  ]
 ]
 
-== Модель 2-SAT
+== Модель из конденсации
 
-Компоненты сильной связности дают не только ответ, но и модель.
-Конденсация графа --- ациклический граф компонент, и он обрабатывается в обратном топологическом порядке.
+#grid(columns: (0.9fr, 1.1fr), gutter: 1.3em, align: (
+    center + horizon,
+    left + top,
+  ))[
+  #condensation-2sat
+][
+  #Block[Порядок][
+    Конденсация ациклическая.
+    Идём от стоков к источникам.
+    Компонента, встреченная раньше, получает истину, её дополнение --- ложь.
+    Порядок $y$ и $overline(y)$ произволен.
+    Выбранный даёт $y = 1$.
+  ]
+]
 
-+ Для каждой переменной сравним порядок компонент $x$ и $overline(x)$.
-+ Литерал, чья компонента идёт позже, получает истину.
-+ Отрицание получает ложь.
+#table(
+  inset: (x: 0.45em, y: 0.24em),
+  columns: 4,
+  align: (center, center, left, center),
+  stroke: table-rule,
+  table.header([*Компонента*], [*Порядок*], [*Литералы*], [*Значение*]),
+  [$B$], [1], [$overline(x), overline(z)$], [0],
+  [$overline(y)$], [2], [$overline(y)$], [0],
+  [$y$], [3], [$y$], [1],
+  [$A$], [4], [$x, z$], [1],
+)
 
 #important[
-  Если компоненты совпали, модель построить нельзя --- формула невыполнима.
+  Модель $x = y = z = 1$.
+  Все четыре дизъюнкта истинны.
 ]
+
 
 == Почему 3-SAT труднее?
 
