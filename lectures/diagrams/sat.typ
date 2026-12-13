@@ -371,9 +371,9 @@
   draw.content((2.85, 0), anchor: "west", text(fill: ink)[$N = 15$])
 })
 
-// ── Дерево DPLL: две ветви, обе в конфликт ──
+// ── Дерево DPLL: ветвь x=0 упирается в конфликт, x=1 даёт модель ──
 #let dpll-tree = canvas({
-  let node(pos, body, tone: cool, fill: panel-cool, w: 1.35, h: 0.42) = {
+  let node(pos, body, tone: cool, fill: panel-cool, w: 1.2, h: 0.45) = {
     draw.rect(
       (pos.at(0) - w, pos.at(1) + h),
       (pos.at(0) + w, pos.at(1) - h),
@@ -384,23 +384,43 @@
     draw.content(pos, text(fill: tone)[#body])
   }
 
+  // Откат: из конфликта обратно к корню.
+  draw.bezier(
+    (-3.7, -3.2),
+    (-4.7, -1.7),
+    (-1.6, -0.25),
+    (-0.4, 0.0),
+    stroke: (paint: warm, thickness: 1.2pt, dash: "dashed", cap: "round"),
+    mark: (end: "stealth", fill: warm),
+  )
+  draw.content((-4.45, -1.75), text(size: 0.75em, fill: warm)[откат])
+
+  draw.line((0, -0.35), (0, -0.8), stroke: signal)
+  draw.line((0, -0.8), (-2.7, -0.8), (-2.7, -1.05), stroke: signal, mark: head)
+  draw.line((0, -0.8), (2.7, -0.8), (2.7, -1.05), stroke: signal, mark: head)
+
+  draw.line((-2.7, -1.95), (-2.7, -2.75), stroke: signal, mark: head)
+  draw.line((2.7, -1.95), (2.7, -2.35), stroke: signal, mark: head)
+  draw.line((2.7, -3.25), (2.7, -3.65), stroke: signal, mark: head)
+
   node((0, 0), $F$, tone: ink, fill: white, w: 0.55, h: 0.35)
-  node((-2.2, -1.6), $(x = 1, quad y = 1)$)
-  node((2.2, -1.6), $(x = 0, quad y = 1)$)
+  node((-2.7, -1.5), $x = 0$)
+  node((2.7, -1.5), $x = 1$)
 
-  draw.line((0, -0.35), (0, -0.65), stroke: signal)
-  draw.line((-2.2, -0.65), (2.2, -0.65), stroke: signal)
-  draw.line((-2.2, -0.65), (-2.2, -1.18), stroke: signal, mark: head)
-  draw.line((2.2, -0.65), (2.2, -1.18), stroke: signal, mark: head)
-  draw.line((-2.2, -2.02), (-2.2, -2.45), stroke: signal, mark: head)
-  draw.line((2.2, -2.02), (2.2, -2.45), stroke: signal, mark: head)
+  draw.rect(
+    (-3.75, -2.75),
+    (-1.65, -3.75),
+    radius: 4pt,
+    fill: panel-warm,
+    stroke: 1.1pt + warm,
+  )
+  draw.content((-2.7, -3.05), text(fill: warm)[$y = 1$])
+  draw.content((-2.7, -3.45), text(fill: warm)[$overline(y) = 1$])
+  draw.content((-2.7, -4.05), text(size: 0.78em, fill: warm)[конфликт])
 
-  draw.content((-2.2, -2.7), text(fill: warm, size: 1.4em)[$square$])
-  draw.content((2.2, -2.7), text(fill: warm, size: 1.4em)[$square$])
-  draw.content((-2.2, -3.25), text(
-    fill: ink-soft,
-  )[$(overline(x) or overline(y))$])
-  draw.content((2.2, -3.25), text(fill: ink-soft)[$(x or overline(y))$])
+  node((2.7, -2.8), $z = 1$)
+  node((2.7, -4.1), $y = 1$, tone: green, fill: panel-green)
+  draw.content((2.7, -4.72), text(size: 0.8em, fill: green)[модель])
 })
 
 // ── CDCL: два конфликта, два выученных дизъюнкта ──

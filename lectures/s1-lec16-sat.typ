@@ -229,14 +229,22 @@ DPLL ищет модель с возвратом и двумя обязател�
 
 == Пример DPLL
 
-Возьмём формулу $(x or y) and (overline(x) or y) and (x or overline(y)) and (overline(x) or overline(y))$.
-В ветви $x = 1$ дизъюнкты $(overline(x) or y)$ и $(overline(x) or overline(y))$ дают $y$~и~$overline(y)$.
-В ветви $x = 0$ дизъюнкты $(x or y)$ и $(x or overline(y))$ дают $y$~и~$overline(y)$.
+$
+  F = (x or y) and (x or overline(y)) and (overline(x) or z) and (overline(z) or y) .
+$
 
-#align(center)[#dpll-tree]
+#align(center)[#scale(80%, reflow: true)[#dpll-tree]]
 
-#important[
-  Обе ветви ведут в $square$, поэтому формула невыполнима.
+#grid(columns: (1fr, 1fr), gutter: 1.2em)[
+  #Block[Ветвь $x = 0$][
+    Дизъюнкт $(x or y)$ требует $y = 1$, а $(x or overline(y))$ --- $overline(y) = 1$.
+    Это конфликт.
+  ]
+][
+  #Block[Ветвь $x = 1$][
+    Дизъюнкты $(overline(x) or z)$ и $(overline(z) or y)$ дают $z = 1$ и $y = 1$.
+    Модель $x = y = z = 1$.
+  ]
 ]
 
 == Алгоритм CDCL
