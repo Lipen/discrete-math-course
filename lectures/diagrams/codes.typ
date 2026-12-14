@@ -170,12 +170,12 @@
   let gap-left = (c1.at(0) + r, c1.at(1))
   let gap-right = (c2.at(0) - r, c1.at(1))
   draw.line(gap-left, gap-right, stroke: stroke-dash)
-  mark(((gap-left.at(0) + gap-right.at(0)) / 2, c1.at(1) + 0.22), $d$, backing: true)
+  mark(((gap-left.at(0) + gap-right.at(0)) / 2, c1.at(1) + 0.22), $d$)
 
   // Центры — кодовые слова.
   for (center, label) in ((c1, $c_1$), (c2, $c_2$)) {
     draw.circle(center, radius: 0.115, fill: warm)
-    mark((center.at(0), center.at(1) - r - 0.28), label, backing: true)
+    mark((center.at(0), center.at(1) - r - 0.28), label)
   }
 
   // Радиус t под углом к горизонтали.
@@ -187,11 +187,10 @@
   draw.line(c1, tip, stroke: stroke-main, mark: (end: "stealth", fill: ink))
   mark(
     (
-      c1.at(0) + 0.58 * r * calc.cos(angle) + 0.16,
-      c1.at(1) + 0.58 * r * calc.sin(angle) + 0.12,
+      c1.at(0) + 0.48 * r * calc.cos(angle) + 0.04,
+      c1.at(1) + 0.48 * r * calc.sin(angle) - 0.15,
     ),
     $t$,
-    backing: true,
   )
 
   // Принятая строка r и её центр.
