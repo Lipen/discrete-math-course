@@ -2,6 +2,7 @@
   import Controls from "./Controls.svelte";
   import Formula from "./Formula.svelte";
   import KMap from "./KMap.svelte";
+  import SolutionSwitch from "./SolutionSwitch.svelte";
 
   let { state, result, actions } = $props();
   const stepIndex = $derived(Math.min(state.step, result.steps.length - 1));
@@ -62,6 +63,7 @@
         <span class="control-label">Накопленная формула</span>
         <Formula tex={step.formula} />
       </div>
+      <SolutionSwitch {result} onSelect={actions.setSolution} />
 
       <div class="step-rail" aria-label="Шаги покрытия">
         {#each result.steps as _item, index}

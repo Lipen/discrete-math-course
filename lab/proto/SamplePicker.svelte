@@ -78,6 +78,7 @@
                 </span>
                 <span class="sample-foot">
                   термов {preview.terms} · литералов {preview.literals} · простых импликант {preview.primes}
+                  {#if preview.solutions > 1} · вариантов {preview.solutions}{/if}
                 </span>
               </button>
             {/each}

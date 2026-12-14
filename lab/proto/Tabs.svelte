@@ -60,7 +60,9 @@
             <Formula tex={result.form === "dnf" ? activePrime.term : activePrime.clause} display />
             <p class="note">Покрывает {result.form === "dnf" ? "единицы" : "нули"} {activePrime.ones.map((minterm) => `m_${minterm}`).join(", ")}.</p>
             {#if activePrime.essential}
-              <p class="note">Существенная: хотя бы один {result.form === "dnf" ? "единица" : "нуль"} покрыт только ею.</p>
+              <p class="note">Существенная: входит в каждый минимальный набор; хотя бы один {result.form === "dnf" ? "единица" : "нуль"} покрыт только ею.</p>
+            {:else if result.exact && result.solutions.length > 1}
+              <p class="note">Несущественная: входит в одни минимальные варианты и не входит в другие; переключайте вкладки вариантов.</p>
             {:else}
               <p class="note">Несущественная: её {result.form === "dnf" ? "единицы покрываются" : "нули покрываются"} и другими {result.form === "dnf" ? "импликантами" : "импликатами"}.</p>
             {/if}

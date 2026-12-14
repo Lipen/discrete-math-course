@@ -4,19 +4,23 @@
 
 {#if result.exact && result.solutions.length > 1}
   <div class="solution-switch">
-    <span class="solution-meta">Вариант {result.solutionIndex + 1} из {result.solutions.length}</span>
-    {#if result.solutions.length <= 12}
-      <div class="solution-strip" role="tablist" aria-label="Равноценные минимальные варианты">
-        {#each result.solutions as _solution, index}
+    <div class="solution-head">
+      <span class="solution-label">Минимальные варианты</span>
+      <span class="solution-meta">Вариант {result.solutionIndex + 1} из {result.solutions.length}</span>
+    </div>
+    {#if result.solutions.length <= 8}
+      <div class="solution-tabs" role="tablist" aria-label="Равноценные минимальные варианты">
+        {#each result.solutions as solution, index}
           <button
             type="button"
             role="tab"
-            class="solution-dot"
+            class="solution-tab"
             class:active={index === result.solutionIndex}
             aria-selected={index === result.solutionIndex}
             aria-label={`Вариант ${index + 1}`}
+            title={solution.formula}
             onclick={() => onSelect(index)}
-          >{index + 1}</button>
+          >Вариант {index + 1}</button>
         {/each}
       </div>
     {:else}

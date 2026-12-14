@@ -37,6 +37,8 @@
     {@const ordinal = position + 1}
     {@const isSelected = position >= 0}
     {@const colorClass = isSelected ? `term-${(ordinal - 1) % 12}` : "term-free"}
+    {@const multi = result.exact && result.solutions.length > 1}
+    {@const inOther = multi && !isSelected && result.solutions.some((solution, solutionIndex) => solutionIndex !== result.solutionIndex && solution.selected.includes(index))}
     <button
       type="button"
       class={`prime-row ${colorClass}`}
@@ -53,9 +55,15 @@
       <span class={`term-swatch ${colorClass}`} class:is-empty={!isSelected}>{isSelected ? ordinal : ""}</span>
       <span class="prime-term"><Formula tex={result.form === "dnf" ? prime.term : prime.clause} /></span>
       <span class="prime-status">
-        {#if prime.essential}<span class="tag">существенная</span>{/if}
-        {#if isSelected}<span class="tag tag-ok">в минимуме</span>{/if}
-        {#if !prime.essential && !isSelected}<span class="tag tag-free">свободная</span>{/if}
+        {#if prime.essential}
+          <span class="tag" title="Входит в каждый минимальный набор">существенная</span>
+        {:else if isSelected}
+          <span class="tag tag-ok">{multi ? "в этом варианте" : "в минимуме"}</span>
+        {:else if inOther}
+          <span class="tag tag-alt">в другом варианте</span>
+        {:else}
+          <span class="tag tag-free">свободная</span>
+        {/if}
       </span>
       <span class="prime-meta">
         <span class="prime-covers">m{prime.covers.join(", m")}</span>

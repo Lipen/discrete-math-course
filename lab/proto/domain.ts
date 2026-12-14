@@ -128,7 +128,7 @@ export const PRESETS: Preset[] = [
   {
     id: "sum3",
     label: "Σm(0,1,2,5,6,7)",
-    description: "Сумма шести минтермов: не равен 000 и не равен 011.",
+    description: "Сумма шести минтермов: не равен 000 и не равен 011. Два равноценных минимальных покрытия.",
     n: 3,
     cells: fromBits("11100111"),
   },
@@ -588,6 +588,7 @@ export interface PresetPreview {
   terms: number;
   literals: number;
   primes: number;
+  solutions: number;
 }
 
 const previewCache = new Map<string, PresetPreview>();
@@ -606,6 +607,7 @@ export function previewPreset(preset: Preset): PresetPreview {
     terms: dnf.terms.length,
     literals: dnf.literals,
     primes: dnf.primes.length,
+    solutions: dnf.solutions.length,
   };
   previewCache.set(preset.id, preview);
   return preview;
