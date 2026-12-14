@@ -428,8 +428,8 @@ p {
 .tag {
   display: inline-block;
   border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--ink);
+  color: var(--paper);
   padding: 2px 8px;
   font-family: var(--mono);
   font-size: 10px;
@@ -1274,18 +1274,18 @@ p {
 }
 
 /* Systematic term color system: ordinal palette, discrete cell pips, one active wash. */
-.term-0 { --term-color: #1f5fbf; --term-soft: #e4eefc; --term-ink: #123a78; }
-.term-1 { --term-color: #0f7a4d; --term-soft: #e2f4ea; --term-ink: #084b2e; }
-.term-2 { --term-color: #9a5b00; --term-soft: #fbeed6; --term-ink: #5c3500; }
-.term-3 { --term-color: #6d3fc0; --term-soft: #eee6fb; --term-ink: #432581; }
-.term-4 { --term-color: #b42318; --term-soft: #fbe7e4; --term-ink: #6c140d; }
-.term-5 { --term-color: #0f766e; --term-soft: #e0f4f2; --term-ink: #084b46; }
-.term-6 { --term-color: #7c3aed; --term-soft: #efe7fd; --term-ink: #4a1d9c; }
-.term-7 { --term-color: #a16207; --term-soft: #fbf1d6; --term-ink: #5e3800; }
-.term-8 { --term-color: #be185d; --term-soft: #fde6f0; --term-ink: #710c36; }
-.term-9 { --term-color: #334155; --term-soft: #e8edf3; --term-ink: #1c2532; }
-.term-10 { --term-color: #4d7c0f; --term-soft: #eef5dc; --term-ink: #2b4607; }
-.term-11 { --term-color: #0e7490; --term-soft: #e0f4f8; --term-ink: #064654; }
+.term-0 { --term-color: #1f5fbf; --term-soft: #d6e4fb; --term-ink: #123a78; }
+.term-1 { --term-color: #0f7a4d; --term-soft: #cdeeda; --term-ink: #084b2e; }
+.term-2 { --term-color: #be185d; --term-soft: #fbd7e5; --term-ink: #710c36; }
+.term-3 { --term-color: #0f766e; --term-soft: #c9eeea; --term-ink: #084b46; }
+.term-4 { --term-color: #4338ca; --term-soft: #d8dcfb; --term-ink: #25247a; }
+.term-5 { --term-color: #b42318; --term-soft: #f9d2cc; --term-ink: #6c140d; }
+.term-6 { --term-color: #6d3fc0; --term-soft: #e4d8fb; --term-ink: #432581; }
+.term-7 { --term-color: #0e7490; --term-soft: #c9e9f2; --term-ink: #064654; }
+.term-8 { --term-color: #a21caf; --term-soft: #f5d0f7; --term-ink: #5b0f61; }
+.term-9 { --term-color: #475569; --term-soft: #d7dee8; --term-ink: #1e293b; }
+.term-10 { --term-color: #4d7c0f; --term-soft: #e3efc2; --term-ink: #2b4607; }
+.term-11 { --term-color: #1e3a8a; --term-soft: #ccd6f6; --term-ink: #172554; }
 .term-free { --term-color: #475569; --term-soft: #eef2f7; --term-ink: #1e293b; }
 
 .k-frame .k-glow {
@@ -1342,29 +1342,48 @@ p {
 .formula-term.is-active .term-no { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--term-color); }
 
 /* Solution variants are tabs, not dots. */
-.solution-switch { display: grid; gap: 5px; margin: 10px 0 0; align-items: start; }
-.solution-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.solution-label { font-size: 12px; font-weight: 650; color: var(--ink); }
+.solution-switch {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+.solution-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.solution-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.solution-meta { color: var(--muted); font-size: 12px; }
 .solution-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding-bottom: 4px;
+  gap: 0;
   border-bottom: 1px solid var(--line);
 }
 .solution-tab {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 9px;
-  border-radius: 7px 7px 0 0;
-  border-color: var(--line);
+  padding: 6px 11px 7px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 650;
 }
-.solution-tab:hover { border-color: var(--accent); color: var(--ink); }
-.solution-tab.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.solution-tab:hover { background: var(--surface-2); color: var(--ink); }
+.solution-tab.active {
+  background: transparent;
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+}
 .tag-alt { background: #eef2f7; color: #334155; border: 1px solid #cbd5e1; }
 
 
