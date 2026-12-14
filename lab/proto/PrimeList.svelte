@@ -3,6 +3,18 @@
 
   let { result, selected = [], activePrime = -1, onSelect = () => {}, onClear = () => {} } = $props();
 
+  const rows = $derived(
+    result.primes
+      .map((prime, index) => ({ prime, index, position: selected.indexOf(index) }))
+      .sort((a, b) => {
+        const aSelected = a.position >= 0;
+        const bSelected = b.position >= 0;
+        if (aSelected && bSelected) return a.position - b.position;
+        if (aSelected !== bSelected) return aSelected ? -1 : 1;
+        return a.index - b.index;
+      }),
+  );
+
   function leave(event) {
     const node = event.currentTarget;
     if (node instanceof HTMLElement && node.matches(":hover")) return;
@@ -21,9 +33,9 @@
   {#if !result.primes.length}
     <p class="empty">{result.form === "dnf" ? "Простых импликантов нет: функция тождественно 0." : "Простых импликат нет: функция тождественно 1."}</p>
   {/if}
-  {#each result.primes as prime, index}
-    {@const ordinal = selected.indexOf(index) + 1}
-    {@const isSelected = ordinal > 0}
+  {#each rows as { prime, index, position }}
+    {@const ordinal = position + 1}
+    {@const isSelected = position >= 0}
     <button
       type="button"
       class="prime-row"
