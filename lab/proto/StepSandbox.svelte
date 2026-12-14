@@ -1,0 +1,77 @@
+<script>
+  import Controls from "./Controls.svelte";
+  import Formula from "./Formula.svelte";
+  import KMap from "./KMap.svelte";
+
+  let { state, result, actions } = $props();
+  const stepIndex = $derived(Math.min(state.step, result.steps.length - 1));
+  const step = $derived(result.steps[stepIndex]);
+  const done = $derived(step.kind === "done");
+  const highlight = $derived(step.term ? step.term.covers : []);
+</script>
+
+<section class="variant step-sandbox">
+  <div class="step-grid">
+    <div class="panel map-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">Шаговая песочница</div>
+          <h2>Покрытие единиц</h2>
+        </div>
+        <Controls {state} {actions} />
+      </div>
+      <KMap
+        {state}
+        {highlight}
+        covered={step.coveredBefore}
+        newOnes={step.newOnes}
+        remaining={step.remaining}
+        onCell={(minterm) => actions.toggleCell(minterm)}
+      />
+    </div>
+
+    <aside class="step-side panel">
+      <div class="eyebrow">
+        {done ? "Готово" : step.kind === "essential" ? "Существенная импликанта" : "Выбор покрытия"}
+      </div>
+      {#if step.term}
+        <Formula tex={step.term.term} display />
+        <p class="note">
+          Новые единицы: {step.newOnes.length ? step.newOnes.map((m) => `m_${m}`).join(", ") : "—"}.
+          {#if step.remaining.length}
+            Осталось покрыть: {step.remaining.map((m) => `m_${m}`).join(", ")}.
+          {:else}
+            Все единицы покрыты.
+          {/if}
+        </p>
+      {:else}
+        <Formula tex={step.formula} display />
+      {/if}
+
+      <div class="running-formula">
+        <span class="control-label">Накопленная формула</span>
+        <Formula tex={step.formula} />
+      </div>
+
+      <div class="step-rail" aria-label="Шаги покрытия">
+        {#each result.steps as _item, index}
+          <button
+            type="button"
+            class:active={index === stepIndex}
+            aria-label={`Шаг ${index + 1}`}
+            onclick={() => actions.setStep(index)}
+          >{index + 1}</button>
+        {/each}
+      </div>
+
+      <div class="step-nav">
+        <button type="button" onclick={actions.prevStep} disabled={stepIndex === 0}>← Назад</button>
+        <button
+          type="button"
+          onclick={actions.nextStep}
+          disabled={stepIndex >= result.steps.length - 1}
+        >Вперёд →</button>
+      </div>
+    </aside>
+  </div>
+</section>

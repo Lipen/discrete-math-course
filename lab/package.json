@@ -14,12 +14,14 @@
     "format": "biome format --write .",
     "test": "bun test",
     "smoke": "bun run tests/smoke.ts",
+    "proto": "bun run build-proto.ts",
     "verify": "bun run check && bun run lint && bun test && bun run build.ts --strict && bun run smoke"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
     "@types/bun": "^1.4.5",
     "playwright": "^1.65.1",
+    "svelte": "^5.61.0",
     "typescript": "^5.7.0"
   }
 }

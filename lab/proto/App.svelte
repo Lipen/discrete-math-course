@@ -1,0 +1,119 @@
+<script>
+  import { createInitialState, defaultPreset, minimize, PRESETS } from "./domain";
+  import LiveTheory from "./LiveTheory.svelte";
+  import StepSandbox from "./StepSandbox.svelte";
+  import Switcher from "./Switcher.svelte";
+  import Tabs from "./Tabs.svelte";
+  import Workbench from "./Workbench.svelte";
+
+  const VARIANTS = [
+    { id: "workbench", label: "Рабочий стол" },
+    { id: "tabs", label: "Табы" },
+    { id: "live-theory", label: "Живая теория" },
+    { id: "step-sandbox", label: "Шаговая песочница" },
+  ];
+
+  const requested = new URLSearchParams(window.location.search).get("variant");
+  let variant = $state(VARIANTS.some((item) => item.id === requested) ? requested : "workbench");
+  let state = $state(createInitialState());
+  let result = $derived(minimize(state.n, state.cells));
+
+  const actions = {
+    setN(n) {
+      const preset = defaultPreset(n);
+      state.n = n;
+      state.cells = [...preset.cells];
+      state.preset = preset.id;
+      state.activePrime = 0;
+      state.step = 0;
+    },
+    setPreset(id) {
+      if (id === "custom") return;
+      const preset = PRESETS.find((item) => item.id === id);
+      if (!preset) return;
+      state.n = preset.n;
+      state.cells = [...preset.cells];
+      state.preset = id;
+      state.activePrime = 0;
+      state.step = 0;
+    },
+    toggleCell(minterm) {
+      const current = state.cells[minterm];
+      state.cells[minterm] = current === 0 ? 1 : current === 1 ? "X" : 0;
+      state.preset = "custom";
+      state.activePrime = 0;
+      state.step = 0;
+    },
+    selectPrime(index) {
+      state.activePrime = index;
+    },
+    setStep(index) {
+      state.step = Math.max(0, Math.min(index, result.steps.length - 1));
+    },
+    nextStep() {
+      state.step = Math.min(state.step + 1, result.steps.length - 1);
+    },
+    prevStep() {
+      state.step = Math.max(0, state.step - 1);
+    },
+  };
+
+  const current = $derived(VARIANTS.find((item) => item.id === variant) ?? VARIANTS[0]);
+  const currentIndex = $derived(VARIANTS.findIndex((item) => item.id === current.id));
+
+  function setVariant(id) {
+    variant = id;
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("variant", id);
+      window.history.replaceState(null, "", url.toString());
+    } catch {
+      // file:// may reject history updates; the state still switches.
+    }
+  }
+
+  function cycleVariant(delta) {
+    const next = (currentIndex + delta + VARIANTS.length) % VARIANTS.length;
+    setVariant(VARIANTS[next].id);
+  }
+
+  $effect(() => {
+    const onKey = (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const target = event.target;
+      if (target instanceof Element && target.closest("input, textarea, select, [contenteditable='true']")) return;
+      event.preventDefault();
+      cycleVariant(event.key === "ArrowRight" ? 1 : -1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+</script>
+
+<header class="proto-head">
+  <span class="proto-tag">прототип</span>
+  <div>
+    <h1>Карты Карно</h1>
+    <p>Один объект, четыре способа организации.</p>
+  </div>
+</header>
+
+<main class="shell">
+  {#if variant === "workbench"}
+    <Workbench {state} {result} {actions} />
+  {:else if variant === "tabs"}
+    <Tabs model={state} {result} {actions} />
+  {:else if variant === "live-theory"}
+    <LiveTheory {state} {result} {actions} />
+  {:else}
+    <StepSandbox {state} {result} {actions} />
+  {/if}
+</main>
+
+<Switcher
+  index={currentIndex}
+  total={VARIANTS.length}
+  label={current.label}
+  onPrev={() => cycleVariant(-1)}
+  onNext={() => cycleVariant(1)}
+/>
