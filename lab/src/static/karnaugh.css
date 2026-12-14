@@ -1,18 +1,11 @@
 #karnaugh-app {
---paper: #f4f1e9;
-  --surface: #fbf9f4;
-  --surface-2: #f0ece1;
-  --ink: #18212b;
-  --muted: #68737e;
-  --line: #d7cfbf;
-  --accent: #c2410c;
-  --accent-soft: #fbe7d8;
-  --ok: #166534;
-  --ok-soft: #e7f3ea;
-  --x: #6d28d9;
-  --x-soft: #efe8fb;
-  --sans: "Golos Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  margin-bottom: 18px;
+  --surface: var(--card);
+  --surface-2: var(--paper-deep);
+  --ok: var(--green);
+  --ok-soft: var(--green-soft);
+  --x: var(--violet);
+  --x-soft: var(--violet-soft);
 }
 #karnaugh-app * {
 box-sizing: border-box;
@@ -1226,23 +1219,6 @@ margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5;
 margin-bottom: 8px;
 }
 /* Production dark theme for the scoped Karnaugh app. */
-html[data-theme="dark"] #karnaugh-app {
---paper: #0b0d12;
-  --surface: #141c24;
-  --surface-2: #19232d;
-  --ink: #e8eef6;
-  --muted: #9fadbc;
-  --line: #2c313c;
-  --line-soft: #222731;
-  --accent: #8ba0ff;
-  --accent-soft: #1a2240;
-  --ok: #7ad9b1;
-  --ok-soft: #102b23;
-  --x: #d2b6f5;
-  --x-soft: #261e35;
-  --sans: "Golos Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, monospace;
-}
 html[data-theme="dark"] #karnaugh-app .term-0 {
 --term-color: #8fb3ff; --term-soft: #1a2a4a; --term-ink: #dbeafe;
 }
