@@ -1270,3 +1270,71 @@ p {
   background: transparent;
   opacity: .9;
 }
+
+/* Systematic term color system: ordinal palette, discrete cell pips, one active wash. */
+.term-0 { --term-color: #1f5fbf; --term-soft: #e4eefc; --term-ink: #123a78; }
+.term-1 { --term-color: #0f7a4d; --term-soft: #e2f4ea; --term-ink: #084b2e; }
+.term-2 { --term-color: #9a5b00; --term-soft: #fbeed6; --term-ink: #5c3500; }
+.term-3 { --term-color: #6d3fc0; --term-soft: #eee6fb; --term-ink: #432581; }
+.term-4 { --term-color: #b42318; --term-soft: #fbe7e4; --term-ink: #6c140d; }
+.term-5 { --term-color: #0f766e; --term-soft: #e0f4f2; --term-ink: #084b46; }
+.term-6 { --term-color: #7c3aed; --term-soft: #efe7fd; --term-ink: #4a1d9c; }
+.term-7 { --term-color: #a16207; --term-soft: #fbf1d6; --term-ink: #5e3800; }
+.term-8 { --term-color: #be185d; --term-soft: #fde6f0; --term-ink: #710c36; }
+.term-9 { --term-color: #334155; --term-soft: #e8edf3; --term-ink: #1c2532; }
+.term-10 { --term-color: #4d7c0f; --term-soft: #eef5dc; --term-ink: #2b4607; }
+.term-11 { --term-color: #0e7490; --term-soft: #e0f4f8; --term-ink: #064654; }
+.term-free { --term-color: #475569; --term-soft: #eef2f7; --term-ink: #1e293b; }
+
+.k-frame .k-glow {
+  fill: none;
+  stroke: var(--term-color);
+  stroke-width: 11;
+  opacity: 0;
+  transition: opacity .16s;
+}
+.k-frame.is-active .k-glow { opacity: .24; }
+.k-frame.is-free .k-glow { stroke-dasharray: 7 5; }
+
+.kmap-cell.is-term-active {
+  background: var(--term-soft);
+  border-color: var(--term-color);
+  color: var(--term-ink);
+}
+.kmap-cell.is-term-active .cell-value { color: var(--term-ink); }
+.kmap-cell.is-term-active .cell-minterm { color: var(--term-ink); opacity: .82; }
+.cell-terms {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 5px;
+}
+.term-pip {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--term-color);
+  box-shadow: 0 0 0 1px var(--surface);
+}
+.term-pip.is-active-pip {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--term-color);
+}
+
+.term-swatch { background: var(--term-color); color: var(--surface); }
+.term-swatch.is-empty { background: transparent; color: var(--muted); }
+
+.prime-row.is-active {
+  border-color: var(--term-color);
+  background: var(--term-soft);
+  box-shadow: inset 4px 0 0 var(--term-color);
+}
+.prime-row.is-active .prime-term { color: var(--term-ink); }
+
+.formula-term.is-active {
+  border-color: var(--term-color);
+  background: var(--term-soft);
+  box-shadow: inset 0 -2px 0 var(--term-color);
+}
+.formula-term.is-active .term-no { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--term-color); }

@@ -11,3 +11,4 @@ Question: how should a lab in the Svelte widget/component direction organize a t
 - This is throwaway. After the format verdict, promote the winning structure and delete the prototype.
 
 Winner: `workbench` (the user prefers the first format: everything is visible on one surface). The other three are kept only as comparison drafts.
+- Color system: selected terms take colors by ordinal (1..N); each cell carries discrete colored pips for all selected terms covering it; hover/focus washes only the active term's cells with a pastel term soft color, adds a frame glow and highlights the matching formula term and prime row. No multi-term alpha fills; free terms and active free frames use the neutral `term-free` color.

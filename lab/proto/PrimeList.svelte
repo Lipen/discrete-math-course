@@ -36,9 +36,10 @@
   {#each rows as { prime, index, position }}
     {@const ordinal = position + 1}
     {@const isSelected = position >= 0}
+    {@const colorClass = isSelected ? `term-${(ordinal - 1) % 12}` : "term-free"}
     <button
       type="button"
-      class="prime-row"
+      class={`prime-row ${colorClass}`}
       class:is-active={activePrime === index}
       class:is-selected={isSelected}
       class:is-essential={prime.essential}
@@ -49,7 +50,7 @@
       onfocus={() => onSelect(index)}
       onblur={blur}
     >
-      <span class="term-swatch term-{index % 12}" class:is-empty={!isSelected}>{isSelected ? ordinal : ""}</span>
+      <span class={`term-swatch ${colorClass}`} class:is-empty={!isSelected}>{isSelected ? ordinal : ""}</span>
       <span class="prime-term"><Formula tex={result.form === "dnf" ? prime.term : prime.clause} /></span>
       <span class="prime-status">
         {#if prime.essential}<span class="tag">существенная</span>{/if}

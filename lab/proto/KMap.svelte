@@ -18,6 +18,14 @@
   } = $props();
 
   const layout = $derived(mapLayout(model.n));
+  const activeOrdinal = $derived(activePrime >= 0 ? selected.indexOf(activePrime) : -1);
+  const activeCovers = $derived(
+    activePrime >= 0 && primes[activePrime] ? new Set(primes[activePrime].covers) : new Set(),
+  );
+  const activeColorClass = $derived(
+    activePrime < 0 ? "" : activeOrdinal >= 0 ? `term-${activeOrdinal % 12}` : "term-free",
+  );
+  const termPips = $derived(buildTermPips(primes, selected));
   const rowLabel = $derived(axisLabel(1, layout.rowBits));
   const colLabel = $derived(axisLabel(layout.rowBits + 1, layout.colBits));
   const layerVars = $derived(
@@ -50,6 +58,28 @@
       window.removeEventListener("resize", draw);
     };
   });
+
+  function buildTermPips(allPrimes, selectedIndices) {
+    const map = new Map();
+    selectedIndices.forEach((primeIndex, position) => {
+      const prime = allPrimes[primeIndex];
+      if (!prime) return;
+      for (const minterm of prime.covers) {
+        const list = map.get(minterm);
+        if (list) {
+          if (!list.includes(position)) list.push(position);
+        } else {
+          map.set(minterm, [position]);
+        }
+      }
+    });
+    return map;
+  }
+
+  function cellClass(value, minterm) {
+    const base = `kmap-cell v-${value === "X" ? "x" : value}`;
+    return activeCovers.has(minterm) ? `${base} is-term-active ${activeColorClass}` : base;
+  }
 
   function axisLabel(start, bits) {
     return Array.from({ length: bits }, (_, index) => `x_${start + index}`).join(" ");
@@ -91,10 +121,11 @@
       {#each layout.cols as col}
         {@const minterm = layout.mintermOf(row, col, model.layer)}
         {@const value = model.cells[minterm]}
+        {@const pips = termPips.get(minterm) ?? []}
         <button
           type="button"
           data-m={minterm}
-          class="kmap-cell v-{value === 'X' ? 'x' : value}"
+          class={cellClass(value, minterm)}
           class:is-hl={highlight.includes(minterm)}
           class:is-covered={covered.includes(minterm)}
           class:is-new={newOnes.includes(minterm)}
@@ -105,6 +136,11 @@
         >
           <span class="cell-value">{value}</span>
           <span class="cell-minterm">m{minterm}</span>
+          <span class="cell-terms" aria-hidden="true">
+            {#each pips as position}
+              <i class={`term-pip term-${position % 12}${position === activeOrdinal ? " is-active-pip" : ""}`}></i>
+            {/each}
+          </span>
         </button>
       {/each}
     {/each}

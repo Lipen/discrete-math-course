@@ -68,6 +68,7 @@ interface FrameSpec {
   active: boolean;
   ordinal: number | null;
   termNumber: number | null;
+  colorClass: string;
   left: number;
   top: number;
   right: number;
@@ -82,7 +83,7 @@ interface BadgeRequest {
   right: number;
   bottom: number;
   termNumber: number;
-  primeIndex: number;
+  colorClass: string;
 }
 
 function framePath(spec: FrameSpec): { d: string; radius: number } {
@@ -108,8 +109,8 @@ function framePath(spec: FrameSpec): { d: string; radius: number } {
   return { d: d.join(" "), radius };
 }
 
-function addBadge(layer: SVGElement, x: number, y: number, termNumber: number, primeIndex: number): void {
-  const group = svgEl("g", { class: `k-badge-group ${termClass(primeIndex)}` });
+function addBadge(layer: SVGElement, x: number, y: number, termNumber: number, colorClass: string): void {
+  const group = svgEl("g", { class: `k-badge-group ${colorClass}` });
   group.append(
     svgEl("circle", { cx: x, cy: y, r: 11, class: "k-badge-ring" }),
     svgEl("circle", { cx: x, cy: y, r: 8.5, class: "k-badge" }),
@@ -123,7 +124,7 @@ function addBadge(layer: SVGElement, x: number, y: number, termNumber: number, p
 function placeBadges(layer: SVGElement, requests: BadgeRequest[]): void {
   const placed: Array<{ x: number; y: number }> = [];
   for (const request of requests) {
-    const { left, top, right, bottom, termNumber, primeIndex } = request;
+    const { left, top, right, bottom, termNumber, colorClass } = request;
     const centerX = (left + right) / 2;
     const centerY = (top + bottom) / 2;
     const pad = 13;
@@ -161,7 +162,7 @@ function placeBadges(layer: SVGElement, requests: BadgeRequest[]): void {
     const safeY = Math.min(12, (bottom - top) / 2);
     const x = Math.max(left + safeX, Math.min(right - safeX, best[0]));
     const y = Math.max(top + safeY, Math.min(bottom - safeY, best[1]));
-    addBadge(layer, x, y, termNumber, primeIndex);
+    addBadge(layer, x, y, termNumber, colorClass);
     placed.push({ x, y });
   }
 }
@@ -189,10 +190,9 @@ export function renderFrames(request: FrameRequest): void {
     viewBox: `0 0 ${width} ${height}`,
     "aria-hidden": "true",
   });
-  const fillLayer = svgEl("g", { class: "k-fills" });
   const strokeLayer = svgEl("g", { class: "k-strokes" });
   const badgeLayer = svgEl("g", { class: "k-badges" });
-  root.append(fillLayer, strokeLayer, badgeLayer);
+  root.append(strokeLayer, badgeLayer);
 
   const cells = new Map<number, HTMLElement>();
   for (const cell of grid.querySelectorAll<HTMLElement>(".kmap-cell")) {
@@ -294,6 +294,7 @@ export function renderFrames(request: FrameRequest): void {
           active: isActive,
           ordinal,
           termNumber: isSelected ? ordinal : null,
+          colorClass: isSelected && ordinal !== null ? termClass(ordinal - 1) : "term-free",
           left,
           top,
           right,
@@ -317,34 +318,17 @@ export function renderFrames(request: FrameRequest): void {
       a.primeIndex - b.primeIndex,
   );
 
-  for (const spec of specs) {
-    if (!spec.active) continue;
-    const { radius } = framePath(spec);
-    const fillLeft = spec.open.left ? spec.outer.left : spec.left;
-    const fillTop = spec.open.top ? spec.outer.top : spec.top;
-    const fillRight = spec.open.right ? spec.outer.right : spec.right;
-    const fillBottom = spec.open.bottom ? spec.outer.bottom : spec.bottom;
-    fillLayer.append(
-      svgEl("rect", {
-        x: fillLeft,
-        y: fillTop,
-        width: fillRight - fillLeft,
-        height: fillBottom - fillTop,
-        rx: radius,
-        class: `k-fill ${termClass(spec.primeIndex)}${spec.selected ? "" : " is-free"}`,
-      }),
-    );
-  }
 
   for (const spec of specs) {
     const { d } = framePath(spec);
     const group = svgEl("g", {
-      class: `k-frame ${termClass(spec.primeIndex)}${spec.selected ? "" : " is-free"}${spec.active ? " is-active" : ""}`,
+      class: `k-frame ${spec.colorClass}${spec.selected ? "" : " is-free"}${spec.active ? " is-active" : ""}`,
       "data-prime": String(spec.primeIndex),
       "data-selected": spec.selected ? "true" : "false",
       "data-term": spec.ordinal === null ? "" : String(spec.ordinal),
     });
     group.append(
+      svgEl("path", { d, class: "k-glow" }),
       svgEl("path", { d, class: "k-halo" }),
       svgEl("path", { d, class: "k-stroke" }),
     );
@@ -353,14 +337,14 @@ export function renderFrames(request: FrameRequest): void {
 
   const badgeRequests: BadgeRequest[] = specs
     .filter((spec): spec is FrameSpec & { termNumber: number } => spec.termNumber !== null)
-    .sort((a, b) => (a.termNumber ?? 0) - (b.termNumber ?? 0) || a.primeIndex - b.primeIndex)
+    .sort((a, b) => (a.termNumber ?? 0) - (b.termNumber ?? 0) || a.colorClass.localeCompare(b.colorClass))
     .map((spec) => ({
       left: spec.left,
       top: spec.top,
       right: spec.right,
       bottom: spec.bottom,
       termNumber: spec.termNumber,
-      primeIndex: spec.primeIndex,
+      colorClass: spec.colorClass,
     }));
   placeBadges(badgeLayer, badgeRequests);
   grid.appendChild(root);

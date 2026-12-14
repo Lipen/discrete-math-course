@@ -26,7 +26,7 @@
       {@const primeIndex = result.selected[position]}
       <button
         type="button"
-        class="formula-term term-{primeIndex % 12}"
+        class={`formula-term term-${position % 12}`}
         class:is-active={activePrime === primeIndex}
         onclick={() => onSelect(primeIndex)}
         onmouseenter={() => onSelect(primeIndex)}
@@ -34,7 +34,7 @@
         onfocus={() => onSelect(primeIndex)}
         onblur={blur}
       >
-        <span class="term-no term-{primeIndex % 12}">{position + 1}</span>
+        <span class={`term-no term-${position % 12}`}>{position + 1}</span>
         <Formula tex={result.form === "dnf" ? term.term : term.clause} />
       </button>
       {#if position < result.terms.length - 1}
