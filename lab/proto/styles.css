@@ -1125,7 +1125,7 @@ p {
 }
 .formula-or { color: var(--muted); }
 
-.truth-wrap { max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 9px; }
+.truth-wrap { border: 1px solid var(--line); border-radius: 9px; }
 .truth-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
 .truth-table th { padding: 6px 8px; color: var(--muted); font-weight: 650; text-align: center; border-bottom: 1px solid var(--line); }
 .truth-table td { padding: 3px 8px; text-align: center; border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
