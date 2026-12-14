@@ -31,8 +31,9 @@
   );
 
   let yaw = $state(-0.55);
-  let pitch = $state(0.35);
-  let twist = $state(0.45);
+  let pitch = $state(Math.min(model.n, 4) === 4 ? 0 : 0.35);
+  let twist = $state(0);
+  let lastDim = Math.min(model.n, 4);
   let drag = null;
   let stageEl = $state();
   let canvasEl = $state();
@@ -61,9 +62,17 @@
 
   function resetView() {
     yaw = -0.55;
-    pitch = 0.35;
-    twist = 0.45;
+    pitch = baseDim === 4 ? 0 : 0.35;
+    twist = 0;
   }
+
+  $effect(() => {
+    const dim = Math.min(model.n, 4);
+    if (dim !== lastDim) {
+      lastDim = dim;
+      resetView();
+    }
+  });
 
   function startDrag(event) {
     const target = event.currentTarget;

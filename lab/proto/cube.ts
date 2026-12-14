@@ -100,8 +100,6 @@ function projectBase(
   yaw: number,
   pitch: number,
   twist: number,
-  width: number,
-  height: number,
 ): ProjectedPoint {
   const coords = [0, 0, 0, 0];
   for (let index = 0; index < baseDim; index++) {
@@ -118,7 +116,7 @@ function projectBase(
     const sinT = Math.sin(twist);
     const x4 = coords[0] * cosT - coords[3] * sinT;
     const w4 = coords[0] * sinT + coords[3] * cosT;
-    const f4 = 1 / (2.2 - 0.55 * w4);
+    const f4 = 1 / (2.0 - 0.85 * w4);
     x3 = x4 * f4;
     y3 = coords[1] * f4;
     z3 = coords[2] * f4;
@@ -133,13 +131,11 @@ function projectBase(
   const sinP = Math.sin(pitch);
   const yr = y3 * cosP - zr * sinP;
   const z2 = y3 * sinP + zr * cosP;
-  const f3 = 2.6 / (4.2 - z2);
+  const f3 = baseDim === 4 ? 1 : 2.6 / (4.2 - z2);
 
-  const minSide = Math.min(width, height);
-  const scale = minSide * (baseDim === 4 ? 0.52 : baseDim === 3 ? 0.36 : 0.4);
   return {
-    x: width / 2 + xr * f3 * scale,
-    y: height / 2 - yr * f3 * scale,
+    x: xr * f3,
+    y: yr * f3,
     depth: z2,
   };
 }
@@ -151,12 +147,34 @@ export function buildCubeScene(input: CubeSceneInput): CubeScene {
   const layer = layerBits > 0 ? input.layer & layerMask : 0;
   const layerText = layerBits > 0 ? layer.toString(2).padStart(layerBits, "0") : "";
   const count = 1 << baseDim;
-  const projected: ProjectedPoint[] = [];
+  const raw: ProjectedPoint[] = [];
   for (let base = 0; base < count; base++) {
-    projected.push(
-      projectBase(base, baseDim, input.yaw, input.pitch, input.twist, input.width, input.height),
-    );
+    raw.push(projectBase(base, baseDim, input.yaw, input.pitch, input.twist));
   }
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const point of raw) {
+    minX = Math.min(minX, point.x);
+    maxX = Math.max(maxX, point.x);
+    minY = Math.min(minY, point.y);
+    maxY = Math.max(maxY, point.y);
+  }
+  const spanX = Math.max(1e-6, maxX - minX);
+  const spanY = Math.max(1e-6, maxY - minY);
+  const pad = input.width < 480 ? 26 : 36;
+  const scale = Math.min(
+    Math.max(1, input.width - pad * 2) / spanX,
+    Math.max(1, input.height - pad * 2) / spanY,
+  );
+  const originX = (input.width - (minX + maxX) * scale) / 2;
+  const originY = (input.height + (minY + maxY) * scale) / 2;
+  const projected: ProjectedPoint[] = raw.map((point) => ({
+    x: originX + point.x * scale,
+    y: originY - point.y * scale,
+    depth: point.depth,
+  }));
 
   const layerMinterm = (base: number): number => (layerBits > 0 ? (base << layerBits) | layer : base);
 
@@ -331,12 +349,23 @@ export function drawCube(canvas: HTMLCanvasElement, scene: CubeScene, palette: C
 
   const minSide = Math.min(width, height);
   const compact = width < 480;
-  const nodeRadius = compact
-    ? Math.max(8, Math.min(11, minSide * 0.03))
-    : Math.max(10, Math.min(16, minSide * 0.036));
-  const bitsFont = compact ? 8 : Math.max(8.5, Math.min(11, nodeRadius * 0.78));
+  const dense = scene.baseDim === 4;
+  const nodeRadius = dense
+    ? compact
+      ? Math.max(8, Math.min(9, minSide * 0.028))
+      : Math.max(10, Math.min(12, minSide * 0.032))
+    : compact
+      ? Math.max(8, Math.min(11, minSide * 0.03))
+      : Math.max(10, Math.min(16, minSide * 0.036));
+  const bitsFont = dense
+    ? compact
+      ? 7.2
+      : 9.5
+    : compact
+      ? 8
+      : Math.max(8.5, Math.min(11, nodeRadius * 0.78));
   const mintermFont = Math.max(6.5, bitsFont * 0.78);
-  const pipRadius = compact ? 2 : 2.5;
+  const pipRadius = compact ? 2 : dense ? 2.2 : 2.5;
   const activeColor =
     scene.activeColorIndex >= 0
       ? palette.terms[scene.activeColorIndex] ?? palette.free
@@ -388,7 +417,7 @@ export function drawCube(canvas: HTMLCanvasElement, scene: CubeScene, palette: C
     ctx.fillStyle = text;
     ctx.font = `700 ${bitsFont}px "JetBrains Mono", monospace`;
     ctx.fillText(node.bits, node.x, compact ? node.y : node.y - bitsFont * 0.22);
-    if (!compact) {
+    if (!compact && scene.baseDim < 4) {
       ctx.globalAlpha = node.active ? 0.86 : 0.72;
       ctx.font = `600 ${mintermFont}px "JetBrains Mono", monospace`;
       ctx.fillText(`m${node.minterm}`, node.x, node.y + bitsFont * 0.58);
