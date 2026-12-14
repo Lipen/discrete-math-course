@@ -204,9 +204,9 @@
 }
 
 // === Блок: прозрачная заливка, левая полоса ===
-// color --- акцент блока (colors.accent для применений, colors.amber для выводов, colors.warn для предупреждений).
+// color --- акцент блока (по умолчанию нейтральный muted; note для пояснений, green для выводов, warn для предупреждений, violet для формальных фактов, amber для ключевых мыслей).
 // Формы вызова: `Block[тело]` и `Block[заголовок][тело]` --- как у definition/theorem.
-#let Block(color: colors.accent, ..args) = {
+#let Block(color: colors.muted, ..args) = {
   let (title, body) = split-args(args)
   block(
     {
