@@ -1,5 +1,6 @@
 <script>
   import Controls from "./Controls.svelte";
+  import Panel from "../shared/Panel.svelte";
  import CubeView from "./CubeView.svelte";
   import KMap from "./KMap.svelte";
   import PrimeList from "./PrimeList.svelte";
@@ -13,11 +14,11 @@
 </script>
 
 <section class="variant workbench">
-  <div class="panel workbench-toolbar">
+  <Panel class="workbench-toolbar">
     <Controls {state} {actions} />
-  </div>
+  </Panel>
   <div class="workbench-grid">
-    <div class="panel map-panel">
+    <Panel class="map-panel">
       <div class="panel-head">
         <div>
           <div class="eyebrow">Рабочий стол</div>
@@ -65,19 +66,19 @@
           onLayer={actions.setLayer}
         />
       {/if}
-    </div>
+    </Panel>
 
     <aside class="workbench-side">
-      <div class="panel formula-panel">
+      <Panel class="formula-panel">
         <div class="eyebrow">{result.form === "dnf" ? "Минимум ДНФ" : "Минимум КНФ"}</div>
         <TermFormula result={result} activePrime={state.activePrime} onSelect={actions.selectPrime} onClear={actions.clearPrime} />
         <SolutionSwitch {result} onSelect={actions.setSolution} />
         {#if !result.exact}
           <p class="note">Лимит поиска: показано лучшее найденное покрытие.</p>
         {/if}
-      </div>
+      </Panel>
 
-      <div class="panel primes-panel">
+      <Panel class="primes-panel">
         <div class="panel-head">
           <div>
             <div class="eyebrow">{result.form === "dnf" ? "Простые импликанты" : "Простые импликаты"}</div>
@@ -85,7 +86,7 @@
           </div>
         </div>
         <PrimeList {result} selected={result.selected} activePrime={state.activePrime} onSelect={actions.selectPrime} onClear={actions.clearPrime} />
-      </div>
+      </Panel>
     </aside>
   </div>
 </section>

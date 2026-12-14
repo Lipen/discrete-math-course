@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Синдром Хэмминга · лаборатория</title>
 <!-- @head -->
+<link rel="stylesheet" href="labs-base.css">
 </head>
 <body>
 <header class="lab-header">
@@ -20,66 +21,7 @@
 </header>
 
 <main class="lab-main">
-  <section class="card">
-    <div class="controls">
-      <label>Данные
-        <span id="data-bits" class="bit-row"></span>
-      </label>
-      <div class="btn-row">
-        <button id="random-error">Случайная ошибка</button>
-        <button id="clear-errors">Сбросить ошибки</button>
-        <button id="preset-1011">Данные 1011</button>
-        <button id="preset-zero">Данные 0000</button>
-      </div>
-    </div>
-
-    <div class="split-wide-left">
-      <div>
-        <h3>Кодовое слово</h3>
-        <div class="anf" id="formulas"></div>
-
-        <div class="word-table">
-          <div class="word-row head">
-            <span class="word-label"></span>
-            <div class="word-cells" id="word-head"></div>
-          </div>
-          <div class="word-row">
-            <span class="word-label"><span class="lname" data-tex="c"></span><small>передано</small></span>
-            <div class="word-cells" id="c-row"></div>
-          </div>
-          <div class="word-row received">
-            <span class="word-label"><span class="lname" data-tex="r"></span><small>принято · нажмите</small></span>
-            <div class="word-cells" id="r-row"></div>
-          </div>
-          <div class="word-row">
-            <span class="word-label"><span class="lname" data-tex="\hat c"></span><small>после декодера</small></span>
-            <div class="word-cells" id="fix-row"></div>
-          </div>
-        </div>
-      </div>
-      <div>
-        <h3>Синдром</h3>
-        <div class="syndrome-bits" id="syndrome-bits"></div>
-        <div class="status" id="syndrome-status"></div>
-        <div class="anf" id="data-result" style="margin-top:10px"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Проверочная матрица</h2>
-    <div class="split-wide-left">
-      <div>
-        <div class="tt-wrap" id="hmatrix"></div>
-      </div>
-      <div>
-        <p class="hint">
-          Столбец j задаёт двоичную запись номера j.
-          Синдром одной ошибки совпадает со столбцом её позиции, поэтому декодер определяет, какой бит переворачивать.
-        </p>
-      </div>
-    </div>
-  </section>
+  <div id="hamming-app" class="lab-app"></div>
 
     <section class="card">
     <h2>Как синдром находит ошибку?</h2>

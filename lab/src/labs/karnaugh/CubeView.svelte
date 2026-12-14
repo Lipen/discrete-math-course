@@ -1,7 +1,7 @@
 <script>
   import { mapLayout } from "./domain";
   import { buildCubeScene, drawCube } from "./cube";
-  import Formula from "./Formula.svelte";
+  import Formula from "../shared/Formula.svelte";
 
   let {
     model,

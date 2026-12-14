@@ -49,6 +49,7 @@ for (const page of pages) {
   try {
     await tab.goto(pathToFileURL(join(dist, page)).href);
     if (page === "minimization.html") await tab.waitForSelector(".kmap-cell");
+    if (page === "hamming.html") await tab.waitForSelector(".pos");
     await tab.waitForTimeout(200);
 
     const state = await tab.evaluate(() => {
@@ -119,6 +120,18 @@ for (const page of pages) {
       await tab.press("#right-input", "Enter");
       const error = await tab.locator("#identity-status").textContent();
       if (!error?.includes("Ошибка")) failures.push(`${page}: битое выражение не объяснено`);
+    }
+
+    if (page === "hamming.html") {
+      if ((await tab.locator(".pos").count()) !== 28) failures.push(`${page}: кодовые слова не построены`);
+      const initial = await tab.locator(".status").textContent();
+      if (!initial?.includes("Ошибки нет")) failures.push(`${page}: начальный синдром не нулевой`);
+      await tab.locator(".word-row.received .pos").first().click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".pos.error").count()) !== 1) failures.push(`${page}: ошибка не отмечена`);
+      if ((await tab.locator(".pos.corrected").count()) !== 1) failures.push(`${page}: бит не исправлен`);
+      const fixed = await tab.locator(".status").textContent();
+      if (!fixed?.includes("Одна ошибка")) failures.push(`${page}: синдром не опознал одну ошибку`);
     }
 
     if (page === "minimization.html") {

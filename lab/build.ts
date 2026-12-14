@@ -74,6 +74,7 @@ export async function build(): Promise<void> {
   }
 
   await cp(join(srcDir, "static", "lab.css"), join(distDir, "lab.css"));
+  await cp(join(srcDir, "static", "labs-base.css"), join(distDir, "labs-base.css"));
   await cp(join(srcDir, "static", "karnaugh.css"), join(distDir, "karnaugh.css"));
   if (svelteCss.length) {
     const cssPath = join(distDir, "karnaugh.css");

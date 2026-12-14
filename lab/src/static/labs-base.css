@@ -1,0 +1,267 @@
+.lab-app {
+margin-bottom: 18px;
+  --surface: var(--card);
+  --surface-2: var(--paper-deep);
+  --ok: var(--green);
+  --ok-soft: var(--green-soft);
+  --x: var(--violet);
+  --x-soft: var(--violet-soft);
+}
+.lab-app * {
+box-sizing: border-box;
+}
+.lab-app button, .lab-app select {
+font: inherit;
+  color: inherit;
+}
+.lab-app button {
+cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 6px 10px;
+  font-size: 14px;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.lab-app button:hover {
+border-color: var(--accent);
+}
+.lab-app button:disabled {
+cursor: default;
+  opacity: 0.45;
+}
+.lab-app button:focus-visible, .lab-app select:focus-visible {
+outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.lab-app select {
+min-width: 190px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 6px 8px;
+  font-size: 14px;
+}
+.lab-app h1, .lab-app h2, .lab-app h3, .lab-app p {
+margin-top: 0;
+}
+.lab-app h1, .lab-app h2, .lab-app h3 {
+font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.lab-app h2 {
+font-size: 22px;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+.lab-app h3 {
+font-size: 17px;
+  margin-bottom: 6px;
+}
+.lab-app p {
+margin-bottom: 12px;
+}
+.lab-app .panel {
+min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 16px;
+}
+.lab-app .panel-head {
+display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin-bottom: 12px;
+}
+.lab-app .panel-head h2, .lab-app .panel-head h3 {
+margin-bottom: 0;
+}
+.lab-app .eyebrow {
+color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.lab-app .note {
+color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.lab-app .empty {
+color: var(--muted);
+  font-size: 14px;
+}
+.lab-app .controls {
+display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 16px;
+}
+.lab-app .controls.compact {
+gap: 8px 12px;
+}
+.lab-app .control-group {
+display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lab-app .control-label {
+color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.lab-app .seg {
+display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.lab-app .seg button {
+border: 0;
+  border-radius: 0;
+  min-width: 34px;
+  padding: 5px 10px;
+  background: transparent;
+  font-size: 13px;
+  color: var(--muted);
+}
+.lab-app .seg button + button {
+border-left: 1px solid var(--line);
+}
+.lab-app .seg button.active {
+background: var(--ink);
+  color: var(--paper);
+}
+.lab-app .formula {
+display: inline-block;
+  max-width: 100%;
+}
+.lab-app .formula-display {
+display: block;
+  overflow-x: auto;
+  margin: 8px 0;
+  font-size: 1.14em;
+}
+.lab-app .formula-display .katex-display {
+margin: 0.35em 0;
+}
+.lab-app .tag {
+display: inline-block;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 2px 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+.lab-app .panel-head {
+align-items: stretch;
+}
+}
+@media (max-width: 620px) {
+.lab-app .panel {
+padding: 12px;
+    border-radius: 10px;
+}
+.lab-app .formula-display {
+font-size: 1.04em;
+}
+}
+.lab-app .modal-close {
+display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.lab-app .modal-close:hover {
+border-color: var(--accent);
+  color: var(--accent);
+}
+.lab-app .ghost-btn {
+padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.lab-app .ghost-btn:hover {
+border-color: var(--accent);
+  color: var(--accent);
+}
+.lab-app .tag-ok {
+background: #e4f2e8; color: #1c5b38;
+}
+.lab-app .tag-free {
+background: transparent; color: var(--muted); border: 1px solid var(--line);
+}
+.lab-app .tag-alt {
+background: #eef2f7; color: #334155; border: 1px solid #cbd5e1;
+}
+html[data-theme="dark"] .lab-app .seg button.active {
+background: var(--surface-raised);
+  color: var(--ink);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .lab-app .tag {
+background: var(--surface-raised);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+html[data-theme="dark"] .lab-app .tag-ok {
+background: var(--ok-soft);
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 35%, var(--line));
+}
+html[data-theme="dark"] .lab-app .tag-alt {
+background: var(--surface-2);
+  color: var(--muted);
+  border-color: var(--line);
+}
+.lab-app .modal-backdrop {
+  position: fixed; z-index: 100; inset: 0; display: grid; place-items: center;
+  padding: 24px; background: rgba(24,33,43,.48); overflow: auto;
+}
+.lab-app .modal-panel {
+  display: flex; flex-direction: column; width: min(1120px, 96vw); max-height: 88vh;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--paper);
+  box-shadow: 0 20px 60px rgba(24,33,43,.28); overflow: hidden;
+}
+.lab-app .modal-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  padding: 20px 24px 16px; border-bottom: 1px solid var(--line);
+}
+.lab-app .modal-head h2 { margin: 2px 0 4px; font-size: 24px; letter-spacing: -.02em; }
+.lab-app .modal-head p { margin: 0; color: var(--muted); font-size: 13px; }
+.lab-app .modal-body { padding: 16px 24px 20px; overflow: auto; }
+.lab-app .modal-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px;
+}
+.lab-app .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+@media (max-width: 720px) {
+  .lab-app .modal-backdrop { padding: 10px; }
+  .lab-app .modal-head, .lab-app .modal-body, .lab-app .modal-foot { padding-left: 14px; padding-right: 14px; }
+}

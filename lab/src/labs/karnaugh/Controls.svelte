@@ -1,40 +1,24 @@
 <script>
   import { PRESETS } from "./domain";
+  import Segmented from "../shared/Segmented.svelte";
 
   let { state, actions, compact = false } = $props();
   const current = $derived(PRESETS.find((preset) => preset.id === state.preset)?.label ?? "своя карта");
+  const arities = [2, 3, 4, 5, 6].map((n) => ({ id: n, label: String(n) }));
+  const forms = [
+    { id: "dnf", label: "ДНФ" },
+    { id: "cnf", label: "КНФ" },
+  ];
 </script>
 
 <div class="controls" class:compact>
   <div class="control-group">
     <span class="control-label">Переменные</span>
-    <div class="seg" role="group" aria-label="Число переменных">
-      {#each [2, 3, 4, 5, 6] as count}
-        <button
-          type="button"
-          class:active={state.n === count}
-          aria-pressed={state.n === count}
-          onclick={() => actions.setN(count)}
-        >{count}</button>
-      {/each}
-    </div>
+    <Segmented options={arities} value={state.n} onChange={(n) => actions.setN(Number(n))} label="Число переменных" />
   </div>
   <div class="control-group form-control">
     <span class="control-label">Форма</span>
-    <div class="seg" role="group" aria-label="Форма минимума">
-      <button
-        type="button"
-        class:active={state.form === "dnf"}
-        aria-pressed={state.form === "dnf"}
-        onclick={() => actions.setForm("dnf")}
-      >ДНФ</button>
-      <button
-        type="button"
-        class:active={state.form === "cnf"}
-        aria-pressed={state.form === "cnf"}
-        onclick={() => actions.setForm("cnf")}
-      >КНФ</button>
-    </div>
+    <Segmented options={forms} value={state.form} onChange={actions.setForm} label="Форма минимума" />
   </div>
   <div class="control-group sample-control">
     <span class="control-label">Функция</span>

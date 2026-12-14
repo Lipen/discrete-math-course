@@ -1,5 +1,5 @@
 <script>
-  import Formula from "./Formula.svelte";
+  import Formula from "../shared/Formula.svelte";
 
   let { model, onCell = () => {} } = $props();
   const rows = $derived(
