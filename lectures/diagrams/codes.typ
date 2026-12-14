@@ -291,3 +291,215 @@
     mark-pos((1.6, -1.78), $p_8$, tone: violet)
   }
 })
+
+// ── Пропускная способность двоичного симметричного канала ──
+#let capacity-curve = canvas({
+  let sx = 8.2
+  let sy = 3.0
+  let hb(p) = if p <= 0 or p >= 1 {
+    0
+  } else {
+    -p * calc.log(p, base: 2) - (1 - p) * calc.log(1 - p, base: 2)
+  }
+  let pt(p) = (sx * p, sy * (1 - hb(p)))
+  let pts = range(0, 51).map(i => pt(i * 0.01))
+
+  draw.line((0, 0), (sx * 0.5 + 0.35, 0), stroke: edge-plain, mark: (
+    end: "stealth",
+    fill: ink,
+  ))
+  draw.line((0, 0), (0, sy + 0.35), stroke: edge-plain, mark: (
+    end: "stealth",
+    fill: ink,
+  ))
+  draw.line(..pts, stroke: (paint: cool, thickness: 1.8pt))
+
+  let c10 = 1 - hb(0.1)
+  draw.line((sx * 0.1, 0), (sx * 0.1, sy * c10), stroke: edge-soft)
+  draw.line((0, sy * c10), (sx * 0.1, sy * c10), stroke: edge-soft)
+  draw.circle(pt(0.1), radius: 0.07, fill: cool, stroke: none)
+  mark((sx * 0.1 + 0.55, sy * c10 + 0.35), $C(0.1) approx 0.53$)
+
+  for p in (0, 0.25, 0.5) {
+    draw.line((sx * p, 0), (sx * p, -0.08), stroke: edge-thin)
+    mark((sx * p, -0.27), [#p])
+  }
+  for c in (0, 0.5, 1) {
+    draw.line((0, sy * c), (-0.08, sy * c), stroke: edge-thin)
+    mark((-0.32, sy * c), [#c])
+  }
+  mark((sx * 0.25, -0.64), $p$)
+  mark((-0.95, sy * 0.5), $C$)
+})
+
+// ── Перемежение: пачка из четырёх подряд символов попадает в четыре слова ──
+#let interleave-grid = canvas({
+  let rows = 4
+  let cols = 6
+  let cw = 0.66
+  let ch = 0.5
+  let hot = 3
+
+  for r in range(rows) {
+    draw.content((-0.18, (r + 0.5) * ch), anchor: "east", text(
+      size: 8pt,
+      fill: ink,
+    )[#("C" + str(r + 1))])
+  }
+  for c in range(cols) {
+    for r in range(rows) {
+      draw.rect(
+        (c * cw, r * ch),
+        ((c + 1) * cw, (r + 1) * ch),
+        radius: 2pt,
+        fill: if c == hot { warm.lighten(78%) } else { panel-cool },
+        stroke: if c == hot { 1.0pt + warm } else { 0.7pt + cool.lighten(55%) },
+      )
+    }
+    draw.content(((c + 0.5) * cw, -0.16), text(size: 7pt, fill: ink-soft)[#(
+      c + 1
+    )])
+  }
+
+  let bx = hot * cw + cw / 2
+  draw.line(
+    (bx, rows * ch + 0.32),
+    (bx, -0.02),
+    stroke: (paint: warm, thickness: 1.4pt),
+    mark: (end: "stealth", fill: warm),
+  )
+  draw.content((bx - 0.08, rows * ch + 0.52), anchor: "east", text(
+    size: 8pt,
+    fill: warm,
+  )[пачка])
+  draw.content(((cols * cw) / 2, -0.48), text(
+    size: 8pt,
+    fill: ink-soft,
+  )[столбцы идут подряд])
+})
+
+// ── Граф Таннера: биты слева, проверки справа ──
+#let tanner-graph = canvas({
+  let bit-ys = (2.6, 2.1, 1.6, 1.1, 0.6, 0.1)
+  let chk-ys = (2.1, 1.2, 0.35)
+  let edges = ((0, 0), (1, 0), (2, 1), (3, 1), (4, 2), (5, 2), (0, 1), (3, 2))
+  let bit-labels = ($b_1$, $b_2$, $b_3$, $b_4$, $b_5$, $b_6$)
+  let chk-labels = ($c_1$, $c_2$, $c_3$)
+
+  for (b, c) in edges {
+    draw.line((0.18, bit-ys.at(b)), (2.85, chk-ys.at(c)), stroke: edge-thin)
+  }
+  for (i, y) in bit-ys.enumerate() {
+    draw.circle(
+      (0, y),
+      radius: 0.16,
+      fill: cool.lighten(82%),
+      stroke: 1.2pt + cool,
+    )
+    draw.content((-0.28, y), anchor: "east", text(size: 9pt)[#bit-labels.at(i)])
+  }
+  for (i, y) in chk-ys.enumerate() {
+    draw.rect(
+      (3.05, y - 0.16),
+      (3.37, y + 0.16),
+      radius: 2pt,
+      fill: warm.lighten(80%),
+      stroke: 1.2pt + warm,
+    )
+    draw.content((3.57, y), text(size: 9pt)[#chk-labels.at(i)])
+  }
+})
+
+// ── Решётка Витерби для свёрточного кода (7, 5)_8 ──
+#let viterbi-trellis = canvas({
+  let xs = (0, 1.7, 3.4, 5.1, 6.8)
+  let state-ys = ("00": 3.45, "01": 2.3, "10": 1.15, "11": 0)
+  let state-list = ("00", "01", "10", "11")
+  let trans = (
+    ("00", "00", "00", false),
+    ("00", "10", "11", true),
+    ("01", "00", "11", false),
+    ("01", "10", "00", true),
+    ("10", "01", "10", false),
+    ("10", "11", "01", true),
+    ("11", "01", "01", false),
+    ("11", "11", "10", true),
+  )
+  let active(t, s) = if t == 0 {
+    s == "00"
+  } else if t == 1 {
+    s == "00" or s == "10"
+  } else {
+    true
+  }
+  let survivor = (
+    ("00", "10", 0),
+    ("10", "01", 1),
+    ("01", "10", 2),
+    ("10", "11", 3),
+  )
+  let received = ("11", "00", "00", "01")
+
+  for t in range(4) {
+    for (from, to, out, dash) in trans {
+      if active(t, from) {
+        let p0 = (xs.at(t), state-ys.at(from))
+        let p1 = (xs.at(t + 1), state-ys.at(to))
+        draw.line(
+          p0,
+          p1,
+          stroke: if dash { edge-soft } else { edge-plain },
+        )
+        let off = if from == "01" and to == "10" {
+          (-0.18, 0.18)
+        } else if from == "10" and to == "01" {
+          (0.18, -0.18)
+        } else {
+          (0, 0)
+        }
+        let mid = (
+          (p0.at(0) + p1.at(0)) / 2 + off.at(0),
+          (p0.at(1) + p1.at(1)) / 2 + off.at(1),
+        )
+        draw.content(mid, crossing-plate(
+          text(size: 7pt, fill: ink)[#out],
+          inset: 0.8pt,
+        ))
+      }
+    }
+  }
+
+  for (i, t) in range(5).enumerate() {
+    for s in state-list {
+      if active(t, s) {
+        let p = (xs.at(t), state-ys.at(s))
+        let final = t == 4 and s == "11"
+        draw.circle(
+          p,
+          radius: 0.25,
+          fill: if final { warm.lighten(70%) } else { panel-cool },
+          stroke: if final { 1.5pt + warm } else { 1.0pt + cool },
+        )
+        draw.content(p, text(size: 8pt, fill: ink)[#s])
+      }
+    }
+    draw.content((xs.at(t), 3.95), text(size: 8pt, fill: ink-soft)[#t])
+  }
+
+  for (from, to, t) in survivor {
+    let p0 = (xs.at(t), state-ys.at(from))
+    let p1 = (xs.at(t + 1), state-ys.at(to))
+    draw.line(p0, p1, stroke: (paint: warm, thickness: 2.2pt))
+  }
+
+  draw.content((-0.68, -0.75), anchor: "east", text(
+    size: 9pt,
+    fill: warm,
+  )[принято])
+  for t in range(4) {
+    draw.content(
+      ((xs.at(t) + xs.at(t + 1)) / 2, -0.75),
+      text(size: 9pt, fill: warm)[#received.at(t)],
+    )
+  }
+})
