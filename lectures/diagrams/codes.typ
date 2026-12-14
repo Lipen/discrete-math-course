@@ -272,9 +272,9 @@
   ball(b, warm)
   ball(c, green)
 
-  mark-pos((-1.95, 1.7), $p_1$, tone: cool)
-  mark-pos((1.95, 1.7), $p_2$, tone: warm)
-  mark-pos((0, -2.05), $p_4$, tone: green)
+  mark-pos((-1.45, 0.55), $p_1$, tone: cool)
+  mark-pos((1.45, 0.55), $p_2$, tone: warm)
+  mark-pos((0, -1.4), $p_4$, tone: green)
 
   mark-pos((0, 0.86), $d_1$)
   mark-pos((-0.56, -0.14), $d_2$)
@@ -283,11 +283,11 @@
 
   if ext {
     draw.rect(
-      (-2.3, 1.95),
-      (2.3, -2.35),
+      (-2.05, 1.55),
+      (2.05, -2.05),
       radius: 0.25,
       stroke: (paint: violet, thickness: 1.1pt, dash: "dashed"),
     )
-    mark-pos((1.85, -2.05), $p_8$, tone: violet)
+    mark-pos((1.6, -1.78), $p_8$, tone: violet)
   }
 })
