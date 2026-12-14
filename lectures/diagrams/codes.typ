@@ -135,9 +135,17 @@
 // ── Шары Хэмминга: радиус t, расстояние d между словами ──
 #let hamming-spheres = canvas({
   let r = 1.0
-  let c1 = (1.05, 1.65)
-  let c2 = (4.35, 1.65)
+  let c1 = (1.0, 1.7)
+  let c2 = (4.2, 1.7)
   let stroke-main = (paint: ink, thickness: 0.7pt)
+
+  // Линия d идёт за шарами, поэтому виден только отрезок в зазоре.
+  draw.line(
+    c1,
+    c2,
+    stroke: (paint: ink-soft, thickness: 0.8pt, dash: "dashed"),
+  )
+  mark(((c1.at(0) + c2.at(0)) / 2, c1.at(1) + 0.2), $d$)
 
   let ball(center, label) = {
     draw.circle(
@@ -146,41 +154,43 @@
       fill: panel-cool,
       stroke: (paint: cool.lighten(40%), thickness: 0.9pt),
     )
-    draw.circle(center, radius: 0.1, fill: warm.lighten(25%))
-    mark((center.at(0), center.at(1) - 0.42), label)
+    draw.circle(center, radius: 0.12, fill: warm)
+    mark((center.at(0), center.at(1) - r - 0.28), label)
   }
 
   ball(c1, $c_1$)
   ball(c2, $c_2$)
 
-  // расстояние между центрами
-  draw.line(
-    c1,
-    c2,
-    stroke: (paint: ink-soft, thickness: 0.7pt, dash: "dashed"),
+  // Радиус под углом к горизонтали.
+  let angle = 42deg
+  let tip = (
+    c1.at(0) + r * calc.cos(angle),
+    c1.at(1) + r * calc.sin(angle),
   )
-  mark(((c1.at(0) + c2.at(0)) / 2, c1.at(1) + 0.24), $d$)
-
-  // радиус шара
-  let left = (c1.at(0) - r, c1.at(1))
   draw.line(
     c1,
-    left,
+    tip,
     stroke: stroke-main,
     mark: (end: "stealth", fill: ink),
   )
-  mark((c1.at(0) - r / 2, c1.at(1) + 0.24), $t$)
+  mark(
+    (
+      c1.at(0) + 0.55 * r * calc.cos(angle) + 0.2,
+      c1.at(1) + 0.55 * r * calc.sin(angle) + 0.1,
+    ),
+    $t$,
+  )
 
-  // принятая строка и её центр
-  let rp = (c1.at(0) + 0.35, c1.at(1) + 0.42)
+  // Принятая строка и её центр.
+  let rp = (c1.at(0) - 0.35, c1.at(1) + 0.42)
   draw.line(rp, c1, stroke: edge-soft)
   draw.circle(
     rp,
-    radius: 0.075,
+    radius: 0.08,
     fill: oklch(100%, 0%, 0deg),
     stroke: 0.9pt + ink,
   )
-  mark((rp.at(0) + 0.18, rp.at(1) + 0.1), $r$)
+  mark((rp.at(0) - 0.18, rp.at(1) + 0.12), $r$)
 })
 
 // ── Проверки чётности Хэмминга: p_i контролируют свои позиции ──

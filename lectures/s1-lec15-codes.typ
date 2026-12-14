@@ -388,7 +388,7 @@
 
 == Шары вокруг кодовых слов
 
-#align(center)[#scale(120%, reflow: true)[#hamming-spheres]]
+#align(center)[#scale(135%, reflow: true)[#hamming-spheres]]
 
 Шар радиуса $t$ вокруг кодового слова --- все строки, отличающиеся от него не более чем в $t$ позициях.
 
