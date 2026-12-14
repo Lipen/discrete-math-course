@@ -26,7 +26,7 @@
         covered={step.coveredBefore}
         newOnes={step.newOnes}
         remaining={step.remaining}
-        onCell={(minterm) => actions.toggleCell(minterm)}
+        onCell={(minterm, shift) => actions.toggleCell(minterm, shift)}
         onLayer={actions.setLayer}
       />
     </div>

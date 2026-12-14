@@ -44,6 +44,7 @@ export interface MinimizeResult {
 export interface ProtoState {
   n: Vars;
   cells: CellValue[];
+  remembered: Array<0 | 1 | undefined>;
   preset: string;
   activePrime: number;
   step: number;
@@ -171,7 +172,15 @@ export const PRESETS: Preset[] = [
 
 export function createInitialState(): ProtoState {
   const first = PRESETS[0];
-  return { n: first.n, cells: [...first.cells], preset: first.id, activePrime: 0, step: 0, layer: 0 };
+  return {
+    n: first.n,
+    cells: [...first.cells],
+    remembered: first.cells.map(() => undefined),
+    preset: first.id,
+    activePrime: 0,
+    step: 0,
+    layer: 0,
+  };
 }
 
 export function defaultPreset(n: Vars): Preset {

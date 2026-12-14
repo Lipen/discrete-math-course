@@ -25,6 +25,7 @@
       const preset = defaultPreset(n);
       state.n = n;
       state.cells = [...preset.cells];
+      state.remembered = state.cells.map(() => undefined);
       state.preset = preset.id;
       state.activePrime = 0;
       state.step = 0;
@@ -41,6 +42,7 @@
       if (!preset) return;
       state.n = preset.n;
       state.cells = [...preset.cells];
+      state.remembered = state.cells.map(() => undefined);
       state.preset = id;
       state.activePrime = 0;
       state.step = 0;
@@ -52,9 +54,20 @@
     openPicker() {
       pickerOpen = true;
     },
-    toggleCell(minterm) {
+    toggleCell(minterm, shift = false) {
       const current = state.cells[minterm];
-      state.cells[minterm] = current === 0 ? 1 : current === 1 ? "X" : 0;
+      if (shift) {
+        if (current === "X") {
+          state.cells[minterm] = state.remembered[minterm] ?? 0;
+        } else {
+          state.remembered[minterm] = current;
+          state.cells[minterm] = "X";
+        }
+      } else if (current === "X") {
+        state.cells[minterm] = state.remembered[minterm] ?? 0;
+      } else {
+        state.cells[minterm] = current === 0 ? 1 : 0;
+      }
       state.preset = "custom";
       state.activePrime = 0;
       state.step = 0;

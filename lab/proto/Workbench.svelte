@@ -19,7 +19,7 @@
         </div>
         <Controls {state} {actions} />
       </div>
-      <KMap {state} {highlight} onCell={(minterm) => actions.toggleCell(minterm)} onLayer={actions.setLayer} />
+      <KMap {state} {highlight} onCell={(minterm, shift) => actions.toggleCell(minterm, shift)} onLayer={actions.setLayer} />
     </div>
 
     <aside class="workbench-side">
