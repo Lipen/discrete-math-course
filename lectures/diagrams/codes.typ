@@ -134,80 +134,49 @@
 
 // ── Шары Хэмминга: радиус t, расстояние d между словами ──
 #let hamming-spheres = canvas({
-  let r = 0.8
-  let cw1 = (0.95, 1.9)
-  let cw2 = (3.65, 1.9)
-  let cw3 = (2.3, -0.2)
+  let r = 0.85
+  let c1 = (0, 1.75)
+  let c2 = (3.7, 1.75)
+  let c3 = (1.85, 0)
+  let stroke-main = (paint: ink, thickness: 0.7pt)
 
-  let ball(center, noise) = {
-    draw.circle(center, radius: r, fill: panel-cool, stroke: (
-      paint: cool.lighten(40%),
-      thickness: 0.7pt,
-    ))
-    for p in noise {
-      draw.circle(
-        (center.at(0) + p.at(0), center.at(1) + p.at(1)),
-        radius: 0.045,
-        fill: ink-soft,
-      )
-    }
+  let ball(center, label, label-pos) = {
+    draw.circle(
+      center,
+      radius: r,
+      fill: panel-cool,
+      stroke: (paint: cool.lighten(40%), thickness: 0.8pt),
+    )
     draw.circle(center, radius: 0.1, fill: warm)
+    mark(label-pos, label)
   }
 
-  ball(cw1, (
-    (0.17, 0.33),
-    (-0.32, -0.22),
-    (0.06, -0.42),
-    (0.38, -0.12),
-    (-0.26, 0.26),
-    (-0.14, -0.45),
-    (-0.37, -0.10),
-    (0.44, -0.27),
-  ))
-  ball(cw2, (
-    (-0.1, 0.34),
-    (0.28, 0.16),
-    (-0.28, -0.14),
-    (-0.04, -0.29),
-    (0.16, -0.26),
-    (-0.22, 0.14),
-    (0.38, 0.04),
-    (-0.32, -0.32),
-  ))
-  ball(cw3, (
-    (0.22, 0.22),
-    (-0.16, 0.28),
-    (0.04, -0.2),
-    (-0.28, -0.16),
-    (0.38, 0.0),
-    (-0.08, -0.32),
-    (-0.26, 0.16),
-  ))
+  ball(c1, $c_1$, (c1.at(0), c1.at(1) - 0.38))
+  ball(c2, $c_2$, (c2.at(0), c2.at(1) - 0.38))
+  ball(c3, $c_3$, (c3.at(0), c3.at(1) - 0.38))
 
-  // Радиус и расстояние --- чистая геометрия.
-  draw.line((cw1.at(0) - 0.14, cw1.at(1)), (cw1.at(0) - r, cw1.at(1)), stroke: (
-    paint: ink,
-    thickness: 0.6pt,
-  ))
-  draw.line(
-    (cw1.at(0) - r, cw1.at(1) - 0.07),
-    (cw1.at(0) - r, cw1.at(1) + 0.07),
-    stroke: (paint: ink, thickness: 0.5pt),
-  )
-  mark((cw1.at(0) - r - 0.24, cw1.at(1)), $t$)
+  draw.line(c1, c2, stroke: stroke-main)
+  mark(((c1.at(0) + c2.at(0)) / 2, c1.at(1) + 0.22), $d$)
 
-  draw.line(cw1, cw2, stroke: (paint: ink, thickness: 0.6pt))
+  let top = (c1.at(0), c1.at(1) + r)
+  draw.line(c1, top, stroke: stroke-main)
   draw.line(
-    (cw1.at(0), cw1.at(1) - 0.07),
-    (cw1.at(0), cw1.at(1) + 0.07),
+    (top.at(0) - 0.08, top.at(1)),
+    (top.at(0) + 0.08, top.at(1)),
     stroke: (paint: ink, thickness: 0.5pt),
   )
-  draw.line(
-    (cw2.at(0), cw2.at(1) - 0.07),
-    (cw2.at(0), cw2.at(1) + 0.07),
-    stroke: (paint: ink, thickness: 0.5pt),
+  mark((c1.at(0) + 0.25, c1.at(1) + r / 2), $t$)
+
+  let rx = c1.at(0) - 0.38
+  let ry = c1.at(1) + 0.38
+  draw.line((rx, ry), c1, stroke: edge-soft)
+  draw.circle(
+    (rx, ry),
+    radius: 0.07,
+    fill: oklch(100%, 0%, 0deg),
+    stroke: 0.8pt + ink,
   )
-  mark((2.3, 2.14), $d$)
+  mark((rx - 0.18, ry + 0.12), $r$)
 })
 
 // ── Проверки чётности Хэмминга: p_i контролируют свои позиции ──
