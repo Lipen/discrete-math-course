@@ -761,8 +761,10 @@ p {
 .sample-button {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   align-items: flex-start;
   gap: 1px;
+  min-height: 53px;
   width: 100%;
   padding: 6px 10px;
   border: 1px solid var(--line);

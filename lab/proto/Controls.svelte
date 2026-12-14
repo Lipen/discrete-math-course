@@ -38,9 +38,18 @@
   </div>
   <div class="control-group sample-control">
     <span class="control-label">Функция</span>
-    <button type="button" class="sample-button" onclick={() => actions.openPicker()}>
-      <span class="sample-name">{current}</span>
-      <span class="sample-open">{state.preset === "custom" ? "выбрать готовую" : "сменить образец"}</span>
+    <button
+      type="button"
+      class="sample-button"
+      aria-label={state.preset === "custom" ? "Выбрать готовую функцию" : `Функция ${current}. Сменить образец`}
+      onclick={() => actions.openPicker()}
+    >
+      {#if state.preset === "custom"}
+        <span class="sample-name">Выбрать готовую</span>
+      {:else}
+        <span class="sample-name">{current}</span>
+        <span class="sample-open">сменить образец</span>
+      {/if}
     </button>
   </div>
   <div class="control-group action-control">
