@@ -4,5 +4,5 @@ import { mount } from "svelte";
 import { must } from "../core/dom";
 import KarnaughApp from "../labs/karnaugh/KarnaughApp.svelte";
 
-const target = must<HTMLElement>("#karnaugh-app");
+const target = must<HTMLElement>("#minimization-app");
 mount(KarnaughApp, { target });

@@ -115,7 +115,7 @@
   }
 
   function readPalette() {
-    const host = document.getElementById("karnaugh-app") ?? document.body;
+    const host = document.querySelector(".lab-app") ?? document.body;
     const root = getComputedStyle(host);
     const read = (name) => root.getPropertyValue(name).trim();
     const probe = document.createElement("div");
