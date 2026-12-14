@@ -1170,3 +1170,103 @@ p {
 .kmap-note { margin: 7px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
 .action-control .seg button { min-width: 46px; }
 .view-switch-row { margin: 2px 0 10px; }
+
+/* Thick, layered prime-implicant frames: offsets per term, paper halo, numbered badges. */
+.term-0 { --term-color: #1f5fbf; }
+.term-1 { --term-color: #0f7a4d; }
+.term-2 { --term-color: #9a5b00; }
+.term-3 { --term-color: #6d3fc0; }
+.term-4 { --term-color: #b42318; }
+.term-5 { --term-color: #0f766e; }
+.term-6 { --term-color: #7c3aed; }
+.term-7 { --term-color: #a16207; }
+.term-8 { --term-color: #be185d; }
+.term-9 { --term-color: #334155; }
+.term-10 { --term-color: #4d7c0f; }
+.term-11 { --term-color: #0e7490; }
+.k-frame .k-halo {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 4.4;
+  opacity: .96;
+  transition: stroke-width .16s, opacity .16s;
+}
+.k-frame.is-free .k-halo,
+.k-frame.is-free .k-stroke {
+  stroke-dasharray: 7 5;
+}
+.k-frame.is-free .k-halo { opacity: .7; }
+.k-frame .k-stroke {
+  fill: none;
+  stroke: var(--term-color);
+  stroke-width: 3.4;
+  opacity: .96;
+  transition: stroke-width .16s, opacity .16s;
+}
+.k-frame.is-active .k-halo { stroke-width: 5.6; opacity: 1; }
+.k-frame.is-active .k-stroke { stroke-width: 4.8; opacity: 1; }
+.k-fills .k-fill {
+  fill: var(--term-color);
+  fill-opacity: .14;
+}
+.k-fills .k-fill.is-free { fill-opacity: .06; }
+.k-badge-ring { fill: var(--paper); opacity: .97; }
+.k-badge { fill: var(--term-color); opacity: 1; }
+.k-badge-text {
+  fill: var(--surface);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  opacity: 1;
+}
+
+
+/* Keep minterm numbers above the frame overlay; frames pass behind a small paper tab. */
+.kmap-cell .cell-minterm {
+  z-index: 6;
+  top: 4px;
+  left: 4px;
+  bottom: auto;
+  padding: 1px 4px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  font-size: 10px;
+  font-weight: 650;
+  opacity: .96;
+}
+.kmap-cell.v-1 .cell-minterm {
+  color: #7c2d12;
+  background: #fff7ea;
+  border-color: #d79a62;
+}
+
+
+/* Cell content is centered: the number sits under the value, never under frame corners. */
+.kmap-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+.cell-value { display: block; line-height: 1; }
+.kmap-cell .cell-minterm {
+  position: static;
+  z-index: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  opacity: .82;
+}
+.kmap-cell.v-1 .cell-minterm {
+  color: #8a3a12;
+  background: transparent;
+  opacity: .9;
+}

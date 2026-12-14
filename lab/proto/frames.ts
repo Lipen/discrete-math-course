@@ -1,4 +1,4 @@
-/* Region outlines for prime implicants: continuous frames, wrap-around and term badges. */
+/* Region outlines for prime implicants: thick layered frames, wrap-around and term badges. */
 
 import type { Prime } from "./domain";
 
@@ -62,64 +62,71 @@ interface FrameEdges {
   right: boolean;
 }
 
-function drawFrame(
-  root: SVGElement,
-  left: number,
-  top: number,
-  right: number,
-  bottom: number,
-  open: FrameEdges,
-  options: { primeIndex: number; selected: boolean; active: boolean },
-): SVGElement {
-  const gap = 5;
-  const radius = Math.min(8, (right - left) / 2, (bottom - top) / 2);
+interface FrameSpec {
+  primeIndex: number;
+  selected: boolean;
+  active: boolean;
+  ordinal: number | null;
+  termNumber: number | null;
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  outer: { left: number; top: number; right: number; bottom: number };
+  open: FrameEdges;
+}
+
+interface BadgeRequest {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  termNumber: number;
+  primeIndex: number;
+}
+
+function framePath(spec: FrameSpec): { d: string; radius: number } {
+  const { left, top, right, bottom, open, outer } = spec;
+  const radius = Math.min(7, (right - left) / 2, (bottom - top) / 2);
   const d: string[] = [];
   const segment = (x1: number, y1: number, x2: number, y2: number) =>
     d.push(`M ${x1} ${y1} L ${x2} ${y2}`);
   const arc = (x1: number, y1: number, cx: number, cy: number, x2: number, y2: number) =>
     d.push(`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`);
-  if (!open.top) segment(left + (open.left ? gap : radius), top, right - (open.right ? gap : radius), top);
-  if (!open.bottom) segment(left + (open.left ? gap : radius), bottom, right - (open.right ? gap : radius), bottom);
-  if (!open.left) segment(left, top + (open.top ? gap : radius), left, bottom - (open.bottom ? gap : radius));
-  if (!open.right) segment(right, top + (open.top ? gap : radius), right, bottom - (open.bottom ? gap : radius));
+  const horizontalStart = open.left ? outer.left : left + radius;
+  const horizontalEnd = open.right ? outer.right : right - radius;
+  const verticalStart = open.top ? outer.top : top + radius;
+  const verticalEnd = open.bottom ? outer.bottom : bottom - radius;
+  if (!open.top) segment(horizontalStart, top, horizontalEnd, top);
+  if (!open.bottom) segment(horizontalStart, bottom, horizontalEnd, bottom);
+  if (!open.left) segment(left, verticalStart, left, verticalEnd);
+  if (!open.right) segment(right, verticalStart, right, verticalEnd);
   if (!open.top && !open.left) arc(left + radius, top, left, top, left, top + radius);
   if (!open.top && !open.right) arc(right - radius, top, right, top, right, top + radius);
   if (!open.bottom && !open.right) arc(right, bottom - radius, right, bottom, right - radius, bottom);
   if (!open.bottom && !open.left) arc(left + radius, bottom, left, bottom, left, bottom - radius);
-
-  const group = svgEl("g", {
-    class: `k-frame ${termClass(options.primeIndex)}${options.selected ? "" : " is-free"}${options.active ? " is-active" : ""}`,
-    "data-prime": String(options.primeIndex),
-    "data-selected": options.selected ? "true" : "false",
-  });
-  const fill = svgEl("rect", {
-    x: left,
-    y: top,
-    width: right - left,
-    height: bottom - top,
-    rx: radius,
-    class: "k-fill",
-  });
-  const path = svgEl("path", { d: d.join(" "), class: "k-stroke" });
-  group.append(fill, path);
-  root.appendChild(group);
-  return group;
+  return { d: d.join(" "), radius };
 }
 
-function addBadge(group: SVGElement, x: number, y: number, termNumber: number): void {
-  const badge = svgEl("circle", { cx: x, cy: y, r: 8, class: "k-badge" });
-  const text = svgEl("text", { x, y: y + 3.5, class: "k-badge-text" });
+function addBadge(layer: SVGElement, x: number, y: number, termNumber: number, primeIndex: number): void {
+  const group = svgEl("g", { class: `k-badge-group ${termClass(primeIndex)}` });
+  group.append(
+    svgEl("circle", { cx: x, cy: y, r: 11, class: "k-badge-ring" }),
+    svgEl("circle", { cx: x, cy: y, r: 8.5, class: "k-badge" }),
+  );
+  const text = svgEl("text", { x, y: y + 3.8, class: "k-badge-text" });
   text.textContent = String(termNumber);
-  group.append(badge, text);
+  group.append(text);
+  layer.append(group);
 }
 
-function placeBadges(requests: Array<{ group: SVGElement; left: number; top: number; right: number; bottom: number; termNumber: number }>): void {
+function placeBadges(layer: SVGElement, requests: BadgeRequest[]): void {
   const placed: Array<{ x: number; y: number }> = [];
-  const pad = 11;
   for (const request of requests) {
-    const { group, left, top, right, bottom, termNumber } = request;
+    const { left, top, right, bottom, termNumber, primeIndex } = request;
     const centerX = (left + right) / 2;
     const centerY = (top + bottom) / 2;
+    const pad = 13;
     const candidates: Array<[number, number]> = [
       [right - pad, top + pad],
       [right - pad, bottom - pad],
@@ -130,7 +137,7 @@ function placeBadges(requests: Array<{ group: SVGElement; left: number; top: num
       [right - pad, centerY],
       [left + pad, centerY],
     ];
-    for (let x = left + pad; x <= right - pad + 0.01; x += 18) {
+    for (let x = left + pad; x <= right - pad + 0.01; x += 20) {
       candidates.push([x, top + pad]);
       candidates.push([x, bottom - pad]);
     }
@@ -141,7 +148,7 @@ function placeBadges(requests: Array<{ group: SVGElement; left: number; top: num
       for (const point of placed) {
         nearest = Math.min(nearest, Math.hypot(candidate[0] - point.x, candidate[1] - point.y));
       }
-      if (nearest >= 18) {
+      if (nearest >= 24) {
         best = candidate;
         break;
       }
@@ -150,9 +157,11 @@ function placeBadges(requests: Array<{ group: SVGElement; left: number; top: num
         best = candidate;
       }
     }
-    const x = Math.max(left + 9, Math.min(right - 9, best[0]));
-    const y = Math.max(top + 9, Math.min(bottom - 9, best[1]));
-    addBadge(group, x, y, termNumber);
+    const safeX = Math.min(12, (right - left) / 2);
+    const safeY = Math.min(12, (bottom - top) / 2);
+    const x = Math.max(left + safeX, Math.min(right - safeX, best[0]));
+    const y = Math.max(top + safeY, Math.min(bottom - safeY, best[1]));
+    addBadge(layer, x, y, termNumber, primeIndex);
     placed.push({ x, y });
   }
 }
@@ -180,16 +189,62 @@ export function renderFrames(request: FrameRequest): void {
     viewBox: `0 0 ${width} ${height}`,
     "aria-hidden": "true",
   });
+  const fillLayer = svgEl("g", { class: "k-fills" });
+  const strokeLayer = svgEl("g", { class: "k-strokes" });
+  const badgeLayer = svgEl("g", { class: "k-badges" });
+  root.append(fillLayer, strokeLayer, badgeLayer);
+
   const cells = new Map<number, HTMLElement>();
   for (const cell of grid.querySelectorAll<HTMLElement>(".kmap-cell")) {
     cells.set(Number(cell.dataset.m), cell);
   }
   const rowAt = new Map(rows.map((code, index) => [code, index]));
   const colAt = new Map(cols.map((code, index) => [code, index]));
-  const selectedOrdinal = new Map<number, number>(selected.map((primeIndex, position) => [primeIndex, position + 1]));
+  const selectedOrdinal = new Map<number, number>(
+    selected.map((primeIndex, position) => [primeIndex, position + 1]),
+  );
   const layerMask = (1 << layerBits) - 1;
-  const inset = 3;
-  const badgeRequests: Array<{ group: SVGElement; left: number; top: number; right: number; bottom: number; termNumber: number }> = [];
+
+  const selectedIndices = primes
+    .map((_, primeIndex) => primeIndex)
+    .filter((primeIndex) => selectedOrdinal.has(primeIndex));
+  const coverSets = new Map<number, Set<number>>();
+  const coverSetOf = (primeIndex: number): Set<number> => {
+    const cached = coverSets.get(primeIndex);
+    if (cached) return cached;
+    const set = new Set(primes[primeIndex].covers);
+    coverSets.set(primeIndex, set);
+    return set;
+  };
+  const overlaps = (a: number, b: number): boolean => {
+    const left = coverSetOf(a);
+    for (const minterm of coverSetOf(b)) if (left.has(minterm)) return true;
+    return false;
+  };
+  const levels = new Map<number, number>();
+  for (const primeIndex of selectedIndices) {
+    const used = new Set<number>();
+    for (const other of selectedIndices) {
+      if (other === primeIndex) continue;
+      const otherLevel = levels.get(other);
+      if (otherLevel !== undefined && overlaps(primeIndex, other)) used.add(otherLevel);
+    }
+    let level = 0;
+    while (used.has(level)) level++;
+    levels.set(primeIndex, level);
+  }
+  if (activePrime >= 0 && !levels.has(activePrime)) {
+    const used = new Set<number>();
+    for (const other of selectedIndices) {
+      const otherLevel = levels.get(other);
+      if (otherLevel !== undefined && overlaps(activePrime, other)) used.add(otherLevel);
+    }
+    let level = 0;
+    while (used.has(level)) level++;
+    levels.set(activePrime, level);
+  }
+  const insetOf = (primeIndex: number): number => 4 + Math.min(levels.get(primeIndex) ?? 0, 4) * 5;
+  const specs: FrameSpec[] = [];
 
   for (let primeIndex = 0; primeIndex < primes.length; primeIndex++) {
     const prime = primes[primeIndex];
@@ -214,7 +269,8 @@ export function renderFrames(request: FrameRequest): void {
     const colSegments = cyclicSegments(colSet, cols.length);
     const rowWrap = rowSegments.length > 1;
     const colWrap = colSegments.length > 1;
-    let firstSegment = true;
+    const ordinal = selectedOrdinal.get(primeIndex) ?? null;
+    const inset = insetOf(primeIndex);
     for (const [r0, r1] of rowSegments) {
       for (const [c0, c1] of colSegments) {
         const firstM = (((rows[r0] << colBits) | cols[c0]) << layerBits) | (layerBits ? layer : 0);
@@ -222,32 +278,90 @@ export function renderFrames(request: FrameRequest): void {
         const first = cells.get(firstM);
         const last = cells.get(lastM);
         if (!first || !last) continue;
-        const left = first.offsetLeft + inset;
-        const top = first.offsetTop + inset;
-        const right = last.offsetLeft + last.offsetWidth - inset;
-        const bottom = last.offsetTop + last.offsetHeight - inset;
-        const group = drawFrame(
-          root,
+        const outer = {
+          left: first.offsetLeft,
+          top: first.offsetTop,
+          right: last.offsetLeft + last.offsetWidth,
+          bottom: last.offsetTop + last.offsetHeight,
+        };
+        const left = outer.left + inset;
+        const top = outer.top + inset;
+        const right = outer.right - inset;
+        const bottom = outer.bottom - inset;
+        specs.push({
+          primeIndex,
+          selected: isSelected,
+          active: isActive,
+          ordinal,
+          termNumber: isSelected ? ordinal : null,
           left,
           top,
           right,
           bottom,
-          {
+          outer,
+          open: {
             top: rowWrap && r0 === 0,
             bottom: rowWrap && r1 === rows.length - 1,
             left: colWrap && c0 === 0,
             right: colWrap && c1 === cols.length - 1,
           },
-          { primeIndex, selected: isSelected, active: isActive },
-        );
-        if (isSelected && firstSegment) {
-          const ordinal = selectedOrdinal.get(primeIndex);
-          if (ordinal !== undefined) badgeRequests.push({ group, left, top, right, bottom, termNumber: ordinal });
-        }
-        firstSegment = false;
+        });
       }
     }
   }
-  placeBadges(badgeRequests);
+
+  specs.sort(
+    (a, b) =>
+      Number(a.active) - Number(b.active) ||
+      (a.ordinal ?? 99) - (b.ordinal ?? 99) ||
+      a.primeIndex - b.primeIndex,
+  );
+
+  for (const spec of specs) {
+    if (!spec.active) continue;
+    const { radius } = framePath(spec);
+    const fillLeft = spec.open.left ? spec.outer.left : spec.left;
+    const fillTop = spec.open.top ? spec.outer.top : spec.top;
+    const fillRight = spec.open.right ? spec.outer.right : spec.right;
+    const fillBottom = spec.open.bottom ? spec.outer.bottom : spec.bottom;
+    fillLayer.append(
+      svgEl("rect", {
+        x: fillLeft,
+        y: fillTop,
+        width: fillRight - fillLeft,
+        height: fillBottom - fillTop,
+        rx: radius,
+        class: `k-fill ${termClass(spec.primeIndex)}${spec.selected ? "" : " is-free"}`,
+      }),
+    );
+  }
+
+  for (const spec of specs) {
+    const { d } = framePath(spec);
+    const group = svgEl("g", {
+      class: `k-frame ${termClass(spec.primeIndex)}${spec.selected ? "" : " is-free"}${spec.active ? " is-active" : ""}`,
+      "data-prime": String(spec.primeIndex),
+      "data-selected": spec.selected ? "true" : "false",
+      "data-term": spec.ordinal === null ? "" : String(spec.ordinal),
+    });
+    group.append(
+      svgEl("path", { d, class: "k-halo" }),
+      svgEl("path", { d, class: "k-stroke" }),
+    );
+    strokeLayer.append(group);
+  }
+
+  const badgeRequests: BadgeRequest[] = specs
+    .filter((spec): spec is FrameSpec & { termNumber: number } => spec.termNumber !== null)
+    .sort((a, b) => (a.termNumber ?? 0) - (b.termNumber ?? 0) || a.primeIndex - b.primeIndex)
+    .map((spec) => ({
+      left: spec.left,
+      top: spec.top,
+      right: spec.right,
+      bottom: spec.bottom,
+      termNumber: spec.termNumber,
+      primeIndex: spec.primeIndex,
+    }));
+  placeBadges(badgeLayer, badgeRequests);
   grid.appendChild(root);
 }
