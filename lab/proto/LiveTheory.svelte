@@ -54,7 +54,7 @@
       <Formula tex={result.formula} display />
       {#if result.greedyFormula !== result.formula}
         <p class="note">
-          Жадное покрытие даёт <Formula tex={result.greedyFormula} />; точное — <Formula tex={result.formula} />.
+          Жадное покрытие даёт <Formula tex={result.greedyFormula} />; {result.exact ? "точное" : "найденное"} — <Formula tex={result.formula} />.
         </p>
       {/if}
     </div>

@@ -35,6 +35,7 @@ export interface MinimizeResult {
   terms: Prime[];
   formula: string;
   literals: number;
+  exact: boolean;
   greedyFormula: string;
   greedyLiterals: number;
   steps: MinimizeStep[];
@@ -111,6 +112,13 @@ export const PRESETS: Preset[] = [
     description: "1 при нечётном числе единиц.",
     n: 4,
     cells: fromBits("0110100110010110"),
+  },
+  {
+    id: "even4",
+    label: "чётность 4 (чётная)",
+    description: "Дополнение нечётной чётности: 1 при чётном числе единиц.",
+    n: 4,
+    cells: fromFn(4, (...bits) => (bits.reduce((sum, bit) => sum + bit, 0) % 2 === 0 ? 1 : 0)),
   },
   {
     id: "eq2",
@@ -254,6 +262,7 @@ export function minimize(n: Vars, cells: CellValue[]): MinimizeResult {
       terms: [],
       formula,
       literals: 0,
+      exact: true,
       greedyFormula: formula,
       greedyLiterals: 0,
       steps: [{ kind: "done", term: null, coveredBefore: [], newOnes: [], remaining: [], formula }],
@@ -311,30 +320,83 @@ export function minimize(n: Vars, cells: CellValue[]): MinimizeResult {
     if (indices.length === 1) primes[indices[0]].essential = true;
   }
 
-  let best: { indices: number[]; literals: number } | null = null;
-  const search = (uncovered: number[], chosen: number[]): void => {
-    if (!uncovered.length) {
-      const literals = chosen.reduce((sum, index) => sum + primes[index].literals, 0);
+  const greedyIndices: number[] = [];
+  let greedyUncovered = [...ones];
+  while (greedyUncovered.length) {
+    let bestIndex = -1;
+    let bestCovered = -1;
+    for (let index = 0; index < primes.length; index++) {
+      const count = primes[index].ones.filter((minterm) => greedyUncovered.includes(minterm)).length;
       if (
-        !best ||
-        chosen.length < best.indices.length ||
-        (chosen.length === best.indices.length && literals < best.literals)
+        count > bestCovered ||
+        (count === bestCovered &&
+          bestIndex >= 0 &&
+          primes[index].literals < primes[bestIndex].literals)
       ) {
+        bestIndex = index;
+        bestCovered = count;
+      }
+    }
+    if (bestIndex < 0) break;
+    greedyIndices.push(bestIndex);
+    greedyUncovered = greedyUncovered.filter((minterm) => !primes[bestIndex].ones.includes(minterm));
+  }
+
+  const literalsOf = (indices: number[]): number =>
+    indices.reduce((sum, index) => sum + primes[index].literals, 0);
+  let best = { indices: [...greedyIndices], literals: literalsOf(greedyIndices) };
+  let exact = true;
+  let nodes = 0;
+  const nodeLimit = 80_000;
+  const essentialIndices = primes.flatMap((prime, index) => (prime.essential ? [index] : []));
+  const coveredByEssential = new Set<number>();
+  for (const index of essentialIndices) {
+    for (const minterm of primes[index].ones) coveredByEssential.add(minterm);
+  }
+  const remainingOnes = ones.filter((minterm) => !coveredByEssential.has(minterm));
+
+  const search = (uncovered: number[], chosen: number[]): void => {
+    if (!exact) return;
+    nodes++;
+    if (nodes > nodeLimit) {
+      exact = false;
+      return;
+    }
+    if (!uncovered.length) {
+      const literals = literalsOf(chosen);
+      if (chosen.length < best.indices.length || (chosen.length === best.indices.length && literals < best.literals)) {
         best = { indices: [...chosen], literals };
       }
       return;
     }
-    if (best && chosen.length >= best.indices.length) return;
-    const first = uncovered[0];
-    for (const index of coveringByOne.get(first) ?? []) {
-      if (chosen.includes(index)) continue;
+    if (chosen.length >= best.indices.length) return;
+
+    let target = uncovered[0];
+    let candidates = (coveringByOne.get(target) ?? []).filter((index) => !chosen.includes(index));
+    for (const minterm of uncovered) {
+      const options = (coveringByOne.get(minterm) ?? []).filter((index) => !chosen.includes(index));
+      if (options.length < candidates.length) {
+        target = minterm;
+        candidates = options;
+        if (!candidates.length) break;
+      }
+    }
+    if (!candidates.length) return;
+    candidates.sort(
+      (a, b) =>
+        primes[b].ones.filter((minterm) => uncovered.includes(minterm)).length -
+          primes[a].ones.filter((minterm) => uncovered.includes(minterm)).length ||
+        primes[a].literals - primes[b].literals,
+    );
+    for (const index of candidates) {
       const next = uncovered.filter((minterm) => !primes[index].ones.includes(minterm));
       chosen.push(index);
       search(next, chosen);
       chosen.pop();
+      if (!exact) return;
     }
   };
-  search(ones, []);
+  search(remainingOnes, [...essentialIndices]);
 
   const selected = (best?.indices ?? []).map((index) => primes[index]);
   const ordered = [...selected].sort(
@@ -372,33 +434,14 @@ export function minimize(n: Vars, cells: CellValue[]): MinimizeResult {
     formula,
   });
 
-  const greedyTerms: Prime[] = [];
-  let greedyUncovered = [...ones];
-  while (greedyUncovered.length) {
-    let bestIndex = -1;
-    let bestCovered = -1;
-    for (let index = 0; index < primes.length; index++) {
-      const count = primes[index].ones.filter((minterm) => greedyUncovered.includes(minterm)).length;
-      if (
-        count > bestCovered ||
-        (count === bestCovered &&
-          bestIndex >= 0 &&
-          primes[index].literals < primes[bestIndex].literals)
-      ) {
-        bestIndex = index;
-        bestCovered = count;
-      }
-    }
-    if (bestIndex < 0) break;
-    greedyTerms.push(primes[bestIndex]);
-    greedyUncovered = greedyUncovered.filter((minterm) => !primes[bestIndex].ones.includes(minterm));
-  }
+  const greedyTerms = greedyIndices.map((index) => primes[index]);
 
   return {
     primes,
     terms: ordered,
     formula,
     literals: ordered.reduce((sum, prime) => sum + prime.literals, 0),
+    exact,
     greedyFormula: formulaOf(greedyTerms),
     greedyLiterals: greedyTerms.reduce((sum, prime) => sum + prime.literals, 0),
     steps,

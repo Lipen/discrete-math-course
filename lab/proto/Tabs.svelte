@@ -59,7 +59,7 @@
       </div>
     {:else if tab === "formula"}
       <div class="formula-card panel">
-        <div class="eyebrow">Точный минимум</div>
+        <div class="eyebrow">{result.exact ? "Точный минимум" : "Приближение (лимит поиска)"}</div>
         <Formula tex={result.formula} display />
         <div class="formula-terms">
           {#each result.terms as term}

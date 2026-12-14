@@ -26,6 +26,9 @@
       <div class="panel formula-panel">
         <div class="eyebrow">Минимум ДНФ</div>
         <Formula tex={result.formula} display />
+        {#if !result.exact}
+          <p class="note">Лимит поиска: показано лучшее найденное покрытие.</p>
+        {/if}
         {#if activePrime}
           <div class="selected-prime">
             <span class="selected-label">выбранная импликанта</span>
