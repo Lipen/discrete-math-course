@@ -2,6 +2,7 @@
 
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
+import type { BunPlugin } from "bun";
 import { compile } from "svelte/compiler";
 
 const root = import.meta.dir;
@@ -9,15 +10,9 @@ const protoDir = join(root, "proto");
 const outDir = join(protoDir, "dist");
 const styles: string[] = [];
 
-const sveltePlugin = {
+const sveltePlugin: BunPlugin = {
   name: "svelte",
-  setup(build: {
-    onResolve: (options: { filter: RegExp }, callback: (args: { path: string; importer: string }) => object) => void;
-    onLoad: (
-      options: { filter: RegExp; namespace: string },
-      callback: (args: { path: string }) => Promise<{ contents: string; loader: string }>,
-    ) => void;
-  }) {
+  setup(build) {
     build.onResolve({ filter: /\.svelte$/ }, (args) => {
       const base = args.importer ? dirname(args.importer) : protoDir;
       return { path: resolve(base, args.path), namespace: "svelte" };

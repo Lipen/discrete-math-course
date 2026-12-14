@@ -2,7 +2,7 @@
   let { result, onSelect = () => {} } = $props();
 </script>
 
-{#if result.solutions.length > 1}
+{#if result.exact && result.solutions.length > 1}
   <div class="solution-switch">
     <span class="solution-meta">Вариант {result.solutionIndex + 1} из {result.solutions.length}</span>
     {#if result.solutions.length <= 12}

@@ -310,16 +310,6 @@ function formulaOf(terms: Prime[], form: Form): string {
   return terms.map((term) => (form === "dnf" ? term.term : term.clause)).join(form === "dnf" ? " \\lor " : " \\land ");
 }
 
-function validCube(mask: number, value: number, n: Vars, cells: CellValue[]): boolean {
-  let hasOne = false;
-  for (let minterm = 0; minterm < 1 << n; minterm++) {
-    if ((minterm & mask) !== (value & mask)) continue;
-    const cell = cells[minterm];
-    if (cell === 0) return false;
-    if (cell === 1) hasOne = true;
-  }
-  return hasOne;
-}
 
 export function minimize(n: Vars, cells: CellValue[], form: Form = "dnf"): MinimizeResult {
   const target = form === "dnf" ? 1 : 0;

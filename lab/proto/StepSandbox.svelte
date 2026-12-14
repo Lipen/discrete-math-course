@@ -9,6 +9,11 @@
   const done = $derived(step.kind === "done");
   const highlight = $derived(step.term ? step.term.covers : []);
   const activeStepPrime = $derived(step.term ? result.primes.indexOf(step.term) : -1);
+  const chosenSoFar = $derived(
+    result.steps
+      .slice(0, stepIndex + 1)
+      .flatMap((item) => (item.term ? [result.primes.indexOf(item.term)] : [])),
+  );
 </script>
 
 <section class="variant step-sandbox">
@@ -24,7 +29,7 @@
       <KMap
         model={state}
         primes={result.primes}
-        selected={result.selected}
+        selected={chosenSoFar}
         activePrime={activeStepPrime}
         {highlight}
         covered={step.coveredBefore}
