@@ -1,0 +1,167 @@
+<script>
+  import { toTex } from "../../domain/logic";
+  import MathTex from "./MathTex.svelte";
+  import { refsLabel, ruleLabel } from "./model";
+
+  let { line, index, validity, editing, canClose, onAction, onDepth } = $props();
+
+  const ast = $derived(validity.ast);
+  const bars = $derived(Array.from({ length: line.depth }));
+  const rowClass = $derived(
+    "fitch-row" +
+      (line.rule === "premise" ? " premise" : "") +
+      (line.lemmaTitle ? " lemma" : "") +
+      (validity.status === "error" ? " invalid" : validity.status === "warning" ? " warning" : "") +
+      (editing ? " editing" : ""),
+  );
+  const refsText = $derived(line.refs.length ? refsLabel(line.refs) : line.refsRaw || "·");
+  const refsTitle = $derived(line.refs.length ? "Ссылки" : line.refsError ? "Ссылки не разобраны" : "Ссылок нет");
+  const ruleClass = $derived(
+    "fitch-rule" + (line.rule === "assumption" ? " assumption" : "") + (line.rule ? "" : " unspecified"),
+  );
+</script>
+
+<div
+  class={rowClass}
+  role="group"
+  tabindex="0"
+  aria-label={"Строка " + (index + 1)}
+  data-index={String(index)}
+  onclick={(event) => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest("button, input, select, a, .fitch-level")) return;
+    event.currentTarget.focus({ preventScroll: true });
+  }}
+>
+  {#if line.rule === "premise"}
+    <div class="fitch-level">
+      <span class="fitch-level-value" aria-label="Уровень 0">0</span>
+    </div>
+  {:else}
+    <div
+      class="fitch-level has-pop"
+      tabindex="0"
+      aria-label={"Уровень строки " + (index + 1)}
+      title="Наведите или нажмите, чтобы изменить уровень"
+      onclick={(event) => {
+        if (!(event.target instanceof Element)) return;
+        if (!event.target.closest("button")) event.currentTarget.focus();
+      }}
+    >
+      <span class="fitch-level-value" aria-label={"Уровень " + line.depth}>{line.depth}</span>
+      <div class="fitch-level-pop" role="group" aria-label={"Уровень строки " + (index + 1)}>
+        <button
+          class="fitch-level-btn"
+          type="button"
+          data-level="-1"
+          data-index={String(index)}
+          aria-label={"Уменьшить уровень строки " + (index + 1)}
+          title="Уровень меньше"
+          disabled={line.depth <= 0}
+          onclick={() => onDepth(index, -1)}>←</button>
+        <span class="fitch-level-value" aria-label={"Уровень " + line.depth}>{line.depth}</span>
+        <button
+          class="fitch-level-btn"
+          type="button"
+          data-level="1"
+          data-index={String(index)}
+          aria-label={"Увеличить уровень строки " + (index + 1)}
+          title="Уровень больше"
+          onclick={() => onDepth(index, 1)}>→</button>
+      </div>
+    </div>
+  {/if}
+  <div class="fitch-no">{index + 1}</div>
+  <div class="fitch-formula-cell">
+    <span class="fitch-indent" aria-hidden="true">
+      {#each bars as _, i (i)}<span class="fitch-bar"></span>{/each}
+    </span>
+    <div class="fitch-formula-wrap">
+      <div class="fitch-formula">
+        {#if ast}
+          <MathTex tex={toTex(ast)} />
+        {:else}
+          <span class="fitch-raw">{line.formula.trim() || "…"}</span>
+        {/if}
+        {#if line.lemmaTitle}
+          <span class="fitch-lemma-tag">{"подвывод · " + line.lemmaTitle}</span>
+        {/if}
+      </div>
+      {#if validity.status === "warning"}
+        <div class="fitch-warning">{validity.warning}</div>
+      {/if}
+      {#if validity.status === "error"}
+        <div class="fitch-error">{validity.error}</div>
+      {/if}
+    </div>
+  </div>
+  <div class="fitch-rule-cell">
+    <span class={ruleClass}>{ruleLabel(line)}</span>
+  </div>
+  <div class="fitch-refs-cell" title={refsTitle}>
+    <span class="fitch-refs">{refsText}</span>
+  </div>
+  <div class="fitch-actions" role="toolbar" aria-label={"Действия со строкой " + (index + 1)}>
+    {#if line.rule !== "premise"}
+      <button
+        class="fitch-action"
+        type="button"
+        data-action="edit"
+        data-index={String(index)}
+        aria-label={"Изменить, строка " + (index + 1)}
+        onclick={() => onAction("edit", index)}>Изменить</button>
+      <button
+        class="fitch-action"
+        type="button"
+        data-action="above"
+        data-index={String(index)}
+        aria-label={"Поднять, строка " + (index + 1)}
+        onclick={() => onAction("above", index)}>Поднять</button>
+      <button
+        class="fitch-action"
+        type="button"
+        data-action="below"
+        data-index={String(index)}
+        aria-label={"Добавить ниже, строка " + (index + 1)}
+        onclick={() => onAction("below", index)}>Добавить ниже</button>
+      <button
+        class="fitch-action"
+        type="button"
+        data-action="subproof"
+        data-index={String(index)}
+        aria-label={"Открыть подвывод, строка " + (index + 1)}
+        onclick={() => onAction("subproof", index)}>Открыть подвывод</button>
+      {#if canClose}
+        <button
+          class="fitch-action"
+          type="button"
+          data-action="close"
+          data-index={String(index)}
+          aria-label={"Закрыть подвывод, строка " + (index + 1)}
+          onclick={() => onAction("close", index)}>Закрыть подвывод</button>
+      {/if}
+      <button
+        class="fitch-action danger"
+        type="button"
+        data-action="delete"
+        data-index={String(index)}
+        aria-label={"Удалить, строка " + (index + 1)}
+        onclick={() => onAction("delete", index)}>Удалить</button>
+    {:else}
+      <button
+        class="fitch-action"
+        type="button"
+        data-action="below"
+        data-index={String(index)}
+        aria-label={"Добавить ниже, строка " + (index + 1)}
+        onclick={() => onAction("below", index)}>Добавить ниже</button>
+      <button
+        class="fitch-action"
+        type="button"
+        data-action="subproof"
+        data-index={String(index)}
+        aria-label={"Открыть подвывод, строка " + (index + 1)}
+        onclick={() => onAction("subproof", index)}>Открыть подвывод</button>
+    {/if}
+  </div>
+</div>

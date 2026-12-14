@@ -1,0 +1,1061 @@
+/* Fitch natural deduction lab styles, scoped to the Svelte app root. */
+
+.lab-app {
+  --muted: #56616c;
+}
+
+.lab-app .proof-card {
+  border-top: 3px solid var(--accent);
+  border-radius: 2px;
+}
+
+.lab-app .proof-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lab-app .proof-exercise {
+  flex: 1 1 320px;
+  max-width: 540px;
+}
+
+.lab-app .proof-count {
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lab-app .goal-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 13px;
+  margin: 14px 0 8px;
+  padding: 10px 13px;
+  border: 1px solid #d5e0f0;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  overflow-x: auto;
+}
+
+.lab-app .goal-label {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.lab-app .goal-strip .math-inline {
+  font-size: 15px;
+}
+
+.lab-app .proof-help {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.lab-app .proof-help b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.lab-app .fitch-board {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #fcfbf8;
+}
+
+.lab-app .fitch-head,
+.lab-app .fitch-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 108px 92px 38px;
+  align-items: start;
+}
+
+.lab-app .fitch-head {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 11px 11px 0 0;
+  background: #f7f4ee;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.lab-app .fitch-head span:nth-child(4) {
+  padding-left: 2px;
+}
+
+.lab-app .fitch-row {
+  position: relative;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line-soft);
+  background: #fff;
+  transition: background 0.14s;
+}
+
+.lab-app .fitch-row:first-of-type {
+  border-top: 0;
+}
+
+.lab-app .fitch-row:hover {
+  background: #fbfaf6;
+}
+
+.lab-app .fitch-row.premise {
+  background: #fdfcf8;
+}
+
+.lab-app .fitch-row.invalid {
+  background: var(--red-soft);
+}
+
+.lab-app .fitch-row.invalid:hover {
+  background: #f9dfdc;
+}
+
+.lab-app .fitch-row.editing {
+  box-shadow: inset 0 0 0 2px var(--accent-soft);
+}
+
+.lab-app .fitch-no {
+  padding-top: 2px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-app .fitch-formula-cell {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 1px 4px;
+}
+
+.lab-app .fitch-indent {
+  display: flex;
+  flex: 0 0 auto;
+  align-self: stretch;
+  min-height: 25px;
+}
+
+.lab-app .fitch-bar {
+  display: block;
+  flex: 0 0 16px;
+  width: 16px;
+  margin-left: 3px;
+  border-left: 1px solid #d9d2c4;
+}
+
+.lab-app .fitch-bar:last-child {
+  border-left-color: #c8bfae;
+}
+
+.lab-app .fitch-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 14px;
+  overflow-x: auto;
+}
+
+.lab-app .fitch-formula .math-inline {
+  white-space: nowrap;
+}
+
+.lab-app .fitch-lemma-tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 190px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--violet-soft);
+  color: var(--violet);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lab-app .fitch-rule-cell {
+  padding: 1px 4px;
+}
+
+.lab-app .fitch-rule {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #f4f0e8;
+  color: #4f5a64;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.lab-app .fitch-rule.assumption {
+  background: var(--amber-soft);
+  color: #7b4d0e;
+}
+
+.lab-app .fitch-refs-cell {
+  padding: 4px 2px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .fitch-refs {
+  color: var(--muted);
+}
+
+.lab-app .fitch-row.invalid .fitch-refs {
+  color: #8a2c2c;
+}
+
+.lab-app .fitch-action {
+  min-height: 28px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #f8f6f1;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.lab-app .fitch-action:hover,
+.lab-app .fitch-action:focus-visible {
+  border-color: #c9d8eb;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.lab-app .fitch-action.danger {
+  color: #8a2c2c;
+}
+
+.lab-app .fitch-action.danger:hover,
+.lab-app .fitch-action.danger:focus-visible {
+  border-color: #e4c4bf;
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.lab-app .fitch-error,
+.lab-app .fitch-warning {
+  margin: 4px 4px 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.lab-app .fitch-error {
+  color: #8a2c2c;
+}
+
+.lab-app .fitch-warning {
+  color: #7c5210;
+}
+
+.lab-app .fitch-row.warning,
+.lab-app .fitch-row.lemma.warning:not(.invalid) {
+  background: #fffaf0;
+}
+
+.lab-app .fitch-row.warning:hover,
+.lab-app .fitch-row.lemma.warning:not(.invalid):hover {
+  background: #fff4dc;
+}
+
+.lab-app .fitch-row.warning .fitch-refs {
+  color: #7c5210;
+}
+
+.lab-app .fitch-raw {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .fitch-rule.unspecified {
+  border: 1px dashed var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+
+.lab-app .fitch-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 22px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.lab-app .fitch-empty b {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.lab-app .fitch-composer {
+  margin: 8px;
+  padding: 12px;
+  border: 1px solid #b8cae6;
+  border-radius: 10px;
+  background: #f7faff;
+  box-shadow: inset 0 0 0 1px #fff;
+}
+
+.lab-app .composer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.lab-app .composer-title {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+}
+
+.lab-app .composer-cancel {
+  padding: 2px 7px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+}
+
+.lab-app .composer-cancel:hover {
+  border-color: #d1dce9;
+  background: #fff;
+  color: var(--ink);
+}
+
+.lab-app .composer-grid {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 112px 132px;
+  gap: 7px 8px;
+  align-items: end;
+}
+
+.lab-app .composer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lab-app .composer-field > span,
+.lab-app .composer-fixed > span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lab-app .composer-field input,
+.lab-app .composer-field select {
+  width: 100%;
+  min-width: 0;
+}
+
+.lab-app .composer-field select {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+}
+
+.lab-app .composer-field.wide {
+  grid-column: 1 / -1;
+}
+
+.lab-app .fitch-composer[data-mode="subproof"] .composer-formula {
+  grid-column: 1 / -1;
+}
+
+.lab-app .composer-fixed {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 31px;
+  padding: 3px 0;
+}
+
+.lab-app .composer-fixed b {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.lab-app .composer-note {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.lab-app .composer-preview {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  min-width: 24px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.lab-app .composer-preview:not(:empty)::before {
+  content: "Предпросмотр";
+  align-self: center;
+  margin-right: 8px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lab-app .composer-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid #dce7f4;
+}
+
+.lab-app .composer-msg {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.lab-app .composer-msg.ok {
+  color: var(--green);
+}
+
+.lab-app .composer-msg.warn {
+  color: #7c5210;
+}
+
+.lab-app .composer-msg.error {
+  color: #8a2c2c;
+}
+
+.lab-app .composer-raw {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .composer-field.warn > span::after,
+.lab-app .composer-field.error > span::after {
+  margin-left: 5px;
+  font-weight: 800;
+}
+
+.lab-app .composer-field.warn > span::after {
+  content: "!";
+  color: var(--amber);
+}
+
+.lab-app .composer-field.error > span::after {
+  content: "×";
+  color: var(--red);
+}
+
+.lab-app .composer-field.warn input,
+.lab-app .composer-field.warn select {
+  border-color: #e0b96f;
+  background: #fffaf0;
+}
+
+.lab-app .composer-field.error input,
+.lab-app .composer-field.error select {
+  border-color: #e4c4bf;
+  background: var(--red-soft);
+}
+
+.lab-app .composer-foot-spacer {
+  flex: 1 1 18px;
+}
+
+.lab-app .composer-foot .active {
+  min-width: 82px;
+}
+
+.lab-app .proof-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.lab-app .proof-footer-spacer {
+  flex: 1 1 20px;
+}
+
+.lab-app .proof-footer button,
+.lab-app .composer-foot button {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: none;
+}
+
+.lab-app .proof-footer button:hover,
+.lab-app .composer-foot button:hover {
+  border-color: var(--ink);
+  background: var(--acid);
+  color: #101216;
+}
+
+.lab-app .proof-footer button.active,
+.lab-app .composer-foot button.active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lab-app .proof-footer button.active:hover,
+.lab-app .composer-foot button.active:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lab-app .proof-footer button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.lab-app .proof-footer button:disabled:hover {
+  border-color: #cfc7b8;
+  background: #fff;
+  color: var(--ink);
+}
+
+.lab-app .proof-exercise select {
+  min-width: 150px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.lab-app .fitch-board button:focus-visible,
+.lab-app .fitch-board input:focus-visible,
+.lab-app .fitch-board select:focus-visible,
+.lab-app .proof-footer button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lab-app .fitch-head,
+.lab-app .fitch-row {
+  grid-template-columns: 34px 34px minmax(0, 1fr) 100px 84px;
+  grid-template-areas: "level no formula rule refs";
+}
+
+.lab-app .fitch-head {
+  grid-template-areas: "level no formula rule refs";
+}
+
+.lab-app .fitch-level {
+  position: relative;
+  grid-area: level;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 2px;
+}
+
+.lab-app .fitch-level[tabindex] {
+  cursor: pointer;
+}
+
+.lab-app .fitch-level-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: normal;
+  box-shadow: none;
+}
+
+.lab-app .fitch-level-btn:hover:not(:disabled) {
+  border-color: #cbd8e8;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.lab-app .fitch-level-btn:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.lab-app .fitch-level-value {
+  min-width: 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.lab-app .fitch-level-pop {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  margin-left: 4px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: var(--shadow-tight);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.lab-app .fitch-level:hover .fitch-level-pop,
+.lab-app .fitch-level:focus-within .fitch-level-pop {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.lab-app .fitch-no {
+  grid-area: no;
+}
+
+.lab-app .fitch-formula-cell {
+  grid-area: formula;
+}
+
+.lab-app .fitch-rule-cell {
+  grid-area: rule;
+}
+
+.lab-app .fitch-refs-cell {
+  grid-area: refs;
+}
+
+.lab-app .fitch-actions {
+  position: absolute;
+  left: 34px;
+  right: 10px;
+  top: 100%;
+  z-index: 7;
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: var(--shadow-tight);
+}
+
+.lab-app .fitch-row:hover:not(:has(.fitch-level.has-pop:hover)) .fitch-actions,
+.lab-app .fitch-row:focus-within .fitch-actions {
+  display: flex;
+}
+
+.lab-app .fitch-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.lab-app .fitch-composer[data-mode="subproof"] .composer-formula {
+  grid-column: 1 / -1;
+}
+
+.lab-app .fitch-head + .fitch-row {
+  border-top: 0;
+}
+
+.lab-app .fitch-row.lemma:not(.invalid) {
+  background: #fbf9ff;
+}
+
+.lab-app .fitch-row.lemma:not(.invalid):hover {
+  background: #f7f2ff;
+}
+
+.lab-app .fitch-row.lemma .fitch-bar:last-child {
+  border-left-color: color-mix(in srgb, var(--violet) 55%, var(--line));
+}
+
+.lab-app .fitch-formula-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.lab-app .fitch-board button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.lab-app .fitch-head,
+.lab-app .fitch-row {
+  grid-template-columns: 34px 34px minmax(0, 1fr) 100px 84px;
+  grid-template-areas: "level no formula rule refs";
+}
+
+.lab-app .fitch-head {
+  grid-template-areas: "level no formula rule refs";
+}
+
+@media (max-width: 760px) {
+  .lab-app .proof-exercise {
+    max-width: none;
+  }
+
+  .lab-app .proof-count {
+    padding-bottom: 0;
+  }
+
+  .lab-app .goal-strip {
+    align-items: flex-start;
+  }
+
+  .lab-app .goal-strip .math-inline {
+    font-size: 14px;
+  }
+
+  .lab-app .fitch-head {
+    display: none;
+  }
+
+  .lab-app .fitch-row {
+    gap: 2px 4px;
+    padding: 8px;
+  }
+
+  .lab-app .fitch-formula-cell {
+    padding-left: 0;
+  }
+
+  .lab-app .fitch-rule-cell {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 4px;
+  }
+
+  .lab-app .fitch-refs-cell {
+    padding: 0 4px 1px;
+  }
+
+  .lab-app .fitch-rule-cell::before,
+  .lab-app .fitch-refs-cell::before {
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .lab-app .fitch-rule-cell::before {
+    content: "правило";
+  }
+
+  .lab-app .fitch-refs-cell::before {
+    content: "ссылки";
+  }
+
+  .lab-app .fitch-bar {
+    flex-basis: 12px;
+    width: 12px;
+    margin-left: 2px;
+  }
+
+  .lab-app .fitch-lemma-tag {
+    max-width: 130px;
+  }
+
+  .lab-app .composer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .lab-app .composer-field.wide,
+  .lab-app .fitch-composer[data-mode="subproof"] .composer-formula {
+    grid-column: 1 / -1;
+  }
+
+  .lab-app .composer-field input,
+  .lab-app .composer-field select {
+    min-height: 34px;
+  }
+
+  .lab-app .composer-foot .active {
+    width: 100%;
+  }
+
+  .lab-app .composer-foot-spacer {
+    display: none;
+  }
+
+  .lab-app .proof-footer button {
+    flex: 1 1 auto;
+  }
+
+  .lab-app .proof-footer-spacer {
+    display: none;
+  }
+
+  .lab-app .fitch-head,
+  .lab-app .fitch-row {
+    grid-template-columns: 34px 30px minmax(0, 1fr);
+    grid-template-areas:
+      "level no formula"
+      "rule rule rule"
+      "refs refs refs";
+    gap: 2px 4px;
+  }
+
+  .lab-app .fitch-level {
+    grid-area: level;
+  }
+
+  .lab-app .fitch-no {
+    grid-area: no;
+  }
+
+  .lab-app .fitch-formula-cell {
+    grid-area: formula;
+  }
+
+  .lab-app .fitch-rule-cell {
+    grid-area: rule;
+    padding: 0 4px;
+  }
+
+  .lab-app .fitch-refs-cell {
+    grid-area: refs;
+    padding: 0 4px 1px;
+  }
+
+  .lab-app .fitch-actions {
+    left: 10px;
+    right: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-app .fitch-row,
+  .lab-app .fitch-actions,
+  .lab-app .fitch-action {
+    transition: none;
+  }
+}
+
+html[data-theme="dark"] .lab-app {
+  --muted: #9fadbc;
+}
+
+html[data-theme="dark"] .lab-app .fitch-board {
+  background: var(--card);
+  border-color: var(--line);
+  box-shadow: var(--shadow-tight);
+}
+
+html[data-theme="dark"] .lab-app .fitch-row,
+html[data-theme="dark"] .lab-app .fitch-head,
+html[data-theme="dark"] .lab-app .fitch-rule,
+html[data-theme="dark"] .lab-app .fitch-action,
+html[data-theme="dark"] .lab-app .fitch-composer {
+  background: var(--surface-soft);
+  border-color: var(--line-soft);
+}
+
+html[data-theme="dark"] .lab-app .goal-strip {
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .lab-app .fitch-row:hover {
+  background: var(--surface-raised);
+}
+
+html[data-theme="dark"] .lab-app .fitch-row.premise {
+  background: color-mix(in srgb, var(--surface-soft) 70%, var(--card));
+}
+
+html[data-theme="dark"] .lab-app .fitch-row.invalid {
+  background: var(--red-soft);
+}
+
+html[data-theme="dark"] .lab-app .fitch-row.invalid:hover {
+  background: color-mix(in srgb, var(--red-soft) 80%, var(--red));
+}
+
+html[data-theme="dark"] .lab-app .fitch-row.warning,
+html[data-theme="dark"] .lab-app .fitch-row.lemma.warning:not(.invalid) {
+  background: color-mix(in srgb, var(--amber-soft) 55%, var(--card));
+}
+
+html[data-theme="dark"] .lab-app .fitch-row.warning:hover,
+html[data-theme="dark"] .lab-app .fitch-row.lemma.warning:not(.invalid):hover {
+  background: var(--amber-soft);
+}
+
+html[data-theme="dark"] .lab-app .fitch-row.lemma:not(.invalid) {
+  background: color-mix(in srgb, var(--violet-soft) 55%, var(--card));
+}
+
+html[data-theme="dark"] .lab-app .fitch-row.lemma:not(.invalid):hover {
+  background: var(--violet-soft);
+}
+
+html[data-theme="dark"] .lab-app .fitch-bar {
+  border-left-color: var(--line);
+}
+
+html[data-theme="dark"] .lab-app .fitch-bar:last-child {
+  border-left-color: var(--line);
+}
+
+html[data-theme="dark"] .lab-app .fitch-rule {
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .lab-app .fitch-rule.assumption {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+html[data-theme="dark"] .lab-app .fitch-refs,
+html[data-theme="dark"] .lab-app .fitch-no {
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .lab-app .fitch-row.invalid .fitch-refs,
+html[data-theme="dark"] .lab-app .fitch-error,
+html[data-theme="dark"] .lab-app .fitch-action.danger {
+  color: var(--red);
+}
+
+html[data-theme="dark"] .lab-app .fitch-row.warning .fitch-refs,
+html[data-theme="dark"] .lab-app .fitch-warning,
+html[data-theme="dark"] .lab-app .composer-msg.warn {
+  color: var(--amber);
+}
+
+html[data-theme="dark"] .lab-app .fitch-action:hover,
+html[data-theme="dark"] .lab-app .fitch-action:focus-visible {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .lab-app .fitch-action.danger:hover,
+html[data-theme="dark"] .lab-app .fitch-action.danger:focus-visible {
+  background: var(--red-soft);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+html[data-theme="dark"] .lab-app .fitch-composer {
+  border-color: var(--line);
+  box-shadow: inset 0 0 0 1px var(--line-soft);
+}
+
+html[data-theme="dark"] .lab-app .composer-field.warn input,
+html[data-theme="dark"] .lab-app .composer-field.warn select {
+  border-color: color-mix(in srgb, var(--amber) 45%, var(--line));
+  background: var(--amber-soft);
+}
+
+html[data-theme="dark"] .lab-app .composer-field.error input,
+html[data-theme="dark"] .lab-app .composer-field.error select {
+  border-color: color-mix(in srgb, var(--red) 45%, var(--line));
+  background: var(--red-soft);
+}
+
+html[data-theme="dark"] .lab-app .composer-cancel:hover {
+  background: var(--surface-raised);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .lab-app .fitch-level-btn:hover:not(:disabled) {
+  border-color: var(--line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}

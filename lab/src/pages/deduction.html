@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Вывод в стиле Фитча · лаборатория</title>
 <!-- @head -->
+<link rel="stylesheet" href="labs-base.css">
+<link rel="stylesheet" href="deduction.css">
 </head>
 <body class="fitch-page">
 <header class="lab-header">
@@ -20,30 +22,7 @@
 </header>
 
 <main class="lab-main">
-  <section class="card proof-card">
-    <div class="proof-top">
-      <label class="field proof-exercise">Упражнение
-        <select id="exercise"></select>
-      </label>
-      <div class="proof-count" id="proof-count" aria-live="polite"></div>
-    </div>
-    <div class="goal-strip" id="goal"></div>
-    <p class="proof-help">
-      Наведите на строку или нажмите на неё: действия появятся под строкой.
-      Стрелки слева меняют уровень, «Открыть подвывод» задаёт вложенность.
-      Проверка поддерживает <b>∧I/E</b>, <b>∨I</b>, <b>→I/E</b>, <b>¬I/E</b>, <b>⊥E</b>, <b>↔E</b> и <b>RAA</b>.
-      Для <b>∨E</b> и <b>↔I</b> оставьте письменный шаг.
-    </p>
-    <div class="fitch-board" id="proof" role="region" aria-label="Вывод в стиле Фитча"></div>
-    <div class="status" id="status" role="status" aria-live="polite" style="margin-top:10px"></div>
-    <div class="proof-footer">
-      <button id="add-row" class="active">Добавить строку</button>
-      <button id="add-subproof">Открыть подвывод</button>
-      <span class="proof-footer-spacer"></span>
-      <button id="undo" disabled>Отменить</button>
-      <button id="reset">Сброс</button>
-    </div>
-  </section>
+  <div id="deduction-app" class="lab-app"></div>
 
   <section class="card">
     <h2>Как устроен вывод</h2>
@@ -71,13 +50,11 @@
     </div>
   </section>
 
-    <section class="card">
+  <section class="card">
     <h2>Держится ли вывод при проверке ссылок?</h2>
     <p>Каждый шаг применяет правило к предыдущим строкам; подвывод открывает и закрывает допущение. Корректный вывод не зависит от истинности посылок вне области; лаборатория проверяет ссылки, уровни подвыводов и применение правил.</p>
     <p>Проверка вывода линейна по числу шагов; поиск вывода — отдельная и потенциально дорогая задача. Натуральный вывод — основа интерактивных доказателей; проверка шага важнее автоматического поиска.</p>
   </section>
-
-
 </main>
 
 <footer class="footer">Лаборатория · Натуральная дедукция</footer>

@@ -1,0 +1,389 @@
+/* Natural deduction domain: Fitch proof data, rule validation and analysis. */
+
+import * as Logic from "../../domain/logic";
+
+export interface Exercise {
+  title: string;
+  premises: string[];
+  goal: string;
+}
+
+export interface Rule {
+  id: string;
+  label: string;
+}
+
+export interface Line {
+  ast: Logic.PropAst | null;
+  formula: string;
+  rule: string;
+  refs: number[];
+  refsRaw?: string;
+  refsError?: string;
+  depth: number;
+  lemmaTitle?: string;
+}
+
+export interface Candidate {
+  ast?: Logic.PropAst | null;
+  formula: string;
+  rule: string;
+  refs?: number[];
+  depth: number;
+}
+
+export interface Source {
+  line: Line;
+  ast: Logic.PropAst;
+}
+
+export type StepStatus = "ok" | "warning" | "error";
+
+export interface Validity {
+  status: StepStatus;
+  ok: boolean;
+  warning?: string;
+  error?: string;
+  ast: Logic.PropAst | null;
+}
+
+export interface Draft {
+  ast: Logic.PropAst | null;
+  formula: string;
+  rule: string;
+  refs: number[];
+  refsRaw?: string;
+  refsError?: string;
+  depth: number;
+  title: string;
+}
+
+export type ComposerMode = "add" | "edit" | "subproof" | "close";
+
+export interface ComposerOptions {
+  at: number;
+  depth: number;
+  formula?: string;
+  rule?: string;
+  refsText?: string;
+  title?: string;
+  index?: number;
+}
+
+export interface ComposerState extends ComposerOptions {
+  mode: ComposerMode;
+  key: number;
+  formula: string;
+  rule: string;
+  refsText: string;
+}
+
+export const exercises: Exercise[] = [
+  { title: "modus ponens", premises: ["A → B", "A"], goal: "B" },
+  { title: "конъюнкция", premises: ["A ∧ B"], goal: "B ∧ A" },
+  { title: "тождество", premises: [], goal: "A → A" },
+  { title: "modus tollens", premises: ["A → B", "¬B"], goal: "¬A" },
+  { title: "дизъюнкция", premises: ["A"], goal: "A ∨ B" },
+  { title: "цепочка", premises: ["A → B", "B → C"], goal: "A → C" },
+  { title: "RAA", premises: ["¬A → B", "¬A → ¬B"], goal: "A" },
+];
+
+export const rules: Rule[] = [
+  { id: "assumption", label: "допущение" },
+  { id: "reiterate", label: "повтор" },
+  { id: "andi", label: "∧I" },
+  { id: "ande", label: "∧E" },
+  { id: "ori", label: "∨I" },
+  { id: "implE", label: "→E" },
+  { id: "implI", label: "→I" },
+  { id: "notE", label: "¬E" },
+  { id: "notI", label: "¬I" },
+  { id: "botE", label: "⊥E" },
+  { id: "iffE", label: "↔E" },
+  { id: "raa", label: "RAA" },
+];
+
+export const ruleById = new Map(rules.map((rule): [string, Rule] => [rule.id, rule]));
+
+export function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+export function same(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+export function refsLabel(refs: number[]): string {
+  if (!refs.length) return "·";
+  const parts: string[] = [];
+  let start = refs[0];
+  let prev = refs[0];
+  for (let i = 1; i < refs.length; i++) {
+    const value = refs[i];
+    if (value === prev + 1) {
+      prev = value;
+      continue;
+    }
+    parts.push(start === prev ? String(start) : start + "-" + prev);
+    start = prev = value;
+  }
+  parts.push(start === prev ? String(start) : start + "-" + prev);
+  return parts.join(", ");
+}
+
+export function parseRefs(text: string): number[] {
+  const out: number[] = [];
+  for (const token of String(text || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean)) {
+    if (token.includes("-")) {
+      const [a, b] = token.split("-").map(Number);
+      if (!Number.isInteger(a) || !Number.isInteger(b) || a > b || a < 1)
+        throw new Error("Плохой диапазон ссылок: " + token);
+      for (let i = a; i <= b; i++) out.push(i);
+    } else {
+      const value = Number(token);
+      if (!Number.isInteger(value) || value < 1) throw new Error("Плохая ссылка: " + token);
+      out.push(value);
+    }
+  }
+  return out;
+}
+
+function contiguous(refs: number[]): boolean {
+  for (let i = 1; i < refs.length; i++) if (refs[i] !== refs[i - 1] + 1) return false;
+  return true;
+}
+
+export class StepError extends Error {
+  readonly kind: "warning";
+
+  constructor(kind: "warning", message: string) {
+    super(message);
+    this.kind = kind;
+  }
+}
+
+function stepWarn(message: string): never {
+  throw new StepError("warning", message);
+}
+
+export function validate(candidate: Candidate, previous: Line[]): { ast: Logic.PropAst } {
+  const ast = candidate.ast || Logic.parse(candidate.formula);
+  const depth = Number(candidate.depth);
+  const refs = candidate.refs || [];
+  function source(number: number): Source {
+    if (!Number.isInteger(number) || number < 1 || number > previous.length)
+      throw new Error("Ссылка на несуществующую строку.");
+    const line = previous[number - 1];
+    if (!line.ast) stepWarn("Ссылка на строку " + number + " без разобранной формулы.");
+    return { line, ast: line.ast };
+  }
+  function accessible(number: number, sourceLine: Source): Source {
+    for (let i = number; i < previous.length; i++) {
+      if (previous[i].depth < sourceLine.line.depth)
+        throw new Error("Ссылка на строку " + number + " уже закрыта: подвывод закончился раньше.");
+    }
+    if (depth < sourceLine.line.depth)
+      throw new Error("Нельзя ссылаться на строку " + number + " из закрытого подвывода.");
+    return sourceLine;
+  }
+  function needAccessible(count: number): Source[] {
+    if (refs.length === 0) stepWarn("Ссылки не указаны: нужно " + count + ".");
+    if (refs.length !== count) stepWarn("Нужно ссылок: " + count + ", указано " + refs.length + ".");
+    return refs.map((number) => {
+      const line = source(number);
+      return accessible(number, line);
+    });
+  }
+  function hasOpenAssumption(targetDepth: number): boolean {
+    for (let i = previous.length - 1; i >= 0; i--) {
+      if (previous[i].depth < targetDepth) return false;
+      if (previous[i].depth === targetDepth && previous[i].rule === "assumption") return true;
+    }
+    return false;
+  }
+  if (depth > 0) {
+    if (candidate.rule === "assumption") {
+      if (hasOpenAssumption(depth))
+        throw new Error("Подвывод этой глубины уже открыт. Закройте его или выберите большую глубину.");
+      if (depth > 1 && !hasOpenAssumption(depth - 1)) throw new Error("Сначала откройте внешний подвывод.");
+    } else if (!hasOpenAssumption(depth)) {
+      throw new Error("На глубине " + depth + " нет открытого допущения.");
+    }
+  }
+  if (candidate.rule === "assumption") {
+    if (refs.length) throw new Error("У допущения не бывает ссылок.");
+    if (depth < 1) throw new Error("Допущение должно быть в подвыводе, глубина хотя бы 1.");
+    return { ast };
+  }
+  if (candidate.rule === "reiterate") {
+    const [one] = needAccessible(1);
+    if (!same(one.ast, ast)) throw new Error("Повтор должен совпадать с указанной формулой.");
+    return { ast };
+  }
+  if (candidate.rule === "andi") {
+    const [left, right] = needAccessible(2);
+    if (!same(ast, { type: "and", a: left.ast, b: right.ast }))
+      throw new Error("Заключение должно быть конъюнкцией указанных формул.");
+    return { ast };
+  }
+  if (candidate.rule === "ande") {
+    const [sourceLine] = needAccessible(1);
+    if (sourceLine.ast.type !== "and") throw new Error("Нужна ссылка на конъюнкцию.");
+    if (!same(ast, sourceLine.ast.a) && !same(ast, sourceLine.ast.b))
+      throw new Error("Из конъюнкции выводится только её часть.");
+    return { ast };
+  }
+  if (candidate.rule === "ori") {
+    const [sourceLine] = needAccessible(1);
+    const ok = ast.type === "or" && (same(sourceLine.ast, ast.a) || same(sourceLine.ast, ast.b));
+    if (!ok) throw new Error("Заключение должно быть дизъюнкцией с указанной формулой.");
+    return { ast };
+  }
+  if (candidate.rule === "implE") {
+    const [one, two] = needAccessible(2);
+    let impl: Extract<Logic.PropAst, { type: "impl" }> | null = null;
+    if (one.ast.type === "impl" && same(two.ast, one.ast.a)) impl = one.ast;
+    if (two.ast.type === "impl" && same(one.ast, two.ast.a)) impl = two.ast;
+    if (!impl) throw new Error("Нужны импликация и её посылка.");
+    if (!same(ast, impl.b)) throw new Error("Заключение должно быть следствием импликации.");
+    return { ast };
+  }
+  if (candidate.rule === "notE") {
+    const [one, two] = needAccessible(2);
+    if (!(ast.type === "const" && ast.value === false)) throw new Error("¬E даёт ⊥.");
+    const neg = one.ast.type === "not" ? one.ast : two.ast.type === "not" ? two.ast : null;
+    const other = neg === one.ast ? two.ast : one.ast;
+    if (!neg || !same(neg.a, other)) throw new Error("Нужны формула и её отрицание.");
+    return { ast };
+  }
+  if (candidate.rule === "botE") {
+    const [sourceLine] = needAccessible(1);
+    if (sourceLine.ast.type !== "const" || sourceLine.ast.value !== false) throw new Error("⊥E требует ⊥.");
+    return { ast };
+  }
+  if (candidate.rule === "iffE") {
+    const [sourceLine] = needAccessible(1);
+    if (sourceLine.ast.type !== "iff") throw new Error("↔E требует ссылку на эквивалентность.");
+    const ok =
+      ast.type === "impl" &&
+      ((same(ast.a, sourceLine.ast.a) && same(ast.b, sourceLine.ast.b)) ||
+        (same(ast.a, sourceLine.ast.b) && same(ast.b, sourceLine.ast.a)));
+    if (!ok) throw new Error("Из φ↔ψ выводится φ→ψ или ψ→φ.");
+    return { ast };
+  }
+  if (candidate.rule === "implI" || candidate.rule === "notI" || candidate.rule === "raa") {
+    if (!refs.length) stepWarn("Укажите диапазон подвывода, например 3-5.");
+    if (!contiguous(refs)) throw new Error("Диапазон подвывода должен идти подряд.");
+    const start = source(refs[0]);
+    const end = source(refs[refs.length - 1]);
+    if (end.line !== previous[previous.length - 1])
+      throw new Error("Подвывод должен заканчиваться прямо перед этой строкой.");
+    if (start.line.rule !== "assumption") throw new Error("Подвывод должен начинаться с допущения.");
+    if (start.line.depth !== depth + 1 || end.line.depth !== depth + 1)
+      throw new Error("Глубина подвывода не совпадает.");
+    for (const ref of refs) {
+      if (source(ref).line.depth < depth + 1) throw new Error("Подвывод выходит за свою глубину.");
+    }
+    if (candidate.rule === "implI") {
+      if (ast.type !== "impl" || !same(ast.a, start.ast) || !same(ast.b, end.ast))
+        throw new Error("→I: из допущения φ и вывода ψ получается φ → ψ.");
+    } else if (candidate.rule === "notI") {
+      if (ast.type !== "not" || !same(ast.a, start.ast)) throw new Error("¬I: из допущения φ и ⊥ получается ¬φ.");
+      if (end.ast.type !== "const" || end.ast.value !== false) throw new Error("¬I требует ⊥ в конце подвывода.");
+    } else {
+      if (start.ast.type !== "not" || !same(start.ast.a, ast))
+        throw new Error("RAA: из допущения ¬φ и ⊥ получается φ.");
+      if (end.ast.type !== "const" || end.ast.value !== false) throw new Error("RAA требует ⊥ в конце подвывода.");
+    }
+    return { ast };
+  }
+  throw new Error("Неизвестное правило.");
+}
+
+export function analyzeLines(lines: Line[]): Validity[] {
+  return lines.map((line, index): Validity => {
+    if (line.rule === "premise") {
+      return line.ast
+        ? { status: "ok", ok: true, ast: line.ast }
+        : { status: "warning", ok: false, warning: "Посылка не разобрана.", ast: null };
+    }
+    const formula = String(line.formula || "").trim();
+    if (!formula) return { status: "warning", ok: false, warning: "Формула не задана.", ast: line.ast };
+    let ast = line.ast;
+    if (!ast) {
+      try {
+        ast = Logic.parse(formula);
+      } catch (error) {
+        return { status: "warning", ok: false, warning: "Формула не разобрана: " + errorText(error), ast: null };
+      }
+    }
+    if (!line.rule)
+      return {
+        status: "warning",
+        ok: false,
+        warning: "Шаг не обоснован." + (line.refsError ? " Ссылки не разобраны: " + line.refsError : ""),
+        ast,
+      };
+    if (line.refsError) return { status: "warning", ok: false, warning: "Ссылки не разобраны: " + line.refsError, ast };
+    try {
+      validate({ formula, ast, rule: line.rule, refs: line.refs, depth: line.depth }, lines.slice(0, index));
+      return { status: "ok", ok: true, ast };
+    } catch (error) {
+      if (error instanceof StepError && error.kind === "warning") {
+        return { status: "warning", ok: false, warning: error.message, ast };
+      }
+      return { status: "error", ok: false, error: errorText(error), ast };
+    }
+  });
+}
+
+export function plural(n: number, one: string, few: string, many: string): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+  return many;
+}
+
+export function ruleLabel(line: Line): string {
+  if (line.rule === "premise") return "посылка";
+  return line.rule ? ruleById.get(line.rule)?.label || line.rule : "не указано";
+}
+
+export function subproofEnd(lines: Line[], index: number): number {
+  const depth = lines[index].depth;
+  let end = index;
+  for (let i = index + 1; i < lines.length && lines[i].depth >= depth; i++) end = i;
+  return end;
+}
+
+export function enclosingAssumption(lines: Line[], index: number): number {
+  const depth = lines[index].depth;
+  if (depth <= 0) return -1;
+  for (let i = index; i >= 0; i--) {
+    if (lines[i].depth < depth) return -1;
+    if (lines[i].depth === depth && lines[i].rule === "assumption") return i;
+  }
+  return -1;
+}
+
+export function goalTex(exercise: Exercise): string {
+  const premises = exercise.premises.map((text) => Logic.toTex(Logic.parse(text)));
+  return (
+    (premises.length ? premises.join(",\\; ") + "\\;\\vdash\\; " : "\\vdash\\; ") +
+    Logic.toTex(Logic.parse(exercise.goal))
+  );
+}
+
+export function exerciseLines(exercise: Exercise): Line[] {
+  return exercise.premises.map((text) => ({
+    ast: Logic.parse(text),
+    formula: text,
+    rule: "premise",
+    refs: [],
+    depth: 0,
+  }));
+}
