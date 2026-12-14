@@ -63,7 +63,7 @@ export interface ProtoState {
   preset: string;
   form: Form;
   solution: number;
-  view: "map" | "truth";
+  view: "map" | "truth" | "cube";
   activePrime: number;
   step: number;
   layer: number;

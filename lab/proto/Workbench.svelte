@@ -1,5 +1,6 @@
 <script>
   import Controls from "./Controls.svelte";
+ import CubeView from "./CubeView.svelte";
   import Formula from "./Formula.svelte";
   import KMap from "./KMap.svelte";
   import PrimeList from "./PrimeList.svelte";
@@ -36,6 +37,12 @@
             aria-pressed={state.view === "truth"}
             onclick={() => actions.setView("truth")}
           >Таблица</button>
+          <button
+            type="button"
+            class:active={state.view === "cube"}
+            aria-pressed={state.view === "cube"}
+            onclick={() => actions.setView("cube")}
+          >Куб</button>
         </div>
       </div>
       {#if state.view === "map"}
@@ -48,8 +55,16 @@
           onCell={(minterm, shift) => actions.toggleCell(minterm, shift)}
           onLayer={actions.setLayer}
         />
-      {:else}
+      {:else if state.view === "truth"}
         <TruthTable model={state} onCell={(minterm, shift) => actions.toggleCell(minterm, shift)} />
+      {:else}
+        <CubeView
+          model={state}
+          primes={result.primes}
+          selected={result.selected}
+          activePrime={state.activePrime}
+          onLayer={actions.setLayer}
+        />
       {/if}
     </div>
 

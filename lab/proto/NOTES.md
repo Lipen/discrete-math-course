@@ -12,3 +12,4 @@ Question: how should a lab in the Svelte widget/component direction organize a t
 
 Winner: `workbench` (the user prefers the first format: everything is visible on one surface). The other three are kept only as comparison drafts.
 - Color system: selected terms take colors by ordinal (1..N); each cell carries discrete colored pips for all selected terms covering it; hover/focus washes only the active term's cells with a pastel term soft color, adds a frame glow and highlights the matching formula term and prime row. No multi-term alpha fills; free terms and active free frames use the neutral `term-free` color.
+- Cube view (`Workbench -> Куб`): Boolean hypercube where vertices are minterms with bits/m#, edges are one-bit transitions, selected terms are colored subcube edges, and cell pips become vertex pips. Drag rotates the projection; 4D twist modulates the fourth dimension; 5/6-variable functions are shown as a 4D slice with x5/x6 layer modulation.

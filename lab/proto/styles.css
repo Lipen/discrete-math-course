@@ -1364,3 +1364,26 @@ p {
 .solution-tab:hover { border-color: var(--accent); color: var(--ink); }
 .solution-tab.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .tag-alt { background: #eef2f7; color: #334155; border: 1px solid #cbd5e1; }
+
+
+/* Boolean cube view. */
+.cube-view { display: grid; gap: 10px; }
+.cube-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cube-title { color: var(--ink); font-weight: 650; font-size: 14px; }
+.cube-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(280px, 38vh, 470px);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 72%, var(--paper));
+  overflow: hidden;
+}
+.cube-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline-offset: 2px; }
+.cube-canvas:active { cursor: grabbing; }
+.cube-canvas:focus-visible { outline: 2px solid var(--accent); }
+.cube-layers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cube-twist { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; }
+.cube-twist input[type="range"] { width: 170px; accent-color: var(--accent); }
+.cube-twist-value { min-width: 38px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+.cube-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
