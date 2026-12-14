@@ -33,7 +33,7 @@
         </div>
         <Controls {state} {actions} />
       </div>
-      <KMap {state} {highlight} onCell={(minterm) => actions.toggleCell(minterm)} />
+      <KMap {state} {highlight} onCell={(minterm) => actions.toggleCell(minterm)} onLayer={actions.setLayer} />
     </div>
 
     <h3>Импликанты и покрытие</h3>

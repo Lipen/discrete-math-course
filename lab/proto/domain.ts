@@ -1,11 +1,12 @@
-/* Throwaway domain for the Karnaugh-map format prototype. 4 variables, exact minimum DNF. */
+/* Throwaway domain for the Karnaugh-map format prototype. 3–6 variables, exact minimum DNF. */
 
 export type CellValue = 0 | 1 | "X";
-export type Vars = 3 | 4;
+export type Vars = 3 | 4 | 5 | 6;
 
 export interface Preset {
   id: string;
   label: string;
+  description: string;
   n: Vars;
   cells: CellValue[];
 }
@@ -45,46 +46,157 @@ export interface ProtoState {
   preset: string;
   activePrime: number;
   step: number;
+  layer: number;
 }
 
 function fromBits(bits: string): CellValue[] {
   return [...bits].map((bit) => (bit === "1" ? 1 : bit === "0" ? 0 : "X"));
 }
 
+function fromFn(n: Vars, fn: (...bits: number[]) => CellValue): CellValue[] {
+  return Array.from({ length: 1 << n }, (_, minterm) => {
+    const bits = Array.from({ length: n }, (_, index) => (minterm >> (n - 1 - index)) & 1);
+    return fn(...bits);
+  });
+}
+
+const SEG_A = [1, 0, 1, 1, 0, 1, 1, 1, 1, 1];
+
 export const PRESETS: Preset[] = [
-  { id: "maj3", label: "мажоритарность 3", n: 3, cells: fromBits("00010111") },
-  { id: "and3", label: "AND трёх", n: 3, cells: fromBits("00000001") },
-  { id: "maj4", label: "мажоритарность 4", n: 4, cells: fromBits("0000000100010111") },
-  { id: "segA", label: "сегмент A, X на 10–15", n: 4, cells: fromBits("1011011111XXXXXX") },
-  { id: "parity4", label: "чётность 4", n: 4, cells: fromBits("0110100110010110") },
+  {
+    id: "maj3",
+    label: "мажоритарность 3",
+    description: "Медиана трёх: 1, если хотя бы две единицы.",
+    n: 3,
+    cells: fromBits("00010111"),
+  },
+  {
+    id: "and3",
+    label: "AND трёх",
+    description: "Конъюнкция трёх переменных: одна единица.",
+    n: 3,
+    cells: fromBits("00000001"),
+  },
+  {
+    id: "mux2",
+    label: "мультиплексор 2→1",
+    description: "Выход равен выбранному входу: x1 — адрес, x2/x3 — данные.",
+    n: 3,
+    cells: fromFn(3, (s, a, b) => (s ? b : a) ? 1 : 0),
+  },
+  {
+    id: "xor3",
+    label: "чётность 3",
+    description: "Сумма по модулю 2 трёх битов.",
+    n: 3,
+    cells: fromFn(3, (...bits) => (bits.reduce((sum, bit) => sum + bit, 0) % 2 ? 1 : 0)),
+  },
+  {
+    id: "maj4",
+    label: "мажоритарность 4",
+    description: "Медиана четырёх: 1 при трёх и более единицах.",
+    n: 4,
+    cells: fromBits("0000000100010111"),
+  },
+  {
+    id: "segA",
+    label: "сегмент A, X на 10–15",
+    description: "Семисегментный индикатор, сегмент A; запрещённые BCD-коды — X.",
+    n: 4,
+    cells: fromBits("1011011111XXXXXX"),
+  },
+  {
+    id: "parity4",
+    label: "чётность 4",
+    description: "1 при нечётном числе единиц.",
+    n: 4,
+    cells: fromBits("0110100110010110"),
+  },
+  {
+    id: "eq2",
+    label: "равенство двух 2-битных чисел",
+    description: "1, если старшая и младшая двухбитные половины совпадают.",
+    n: 4,
+    cells: fromFn(4, (a, b, c, d) => (a === c && b === d ? 1 : 0)),
+  },
+  {
+    id: "maj5",
+    label: "мажоритарность 5",
+    description: "Медиана пяти: 1 при трёх и более единицах.",
+    n: 5,
+    cells: fromFn(5, (...bits) => (bits.reduce((sum, bit) => sum + bit, 0) >= 3 ? 1 : 0)),
+  },
+  {
+    id: "xor5",
+    label: "чётность 5",
+    description: "Сумма по модулю 2 пяти битов; слой — x5.",
+    n: 5,
+    cells: fromFn(5, (...bits) => (bits.reduce((sum, bit) => sum + bit, 0) % 2 ? 1 : 0)),
+  },
+  {
+    id: "segA5",
+    label: "сегмент A с разрешением",
+    description: "x1–x4 — BCD-цифра, x5 — разрешение; BCD 10–15 при включении — X.",
+    n: 5,
+    cells: fromFn(5, (a, b, c, d, enable) => {
+      if (!enable) return 0;
+      const digit = a * 8 + b * 4 + c * 2 + d;
+      if (digit > 9) return "X";
+      return SEG_A[digit] ? 1 : 0;
+    }),
+  },
+  {
+    id: "mux4",
+    label: "мультиплексор 4→1",
+    description: "x1–x4 — данные, x5x6 — адрес; слой выбирает адрес.",
+    n: 6,
+    cells: fromFn(6, (d0, d1, d2, d3, s1, s0) => ([d0, d1, d2, d3][s1 * 2 + s0] ? 1 : 0)),
+  },
+  {
+    id: "eq3",
+    label: "равенство двух 3-битных чисел",
+    description: "1, если три старших бита совпадают с тремя младшими.",
+    n: 6,
+    cells: fromFn(6, (a0, a1, a2, b0, b1, b2) => (a0 === b0 && a1 === b1 && a2 === b2 ? 1 : 0)),
+  },
 ];
 
 export function createInitialState(): ProtoState {
   const first = PRESETS[0];
-  return { n: first.n, cells: [...first.cells], preset: first.id, activePrime: 0, step: 0 };
+  return { n: first.n, cells: [...first.cells], preset: first.id, activePrime: 0, step: 0, layer: 0 };
 }
 
 export function defaultPreset(n: Vars): Preset {
-  return PRESETS.find((preset) => preset.n === n && preset.id === (n === 3 ? "maj3" : "maj4")) ?? PRESETS.find((preset) => preset.n === n)!;
+  const ids: Record<Vars, string> = { 3: "maj3", 4: "maj4", 5: "maj5", 6: "mux4" };
+  return PRESETS.find((preset) => preset.n === n && preset.id === ids[n]) ?? PRESETS.find((preset) => preset.n === n)!;
 }
 
 export function mapLayout(n: Vars): {
+  baseBits: number;
   rowBits: number;
   colBits: number;
+  layerBits: number;
   rows: number[];
   cols: number[];
-  mintermOf: (row: number, col: number) => number;
+  layers: number[];
+  mintermOf: (row: number, col: number, layer?: number) => number;
 } {
-  const rowBits = n === 3 ? 1 : 2;
-  const colBits = n - rowBits;
+  const baseBits = Math.min(n, 4);
+  const rowBits = baseBits === 3 ? 1 : 2;
+  const colBits = baseBits - rowBits;
+  const layerBits = n - baseBits;
   const rows = grayCodes(rowBits);
   const cols = grayCodes(colBits);
+  const layers = grayCodes(layerBits);
   return {
+    baseBits,
     rowBits,
     colBits,
+    layerBits,
     rows,
     cols,
-    mintermOf: (row, col) => (row << colBits) | col,
+    layers,
+    mintermOf: (row, col, layer = 0) => (((row << colBits) | col) << layerBits) | layer,
   };
 }
 
@@ -291,4 +403,52 @@ export function minimize(n: Vars, cells: CellValue[]): MinimizeResult {
     greedyLiterals: greedyTerms.reduce((sum, prime) => sum + prime.literals, 0),
     steps,
   };
+}
+
+export interface PresetPreview {
+  preset: Preset;
+  dnf: string;
+  cnf: string;
+  ones: number[];
+  xs: number[];
+  terms: number;
+  literals: number;
+  primes: number;
+}
+
+function clauseOf(mask: number, value: number, n: Vars): string {
+  if (mask === 0) return "0";
+  const parts: string[] = [];
+  for (let bit = n - 1; bit >= 0; bit--) {
+    if ((mask & (1 << bit)) === 0) continue;
+    const variable = n - bit;
+    const positive = (value & (1 << bit)) !== 0;
+    parts.push(positive ? `\\neg x_${variable}` : `x_${variable}`);
+  }
+  return parts.join(" \\lor ");
+}
+
+const previewCache = new Map<string, PresetPreview>();
+
+export function previewPreset(preset: Preset): PresetPreview {
+  const cached = previewCache.get(preset.id);
+  if (cached) return cached;
+  const result = minimize(preset.n, preset.cells);
+  const complement = preset.cells.map((cell): CellValue => (cell === 1 ? 0 : cell === 0 ? 1 : "X"));
+  const cnfResult = minimize(preset.n, complement);
+  const cnf = cnfResult.terms.length
+    ? cnfResult.terms.map((prime) => clauseOf(prime.mask, prime.value, preset.n)).join(" \\land ")
+    : "1";
+  const preview: PresetPreview = {
+    preset,
+    dnf: result.formula,
+    cnf,
+    ones: preset.cells.flatMap((cell, minterm) => (cell === 1 ? [minterm] : [])),
+    xs: preset.cells.flatMap((cell, minterm) => (cell === "X" ? [minterm] : [])),
+    terms: result.terms.length,
+    literals: result.literals,
+    primes: result.primes.length,
+  };
+  previewCache.set(preset.id, preview);
+  return preview;
 }

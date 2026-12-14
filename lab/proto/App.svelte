@@ -1,6 +1,7 @@
 <script>
   import { createInitialState, defaultPreset, minimize, PRESETS } from "./domain";
   import LiveTheory from "./LiveTheory.svelte";
+  import SamplePicker from "./SamplePicker.svelte";
   import StepSandbox from "./StepSandbox.svelte";
   import Switcher from "./Switcher.svelte";
   import Tabs from "./Tabs.svelte";
@@ -15,6 +16,7 @@
 
   const requested = new URLSearchParams(window.location.search).get("variant");
   let variant = $state(VARIANTS.some((item) => item.id === requested) ? requested : "workbench");
+  let pickerOpen = $state(false);
   let state = $state(createInitialState());
   let result = $derived(minimize(state.n, state.cells));
 
@@ -26,9 +28,15 @@
       state.preset = preset.id;
       state.activePrime = 0;
       state.step = 0;
+      state.layer = 0;
     },
     setPreset(id) {
-      if (id === "custom") return;
+      if (id === "custom") {
+        state.preset = "custom";
+        state.activePrime = 0;
+        state.step = 0;
+        return;
+      }
       const preset = PRESETS.find((item) => item.id === id);
       if (!preset) return;
       state.n = preset.n;
@@ -36,6 +44,13 @@
       state.preset = id;
       state.activePrime = 0;
       state.step = 0;
+      state.layer = 0;
+    },
+    setLayer(layer) {
+      state.layer = layer;
+    },
+    openPicker() {
+      pickerOpen = true;
     },
     toggleCell(minterm) {
       const current = state.cells[minterm];
@@ -109,6 +124,19 @@
     <StepSandbox {state} {result} {actions} />
   {/if}
 </main>
+
+{#if pickerOpen}
+  <SamplePicker
+    currentId={state.preset}
+    onChoose={(id) => {
+      actions.setPreset(id);
+      pickerOpen = false;
+    }}
+    onClose={() => {
+      pickerOpen = false;
+    }}
+  />
+{/if}
 
 <Switcher
   index={currentIndex}

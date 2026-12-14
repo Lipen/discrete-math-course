@@ -35,7 +35,7 @@
   <div class="tab-body">
     {#if tab === "map"}
       <div class="panel map-panel">
-        <KMap state={model} {highlight} onCell={(minterm) => actions.toggleCell(minterm)} />
+        <KMap state={model} {highlight} onCell={(minterm) => actions.toggleCell(minterm)} onLayer={actions.setLayer} />
       </div>
     {:else if tab === "primes"}
       <div class="tabs-primes">

@@ -27,6 +27,7 @@
         newOnes={step.newOnes}
         remaining={step.remaining}
         onCell={(minterm) => actions.toggleCell(minterm)}
+        onLayer={actions.setLayer}
       />
     </div>
 

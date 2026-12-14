@@ -9,12 +9,16 @@
     newOnes = [],
     remaining = [],
     onCell = () => {},
+    onLayer = () => {},
     compact = false,
   } = $props();
 
   const layout = $derived(mapLayout(state.n));
   const rowLabel = $derived(axisLabel(1, layout.rowBits));
   const colLabel = $derived(axisLabel(layout.rowBits + 1, layout.colBits));
+  const layerVars = $derived(
+    Array.from({ length: layout.layerBits }, (_, index) => `x_${layout.baseBits + 1 + index}`).join(" "),
+  );
 
   function axisLabel(start, bits) {
     return Array.from({ length: bits }, (_, index) => `x_${start + index}`).join(" ");
@@ -26,6 +30,22 @@
 </script>
 
 <div class="kmap-wrap" class:compact>
+  {#if layout.layerBits > 0}
+    <div class="kmap-layers" role="group" aria-label="Слой карты">
+      <span class="layer-caption">Слой</span>
+      {#each layout.layers as layer}
+        <button
+          type="button"
+          class="layer-btn"
+          class:active={state.layer === layer}
+          aria-pressed={state.layer === layer}
+          onclick={() => onLayer(layer)}
+        >
+          <Formula tex={`${layerVars} = ${grayBits(layer, layout.layerBits)}`} />
+        </button>
+      {/each}
+    </div>
+  {/if}
   <div class="kmap" style={`--cols:${layout.cols.length}`}>
     <div class="kmap-corner">
       <Formula tex={rowLabel} />
@@ -38,7 +58,7 @@
     {#each layout.rows as row}
       <div class="kmap-axis kmap-row-axis"><span class="gray">{grayBits(row, layout.rowBits)}</span></div>
       {#each layout.cols as col}
-        {@const minterm = layout.mintermOf(row, col)}
+        {@const minterm = layout.mintermOf(row, col, state.layer)}
         {@const value = state.cells[minterm]}
         <button
           type="button"

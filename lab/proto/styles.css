@@ -319,9 +319,9 @@ p {
   background: color-mix(in srgb, var(--surface) 55%, var(--surface-2));
 }
 .kmap-cell.v-1 {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  color: #7c2d12;
+  background: #f6d2a8;
+  border-color: #d79a62;
 }
 .kmap-cell.v-x {
   color: var(--x);
@@ -343,7 +343,7 @@ p {
   opacity: 0.7;
 }
 .kmap-cell.v-1 .cell-minterm {
-  color: color-mix(in srgb, var(--accent) 70%, var(--ink));
+  color: #8a3a12;
   opacity: 0.85;
 }
 .kmap-cell.is-hl {
@@ -381,8 +381,8 @@ p {
   display: inline-block;
 }
 .sw.v1 {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: #f6d2a8;
+  border-color: #d79a62;
 }
 .sw.v0 {
   background: var(--surface-2);
@@ -712,5 +712,288 @@ p {
   }
   .formula-display {
     font-size: 1.04em;
+  }
+}
+
+/* Layers for 5–6 variable maps. */
+.kmap-layers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.layer-caption {
+  margin-right: 2px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.layer-btn {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.layer-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.layer-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.layer-btn .formula {
+  font-size: 1em;
+}
+
+/* Sample picker trigger in the controls. */
+.sample-control {
+  min-width: 210px;
+}
+.sample-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sample-button:hover {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+.sample-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sample-open {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+
+/* Sample picker modal. */
+.sample-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(24, 33, 43, 0.48);
+  overflow: auto;
+}
+.sample-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(1120px, 96vw);
+  max-height: 88vh;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 20px 60px rgba(24, 33, 43, 0.28);
+  overflow: hidden;
+}
+.sample-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.sample-modal-head h2 {
+  margin: 2px 0 4px;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.sample-modal-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.modal-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.modal-close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.sample-modal-body {
+  padding: 16px 24px 20px;
+  overflow: auto;
+}
+.sample-group + .sample-group {
+  margin-top: 20px;
+}
+.sample-group h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sample-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sample-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sample-card:hover {
+  border-color: var(--accent);
+  background: #fffdf9;
+}
+.sample-card.is-current {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.sample-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sample-card-head b {
+  font-size: 15px;
+}
+.sample-n {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.sample-desc {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.sample-preview {
+  display: grid;
+  gap: 4px;
+  margin: 3px 0;
+  padding: 7px 8px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: 7px;
+  background: var(--paper);
+}
+.sample-line {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.sample-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+.sample-line > .formula {
+  min-width: 0;
+  overflow-x: auto;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+.sample-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  max-height: 46px;
+  overflow: auto;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.35;
+}
+.sample-foot {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.35;
+}
+.sample-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+.ghost-btn {
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ghost-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@media (max-width: 720px) {
+  .sample-backdrop {
+    padding: 10px;
+  }
+  .sample-grid {
+    grid-template-columns: 1fr;
+  }
+  .sample-modal-head,
+  .sample-modal-body,
+  .sample-modal-foot {
+    padding-left: 14px;
+    padding-right: 14px;
   }
 }
