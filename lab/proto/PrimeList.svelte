@@ -1,7 +1,20 @@
 <script>
   import Formula from "./Formula.svelte";
 
-  let { result, selected = [], activePrime = 0, onSelect = () => {} } = $props();
+  let { result, selected = [], activePrime = -1, onSelect = () => {}, onClear = () => {} } = $props();
+
+  function leave(event) {
+    const node = event.currentTarget;
+    if (node instanceof HTMLElement && node.matches(":hover")) return;
+    if (document.activeElement === node) return;
+    onClear();
+  }
+
+  function blur(event) {
+    const node = event.currentTarget;
+    if (node instanceof HTMLElement && node.matches(":hover")) return;
+    onClear();
+  }
 </script>
 
 <div class="prime-list" role="list">
@@ -20,7 +33,9 @@
       aria-pressed={activePrime === index}
       onclick={() => onSelect(index)}
       onmouseenter={() => onSelect(index)}
+      onmouseleave={leave}
       onfocus={() => onSelect(index)}
+      onblur={blur}
     >
       <span class="term-swatch term-{index % 12}" class:is-empty={!isSelected}>{isSelected ? ordinal : ""}</span>
       <span class="prime-term"><Formula tex={result.form === "dnf" ? prime.term : prime.clause} /></span>

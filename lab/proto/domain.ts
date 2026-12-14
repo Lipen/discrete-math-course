@@ -63,6 +63,7 @@ export interface ProtoState {
   preset: string;
   form: Form;
   solution: number;
+  view: "map" | "truth";
   activePrime: number;
   step: number;
   layer: number;
@@ -224,7 +225,8 @@ export function createInitialState(): ProtoState {
     preset: first.id,
     form: "dnf",
     solution: 0,
-    activePrime: 0,
+    view: "map",
+    activePrime: -1,
     step: 0,
     layer: 0,
   };

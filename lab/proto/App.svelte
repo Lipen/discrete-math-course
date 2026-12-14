@@ -29,17 +29,11 @@
       state.remembered = state.cells.map(() => undefined);
       state.preset = preset.id;
       state.solution = 0;
-      state.activePrime = 0;
+      state.activePrime = -1;
       state.step = 0;
       state.layer = 0;
     },
     setPreset(id) {
-      if (id === "custom") {
-        state.preset = "custom";
-        state.activePrime = 0;
-        state.step = 0;
-        return;
-      }
       const preset = PRESETS.find((item) => item.id === id);
       if (!preset) return;
       state.n = preset.n;
@@ -47,22 +41,25 @@
       state.remembered = state.cells.map(() => undefined);
       state.preset = id;
       state.solution = 0;
-      state.activePrime = 0;
+      state.activePrime = -1;
       state.step = 0;
       state.layer = 0;
     },
     setLayer(layer) {
       state.layer = layer;
     },
+    setView(view) {
+      state.view = view;
+    },
     setForm(form) {
       state.form = form;
       state.solution = 0;
-      state.activePrime = 0;
+      state.activePrime = -1;
       state.step = 0;
     },
     setSolution(index) {
       state.solution = Math.max(0, Math.min(index, result.solutions.length - 1));
-      state.activePrime = 0;
+      state.activePrime = -1;
       state.step = 0;
     },
     fill(value) {
@@ -70,7 +67,7 @@
       state.remembered = state.cells.map(() => undefined);
       state.preset = "custom";
       state.solution = 0;
-      state.activePrime = 0;
+      state.activePrime = -1;
       state.step = 0;
     },
     reset() {
@@ -80,7 +77,7 @@
       state.remembered = state.cells.map(() => undefined);
       state.preset = preset.id;
       state.solution = 0;
-      state.activePrime = 0;
+      state.activePrime = -1;
       state.step = 0;
       state.layer = 0;
     },
@@ -103,11 +100,14 @@
       }
       state.preset = "custom";
       state.solution = 0;
-      state.activePrime = 0;
+      state.activePrime = -1;
       state.step = 0;
     },
     selectPrime(index) {
       state.activePrime = index;
+    },
+    clearPrime() {
+      state.activePrime = -1;
     },
     setStep(index) {
       state.step = Math.max(0, Math.min(index, result.steps.length - 1));

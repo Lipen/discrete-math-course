@@ -1169,3 +1169,4 @@ p {
 .truth-bit.vx { background: var(--x-soft); border-color: #cdb9f5; color: var(--x); }
 .kmap-note { margin: 7px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
 .action-control .seg button { min-width: 46px; }
+.view-switch-row { margin: 2px 0 10px; }

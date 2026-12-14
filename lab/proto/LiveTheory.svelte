@@ -61,7 +61,7 @@
 
     <div class="formula-card panel">
       <div class="eyebrow">Текущая формула</div>
-      <TermFormula result={result} activePrime={state.activePrime} onSelect={actions.selectPrime} />
+      <TermFormula result={result} activePrime={state.activePrime} onSelect={actions.selectPrime} onClear={actions.clearPrime} />
       <SolutionSwitch {result} onSelect={actions.setSolution} />
       {#if result.greedyFormula !== result.formula}
         <p class="note">

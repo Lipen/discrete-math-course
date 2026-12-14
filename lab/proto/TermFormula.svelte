@@ -1,7 +1,20 @@
 <script>
   import Formula from "./Formula.svelte";
 
-  let { result, activePrime = -1, onSelect = () => {} } = $props();
+  let { result, activePrime = -1, onSelect = () => {}, onClear = () => {} } = $props();
+
+  function leave(event) {
+    const node = event.currentTarget;
+    if (node instanceof HTMLElement && node.matches(":hover")) return;
+    if (document.activeElement === node) return;
+    onClear();
+  }
+
+  function blur(event) {
+    const node = event.currentTarget;
+    if (node instanceof HTMLElement && node.matches(":hover")) return;
+    onClear();
+  }
 </script>
 
 <div class="term-formula" aria-label={result.form === "dnf" ? "Минимальная ДНФ" : "Минимальная КНФ"}>
@@ -17,7 +30,9 @@
         class:is-active={activePrime === primeIndex}
         onclick={() => onSelect(primeIndex)}
         onmouseenter={() => onSelect(primeIndex)}
+        onmouseleave={leave}
         onfocus={() => onSelect(primeIndex)}
+        onblur={blur}
       >
         <span class="term-no term-{primeIndex % 12}">{position + 1}</span>
         <Formula tex={result.form === "dnf" ? term.term : term.clause} />

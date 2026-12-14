@@ -9,3 +9,5 @@ Question: how should a lab in the Svelte widget/component direction organize a t
 - Variants: `workbench`, `tabs`, `live-theory`, `step-sandbox`, switchable from the floating bottom bar or `?variant=`.
 - The state is shared across variants; no persistence.
 - This is throwaway. After the format verdict, promote the winning structure and delete the prototype.
+
+Winner: `workbench` (the user prefers the first format: everything is visible on one surface). The other three are kept only as comparison drafts.

@@ -52,7 +52,7 @@
     {:else if tab === "primes"}
       <div class="tabs-primes">
         <div class="panel">
-          <PrimeList {result} selected={result.selected} activePrime={model.activePrime} onSelect={actions.selectPrime} />
+          <PrimeList {result} selected={result.selected} activePrime={model.activePrime} onSelect={actions.selectPrime} onClear={actions.clearPrime} />
         </div>
         <div class="panel prime-detail">
           {#if activePrime}
@@ -65,7 +65,7 @@
               <p class="note">Несущественная: её {result.form === "dnf" ? "единицы покрываются" : "нули покрываются"} и другими {result.form === "dnf" ? "импликантами" : "импликатами"}.</p>
             {/if}
           {:else}
-            <p class="note">{result.form === "dnf" ? "Простых импликантов нет." : "Простых импликат нет."}</p>
+            <p class="note">{result.primes.length ? "Наведите на импликанту, чтобы увидеть её покрытие." : (result.form === "dnf" ? "Простых импликантов нет." : "Простых импликат нет.")}</p>
           {/if}
         </div>
       </div>
@@ -77,7 +77,7 @@
     {:else if tab === "formula"}
       <div class="formula-card panel">
         <div class="eyebrow">{result.exact ? "Точный минимум" : "Приближение (лимит поиска)"}</div>
-        <TermFormula result={result} activePrime={model.activePrime} onSelect={actions.selectPrime} />
+        <TermFormula result={result} activePrime={model.activePrime} onSelect={actions.selectPrime} onClear={actions.clearPrime} />
         <SolutionSwitch {result} onSelect={actions.setSolution} />
         {#if result.greedyFormula !== result.formula}
           <p class="note">Жадное покрытие: <Formula tex={result.greedyFormula} />.</p>
