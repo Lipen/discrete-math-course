@@ -301,7 +301,7 @@
   mark((-0.95, sy * 0.5), $C$)
 })
 
-// ── Перемежение: пачка из четырёх подряд символов попадает в четыре слова ──
+// ── Перемежение: пакет ошибок из четырёх подряд символов попадает в четыре слова ──
 #let interleave-grid = canvas({
   let rows = 4
   let cols = 6
@@ -340,7 +340,7 @@
   draw.content((bx - 0.08, rows * ch + 0.52), anchor: "east", text(
     size: 8pt,
     fill: warm,
-  )[пачка])
+  )[пакет])
   draw.content(((cols * cw) / 2, -0.48), text(
     size: 8pt,
     fill: ink-soft,
