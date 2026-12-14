@@ -449,21 +449,16 @@
           p1,
           stroke: if dash { edge-soft } else { edge-plain },
         )
-        let off = if from == "01" and to == "10" {
-          (-0.18, 0.18)
-        } else if from == "10" and to == "01" {
-          (0.18, -0.18)
-        } else {
-          (0, 0)
-        }
+        let dx = p1.at(0) - p0.at(0)
+        let dy = p1.at(1) - p0.at(1)
+        let len = calc.sqrt(dx * dx + dy * dy)
+        let nx = -dy / len
+        let ny = dx / len
         let mid = (
-          (p0.at(0) + p1.at(0)) / 2 + off.at(0),
-          (p0.at(1) + p1.at(1)) / 2 + off.at(1),
+          p0.at(0) + 0.3 * dx + 0.15 * nx,
+          p0.at(1) + 0.3 * dy + 0.15 * ny,
         )
-        draw.content(mid, crossing-plate(
-          text(size: 7pt, fill: ink)[#out],
-          inset: 0.8pt,
-        ))
+        draw.content(mid, text(size: 7pt, fill: ink)[#out])
       }
     }
   }
