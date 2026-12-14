@@ -87,8 +87,8 @@
     </div>
 
     <footer class="sample-modal-foot">
-      <button type="button" class="ghost-btn" onclick={() => onChoose("custom")}>Своя карта</button>
-      <span>клик по образцу выбирает его</span>
+      <button type="button" class="ghost-btn" onclick={onClose}>Закрыть</button>
+      <span>выбор образца заменит текущую карту</span>
     </footer>
   </section>
 </div>

@@ -37,10 +37,10 @@
     </div>
   </div>
   <div class="control-group sample-control">
-    <span class="control-label">Образец</span>
+    <span class="control-label">Функция</span>
     <button type="button" class="sample-button" onclick={() => actions.openPicker()}>
       <span class="sample-name">{current}</span>
-      <span class="sample-open">выбрать образец</span>
+      <span class="sample-open">{state.preset === "custom" ? "выбрать готовую" : "сменить образец"}</span>
     </button>
   </div>
   <div class="control-group action-control">
