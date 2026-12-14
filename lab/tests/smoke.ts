@@ -193,6 +193,12 @@ for (const page of pages) {
       await tab.waitForTimeout(300);
       const odd = await tab.locator("#solution .callout").textContent();
       if (!odd?.includes("Нечётный цикл")) failures.push("encodings: нет сертификата нечётного цикла");
+      for (const mode of ["color", "hamilton", "automaton", "tree", "circuit", "graph"]) {
+        await tab.click(`#modes button[data-mode="${mode}"]`);
+        await tab.waitForTimeout(150);
+        const bad = await tab.locator(".katex-error").count();
+        if (bad) failures.push(`encodings: ${mode}: KaTeX errors ${bad}`);
+      }
       await tab.click('#modes button[data-mode="graph"]');
       await tab.waitForTimeout(100);
       await tab.click("#solve");
