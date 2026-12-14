@@ -118,7 +118,6 @@
     center + horizon,
   ))[
   #table(
-    inset: (x: 0.5em, y: 0.3em),
     columns: 4,
     align: center,
     stroke: table-rule,
@@ -131,8 +130,6 @@
 ][
   #scale(90%, reflow: true)[#half-adder]
 ]
-
-Столбец складывает три бита, а полусумматор --- два, поэтому недостающее звено добавляет полный сумматор.
 
 == Полный сумматор
 
@@ -163,7 +160,6 @@
 == Сложение $0111 + 0001$
 
 #table(
-  inset: (x: 0.7em, y: 0.3em),
   columns: 6,
   align: center,
   stroke: table-rule,
@@ -196,7 +192,6 @@
 Опережающий перенос считает переносы группами, выбор и обход --- блоками, префиксное дерево --- слияниями.
 
 #table(
-  inset: (x: 0.4em, y: 0.2em),
   columns: 4,
   align: (left, left, center, center),
   stroke: table-rule,
@@ -221,8 +216,6 @@
   [$O(log n)$],
 )
 
-Цепочка дешевле, дерево быстрее, а выбор и обход лежат между ними.
-
 == Бит и перенос
 
 Формула полного сумматора уже содержит перенос в готовом виде.
@@ -239,15 +232,13 @@ $
 
 #align(center)[
   #table(
-    inset: (x: 1.1em, y: 0.32em),
-    columns: 4,
+    columns: 5,
     align: center,
     stroke: table-rule,
-    table.header([*$A$*], [*$B$*], [*$g$*], [*$p$*]),
-    [0], [0], [0], [0],
-    [0], [1], [0], [1],
-    [1], [0], [0], [1],
-    [1], [1], [1], [0],
+    table.header([*$A$*], [0], [0], [1], [1]),
+    [*$B$*], [0], [1], [0], [1],
+    [*$g$*], [0], [0], [0], [1],
+    [*$p$*], [0], [1], [1], [0],
   )
 ]
 
@@ -262,7 +253,6 @@ $
 $G$ означает, что блок рождает перенос сам, $P$ --- что пропускает входящий.
 
 #table(
-  inset: (x: 0.6em, y: 0.32em),
   columns: 3,
   align: (center, center, left),
   stroke: table-rule,
@@ -273,9 +263,7 @@ $G$ означает, что блок рождает перенос сам, $P$ 
 )
 
 Строчные $g_i$ и $p_i$ относятся к разрядам, заглавные $G$ и $P$ --- ко всему блоку.
-
-Пара $(1, 1)$ не встречается.
-Если разряд генерирует перенос, его $p = 0$, и блок уже не пропускает вход насквозь.
+Пара $(1, 1)$ не встречается, ведь генерация означает $p = 0$.
 
 == Слияние блоков
 
@@ -302,7 +290,6 @@ $
 Возьмём $0111 + 0001$ и выпишем сигналы разрядов.
 
 #table(
-  inset: (x: 0.7em, y: 0.32em),
   columns: 5,
   align: center,
   stroke: table-rule,
@@ -337,7 +324,6 @@ $
 
 #align(center)[
   #table(
-    inset: (x: 0.9em, y: 0.32em),
     columns: 5,
     align: center,
     stroke: table-rule,
@@ -394,7 +380,6 @@ $
 
 #align(center)[
   #table(
-    inset: (x: 0.8em, y: 0.3em),
     columns: 3,
     align: (left, center, center),
     stroke: table-rule,
@@ -408,6 +393,10 @@ $
 Свёртка дешевле префикса вдвое по работе и вдвое по глубине.
 У переносов выигрыш тот же.
 Цепочка из 64 разрядов имеет глубину 129, а дерево --- 12.
+
+#note[
+  Для $n = 2^m$ цепочка требует $n - 1$ шагов, дерево свёртки --- $m$, а дерево префиксов --- $2 m$ уровней и $2 n - 2$ вентилей.
+]
 
 == Неассоциативные операции
 
@@ -441,6 +430,14 @@ $
 #example[Одна форма, разные операции][
   Для $[3, 1, 4, 1, 5]$ префиксный максимум равен $3, 3, 4, 4, 5$.
   Для слов `ab`, `c`, `d` префиксы конкатенации равны `ab`, `abc`, `abcd`.
+]
+
+#trap[
+  Коммутативность не заменяет ассоциативность.
+  Среднее двух чисел симметрично, но
+  $
+    ((0 + 2) \/ 2 + 4) \/ 2 = 2.5, quad (0 + (2 + 4) \/ 2) \/ 2 = 1.5 .
+  $
 ]
 
 = Память
@@ -518,7 +515,6 @@ $
     left + top,
   ))[
   #table(
-    inset: (x: 0.5em, y: 0.3em),
     columns: 4,
     align: center,
     stroke: table-rule,
@@ -628,7 +624,6 @@ SR-защёлка помнит, но любой всплеск на $S$ или $
 Фаза такта определяет, какая защёлка открыта.
 
 #table(
-  inset: (x: 0.5em, y: 0.3em),
   columns: 4,
   align: (center, left, left, left),
   stroke: table-rule,
@@ -743,7 +738,6 @@ SR-защёлка помнит, но любой всплеск на $S$ или $
   Эквивалентность --- утверждение обо всех входах сразу, и свидетеля у неё нет.
 ][
   #table(
-    inset: (x: 0.5em, y: 0.3em),
     columns: 4,
     align: center,
     stroke: table-rule,
@@ -786,7 +780,6 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
   align: (left + top, left + top),
 )[
   #table(
-    inset: (x: 0.5em, y: 0.3em),
     columns: 5,
     align: center,
     stroke: table-rule,
@@ -829,7 +822,6 @@ $f_1 = x or y$, $f_2 = x xor y$, $f_3 = overline(overline(x) and overline(y))$.
 
 #align(center)[
   #table(
-    inset: (x: 0.8em, y: 0.3em),
     columns: 9,
     align: center,
     stroke: table-rule,
@@ -879,7 +871,6 @@ $
 Для вентиля с выходом $z$ и входами $a$, $b$ дизъюнкты запрещают ровно те строки, где $z$ не равен функции.
 
 #table(
-  inset: (x: 0.8em, y: 0.5em),
   columns: 3,
   align: (left, left, left),
   stroke: table-rule,
@@ -937,7 +928,6 @@ $
   #scale(90%, reflow: true)[#projection-circuit]
 ][
   #table(
-    inset: (x: 0.9em, y: 0.35em),
     columns: 5,
     align: center,
     stroke: table-rule,
@@ -1191,7 +1181,6 @@ $n$ входов нужно слить в одну компоненту, а ве
 
 #grid(
   columns: 2,
-  inset: (x: 0.5em, y: 0.3em),
   align: left,
   stroke: table-rule,
   [*Задача*], [*Где читать*],
