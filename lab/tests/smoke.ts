@@ -48,6 +48,7 @@ for (const page of pages) {
 
   try {
     await tab.goto(pathToFileURL(join(dist, page)).href);
+    if (page === "minimization.html") await tab.waitForSelector(".kmap-cell");
     await tab.waitForTimeout(200);
 
     const state = await tab.evaluate(() => {
@@ -121,20 +122,32 @@ for (const page of pages) {
     }
 
     if (page === "minimization.html") {
-      const before = await tab.locator("#function-view").textContent();
-      if (!before?.includes("Σm(")) failures.push(`${page}: готовая функция не показана суммой минтермов`);
-      if (/[A-E]/.test(before ?? "")) failures.push(`${page}: готовая функция содержит имена переменных`);
-      await tab.selectOption("#preset", "consensus");
-      const after = await tab.locator("#function-view").textContent();
-      if (before === after) failures.push(`${page}: выбор функции не изменил блок «Функция»`);
-      await tab.click('#arity button[data-n="4"]');
-      const pressed = await tab.getAttribute('#arity button[data-n="4"]', "aria-pressed");
-      if (pressed !== "true") failures.push(`${page}: лента переменных не переключилась`);
-      await tab.click("#zero");
-      await tab.click('.map-cell[data-m="0"]');
-      const customFormula = await tab.locator("#function-view").textContent();
-      if (!customFormula?.includes("Σm(")) failures.push(`${page}: функция по таблице не показана суммой минтермов`);
-      if (/[A-E]/.test(customFormula ?? "")) failures.push(`${page}: сумма минтермов содержит имена переменных`);
+      if ((await tab.locator(".kmap-cell").count()) !== 8) failures.push(`${page}: стартовая карта maj3 не построена`);
+      await tab.locator(".sample-button").click();
+      await tab.waitForSelector(".sample-card");
+      await tab.locator(".sample-card").filter({ hasText: "сегмент A" }).first().click();
+      await tab.waitForTimeout(160);
+      if ((await tab.locator(".kmap-cell").count()) !== 16)
+        failures.push(`${page}: карта segA на 4 переменные не построена`);
+      await tab.getByRole("button", { name: "Куб", exact: true }).click();
+      await tab.waitForSelector(".cube-canvas");
+      await tab.getByRole("button", { name: "Карта", exact: true }).click();
+      await tab.getByRole("button", { name: "КНФ", exact: true }).click();
+      await tab.waitForTimeout(100);
+      if (!(await tab.locator(".formula-panel").textContent())?.includes("Минимум КНФ"))
+        failures.push(`${page}: переключение на КНФ не сработало`);
+      await tab.getByRole("button", { name: "ДНФ", exact: true }).click();
+      await tab.locator(".sample-button").click();
+      await tab.waitForSelector(".sample-card");
+      await tab.locator(".sample-card").filter({ hasText: "Σm(0,1,2,5,6,7)" }).first().click();
+      await tab.waitForTimeout(130);
+      if ((await tab.locator(".solution-tab").count()) !== 2) failures.push(`${page}: у sum3 не два варианта минимума`);
+      await tab.locator(".solution-tab").nth(1).click();
+      await tab.waitForTimeout(80);
+      if (!(await tab.locator(".solution-tab.active").textContent())?.includes("Вариант 2"))
+        failures.push(`${page}: второй вариант не активен`);
+      if ((await tab.locator(".prime-status").filter({ hasText: "в другом варианте" }).count()) < 1)
+        failures.push(`${page}: альтернативные импликанты не отмечены`);
     }
 
     if (page === "fol.html") {

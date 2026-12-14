@@ -1,4 +1,4 @@
-/* Throwaway domain for the Karnaugh-map format prototype. 2–6 variables, exact minimum DNF/CNF. */
+/* Karnaugh-map domain: 2-6 variables, exact minimum DNF/CNF and all optimal covers. */
 
 export type CellValue = 0 | 1 | "X";
 export type Vars = 2 | 3 | 4 | 5 | 6;
@@ -116,7 +116,7 @@ export const PRESETS: Preset[] = [
     label: "мультиплексор 2→1",
     description: "Выход равен выбранному входу: x1 — адрес, x2/x3 — данные.",
     n: 3,
-    cells: fromFn(3, (s, a, b) => (s ? b : a) ? 1 : 0),
+    cells: fromFn(3, (s, a, b) => ((s ? b : a) ? 1 : 0)),
   },
   {
     id: "xor3",
@@ -234,7 +234,11 @@ export function createInitialState(): ProtoState {
 
 export function defaultPreset(n: Vars): Preset {
   const ids: Record<Vars, string> = { 2: "and2", 3: "maj3", 4: "maj4", 5: "maj5", 6: "mux4" };
-  return PRESETS.find((preset) => preset.n === n && preset.id === ids[n]) ?? PRESETS.find((preset) => preset.n === n)!;
+  const preferred = PRESETS.find((preset) => preset.n === n && preset.id === ids[n]);
+  if (preferred) return preferred;
+  const fallback = PRESETS.find((preset) => preset.n === n);
+  if (!fallback) throw new Error(`Нет пресета для ${n} переменных`);
+  return fallback;
 }
 
 export function mapLayout(n: Vars): {
@@ -312,16 +316,16 @@ function formulaOf(terms: Prime[], form: Form): string {
   return terms.map((term) => (form === "dnf" ? term.term : term.clause)).join(form === "dnf" ? " \\lor " : " \\land ");
 }
 
-
 export function minimize(n: Vars, cells: CellValue[], form: Form = "dnf"): MinimizeResult {
   const target = form === "dnf" ? 1 : 0;
-  const work: CellValue[] =
-    form === "dnf" ? cells : cells.map((cell) => (cell === 1 ? 0 : cell === 0 ? 1 : "X"));
+  const work: CellValue[] = form === "dnf" ? cells : cells.map((cell) => (cell === 1 ? 0 : cell === 0 ? 1 : "X"));
   const ones = Array.from({ length: 1 << n }, (_, minterm) => minterm).filter((minterm) => work[minterm] === 1);
 
   if (ones.length === 0) {
     const formula = form === "dnf" ? "0" : "1";
-    const steps: MinimizeStep[] = [{ kind: "done", term: null, coveredBefore: [], newOnes: [], remaining: [], formula }];
+    const steps: MinimizeStep[] = [
+      { kind: "done", term: null, coveredBefore: [], newOnes: [], remaining: [], formula },
+    ];
     return {
       primes: [],
       terms: [],
@@ -388,8 +392,7 @@ export function minimize(n: Vars, cells: CellValue[], form: Form = "dnf"): Minim
     }
   }
   primes.sort(
-    (a, b) =>
-      a.literals - b.literals || a.term.localeCompare(b.term) || a.mask - b.mask || a.value - b.value,
+    (a, b) => a.literals - b.literals || a.term.localeCompare(b.term) || a.mask - b.mask || a.value - b.value,
   );
 
   const coveringByOne = new Map<number, number[]>();
@@ -422,8 +425,7 @@ export function minimize(n: Vars, cells: CellValue[], form: Form = "dnf"): Minim
     greedyUncovered = greedyUncovered.filter((minterm) => !primes[bestIndex].ones.includes(minterm));
   }
 
-  const literalsOf = (indices: number[]): number =>
-    indices.reduce((sum, index) => sum + primes[index].literals, 0);
+  const literalsOf = (indices: number[]): number => indices.reduce((sum, index) => sum + primes[index].literals, 0);
   let bestTerms = greedyIndices.length;
   let bestLiterals = literalsOf(greedyIndices);
   const bestMap = new Map<string, number[]>();
@@ -435,9 +437,15 @@ export function minimize(n: Vars, cells: CellValue[], form: Form = "dnf"): Minim
       bestTerms = terms;
       bestLiterals = literals;
       bestMap.clear();
-      bestMap.set(key, [...chosen].sort((a, b) => a - b));
+      bestMap.set(
+        key,
+        [...chosen].sort((a, b) => a - b),
+      );
     } else if (terms === bestTerms && literals === bestLiterals && !bestMap.has(key) && bestMap.size < 64) {
-      bestMap.set(key, [...chosen].sort((a, b) => a - b));
+      bestMap.set(
+        key,
+        [...chosen].sort((a, b) => a - b),
+      );
     }
   };
   record(greedyIndices);
@@ -476,10 +484,7 @@ export function minimize(n: Vars, cells: CellValue[], form: Form = "dnf"): Minim
     }
     if (!candidates) return;
     candidates.sort(
-      (a, b) =>
-        coverageOf(b, uncovered) - coverageOf(a, uncovered) ||
-        primes[a].literals - primes[b].literals ||
-        a - b,
+      (a, b) => coverageOf(b, uncovered) - coverageOf(a, uncovered) || primes[a].literals - primes[b].literals || a - b,
     );
     for (const index of candidates) {
       chosen.push(index);

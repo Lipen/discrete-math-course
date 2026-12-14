@@ -94,13 +94,7 @@ interface ProjectedPoint {
   depth: number;
 }
 
-function projectBase(
-  base: number,
-  baseDim: number,
-  yaw: number,
-  pitch: number,
-  twist: number,
-): ProjectedPoint {
+function projectBase(base: number, baseDim: number, yaw: number, pitch: number, twist: number): ProjectedPoint {
   const coords = [0, 0, 0, 0];
   for (let index = 0; index < baseDim; index++) {
     const bit = (base >> (baseDim - 1 - index)) & 1;
@@ -164,10 +158,7 @@ export function buildCubeScene(input: CubeSceneInput): CubeScene {
   const spanX = Math.max(1e-6, maxX - minX);
   const spanY = Math.max(1e-6, maxY - minY);
   const pad = input.width < 480 ? 26 : 36;
-  const scale = Math.min(
-    Math.max(1, input.width - pad * 2) / spanX,
-    Math.max(1, input.height - pad * 2) / spanY,
-  );
+  const scale = Math.min(Math.max(1, input.width - pad * 2) / spanX, Math.max(1, input.height - pad * 2) / spanY);
   const originX = (input.width - (minX + maxX) * scale) / 2;
   const originY = (input.height + (minY + maxY) * scale) / 2;
   const projected: ProjectedPoint[] = raw.map((point) => ({
@@ -327,7 +318,7 @@ export function drawCube(canvas: HTMLCanvasElement, scene: CubeScene, palette: C
   for (const edge of scene.edges) line(ctx, edge.x1, edge.y1, edge.x2, edge.y2);
 
   for (const edge of scene.termEdges) {
-    const color = edge.free ? palette.free : palette.terms[edge.colorIndex] ?? palette.free;
+    const color = edge.free ? palette.free : (palette.terms[edge.colorIndex] ?? palette.free);
     ctx.setLineDash(edge.free ? [5, 4] : []);
     if (edge.active) {
       ctx.strokeStyle = color.color;
@@ -357,23 +348,14 @@ export function drawCube(canvas: HTMLCanvasElement, scene: CubeScene, palette: C
     : compact
       ? Math.max(8, Math.min(11, minSide * 0.03))
       : Math.max(10, Math.min(16, minSide * 0.036));
-  const bitsFont = dense
-    ? compact
-      ? 7.2
-      : 9.5
-    : compact
-      ? 8
-      : Math.max(8.5, Math.min(11, nodeRadius * 0.78));
+  const bitsFont = dense ? (compact ? 7.2 : 9.5) : compact ? 8 : Math.max(8.5, Math.min(11, nodeRadius * 0.78));
   const mintermFont = Math.max(6.5, bitsFont * 0.78);
   const pipRadius = compact ? 2 : dense ? 2.2 : 2.5;
   const activeColor =
-    scene.activeColorIndex >= 0
-      ? palette.terms[scene.activeColorIndex] ?? palette.free
-      : palette.free;
+    scene.activeColorIndex >= 0 ? (palette.terms[scene.activeColorIndex] ?? palette.free) : palette.free;
 
   for (const node of scene.nodes) {
-    const valueColor =
-      node.value === 1 ? palette.value1 : node.value === "X" ? palette.valueX : palette.value0;
+    const valueColor = node.value === 1 ? palette.value1 : node.value === "X" ? palette.valueX : palette.value0;
     const fill = node.active ? activeColor.soft : valueColor.fill;
     const border = node.active ? activeColor.color : valueColor.border;
     const text = node.active ? activeColor.ink : valueColor.text;

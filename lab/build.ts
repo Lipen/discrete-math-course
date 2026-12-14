@@ -1,11 +1,36 @@
 /* Build the static lab: bundles from src, pages with shared head, vendored assets. */
 
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import type { BunPlugin } from "bun";
+import { compile } from "svelte/compiler";
 
 export const labRoot = import.meta.dir;
 export const srcDir = join(labRoot, "src");
 export const distDir = join(labRoot, "dist");
+
+const svelteCss: string[] = [];
+const sveltePlugin: BunPlugin = {
+  name: "svelte",
+  setup(build) {
+    build.onResolve({ filter: /\.svelte$/ }, (args) => {
+      const base = args.importer ? dirname(args.importer) : srcDir;
+      return { path: resolve(base, args.path), namespace: "svelte" };
+    });
+    build.onLoad({ filter: /.*/, namespace: "svelte" }, async (args) => {
+      const source = await readFile(args.path, "utf8");
+      const result = compile(source, {
+        generate: "client",
+        dev: false,
+        filename: args.path,
+        css: "external",
+        runes: true,
+      });
+      if (result.css?.code) svelteCss.push(result.css.code);
+      return { contents: result.js.code, loader: "js" };
+    });
+  },
+};
 
 async function moduleEntries(dir: string): Promise<string[]> {
   const names = await readdir(dir);
@@ -25,6 +50,7 @@ async function checkReferences(page: string, html: string, missing: string[]): P
 
 export async function build(): Promise<void> {
   const started = performance.now();
+  svelteCss.length = 0;
   await rm(distDir, { recursive: true, force: true });
   await mkdir(distDir, { recursive: true });
 
@@ -40,6 +66,7 @@ export async function build(): Promise<void> {
     format: "iife",
     minify: true,
     sourcemap: "linked",
+    plugins: [sveltePlugin],
   });
   if (!result.success) {
     for (const log of result.logs) console.error(log);
@@ -47,6 +74,11 @@ export async function build(): Promise<void> {
   }
 
   await cp(join(srcDir, "static", "lab.css"), join(distDir, "lab.css"));
+  await cp(join(srcDir, "static", "karnaugh.css"), join(distDir, "karnaugh.css"));
+  if (svelteCss.length) {
+    const cssPath = join(distDir, "karnaugh.css");
+    await writeFile(cssPath, (await readFile(cssPath, "utf8")) + "\n" + svelteCss.join("\n"));
+  }
   await cp(join(srcDir, "static", "fonts"), join(distDir, "fonts"), { recursive: true });
   await cp(join(srcDir, "static", "vendor"), join(distDir, "vendor"), { recursive: true });
 

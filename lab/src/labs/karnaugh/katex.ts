@@ -1,4 +1,4 @@
-/* KaTeX is already vendored by the lab; the prototype does not add a second math renderer. */
+/* KaTeX is vendored by the lab; formulas use the same renderer as the rest of the stand. */
 
 interface KatexApi {
   renderToString: (tex: string, options: object) => string;

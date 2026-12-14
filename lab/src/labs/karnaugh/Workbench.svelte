@@ -1,7 +1,6 @@
 <script>
   import Controls from "./Controls.svelte";
  import CubeView from "./CubeView.svelte";
-  import Formula from "./Formula.svelte";
   import KMap from "./KMap.svelte";
   import PrimeList from "./PrimeList.svelte";
   import SolutionSwitch from "./SolutionSwitch.svelte";

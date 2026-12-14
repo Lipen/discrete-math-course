@@ -90,8 +90,7 @@ function framePath(spec: FrameSpec): { d: string; radius: number } {
   const { left, top, right, bottom, open, outer } = spec;
   const radius = Math.min(7, (right - left) / 2, (bottom - top) / 2);
   const d: string[] = [];
-  const segment = (x1: number, y1: number, x2: number, y2: number) =>
-    d.push(`M ${x1} ${y1} L ${x2} ${y2}`);
+  const segment = (x1: number, y1: number, x2: number, y2: number) => d.push(`M ${x1} ${y1} L ${x2} ${y2}`);
   const arc = (x1: number, y1: number, cx: number, cy: number, x2: number, y2: number) =>
     d.push(`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`);
   const horizontalStart = open.left ? outer.left : left + radius;
@@ -200,9 +199,7 @@ export function renderFrames(request: FrameRequest): void {
   }
   const rowAt = new Map(rows.map((code, index) => [code, index]));
   const colAt = new Map(cols.map((code, index) => [code, index]));
-  const selectedOrdinal = new Map<number, number>(
-    selected.map((primeIndex, position) => [primeIndex, position + 1]),
-  );
+  const selectedOrdinal = new Map<number, number>(selected.map((primeIndex, position) => [primeIndex, position + 1]));
   const layerMask = (1 << layerBits) - 1;
 
   const selectedIndices = primes
@@ -313,11 +310,8 @@ export function renderFrames(request: FrameRequest): void {
 
   specs.sort(
     (a, b) =>
-      Number(a.active) - Number(b.active) ||
-      (a.ordinal ?? 99) - (b.ordinal ?? 99) ||
-      a.primeIndex - b.primeIndex,
+      Number(a.active) - Number(b.active) || (a.ordinal ?? 99) - (b.ordinal ?? 99) || a.primeIndex - b.primeIndex,
   );
-
 
   for (const spec of specs) {
     const { d } = framePath(spec);

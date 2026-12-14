@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "tests", "proto", "build.ts", "build-proto.ts", "dev.ts"]
+  "include": ["src", "tests", "build.ts", "dev.ts"]
 }

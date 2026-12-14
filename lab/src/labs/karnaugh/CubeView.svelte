@@ -115,12 +115,13 @@
   }
 
   function readPalette() {
-    const root = getComputedStyle(document.documentElement);
+    const host = document.getElementById("karnaugh-app") ?? document.body;
+    const root = getComputedStyle(host);
     const read = (name) => root.getPropertyValue(name).trim();
     const probe = document.createElement("div");
     probe.style.cssText =
       "position:absolute;left:-9999px;top:-9999px;width:24px;height:24px;visibility:hidden;pointer-events:none";
-    document.body.appendChild(probe);
+    host.appendChild(probe);
     const readVar = (className, name) => {
       probe.className = className;
       return getComputedStyle(probe).getPropertyValue(name).trim();
@@ -174,7 +175,18 @@
     return () => observer.disconnect();
   });
 
+  let themeVersion = $state(0);
+
   $effect(() => {
+    const observer = new MutationObserver(() => {
+      themeVersion += 1;
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  });
+
+  $effect(() => {
+    themeVersion;
     palette = readPalette();
   });
 
