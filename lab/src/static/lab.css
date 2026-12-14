@@ -7026,3 +7026,4 @@ body.np-page .enc-clause {
 body.np-page .enc-clause .katex { font-size: 1.05em; }
 body.np-page .enc-count { font-size: 12.5px; }
 body.np-page .enc-more { font-size: 12px; }
+body.np-page .enc-problem { font-size: 15px !important; }
