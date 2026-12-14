@@ -300,18 +300,17 @@
   flip(1.8, 1)
   flip(0, 2, last: true)
 
-  draw.line((3.8, -0.7), (3.8, 2.9), stroke: signal)
-  draw.content((3.8, -0.98), anchor: "north", plate([CLK]))
+  draw.line((3.8, -1.05), (3.8, 2.55), stroke: signal)
+  draw.content((3.8, -1.25), anchor: "north", plate([CLK]))
   for y in (0, 1.8, 3.6) {
+    draw.line((3.8, y - 1.05), (0, y - 1.05), stroke: signal)
     draw.line(
-      (3.8, y - 0.7),
-      (0.7, y - 0.7),
-      (0.7, y - 0.5),
+      (0, y - 1.05),
+      (0, y - 0.5),
       stroke: signal,
       mark: head,
-      radius: 0.1,
     )
-    draw.circle((3.8, y - 0.7), radius: 0.05, fill: cool)
+    draw.circle((3.8, y - 1.05), radius: 0.05, fill: cool)
   }
 })
 
