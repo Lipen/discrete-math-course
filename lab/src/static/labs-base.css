@@ -265,3 +265,9 @@ background: var(--surface-2);
   .lab-app .modal-backdrop { padding: 10px; }
   .lab-app .modal-head, .lab-app .modal-body, .lab-app .modal-foot { padding-left: 14px; padding-right: 14px; }
 }
+
+.lab-app button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}

@@ -1,0 +1,781 @@
+.lab-app .segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper-deep);
+}
+.lab-app .segmented button {
+  border: 0;
+  border-radius: 1px;
+  background: transparent;
+  padding: 6px 9px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  box-shadow: none;
+}
+.lab-app .segmented button.active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+
+.lab-app .enc-modes {
+margin-bottom: 14px;
+}
+.lab-app .enc-modes button {
+padding: 6px 11px;
+}
+.lab-app .enc-quest {
+border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--card) 88%, var(--accent-soft));
+  padding: 12px 14px;
+  margin: 0 0 16px;
+}
+.lab-app .enc-kicker {
+display: block;
+  margin-bottom: 2px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lab-app .enc-quest h3 {
+margin: 0 0 6px; font-size: 17px;
+}
+.lab-app .enc-quest p {
+margin: 0; color: var(--muted); font-size: 13.5px;
+}
+.lab-app .enc-problem {
+color: var(--ink) !important; font-size: 14px !important;
+}
+.lab-app .enc-witness-def {
+margin-top: 4px !important;
+}
+.lab-app .enc-work {
+margin-top: 4px;
+}
+.lab-app .enc-panel-head {
+display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px;
+}
+.lab-app .enc-panel-head h3 {
+margin: 0;
+}
+.lab-app .enc-preset {
+display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; white-space: nowrap;
+}
+.lab-app .enc-preset select {
+min-width: 0; max-width: 230px; font-size: 12.5px; padding: 5px 7px;
+}
+.lab-app .enc-row {
+display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 12px;
+}
+.lab-app .enc-solution {
+margin-top: 12px;
+}
+.lab-app .enc-min {
+margin-top: 10px;
+}
+.lab-app .enc-pairs-wrap {
+overflow-x: auto; margin: 4px 0 10px;
+}
+.lab-app .enc-pairs {
+display: flex; flex-direction: column; gap: 3px; width: max-content;
+}
+.lab-app .enc-pair-row {
+display: flex; align-items: center; gap: 3px;
+}
+.lab-app .enc-pair-head {
+width: 24px;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.lab-app .enc-edge {
+width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+}
+.lab-app .enc-edge.on {
+background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.lab-app .enc-draw {
+border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: #fcfbf8;
+  padding: 8px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+.lab-app .enc-draw svg {
+min-width: 280px;
+}
+.lab-app .enc-edge-line {
+stroke: #9d9586; stroke-width: 1.6;
+}
+.lab-app .enc-cycle-edge {
+stroke: var(--accent); stroke-width: 4; stroke-linecap: round;
+}
+.lab-app .enc-node {
+fill: var(--card); stroke: var(--line); stroke-width: 1.8;
+}
+.lab-app .enc-node-fill {
+fill: var(--term-color); stroke: color-mix(in srgb, var(--term-color) 70%, #000); stroke-width: 1.5;
+}
+.lab-app .enc-node-label {
+fill: var(--ink); font-family: var(--mono); font-size: 13px; font-weight: 700;
+}
+.lab-app .enc-node-fill + .enc-node-label {
+fill: #fff;
+}
+.lab-app .enc-node-sub {
+fill: var(--muted); font-family: var(--mono); font-size: 10px;
+}
+.lab-app .enc-order {
+font-family: var(--mono); font-size: 13px; margin: 4px 0;
+}
+.lab-app .enc-tt-wrap {
+max-height: 340px; overflow: auto; border: 1px solid var(--line-soft); border-radius: 8px;
+}
+.lab-app .enc-tt th, .lab-app .enc-tt td {
+padding: 3px 7px;
+}
+.lab-app .enc-bit {
+width: 32px;
+  height: 26px;
+  padding: 0;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 12.5px;
+}
+.lab-app .enc-bit.on {
+background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.lab-app .enc-word-add {
+display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0;
+}
+.lab-app .enc-word-add input[type="text"] {
+font-family: var(--mono);
+}
+.lab-app .enc-check {
+display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px;
+}
+.lab-app .enc-checklist {
+display: flex; flex-wrap: wrap; gap: 10px;
+}
+.lab-app .enc-degrees {
+display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0;
+}
+.lab-app .enc-degree {
+display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12.5px; color: var(--muted);
+}
+.lab-app .enc-degree input {
+width: 62px; padding: 5px 7px; font-family: var(--mono);
+}
+.lab-app .enc-degree-chip {
+font-family: var(--mono);
+  font-size: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  padding: 3px 7px;
+  background: var(--card);
+}
+.lab-app .enc-formula-head {
+font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--line-soft);
+  margin-bottom: 10px;
+}
+.lab-app .enc-groups {
+display: flex; flex-direction: column; gap: 10px;
+}
+.lab-app .enc-group {
+border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: #fcfbf8;
+  padding: 10px 12px;
+}
+.lab-app .enc-group-head {
+display: flex; align-items: baseline; gap: 8px;
+}
+.lab-app .enc-group-head b {
+font-size: 14.5px;
+}
+.lab-app .enc-group-index {
+display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.lab-app .enc-count {
+margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted);
+}
+.lab-app .enc-rule {
+margin: 4px 0 6px; color: var(--muted); font-size: 12.5px;
+}
+.lab-app .enc-clauses {
+display: flex; flex-wrap: wrap; gap: 4px;
+}
+.lab-app .enc-clause {
+font-size: 11.5px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: 5px;
+  padding: 2px 6px;
+  color: var(--ink);
+}
+.lab-app .enc-more {
+align-self: center; font-family: var(--mono); font-size: 11px; color: var(--muted);
+}
+.lab-app .enc-raw {
+margin-top: 14px;
+}
+.lab-app .enc-raw summary {
+cursor: pointer; color: var(--muted); font-size: 12.5px; font-weight: 650;
+}
+.lab-app .enc-raw pre {
+margin: 8px 0 0;
+  max-height: 280px;
+  overflow: auto;
+  background: #f8f6f0;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.lab-app .enc-legend {
+display: flex; flex-wrap: wrap; gap: 7px 12px; margin: 6px 0;
+}
+.lab-app .enc-legend-item {
+display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted);
+}
+.lab-app .enc-dot {
+width: 12px; height: 12px; border-radius: 50%; background: var(--term-color); display: inline-block;
+}
+.lab-app .enc-table-wrap {
+overflow-x: auto; margin: 8px 0;
+}
+.lab-app .enc-table {
+font-size: 12.5px;
+}
+.lab-app .enc-table th, .lab-app .enc-table td {
+padding: 3px 6px;
+}
+.lab-app .enc-table td.ok {
+color: var(--green); font-weight: 650;
+}
+.lab-app .enc-table td.bad {
+color: var(--red); font-weight: 650;
+}
+.lab-app .enc-arrow-head {
+fill: var(--accent);
+}
+.lab-app .enc-dfa-edge {
+fill: none; stroke: var(--line); stroke-width: 1.5;
+}
+.lab-app .enc-dfa-label {
+fill: var(--muted); font-family: var(--mono); font-size: 12px; font-weight: 700;
+}
+.lab-app .enc-dfa-node {
+fill: var(--card); stroke: var(--ink); stroke-width: 1.8;
+}
+.lab-app .enc-dfa-ring {
+fill: none; stroke: var(--ink); stroke-width: 1.2;
+}
+.lab-app .enc-dfa-node-label {
+fill: var(--ink); font-family: var(--mono); font-size: 12px; font-weight: 700;
+}
+.lab-app .enc-dfa .is-unreachable {
+opacity: .45;
+}
+.lab-app .is-unreachable .enc-dfa-node {
+stroke-dasharray: 5 4;
+}
+.lab-app .enc-tree-edge {
+stroke: var(--line); stroke-width: 1.6;
+}
+.lab-app .enc-tree-edge.is-path {
+stroke: var(--accent); stroke-width: 3;
+}
+.lab-app .enc-tree-test, .lab-app .enc-tree-leaf {
+fill: var(--card); stroke: var(--line); stroke-width: 1.6;
+}
+.lab-app .enc-tree-node.is-path .enc-tree-test, .lab-app .enc-tree-node.is-path .enc-tree-leaf {
+stroke: var(--accent); stroke-width: 2.6;
+}
+.lab-app .enc-tree-label {
+fill: var(--ink); font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+}
+.lab-app .enc-row-picker {
+display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0;
+}
+.lab-app .enc-row-btn {
+padding: 4px 8px; border-radius: 6px; font-family: var(--mono); font-size: 11.5px;
+}
+.lab-app .enc-row-btn.active {
+background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.lab-app .enc-input {
+fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4;
+}
+.lab-app .enc-input-label {
+fill: var(--ink); font-family: var(--mono); font-size: 12px; font-weight: 700;
+}
+.lab-app .enc-wire {
+fill: none; stroke: var(--line); stroke-width: 1.5;
+}
+.lab-app .enc-wire.is-output {
+stroke: var(--accent); stroke-width: 2.4;
+}
+.lab-app .enc-gate {
+fill: var(--card); stroke: var(--ink); stroke-width: 1.7;
+}
+.lab-app .enc-gate-symbol {
+fill: var(--ink); font-family: var(--mono); font-size: 16px; font-weight: 700;
+}
+.lab-app .enc-gate-label {
+fill: var(--muted); font-family: var(--mono); font-size: 9px;
+}
+.lab-app .enc-output-label {
+fill: var(--accent); font-family: var(--mono); font-size: 11px; font-weight: 700;
+}
+.lab-app .enc-program {
+margin: 8px 0;
+  background: #f8f6f0;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+html[data-theme="dark"] .lab-app .enc-draw, html[data-theme="dark"] .lab-app .enc-group, html[data-theme="dark"] .lab-app .enc-clause, html[data-theme="dark"] .lab-app .enc-program, html[data-theme="dark"] .lab-app .enc-raw pre, html[data-theme="dark"] .lab-app .enc-degree-chip, html[data-theme="dark"] .lab-app .enc-edge {
+background: var(--surface-raised); border-color: var(--line);
+}
+html[data-theme="dark"] .lab-app .enc-edge.on {
+background: var(--accent); border-color: var(--accent); color: var(--on-accent);
+}
+html[data-theme="dark"] .lab-app .enc-quest {
+background: var(--accent-soft);
+}
+html[data-theme="dark"] .lab-app .enc-node-fill {
+stroke: color-mix(in srgb, var(--term-color) 60%, #000);
+}
+html[data-theme="dark"] .lab-app .enc-edge-line {
+stroke: #6f7b88;
+}
+html[data-theme="dark"] .lab-app .enc-tree-edge {
+stroke: #56616d;
+}
+html[data-theme="dark"] .lab-app .enc-dfa-edge {
+stroke: #8c98a5;
+}
+.lab-app .enc-preview {
+max-width: 360px; margin-left: auto; margin-right: auto;
+}
+.lab-app .enc-preview svg {
+min-width: 0;
+}
+.lab-app .enc-statline {
+display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0;
+}
+.lab-app .enc-stat {
+font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  padding: 3px 7px;
+  background: var(--card);
+}
+.lab-app .enc-stat.ok {
+color: var(--green); border-color: color-mix(in srgb, var(--green) 40%, var(--line-soft));
+}
+.lab-app .enc-stat.bad {
+color: var(--red); border-color: color-mix(in srgb, var(--red) 40%, var(--line-soft));
+}
+.lab-app .enc-stat.warn {
+color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, var(--line-soft));
+}
+html[data-theme="dark"] .lab-app .enc-stat {
+background: var(--surface-soft); border-color: var(--line-soft);
+}
+.lab-app .enc-trace-wrap {
+max-height: 340px; overflow: auto;
+}
+.lab-app .enc-tree svg, .lab-app .enc-circuit svg {
+min-width: 520px;
+}
+.lab-app .enc-word-add input[type="text"] {
+flex: 1 1 180px; width: auto; min-width: 150px;
+}
+.lab-app .enc-word-actions {
+display: flex; flex-wrap: wrap; gap: 6px;
+}
+.lab-app .enc-add-accept {
+border-color: color-mix(in srgb, var(--green) 45%, var(--line)); color: var(--green);
+}
+.lab-app .enc-add-accept:hover {
+background: var(--green-soft); border-color: var(--green);
+}
+.lab-app .enc-add-reject {
+border-color: color-mix(in srgb, var(--red) 45%, var(--line)); color: var(--red);
+}
+.lab-app .enc-add-reject:hover {
+background: var(--red-soft); border-color: var(--red);
+}
+.lab-app .enc-word-status {
+min-height: 18px; margin: 2px 0 6px; font-size: 12.5px; color: var(--muted);
+}
+.lab-app .enc-word-status.bad {
+color: var(--red);
+}
+.lab-app .enc-word-status.warn {
+color: var(--amber);
+}
+.lab-app .enc-word-filter {
+display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 8px;
+}
+.lab-app .enc-word-filter .field-label {
+font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lab-app .enc-word-list {
+max-height: 340px;
+  overflow: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+}
+.lab-app .enc-word-table th, .lab-app .enc-word-table td {
+padding: 4px 8px;
+}
+.lab-app .enc-word-table tr:first-child th {
+position: sticky; top: 0; z-index: 1; background: #fcfbf8;
+}
+.lab-app .enc-word-table tr.accept td:first-child {
+box-shadow: inset 3px 0 var(--green);
+}
+.lab-app .enc-word-table tr.reject td:first-child {
+box-shadow: inset 3px 0 var(--red);
+}
+.lab-app .enc-word-state {
+min-width: 104px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.lab-app .enc-word-state.accept {
+color: var(--green);
+  border-color: color-mix(in srgb, var(--green) 45%, var(--line));
+  background: var(--green-soft);
+}
+.lab-app .enc-word-state.reject {
+color: var(--red);
+  border-color: color-mix(in srgb, var(--red) 45%, var(--line));
+  background: var(--red-soft);
+}
+.lab-app .enc-word-remove {
+min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.lab-app .enc-empty {
+font-size: 12.5px; color: var(--muted);
+}
+html[data-theme="dark"] .lab-app .enc-word-list {
+border-color: var(--line-soft);
+}
+html[data-theme="dark"] .lab-app .enc-word-table tr:first-child th {
+background: var(--surface-soft);
+}
+.lab-app .enc-panel-head {
+flex-wrap: wrap;
+}
+.lab-app .enc-preset {
+min-width: 0; max-width: 100%;
+}
+.lab-app .enc-preset select {
+max-width: min(230px, 100%);
+}
+.lab-app .enc-quick {
+margin: 6px 0 8px;
+}
+.lab-app .enc-pipeline {
+display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 0 0 16px;
+  padding: 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 84%, var(--accent-soft));
+  overflow-x: auto;
+}
+.lab-app .enc-pipe-stage {
+flex: 1 1 0;
+  min-width: 126px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition: background .2s, border-color .2s, opacity .2s;
+}
+.lab-app .enc-pipe-stage.done {
+background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--line-soft));
+}
+.lab-app .enc-pipe-stage.fail {
+background: var(--red-soft); border-color: color-mix(in srgb, var(--red) 28%, var(--line-soft));
+}
+.lab-app .enc-pipe-stage.warn {
+background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 28%, var(--line-soft));
+}
+.lab-app .enc-pipe-stage.idle {
+opacity: .55;
+}
+.lab-app .enc-pipe-kicker {
+display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lab-app .enc-pipe-value {
+display: block; margin-top: 2px; font-size: 13px; font-weight: 650; line-height: 1.25;
+}
+.lab-app .enc-pipe-arrow {
+display: grid;
+  place-items: center;
+  width: 24px;
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 16px;
+  opacity: .6;
+}
+.lab-app .enc-hotkey {
+align-self: center;
+  margin-left: 2px;
+  padding: 2px 5px;
+  border: 1px solid var(--line-soft);
+  border-radius: 5px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.lab-app #solve.is-stale {
+box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.lab-app .enc-placeholder {
+display: flex;
+  min-height: 220px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
+  text-align: center;
+}
+.lab-app .enc-placeholder b {
+font-size: 14px;
+}
+.lab-app .enc-placeholder span:last-child {
+max-width: 260px; color: var(--muted); font-size: 12.5px;
+}
+.lab-app .enc-word-tools {
+display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0;
+}
+.lab-app .enc-word-sort {
+display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; white-space: nowrap;
+}
+.lab-app .enc-word-sort select {
+min-width: 120px; font-size: 12px; padding: 4px 6px;
+}
+.lab-app .enc-word-bulk {
+gap: 4px;
+}
+.lab-app .enc-word-bulk button {
+padding: 4px 9px; font-size: 12px;
+}
+.lab-app .enc-word-bar {
+display: flex;
+  height: 7px;
+  margin: 2px 0 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--line-soft);
+}
+.lab-app .enc-word-bar i {
+display: block; height: 100%;
+}
+.lab-app .enc-word-bar i.accept {
+background: var(--green);
+}
+.lab-app .enc-word-bar i.reject {
+background: var(--red);
+}
+.lab-app .enc-word-table tr:not(:first-child):hover td {
+background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+}
+.lab-app .enc-word-table tr.is-new td {
+animation: enc-new-row 1.2s ease-out;
+}
+.lab-app .enc-solution > * {
+animation: enc-fade-up .25s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-app .enc-solution > *, .lab-app .enc-word-table tr.is-new td {
+animation: none;
+  }
+}
+.lab-app .enc-group {
+border-left: 3px solid var(--term-color, var(--line));
+}
+.lab-app .enc-group-index {
+background: color-mix(in srgb, var(--term-color, var(--accent)) 15%, transparent);
+  color: var(--term-color, var(--accent));
+}
+.lab-app .enc-clause {
+border-left: 2px solid color-mix(in srgb, var(--term-color, var(--line-soft)) 50%, var(--line-soft));
+}
+@media (max-width: 620px) {
+  .lab-app .enc-pipeline {
+display: grid; grid-template-columns: 1fr 1fr; gap: 6px; overflow: visible;
+  }
+  .lab-app .enc-pipe-arrow {
+display: none;
+  }
+}
+.lab-app .enc-pipe-arrow {
+opacity: .8; font-weight: 700;
+}
+.lab-app .enc-node-label-sm {
+font-size: 11.5px;
+}
+.lab-app {
+font-size: 17px;
+}
+.lab-app .lead {
+font-size: 18px; line-height: 1.65;
+}
+.lab-app .hint {
+font-size: 14px; line-height: 1.5;
+}
+.lab-app .enc-quest p {
+font-size: 15px; line-height: 1.55;
+}
+.lab-app .enc-clause {
+font-size: 12px;
+}
+.lab-app .enc-legend-item {
+font-size: 12.5px;
+}
+.lab-app .enc-clause {
+font-size: 12px;
+}
+.lab-app .enc-kicker {
+font-size: 11px;
+}
+.lab-app .controls .field-label, .lab-app .field > span {
+font-size: 12.5px;
+}
+.lab-app .lead a {
+display: inline-block; min-height: 24px; line-height: 24px;
+}
+.lab-app button, .lab-app .segmented button {
+font-family: var(--sans); text-transform: none;
+}
+.lab-app .segmented button {
+font-size: 13px;
+}
+.lab-app .enc-problem {
+font-size: 15px !important;
+}
+.lab-app .enc-pipe-kicker, .lab-app .enc-stat, .lab-app .enc-kicker, .lab-app .enc-rule {
+font-size: 12px; text-transform: none;
+}
+.lab-app .enc-rule {
+font-size: 12px;
+}
+.lab-app .enc-node-fill + .enc-node-label {
+fill: var(--on-accent);
+}
+.lab-app .enc-edge.on {
+color: var(--on-accent);
+}
+.lab-app .enc-gate-label {
+font-size: 11.5px;
+}
+.lab-app .enc-clause {
+max-width: 100%;
+  overflow-x: auto;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.lab-app .enc-clause .katex {
+font-size: 1.05em;
+}
+.lab-app .enc-count {
+font-size: 12.5px;
+}
+.lab-app .enc-more {
+font-size: 12px;
+}
+.lab-app .enc-problem {
+font-size: 15px !important;
+}
+
+.np-page .lead {
+  font-size: 18px;
+  line-height: 1.65;
+}
+.np-page .lead a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}
