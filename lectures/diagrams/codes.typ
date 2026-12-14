@@ -134,34 +134,63 @@
 
 // ── Шары Хэмминга: радиус t, расстояние d между словами ──
 #let hamming-spheres = canvas({
-  let r = 1.0
-  let c1 = (1.0, 1.7)
-  let c2 = (4.2, 1.7)
+  let r = 1.05
+  let c1 = (1.7, 1.6)
+  let c2 = (4.4, 1.6)
   let stroke-main = (paint: ink, thickness: 0.7pt)
+  let stroke-ball = (paint: cool.lighten(40%), thickness: 0.9pt)
 
-  // Линия d идёт за шарами, поэтому виден только отрезок в зазоре.
+  let inside(p, center) = {
+    let dx = p.at(0) - center.at(0)
+    let dy = p.at(1) - center.at(1)
+    dx * dx + dy * dy <= r * r
+  }
+
+  // Линия d между центрами; внутри шаров она скрыта заливкой.
   draw.line(
     c1,
     c2,
     stroke: (paint: ink-soft, thickness: 0.8pt, dash: "dashed"),
   )
-  mark(((c1.at(0) + c2.at(0)) / 2, c1.at(1) + 0.2), $d$)
 
-  let ball(center, label) = {
-    draw.circle(
-      center,
-      radius: r,
-      fill: panel-cool,
-      stroke: (paint: cool.lighten(40%), thickness: 0.9pt),
-    )
-    draw.circle(center, radius: 0.12, fill: warm)
-    mark((center.at(0), center.at(1) - r - 0.28), label)
+  draw.circle(c1, radius: r, fill: panel-cool)
+  draw.circle(c2, radius: r, fill: panel-cool)
+
+  // Точки — все слова кодового пространства.
+  for xi in range(0, 11) {
+    for yi in range(0, 6) {
+      let p = (0.0 + xi * 0.55, 0.1 + yi * 0.55)
+      let covered = inside(p, c1) or inside(p, c2)
+      draw.circle(
+        p,
+        radius: if covered { 0.05 } else { 0.022 },
+        fill: if covered { cool } else { ink-soft.lighten(35%) },
+      )
+    }
   }
 
-  ball(c1, $c_1$)
-  ball(c2, $c_2$)
+  draw.circle(c1, radius: r, stroke: stroke-ball)
+  draw.circle(c2, radius: r, stroke: stroke-ball)
 
-  // Радиус под углом к горизонтали.
+  // Видимый в зазоре отрезок d и подпись.
+  draw.line(
+    (c1.at(0) + r, c1.at(1)),
+    (c2.at(0) - r, c2.at(1)),
+    stroke: (paint: ink-soft, thickness: 0.8pt, dash: "dashed"),
+  )
+  mark(((c1.at(0) + c2.at(0)) / 2, c1.at(1) + 0.22), $d$, backing: true)
+
+  // Центры — кодовые слова.
+  for (center, label) in ((c1, $c_1$), (c2, $c_2$)) {
+    draw.circle(center, radius: 0.12, fill: warm)
+    mark(
+      (center.at(0), center.at(1) - r - 0.28),
+      label,
+      backing: true,
+    )
+  }
+
+  // Радиус t под углом к горизонтали.
   let angle = 42deg
   let tip = (
     c1.at(0) + r * calc.cos(angle),
@@ -175,14 +204,15 @@
   )
   mark(
     (
-      c1.at(0) + 0.55 * r * calc.cos(angle) + 0.2,
-      c1.at(1) + 0.55 * r * calc.sin(angle) + 0.1,
+      c1.at(0) + 0.55 * r * calc.cos(angle) + 0.18,
+      c1.at(1) + 0.55 * r * calc.sin(angle) + 0.13,
     ),
     $t$,
+    backing: true,
   )
 
-  // Принятая строка и её центр.
-  let rp = (c1.at(0) - 0.35, c1.at(1) + 0.42)
+  // Принятая строка r и её центр.
+  let rp = (c1.at(0) - 0.45, c1.at(1) + 0.38)
   draw.line(rp, c1, stroke: edge-soft)
   draw.circle(
     rp,
@@ -190,7 +220,7 @@
     fill: oklch(100%, 0%, 0deg),
     stroke: 0.9pt + ink,
   )
-  mark((rp.at(0) - 0.18, rp.at(1) + 0.12), $r$)
+  mark((rp.at(0) - 0.18, rp.at(1) + 0.12), $r$, backing: true)
 })
 
 // ── Проверки чётности Хэмминга: p_i контролируют свои позиции ──
