@@ -997,3 +997,175 @@ p {
     padding-right: 14px;
   }
 }
+
+/* Prime-implicant region frames and term palette. */
+.term-0 { --term-color: #2d5fa8; }
+.term-1 { --term-color: #2f7d5c; }
+.term-2 { --term-color: #a76a12; }
+.term-3 { --term-color: #6a4c93; }
+.term-4 { --term-color: #b03a3a; }
+.term-5 { --term-color: #0f766e; }
+.term-6 { --term-color: #7c3aed; }
+.term-7 { --term-color: #b45309; }
+.term-8 { --term-color: #a23b72; }
+.term-9 { --term-color: #3f5b73; }
+.term-10 { --term-color: #6b7a1f; }
+.term-11 { --term-color: #0e6f8c; }
+
+.kmap { position: relative; }
+.k-map-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.k-map-overlay path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.k-frame[data-selected="false"]:not(.is-active) { display: none; }
+.k-frame .k-fill { fill: var(--term-color); fill-opacity: 0; transition: fill-opacity .16s; }
+.k-frame .k-stroke { fill: none; stroke: var(--term-color); stroke-width: 2.4; opacity: .9; transition: stroke-width .16s, opacity .16s; }
+.k-frame.is-active .k-fill { fill-opacity: .15; }
+.k-frame.is-active .k-stroke { stroke-width: 3.4; opacity: 1; }
+.k-frame[data-selected="false"].is-active .k-fill { fill-opacity: .09; }
+.k-frame[data-selected="false"].is-active .k-stroke { stroke-dasharray: 6 4; }
+.k-frame.is-dimmed .k-fill { fill-opacity: 0; }
+.k-frame.is-dimmed .k-stroke { opacity: .3; }
+.k-frame.is-dimmed .k-badge,
+.k-frame.is-dimmed .k-badge-text { opacity: .35; }
+.k-frame.is-active .k-badge,
+.k-frame.is-active .k-badge-text { opacity: 1; }
+.k-badge { fill: var(--term-color); opacity: .82; }
+.k-badge-text {
+  fill: var(--surface);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-anchor: middle;
+  opacity: .82;
+}
+.kmap-cell.is-hl { box-shadow: none; }
+.kmap-cell .cell-minterm {
+  top: 4px;
+  left: 4px;
+  bottom: auto;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  font-size: 10px;
+  font-weight: 650;
+  opacity: .9;
+}
+.kmap-cell.v-1 .cell-minterm { background: color-mix(in srgb, #7c2d12 10%, transparent); }
+.term-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  background: var(--term-color);
+  color: var(--surface);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+.term-swatch.is-empty {
+  background: transparent;
+  box-shadow: 0 0 0 2px var(--term-color) inset;
+  color: transparent;
+}
+.prime-row { padding: 7px 8px; gap: 5px 7px; }
+.prime-term { display: inline-flex; align-items: center; min-width: 0; }
+.prime-status { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.tag-ok { background: #e4f2e8; color: #1c5b38; }
+.tag-free { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.prime-meta { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.prime-row .prime-covers { margin-left: 0; }
+.prime-lit { color: var(--muted); font-family: var(--mono); font-size: 10px; }
+.prime-row.is-selected { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--term-color) 35%, var(--line)); }
+.prime-row.is-active { border-color: var(--term-color); background: color-mix(in srgb, var(--term-color) 10%, var(--surface)); }
+.prime-row.is-active .prime-term { color: var(--term-color); }
+.form-control .seg button { min-width: 48px; }
+.action-control .seg button { min-width: 38px; padding: 5px 8px; }
+.sample-control .sample-button { max-width: 260px; }
+.term-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 7px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 1.08em;
+}
+.formula-prefix { color: var(--muted); }
+.formula-term {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+}
+.formula-term:hover, .formula-term:focus-visible, .formula-term.is-active {
+  border-color: var(--term-color);
+  background: color-mix(in srgb, var(--term-color) 11%, transparent);
+  outline: none;
+}
+.term-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--term-color);
+  color: var(--surface);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+.formula-or { color: var(--muted); }
+.solution-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+  margin: 10px 0;
+}
+.solution-meta { color: var(--muted); font-size: 13px; }
+.solution-strip { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.solution-dot {
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border-radius: 50%;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.solution-dot.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.solution-select { min-width: 130px; padding: 4px 7px; font-size: 13px; }
+.truth-wrap { max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 9px; }
+.truth-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+.truth-table th { padding: 6px 8px; color: var(--muted); font-weight: 650; text-align: center; border-bottom: 1px solid var(--line); }
+.truth-table td { padding: 3px 8px; text-align: center; border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
+.truth-bit {
+  min-width: 30px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.truth-bit.v1 { background: #f6d2a8; border-color: #d79a62; color: #7c2d12; }
+.truth-bit.vx { background: var(--x-soft); border-color: #cdb9f5; color: var(--x); }
+.kmap-note { margin: 7px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+.action-control .seg button { min-width: 46px; }

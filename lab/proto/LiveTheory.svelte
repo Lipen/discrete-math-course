@@ -2,6 +2,8 @@
   import Controls from "./Controls.svelte";
   import Formula from "./Formula.svelte";
   import KMap from "./KMap.svelte";
+  import SolutionSwitch from "./SolutionSwitch.svelte";
+  import TermFormula from "./TermFormula.svelte";
 
   let { state, result, actions } = $props();
   const activePrime = $derived(result.primes[state.activePrime] ?? null);
@@ -33,7 +35,15 @@
         </div>
         <Controls {state} {actions} />
       </div>
-      <KMap {state} {highlight} onCell={(minterm, shift) => actions.toggleCell(minterm, shift)} onLayer={actions.setLayer} />
+      <KMap
+        model={state}
+        primes={result.primes}
+        selected={result.selected}
+        activePrime={state.activePrime}
+        {highlight}
+        onCell={(minterm, shift) => actions.toggleCell(minterm, shift)}
+        onLayer={actions.setLayer}
+      />
     </div>
 
     <h3>Импликанты и покрытие</h3>
@@ -51,13 +61,18 @@
 
     <div class="formula-card panel">
       <div class="eyebrow">Текущая формула</div>
-      <Formula tex={result.formula} display />
+      <TermFormula result={result} activePrime={state.activePrime} onSelect={actions.selectPrime} />
+      <SolutionSwitch {result} onSelect={actions.setSolution} />
       {#if result.greedyFormula !== result.formula}
         <p class="note">
           Жадное покрытие даёт <Formula tex={result.greedyFormula} />; {result.exact ? "точное" : "найденное"} — <Formula tex={result.formula} />.
         </p>
       {/if}
     </div>
+
+    {#if state.form === "cnf"}
+      <p class="note">Для КНФ группируются нули, а клауза — дополнение импликанты; карта и рамки показывают покрытие нулей.</p>
+    {/if}
 
     <h3>Границы карты</h3>
     <p>

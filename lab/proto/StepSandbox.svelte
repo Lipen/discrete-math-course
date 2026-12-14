@@ -8,6 +8,7 @@
   const step = $derived(result.steps[stepIndex]);
   const done = $derived(step.kind === "done");
   const highlight = $derived(step.term ? step.term.covers : []);
+  const activeStepPrime = $derived(step.term ? result.primes.indexOf(step.term) : -1);
 </script>
 
 <section class="variant step-sandbox">
@@ -21,7 +22,10 @@
         <Controls {state} {actions} />
       </div>
       <KMap
-        {state}
+        model={state}
+        primes={result.primes}
+        selected={result.selected}
+        activePrime={activeStepPrime}
         {highlight}
         covered={step.coveredBefore}
         newOnes={step.newOnes}
@@ -33,16 +37,16 @@
 
     <aside class="step-side panel">
       <div class="eyebrow">
-        {done ? "Готово" : step.kind === "essential" ? "Существенная импликанта" : "Выбор покрытия"}
+        {done ? "Готово" : step.kind === "essential" ? (result.form === "dnf" ? "Существенная импликанта" : "Существенная импликата") : "Выбор покрытия"}
       </div>
       {#if step.term}
-        <Formula tex={step.term.term} display />
+        <Formula tex={result.form === "dnf" ? step.term.term : step.term.clause} display />
         <p class="note">
-          Новые единицы: {step.newOnes.length ? step.newOnes.map((m) => `m_${m}`).join(", ") : "—"}.
+          Новые {result.form === "dnf" ? "единицы" : "нули"}: {step.newOnes.length ? step.newOnes.map((m) => `m_${m}`).join(", ") : "—"}.
           {#if step.remaining.length}
             Осталось покрыть: {step.remaining.map((m) => `m_${m}`).join(", ")}.
           {:else}
-            Все единицы покрыты.
+            Все {result.form === "dnf" ? "единицы" : "нули"} покрыты.
           {/if}
         </p>
       {:else}

@@ -1,7 +1,8 @@
-/* Throwaway domain for the Karnaugh-map format prototype. 3–6 variables, exact minimum DNF. */
+/* Throwaway domain for the Karnaugh-map format prototype. 2–6 variables, exact minimum DNF/CNF. */
 
 export type CellValue = 0 | 1 | "X";
-export type Vars = 3 | 4 | 5 | 6;
+export type Vars = 2 | 3 | 4 | 5 | 6;
+export type Form = "dnf" | "cnf";
 
 export interface Preset {
   id: string;
@@ -18,6 +19,7 @@ export interface Prime {
   ones: number[];
   literals: number;
   term: string;
+  clause: string;
   essential: boolean;
 }
 
@@ -30,15 +32,28 @@ export interface MinimizeStep {
   formula: string;
 }
 
-export interface MinimizeResult {
-  primes: Prime[];
+export interface Solution {
+  selected: number[];
   terms: Prime[];
   formula: string;
   literals: number;
+  steps: MinimizeStep[];
+}
+
+export interface MinimizeResult {
+  primes: Prime[];
+  terms: Prime[];
+  selected: number[];
+  formula: string;
+  literals: number;
   exact: boolean;
+  form: Form;
+  target: number;
   greedyFormula: string;
   greedyLiterals: number;
   steps: MinimizeStep[];
+  solutions: Solution[];
+  solutionIndex: number;
 }
 
 export interface ProtoState {
@@ -46,6 +61,8 @@ export interface ProtoState {
   cells: CellValue[];
   remembered: Array<0 | 1 | undefined>;
   preset: string;
+  form: Form;
+  solution: number;
   activePrime: number;
   step: number;
   layer: number;
@@ -65,6 +82,20 @@ function fromFn(n: Vars, fn: (...bits: number[]) => CellValue): CellValue[] {
 const SEG_A = [1, 0, 1, 1, 0, 1, 1, 1, 1, 1];
 
 export const PRESETS: Preset[] = [
+  {
+    id: "and2",
+    label: "AND двух",
+    description: "Конъюнкция двух переменных: одна единица.",
+    n: 2,
+    cells: fromBits("0001"),
+  },
+  {
+    id: "impl2",
+    label: "импликация 2",
+    description: "x₁ → x₂: ложно только на 10.",
+    n: 2,
+    cells: fromBits("1101"),
+  },
   {
     id: "maj3",
     label: "мажоритарность 3",
@@ -92,6 +123,20 @@ export const PRESETS: Preset[] = [
     description: "Сумма по модулю 2 трёх битов.",
     n: 3,
     cells: fromFn(3, (...bits) => (bits.reduce((sum, bit) => sum + bit, 0) % 2 ? 1 : 0)),
+  },
+  {
+    id: "sum3",
+    label: "Σm(0,1,2,5,6,7)",
+    description: "Сумма шести минтермов: не равен 000 и не равен 011.",
+    n: 3,
+    cells: fromBits("11100111"),
+  },
+  {
+    id: "consensus",
+    label: "консенсус",
+    description: "¬x₁·x₂ ∨ x₁·x₃ ∨ x₂·x₃.",
+    n: 3,
+    cells: fromFn(3, (a, b, c) => ((!a && b) || (a && c) || (b && c) ? 1 : 0)),
   },
   {
     id: "maj4",
@@ -171,12 +216,14 @@ export const PRESETS: Preset[] = [
 ];
 
 export function createInitialState(): ProtoState {
-  const first = PRESETS[0];
+  const first = PRESETS.find((preset) => preset.id === "maj3") ?? PRESETS[0];
   return {
     n: first.n,
     cells: [...first.cells],
     remembered: first.cells.map(() => undefined),
     preset: first.id,
+    form: "dnf",
+    solution: 0,
     activePrime: 0,
     step: 0,
     layer: 0,
@@ -184,7 +231,7 @@ export function createInitialState(): ProtoState {
 }
 
 export function defaultPreset(n: Vars): Preset {
-  const ids: Record<Vars, string> = { 3: "maj3", 4: "maj4", 5: "maj5", 6: "mux4" };
+  const ids: Record<Vars, string> = { 2: "and2", 3: "maj3", 4: "maj4", 5: "maj5", 6: "mux4" };
   return PRESETS.find((preset) => preset.n === n && preset.id === ids[n]) ?? PRESETS.find((preset) => preset.n === n)!;
 }
 
@@ -199,7 +246,7 @@ export function mapLayout(n: Vars): {
   mintermOf: (row: number, col: number, layer?: number) => number;
 } {
   const baseBits = Math.min(n, 4);
-  const rowBits = baseBits === 3 ? 1 : 2;
+  const rowBits = baseBits <= 3 ? 1 : 2;
   const colBits = baseBits - rowBits;
   const layerBits = n - baseBits;
   const rows = grayCodes(rowBits);
@@ -246,9 +293,21 @@ function termOf(mask: number, value: number, n: Vars): string {
   return parts.join(" \\cdot ");
 }
 
-function formulaOf(terms: Prime[]): string {
-  if (!terms.length) return "0";
-  return terms.map((term) => term.term).join(" \\lor ");
+function clauseOf(mask: number, value: number, n: Vars): string {
+  if (mask === 0) return "0";
+  const parts: string[] = [];
+  for (let bit = n - 1; bit >= 0; bit--) {
+    if ((mask & (1 << bit)) === 0) continue;
+    const variable = n - bit;
+    parts.push(value & (1 << bit) ? `\\neg x_${variable}` : `x_${variable}`);
+  }
+  const body = parts.join(" \\lor ");
+  return parts.length > 1 ? `\\left( ${body} \\right)` : body;
+}
+
+function formulaOf(terms: Prime[], form: Form): string {
+  if (!terms.length) return form === "dnf" ? "0" : "1";
+  return terms.map((term) => (form === "dnf" ? term.term : term.clause)).join(form === "dnf" ? " \\lor " : " \\land ");
 }
 
 function validCube(mask: number, value: number, n: Vars, cells: CellValue[]): boolean {
@@ -262,19 +321,29 @@ function validCube(mask: number, value: number, n: Vars, cells: CellValue[]): bo
   return hasOne;
 }
 
-export function minimize(n: Vars, cells: CellValue[]): MinimizeResult {
-  const ones = Array.from({ length: 1 << n }, (_, minterm) => minterm).filter((minterm) => cells[minterm] === 1);
+export function minimize(n: Vars, cells: CellValue[], form: Form = "dnf"): MinimizeResult {
+  const target = form === "dnf" ? 1 : 0;
+  const work: CellValue[] =
+    form === "dnf" ? cells : cells.map((cell) => (cell === 1 ? 0 : cell === 0 ? 1 : "X"));
+  const ones = Array.from({ length: 1 << n }, (_, minterm) => minterm).filter((minterm) => work[minterm] === 1);
+
   if (ones.length === 0) {
-    const formula = "0";
+    const formula = form === "dnf" ? "0" : "1";
+    const steps: MinimizeStep[] = [{ kind: "done", term: null, coveredBefore: [], newOnes: [], remaining: [], formula }];
     return {
       primes: [],
       terms: [],
+      selected: [],
       formula,
       literals: 0,
       exact: true,
+      form,
+      target,
       greedyFormula: formula,
       greedyLiterals: 0,
-      steps: [{ kind: "done", term: null, coveredBefore: [], newOnes: [], remaining: [], formula }],
+      steps,
+      solutions: [{ selected: [], terms: [], formula, literals: 0, steps }],
+      solutionIndex: 0,
     };
   }
 
@@ -283,7 +352,18 @@ export function minimize(n: Vars, cells: CellValue[]): MinimizeResult {
     const key = `${mask}:${value & mask}`;
     const cached = valid.get(key);
     if (cached !== undefined) return cached;
-    const result = validCube(mask, value, n, cells);
+    let hasOne = false;
+    let ok = true;
+    for (let minterm = 0; minterm < 1 << n; minterm++) {
+      if ((minterm & mask) !== (value & mask)) continue;
+      const cell = work[minterm];
+      if (cell === 0) {
+        ok = false;
+        break;
+      }
+      if (cell === 1) hasOne = true;
+    }
+    const result = ok && hasOne;
     valid.set(key, result);
     return result;
   };
@@ -302,7 +382,7 @@ export function minimize(n: Vars, cells: CellValue[]): MinimizeResult {
       }
       if (!prime) continue;
       const covers = cubeCovers(mask, value, n);
-      const coveredOnes = covers.filter((minterm) => cells[minterm] === 1);
+      const coveredOnes = covers.filter((minterm) => work[minterm] === 1);
       primes.push({
         mask,
         value: value & mask,
@@ -310,6 +390,7 @@ export function minimize(n: Vars, cells: CellValue[]): MinimizeResult {
         ones: coveredOnes,
         literals: popcount(mask),
         term: termOf(mask, value & mask, n),
+        clause: clauseOf(mask, value & mask, n),
         essential: false,
       });
     }
@@ -338,9 +419,7 @@ export function minimize(n: Vars, cells: CellValue[]): MinimizeResult {
       const count = primes[index].ones.filter((minterm) => greedyUncovered.includes(minterm)).length;
       if (
         count > bestCovered ||
-        (count === bestCovered &&
-          bestIndex >= 0 &&
-          primes[index].literals < primes[bestIndex].literals)
+        (count === bestCovered && bestIndex >= 0 && primes[index].literals < primes[bestIndex].literals)
       ) {
         bestIndex = index;
         bestCovered = count;
@@ -353,7 +432,24 @@ export function minimize(n: Vars, cells: CellValue[]): MinimizeResult {
 
   const literalsOf = (indices: number[]): number =>
     indices.reduce((sum, index) => sum + primes[index].literals, 0);
-  let best = { indices: [...greedyIndices], literals: literalsOf(greedyIndices) };
+  let bestTerms = greedyIndices.length;
+  let bestLiterals = literalsOf(greedyIndices);
+  const bestMap = new Map<string, number[]>();
+  const record = (chosen: number[]): void => {
+    const terms = chosen.length;
+    const literals = literalsOf(chosen);
+    const key = [...chosen].sort((a, b) => a - b).join(",");
+    if (terms < bestTerms || (terms === bestTerms && literals < bestLiterals)) {
+      bestTerms = terms;
+      bestLiterals = literals;
+      bestMap.clear();
+      bestMap.set(key, [...chosen].sort((a, b) => a - b));
+    } else if (terms === bestTerms && literals === bestLiterals && !bestMap.has(key) && bestMap.size < 64) {
+      bestMap.set(key, [...chosen].sort((a, b) => a - b));
+    }
+  };
+  record(greedyIndices);
+
   let exact = true;
   let nodes = 0;
   const nodeLimit = 80_000;
@@ -364,7 +460,10 @@ export function minimize(n: Vars, cells: CellValue[]): MinimizeResult {
   }
   const remainingOnes = ones.filter((minterm) => !coveredByEssential.has(minterm));
 
-  const search = (uncovered: number[], chosen: number[]): void => {
+  const coverageOf = (index: number, uncovered: number[]): number =>
+    primes[index].ones.filter((minterm) => uncovered.includes(minterm)).length;
+
+  const search = (uncovered: number[], chosen: number[], chosenSet: Set<number>): void => {
     if (!exact) return;
     nodes++;
     if (nodes > nodeLimit) {
@@ -372,88 +471,119 @@ export function minimize(n: Vars, cells: CellValue[]): MinimizeResult {
       return;
     }
     if (!uncovered.length) {
-      const literals = literalsOf(chosen);
-      if (chosen.length < best.indices.length || (chosen.length === best.indices.length && literals < best.literals)) {
-        best = { indices: [...chosen], literals };
-      }
+      record(chosen);
       return;
     }
-    if (chosen.length >= best.indices.length) return;
+    if (chosen.length >= bestTerms) return;
 
-    let target = uncovered[0];
-    let candidates = (coveringByOne.get(target) ?? []).filter((index) => !chosen.includes(index));
+    let candidates: number[] | null = null;
     for (const minterm of uncovered) {
-      const options = (coveringByOne.get(minterm) ?? []).filter((index) => !chosen.includes(index));
-      if (options.length < candidates.length) {
-        target = minterm;
-        candidates = options;
-        if (!candidates.length) break;
-      }
+      const options = (coveringByOne.get(minterm) ?? []).filter((index) => !chosenSet.has(index));
+      if (!options.length) return;
+      if (!candidates || options.length < candidates.length) candidates = options;
     }
-    if (!candidates.length) return;
+    if (!candidates) return;
     candidates.sort(
       (a, b) =>
-        primes[b].ones.filter((minterm) => uncovered.includes(minterm)).length -
-          primes[a].ones.filter((minterm) => uncovered.includes(minterm)).length ||
-        primes[a].literals - primes[b].literals,
+        coverageOf(b, uncovered) - coverageOf(a, uncovered) ||
+        primes[a].literals - primes[b].literals ||
+        a - b,
     );
     for (const index of candidates) {
-      const next = uncovered.filter((minterm) => !primes[index].ones.includes(minterm));
       chosen.push(index);
-      search(next, chosen);
+      chosenSet.add(index);
+      const next = uncovered.filter((minterm) => !primes[index].ones.includes(minterm));
+      search(next, chosen, chosenSet);
       chosen.pop();
+      chosenSet.delete(index);
       if (!exact) return;
     }
   };
-  search(remainingOnes, [...essentialIndices]);
+  search(remainingOnes, [...essentialIndices], new Set(essentialIndices));
 
-  const selected = (best?.indices ?? []).map((index) => primes[index]);
-  const ordered = [...selected].sort(
-    (a, b) =>
-      Number(b.essential) - Number(a.essential) ||
-      b.ones.length - a.ones.length ||
-      a.literals - b.literals ||
-      a.term.localeCompare(b.term),
-  );
+  const comparePrimes = (a: Prime, b: Prime): number =>
+    Number(b.essential) - Number(a.essential) ||
+    b.ones.length - a.ones.length ||
+    a.literals - b.literals ||
+    a.term.localeCompare(b.term);
 
-  const covered = new Set<number>();
-  const steps: MinimizeStep[] = [];
-  const built: Prime[] = [];
-  for (const prime of ordered) {
-    const coveredBefore = [...covered];
-    const newOnes = prime.ones.filter((minterm) => !covered.has(minterm));
-    for (const minterm of prime.ones) covered.add(minterm);
-    built.push(prime);
+  const makeSteps = (ordered: Prime[]): MinimizeStep[] => {
+    const covered = new Set<number>();
+    const steps: MinimizeStep[] = [];
+    const built: Prime[] = [];
+    for (const prime of ordered) {
+      const coveredBefore = [...covered];
+      const newOnes = prime.ones.filter((minterm) => !covered.has(minterm));
+      for (const minterm of prime.ones) covered.add(minterm);
+      built.push(prime);
+      steps.push({
+        kind: prime.essential ? "essential" : "choice",
+        term: prime,
+        coveredBefore,
+        newOnes,
+        remaining: ones.filter((minterm) => !covered.has(minterm)),
+        formula: formulaOf(built, form),
+      });
+    }
+    const formula = formulaOf(ordered, form);
     steps.push({
-      kind: prime.essential ? "essential" : "choice",
-      term: prime,
-      coveredBefore,
-      newOnes,
-      remaining: ones.filter((minterm) => !covered.has(minterm)),
-      formula: formulaOf(built),
+      kind: "done",
+      term: null,
+      coveredBefore: [...covered],
+      newOnes: [],
+      remaining: [],
+      formula,
     });
-  }
-  const formula = formulaOf(ordered);
-  steps.push({
-    kind: "done",
-    term: null,
-    coveredBefore: [...covered],
-    newOnes: [],
-    remaining: [],
-    formula,
-  });
+    return steps;
+  };
 
+  const makeSolution = (indices: number[]): Solution => {
+    const ordered = indices.map((index) => primes[index]).sort(comparePrimes);
+    const selected = ordered.map((prime) => primes.indexOf(prime));
+    const formula = formulaOf(ordered, form);
+    const steps = makeSteps(ordered);
+    return {
+      selected,
+      terms: ordered,
+      formula,
+      literals: ordered.reduce((sum, prime) => sum + prime.literals, 0),
+      steps,
+    };
+  };
+
+  const solutions = Array.from(bestMap.values()).map(makeSolution);
+  const first = solutions[0];
   const greedyTerms = greedyIndices.map((index) => primes[index]);
 
   return {
     primes,
-    terms: ordered,
-    formula,
-    literals: ordered.reduce((sum, prime) => sum + prime.literals, 0),
+    terms: first.terms,
+    selected: first.selected,
+    formula: first.formula,
+    literals: first.literals,
     exact,
-    greedyFormula: formulaOf(greedyTerms),
-    greedyLiterals: greedyTerms.reduce((sum, prime) => sum + prime.literals, 0),
-    steps,
+    form,
+    target,
+    greedyFormula: formulaOf(greedyTerms, form),
+    greedyLiterals: literalsOf(greedyIndices),
+    steps: first.steps,
+    solutions,
+    solutionIndex: 0,
+  };
+}
+
+export function selectSolution(result: MinimizeResult, index: number): MinimizeResult {
+  const safe = Math.max(0, Math.min(index, result.solutions.length - 1));
+  const solution = result.solutions[safe];
+  if (!solution) return result;
+  return {
+    ...result,
+    terms: solution.terms,
+    selected: solution.selected,
+    formula: solution.formula,
+    literals: solution.literals,
+    steps: solution.steps,
+    solutionIndex: safe,
   };
 }
 
@@ -468,38 +598,22 @@ export interface PresetPreview {
   primes: number;
 }
 
-function clauseOf(mask: number, value: number, n: Vars): string {
-  if (mask === 0) return "0";
-  const parts: string[] = [];
-  for (let bit = n - 1; bit >= 0; bit--) {
-    if ((mask & (1 << bit)) === 0) continue;
-    const variable = n - bit;
-    const positive = (value & (1 << bit)) !== 0;
-    parts.push(positive ? `\\neg x_${variable}` : `x_${variable}`);
-  }
-  return parts.join(" \\lor ");
-}
-
 const previewCache = new Map<string, PresetPreview>();
 
 export function previewPreset(preset: Preset): PresetPreview {
   const cached = previewCache.get(preset.id);
   if (cached) return cached;
-  const result = minimize(preset.n, preset.cells);
-  const complement = preset.cells.map((cell): CellValue => (cell === 1 ? 0 : cell === 0 ? 1 : "X"));
-  const cnfResult = minimize(preset.n, complement);
-  const cnf = cnfResult.terms.length
-    ? cnfResult.terms.map((prime) => clauseOf(prime.mask, prime.value, preset.n)).join(" \\land ")
-    : "1";
+  const dnf = minimize(preset.n, preset.cells, "dnf");
+  const cnf = minimize(preset.n, preset.cells, "cnf");
   const preview: PresetPreview = {
     preset,
-    dnf: result.formula,
-    cnf,
+    dnf: dnf.formula,
+    cnf: cnf.formula,
     ones: preset.cells.flatMap((cell, minterm) => (cell === 1 ? [minterm] : [])),
     xs: preset.cells.flatMap((cell, minterm) => (cell === "X" ? [minterm] : [])),
-    terms: result.terms.length,
-    literals: result.literals,
-    primes: result.primes.length,
+    terms: dnf.terms.length,
+    literals: dnf.literals,
+    primes: dnf.primes.length,
   };
   previewCache.set(preset.id, preview);
   return preview;

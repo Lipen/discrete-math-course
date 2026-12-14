@@ -1,5 +1,5 @@
 <script>
-  import { createInitialState, defaultPreset, minimize, PRESETS } from "./domain";
+  import { createInitialState, defaultPreset, minimize, PRESETS, selectSolution } from "./domain";
   import LiveTheory from "./LiveTheory.svelte";
   import SamplePicker from "./SamplePicker.svelte";
   import StepSandbox from "./StepSandbox.svelte";
@@ -18,7 +18,8 @@
   let variant = $state(VARIANTS.some((item) => item.id === requested) ? requested : "workbench");
   let pickerOpen = $state(false);
   let state = $state(createInitialState());
-  let result = $derived(minimize(state.n, state.cells));
+  let base = $derived(minimize(state.n, state.cells, state.form));
+  let result = $derived(selectSolution(base, state.solution));
 
   const actions = {
     setN(n) {
@@ -27,6 +28,7 @@
       state.cells = [...preset.cells];
       state.remembered = state.cells.map(() => undefined);
       state.preset = preset.id;
+      state.solution = 0;
       state.activePrime = 0;
       state.step = 0;
       state.layer = 0;
@@ -44,12 +46,43 @@
       state.cells = [...preset.cells];
       state.remembered = state.cells.map(() => undefined);
       state.preset = id;
+      state.solution = 0;
       state.activePrime = 0;
       state.step = 0;
       state.layer = 0;
     },
     setLayer(layer) {
       state.layer = layer;
+    },
+    setForm(form) {
+      state.form = form;
+      state.solution = 0;
+      state.activePrime = 0;
+      state.step = 0;
+    },
+    setSolution(index) {
+      state.solution = Math.max(0, Math.min(index, result.solutions.length - 1));
+      state.activePrime = 0;
+      state.step = 0;
+    },
+    fill(value) {
+      state.cells = state.cells.map(() => value);
+      state.remembered = state.cells.map(() => undefined);
+      state.preset = "custom";
+      state.solution = 0;
+      state.activePrime = 0;
+      state.step = 0;
+    },
+    reset() {
+      const preset = PRESETS.find((item) => item.id === "maj3") ?? PRESETS[0];
+      state.n = preset.n;
+      state.cells = [...preset.cells];
+      state.remembered = state.cells.map(() => undefined);
+      state.preset = preset.id;
+      state.solution = 0;
+      state.activePrime = 0;
+      state.step = 0;
+      state.layer = 0;
     },
     openPicker() {
       pickerOpen = true;
@@ -69,6 +102,7 @@
         state.cells[minterm] = current === 0 ? 1 : 0;
       }
       state.preset = "custom";
+      state.solution = 0;
       state.activePrime = 0;
       state.step = 0;
     },

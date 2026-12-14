@@ -5,7 +5,7 @@
 
   let { currentId, onChoose, onClose } = $props();
   const groups = $derived(
-    [3, 4, 5, 6]
+    [2, 3, 4, 5, 6]
       .map((n) => ({ n, presets: PRESETS.filter((preset) => preset.n === n) }))
       .filter((group) => group.presets.length > 0),
   );

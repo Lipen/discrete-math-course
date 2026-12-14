@@ -3,6 +3,8 @@
   import Formula from "./Formula.svelte";
   import KMap from "./KMap.svelte";
   import PrimeList from "./PrimeList.svelte";
+  import SolutionSwitch from "./SolutionSwitch.svelte";
+  import TermFormula from "./TermFormula.svelte";
 
   let { state, result, actions } = $props();
   const activePrime = $derived(result.primes[state.activePrime] ?? null);
@@ -19,20 +21,29 @@
         </div>
         <Controls {state} {actions} />
       </div>
-      <KMap {state} {highlight} onCell={(minterm, shift) => actions.toggleCell(minterm, shift)} onLayer={actions.setLayer} />
+      <KMap
+        model={state}
+        primes={result.primes}
+        selected={result.selected}
+        activePrime={state.activePrime}
+        {highlight}
+        onCell={(minterm, shift) => actions.toggleCell(minterm, shift)}
+        onLayer={actions.setLayer}
+      />
     </div>
 
     <aside class="workbench-side">
       <div class="panel formula-panel">
-        <div class="eyebrow">Минимум ДНФ</div>
-        <Formula tex={result.formula} display />
+        <div class="eyebrow">{result.form === "dnf" ? "Минимум ДНФ" : "Минимум КНФ"}</div>
+        <TermFormula result={result} activePrime={state.activePrime} onSelect={actions.selectPrime} />
+        <SolutionSwitch {result} onSelect={actions.setSolution} />
         {#if !result.exact}
           <p class="note">Лимит поиска: показано лучшее найденное покрытие.</p>
         {/if}
         {#if activePrime}
           <div class="selected-prime">
-            <span class="selected-label">выбранная импликанта</span>
-            <Formula tex={activePrime.term} />
+            <span class="selected-label">{result.form === "dnf" ? "выбранная импликанта" : "выбранная импликата"}</span>
+            <Formula tex={result.form === "dnf" ? activePrime.term : activePrime.clause} />
             {#if activePrime.essential}<span class="tag">существенная</span>{/if}
           </div>
         {/if}
@@ -41,11 +52,11 @@
       <div class="panel primes-panel">
         <div class="panel-head">
           <div>
-            <div class="eyebrow">Простые импликанты</div>
-            <h3>Покрытие единиц</h3>
+            <div class="eyebrow">{result.form === "dnf" ? "Простые импликанты" : "Простые импликаты"}</div>
+            <h3>{result.form === "dnf" ? "Покрытие единиц" : "Покрытие нулей"}</h3>
           </div>
         </div>
-        <PrimeList {result} activePrime={state.activePrime} onSelect={actions.selectPrime} />
+        <PrimeList {result} selected={result.selected} activePrime={state.activePrime} onSelect={actions.selectPrime} />
       </div>
     </aside>
   </div>

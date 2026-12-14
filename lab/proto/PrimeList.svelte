@@ -1,27 +1,38 @@
 <script>
   import Formula from "./Formula.svelte";
 
-  let { result, activePrime = 0, onSelect = () => {} } = $props();
+  let { result, selected = [], activePrime = 0, onSelect = () => {} } = $props();
 </script>
 
 <div class="prime-list" role="list">
   {#if !result.primes.length}
-    <p class="empty">Простых импликантов нет: функция тождественно 0.</p>
+    <p class="empty">{result.form === "dnf" ? "Простых импликантов нет: функция тождественно 0." : "Простых импликат нет: функция тождественно 1."}</p>
   {/if}
   {#each result.primes as prime, index}
+    {@const ordinal = selected.indexOf(index) + 1}
+    {@const isSelected = ordinal > 0}
     <button
       type="button"
       class="prime-row"
       class:is-active={activePrime === index}
+      class:is-selected={isSelected}
       class:is-essential={prime.essential}
       aria-pressed={activePrime === index}
       onclick={() => onSelect(index)}
       onmouseenter={() => onSelect(index)}
       onfocus={() => onSelect(index)}
     >
-      <Formula tex={prime.term} />
-      {#if prime.essential}<span class="tag">существенная</span>{/if}
-      <span class="prime-covers">m{prime.ones.join(", m")}</span>
+      <span class="term-swatch term-{index % 12}" class:is-empty={!isSelected}>{isSelected ? ordinal : ""}</span>
+      <span class="prime-term"><Formula tex={result.form === "dnf" ? prime.term : prime.clause} /></span>
+      <span class="prime-status">
+        {#if prime.essential}<span class="tag">существенная</span>{/if}
+        {#if isSelected}<span class="tag tag-ok">в минимуме</span>{/if}
+        {#if !prime.essential && !isSelected}<span class="tag tag-free">свободная</span>{/if}
+      </span>
+      <span class="prime-meta">
+        <span class="prime-covers">m{prime.covers.join(", m")}</span>
+        <span class="prime-lit">{prime.literals} лит.</span>
+      </span>
     </button>
   {/each}
 </div>
