@@ -182,8 +182,8 @@
     mark: head,
   )
 
-  draw.content((3.62, 1.34), plate($f_1$))
-  draw.content((3.62, -1.34), plate($f_2$))
+  edge-label((3.62, 1.1), $f_1$, anchor: "south", padding: 0.12)
+  edge-label((3.62, -1.1), $f_2$, anchor: "north", padding: 0.12)
 
   draw.rect(
     (4.35, 0.4),

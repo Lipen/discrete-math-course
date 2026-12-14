@@ -87,3 +87,17 @@
   pos,
   text(size: size, fill: tone)[#body],
 )
+
+#let edge-label(
+  pos,
+  body,
+  anchor: "north",
+  padding: 0.18,
+  tone: ink,
+  size: label-size,
+) = draw.content(
+  pos,
+  text(size: size, fill: tone)[#body],
+  anchor: anchor,
+  padding: padding,
+)

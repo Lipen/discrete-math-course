@@ -637,7 +637,7 @@
         (x + dx, box-h / 2),
         stroke: edge-plain,
       )
-      draw.content((x + dx, box-h / 2 + 0.58), plate(text(fill: ink)[#label]))
+      edge-label((x + dx, box-h / 2 + 0.42), label, anchor: "south")
     }
 
     // Бит суммы снизу.
@@ -646,7 +646,7 @@
       (x + 0.32, -box-h / 2 - 0.42),
       stroke: edge-plain,
     )
-    draw.content((x + 0.32, -box-h / 2 - 0.58), plate(text(fill: ink)[$s_#i$]))
+    edge-label((x + 0.32, -box-h / 2 - 0.42), $s_#i$)
   }
 
   // Переносы между разрядами.

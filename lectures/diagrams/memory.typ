@@ -301,7 +301,7 @@
   flip(0, 2, last: true)
 
   draw.line((3.8, -1.05), (3.8, 2.55), stroke: signal)
-  draw.content((3.8, -1.25), anchor: "north", plate([CLK]))
+  edge-label((3.8, -1.05), [CLK], anchor: "north", padding: 0.14)
   for y in (0, 1.8, 3.6) {
     draw.line((3.8, y - 1.05), (0, y - 1.05), stroke: signal)
     draw.line(
@@ -328,7 +328,7 @@
   box((3.6, 1.2), (6.0, 0), "+1")
 
   draw.line((2.4, 0.6), (3.6, 0.6), stroke: signal, mark: head)
-  draw.content((3.0, 0.78), plate($Q$))
+  edge-label((3.0, 0.6), $Q$, anchor: "south", padding: 0.12)
   draw.line(
     (6.0, 0.6),
     (6.7, 0.6),
@@ -340,7 +340,7 @@
     radius: 0.15,
     mark: head,
   )
-  draw.content((2.9, -0.9), plate($Q + 1$))
+  edge-label((2.9, -0.7), $Q + 1$, anchor: "north", padding: 0.14)
 
   draw.line((4.8, 1.9), (4.8, 1.2), stroke: signal, mark: head)
   draw.content((4.55, 1.55), anchor: "east", plate($1$))
