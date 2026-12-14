@@ -31,6 +31,9 @@
   const layerVars = $derived(
     Array.from({ length: layout.layerBits }, (_, index) => `x_${layout.baseBits + 1 + index}`).join(" "),
   );
+  const layerLabel = $derived(
+    Array.from({ length: layout.layerBits }, (_, index) => `x${layout.baseBits + 1 + index}`).join(", "),
+  );
 
   let gridEl = $state();
 
@@ -153,6 +156,6 @@
   </div>
   <p class="kmap-note">
     Карта замкнута в тор: верхний край соседний с нижним, левый с правым.
-    {#if layout.layerBits > 0}Слои различаются {layerVars}.{/if}
+    {#if layout.layerBits > 0}Слои различаются {layerLabel}.{/if}
   </p>
 </div>

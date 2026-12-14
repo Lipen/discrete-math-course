@@ -14,6 +14,9 @@
 </script>
 
 <section class="variant workbench">
+  <div class="panel workbench-toolbar">
+    <Controls {state} {actions} />
+  </div>
   <div class="workbench-grid">
     <div class="panel map-panel">
       <div class="panel-head">
@@ -21,9 +24,6 @@
           <div class="eyebrow">Рабочий стол</div>
           <h2>Карта функции</h2>
         </div>
-        <Controls {state} {actions} />
-      </div>
-      <div class="view-switch-row">
         <div class="seg" role="group" aria-label="Представление функции">
           <button
             type="button"
