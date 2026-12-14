@@ -319,9 +319,9 @@ p {
   background: color-mix(in srgb, var(--surface) 55%, var(--surface-2));
 }
 .kmap-cell.v-1 {
-  color: var(--paper);
-  background: var(--ink);
-  border-color: var(--ink);
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
 }
 .kmap-cell.v-x {
   color: var(--x);
@@ -343,8 +343,8 @@ p {
   opacity: 0.7;
 }
 .kmap-cell.v-1 .cell-minterm {
-  color: var(--paper);
-  opacity: 0.65;
+  color: color-mix(in srgb, var(--accent) 70%, var(--ink));
+  opacity: 0.85;
 }
 .kmap-cell.is-hl {
   box-shadow: inset 0 0 0 2px var(--accent);
@@ -381,8 +381,8 @@ p {
   display: inline-block;
 }
 .sw.v1 {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 .sw.v0 {
   background: var(--surface-2);
