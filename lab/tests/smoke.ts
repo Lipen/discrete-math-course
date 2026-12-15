@@ -466,6 +466,18 @@ for (const page of pages) {
       if ((await tab.locator("#diagram .bdd-node").count()) < 1) failures.push(`${page}: диаграмма BDD пуста`);
     }
 
+    if (page === "semantics.html") {
+      if ((await tab.locator("#minimality-panel").count()) !== 1)
+        failures.push(`${page}: панель минимальности не показана`);
+      if ((await tab.locator("#minimality-certificate").count()) !== 1)
+        failures.push(`${page}: сертификат минимальности не показан`);
+      const certText = await tab.locator("#minimality-certificate").textContent();
+      if (!certText || certText.trim().length < 12) failures.push(`${page}: сертификат минимальности пуст`);
+      if ((await tab.locator("#comparator").count()) !== 1) failures.push(`${page}: компаратор наборов не показан`);
+      if ((await tab.locator("#comparator .sem-toggle").count()) < 1)
+        failures.push(`${page}: в компараторе нет переключателей переменных`);
+    }
+
     if (page === "cardinality.html") {
       const steps = await tab.locator("#hotel-steps .hotel-step").count();
       const active = await tab.locator("#hotel-steps .hotel-step.active").count();

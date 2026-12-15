@@ -1,0 +1,301 @@
+/* Semantics lab: minimality certificate, premise core, and probe comparator. */
+
+.lab-app .sem-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.lab-app .sem-certificate {
+  min-width: 0;
+}
+
+.lab-app .sem-certificate > h3 {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.lab-app .sem-certificate .formula-box {
+  margin: 8px 0;
+}
+
+.lab-app .sem-certificate .callout {
+  margin: 8px 0;
+}
+
+.lab-app .sem-layers {
+  display: grid;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.lab-app .sem-layer {
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+}
+
+.lab-app .sem-layer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 10px;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.lab-app .sem-layer-head b {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lab-app .sem-layer-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.lab-app button.sem-evidence {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 7px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.lab-app button.sem-evidence:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lab-app button.sem-evidence.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.lab-app .sem-evidence-reason {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.lab-app button.sem-evidence.is-active .sem-evidence-reason {
+  color: var(--ink);
+}
+
+.lab-app .sem-witnesses {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.lab-app .sem-witness {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.lab-app .sem-witness.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lab-app .sem-witness > div {
+  flex: 1 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .sem-comparator {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper-deep);
+}
+
+.lab-app .sem-comparator h3 {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.lab-app .sem-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.lab-app button.sem-toggle {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.lab-app button.sem-toggle:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.lab-app button.sem-toggle.on,
+.lab-app button.sem-toggle.on:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.lab-app .sem-eval {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 9px 0;
+}
+
+.lab-app .sem-eval-item {
+  padding: 3px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-app .sem-eval-item.is-true {
+  border-color: color-mix(in srgb, var(--green) 35%, var(--line));
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.lab-app .sem-eval-item.is-false {
+  border-color: color-mix(in srgb, var(--red) 35%, var(--line));
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.lab-app button.sem-pick,
+.lab-app button.sem-alt {
+  padding: 4px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.lab-app button.sem-alt {
+  font-size: 11px;
+}
+
+.lab-app button.sem-pick:hover,
+.lab-app button.sem-alt:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lab-app button.sem-pick[aria-pressed="true"],
+.lab-app button.sem-alt[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.lab-app .sem-alt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.lab-app .sem-alt-row .hint {
+  margin: 0;
+}
+
+.lab-app .models-details > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.lab-app .models-details > summary:hover {
+  color: var(--accent);
+}
+
+.lab-app table.data tr.selected td,
+html[data-theme="dark"] .lab-app table.data tr.selected td {
+  background: color-mix(in srgb, var(--accent) 15%, var(--card));
+}
+
+.lab-app table.data tr.selected.bad-row td,
+html[data-theme="dark"] .lab-app table.data tr.selected.bad-row td {
+  background: color-mix(in srgb, var(--accent) 18%, var(--red-soft));
+}
+
+@media (max-width: 900px) {
+  .lab-app .sem-workbench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .lab-app .sem-comparator {
+    padding: 10px 11px;
+  }
+
+  .lab-app .sem-layer-head {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
