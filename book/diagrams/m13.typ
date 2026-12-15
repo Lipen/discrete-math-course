@@ -527,3 +527,51 @@
 
   diagram(spacing: 2.4em, ..elems)
 }
+
+// ── Перемежение: пакет ошибок из четырёх подряд символов попадает в четыре слова ──
+#let interleave-grid = canvas({
+  let rows = 4
+  let cols = 6
+  let cw = 0.78
+  let ch = 0.5
+  let hot = 3
+
+  for r in range(rows) {
+    draw.content(
+      (-0.3, (r + 0.5) * ch),
+      anchor: "east",
+      text(size: s-cap, fill: c-ink)[#("C" + str(r + 1))],
+    )
+  }
+  for c in range(cols) {
+    for r in range(rows) {
+      draw.rect(
+        (c * cw, r * ch),
+        ((c + 1) * cw, (r + 1) * ch),
+        radius: 2pt,
+        fill: if c == hot { c-warn } else { c-fl },
+        stroke: if c == hot { t-hi + c-hot } else { t-ed + c-bd },
+      )
+    }
+    draw.content(
+      ((c + 0.5) * cw, -0.2),
+      text(size: s-tiny, fill: c-muted)[#(c + 1)],
+    )
+  }
+
+  let bx = hot * cw + cw / 2
+  draw.line(
+    (bx, rows * ch + 0.32),
+    (bx, -0.05),
+    stroke: (paint: c-hot, thickness: t-hi),
+    mark: (end: "stealth", fill: c-hot),
+  )
+  draw.content(
+    (bx, rows * ch + 0.58),
+    text(size: s-cap, fill: c-hot)[пакет],
+  )
+  draw.content(
+    ((cols * cw) / 2, -0.52),
+    text(size: s-cap, fill: c-muted)[столбцы передаются подряд],
+  )
+})
