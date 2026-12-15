@@ -101,7 +101,7 @@
     hotelTimer = window.setInterval(() => {
       const max = stateFor(scenario, step, groupSize).maxStep;
       step = step >= max ? 0 : step + 1;
-    }, 2400);
+    }, 3000);
   }
 
   function showTab(name: Tab): void {

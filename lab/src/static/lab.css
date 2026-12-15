@@ -1975,11 +1975,30 @@ width: 100%; min-width: 0; overflow-x: auto;
 }
 .hotel-svg {
 display: block; min-width: 720px; width: 100%; height: auto;
+animation: hotel-svg-in .28s ease-out both;
+}
+@keyframes hotel-svg-in {
+from { opacity: 0; }
+to { opacity: 1; }
 }
 .hotel-arrow {
 fill: none;
   stroke-width: 1.8;
   stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hotel-arrow-draw .55s ease-out both;
+}
+@keyframes hotel-arrow-draw {
+from { stroke-dashoffset: 1; opacity: .25; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+.hotel-summary-label {
+font-family: var(--mono);
+  paint-order: stroke;
+  stroke: #fbfaf7;
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 .h-room {
 animation: hotel-pop .32s ease both;
@@ -1989,8 +2008,11 @@ from { opacity: .35; }
   to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hotel-arrow, .h-room {
+  .hotel-arrow, .h-room, .hotel-svg {
 animation: none;
+  }
+  .hotel-arrow {
+stroke-dasharray: none;
   }
 }
 .hotel-aside {

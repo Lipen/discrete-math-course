@@ -207,6 +207,13 @@ function roomX(index: number): number {
   return 32 + index * 87;
 }
 
+function summaryLabel(arrows: Transfer[]): string {
+  const deltas = arrows.map((arrow) => arrow.room - (arrow.fromRoom ?? 0));
+  if (deltas.every((delta) => delta === deltas[0])) return `Gₙ → n + ${deltas[0]}`;
+  if (arrows.every((arrow) => arrow.room === 2 * (arrow.fromRoom ?? 0))) return "Gₙ → 2n";
+  return "старые жильцы";
+}
+
 export function hotelSvg(state: HotelState, reduceMotion: boolean): string {
   const parts: string[] = [];
   parts.push('<svg class="hotel-svg" viewBox="0 0 920 380" role="img" aria-label="Схема переезда гостей в отеле">');
@@ -269,19 +276,8 @@ export function hotelSvg(state: HotelState, reduceMotion: boolean): string {
     parts.push("</g>");
   }
 
-  const exitKind = new Map<number, string>();
-  const entryKind = new Map<number, string>();
-  for (const arrow of state.arrows) {
-    if (arrow.fromRoom) exitKind.set(arrow.fromRoom, COLORS[arrow.kind]);
-    entryKind.set(arrow.room, COLORS[arrow.kind]);
-  }
-  for (const [room, color] of exitKind) {
-    parts.push('<circle cx="' + (roomX(room - 1) + 14) + '" cy="98" r="2.5" fill="' + color + '"></circle>');
-  }
-  for (const [room, color] of entryKind) {
-    parts.push('<circle cx="' + (roomX(room - 1) + 60) + '" cy="98" r="2.5" fill="' + color + '"></circle>');
-  }
-
+  const oldArrows = state.arrows.filter((arrow) => arrow.fromRoom !== undefined);
+  const newArrows = state.arrows.filter((arrow) => arrow.fromRoom === undefined);
   const rows: Record<string, Source[]> = {};
   for (const source of state.sources) {
     if (!rows[source.row]) rows[source.row] = [];
@@ -290,8 +286,7 @@ export function hotelSvg(state: HotelState, reduceMotion: boolean): string {
 
   const externalRows = new Set(state.sources.map((source) => source.row));
   const entryKeys = new Set<string>();
-  for (const arrow of state.arrows) {
-    if (arrow.fromRoom) continue;
+  for (const arrow of newArrows) {
     externalRows.add(arrow.row);
     const rowSources = rows[arrow.row] || [];
     let fromIndex = arrow.fromIndex;
@@ -353,46 +348,62 @@ export function hotelSvg(state: HotelState, reduceMotion: boolean): string {
   }
 
   const arrowParts: string[] = [];
-  for (const arrow of state.arrows) {
-    let path = "";
-    if (arrow.fromRoom) {
-      const to = arrow.room;
-      const x1 = roomX(arrow.fromRoom - 1) + 14;
-      const x2 = roomX(to - 1) + 60;
-      const lane = 106 + Math.min(5, Math.max(1, to - arrow.fromRoom)) * 9 + (arrow.fromRoom % 3) * 7;
-      path = "M " + x1 + " 98 C " + x1 + " " + lane + ", " + x2 + " " + lane + ", " + x2 + " 98";
-    } else {
-      const rowSources = rows[arrow.row] || [];
-      let fromIndex = arrow.fromIndex;
-      if (fromIndex === undefined) fromIndex = rowSources.findIndex((source) => source.label === arrow.label);
-      if (fromIndex < 0) continue;
-      const x1 = sourceX(fromIndex) + 36;
-      const y1 = sourceY(arrow.row);
-      const x2 = roomX(arrow.room - 1) + 60;
-      const lift = arrow.row === "bus" ? 64 : 44;
-      path = "M " + x1 + " " + y1 + " C " + x1 + " " + (y1 - lift) + ", " + x2 + " 170, " + x2 + " 98";
-    }
+  const addArrow = (path: string, kind: Kind, token: string, extraClass = "") => {
     arrowParts.push(
-      '<path class="hotel-arrow" d="' +
+      '<path class="hotel-arrow' +
+        (extraClass ? " " + extraClass : "") +
+        '" pathLength="1" d="' +
         path +
         '" stroke="' +
-        COLORS[arrow.kind] +
+        COLORS[kind] +
         '" marker-end="url(#hotel-arrow-' +
-        arrow.kind +
+        kind +
         ')"></path>',
     );
     if (!reduceMotion) {
-      const tokenText = arrow.label === "новый" ? "N" : arrow.label;
       arrowParts.push(
         '<g class="hotel-token" aria-hidden="true"><circle r="8" fill="' +
-          COLORS[arrow.kind] +
+          COLORS[kind] +
           '"></circle><text x="0" y="3" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">' +
-          tokenText +
-          '</text><animateMotion dur="0.95s" begin="0s" fill="freeze" path="' +
+          token +
+          '</text><animateMotion dur="0.9s" begin="0s" fill="freeze" path="' +
           path +
-          '"></animateMotion><animate attributeName="opacity" values="1;1;0" keyTimes="0;0.9;1" dur="1.05s" fill="freeze"></animate></g>',
+          '"></animateMotion><animate attributeName="opacity" values="1;1;0" keyTimes="0;0.9;1" dur="1s" fill="freeze"></animate></g>',
       );
     }
+  };
+
+  if (oldArrows.length > 0) {
+    const firstSource = Math.min(...oldArrows.map((arrow) => arrow.fromRoom ?? 1));
+    const lastTarget = Math.max(...oldArrows.map((arrow) => arrow.room));
+    const x1 = roomX(firstSource - 1) + 37;
+    const x2 = roomX(lastTarget - 1) + 37;
+    const lane = 132;
+    const path = `M ${x1} 98 L ${x1} ${lane} L ${x2} ${lane} L ${x2} 102`;
+    addArrow(path, oldArrows[0].kind, "G", "hotel-summary-arrow");
+    arrowParts.push(
+      '<text class="hotel-summary-label" x="' +
+        (x1 + x2) / 2 +
+        '" y="' +
+        (lane - 7) +
+        '" text-anchor="middle" font-size="10" fill="#5e6a75">' +
+        summaryLabel(oldArrows) +
+        "</text>",
+    );
+  }
+
+  for (const arrow of newArrows) {
+    const rowSources = rows[arrow.row] || [];
+    let fromIndex = arrow.fromIndex;
+    if (fromIndex === undefined) fromIndex = rowSources.findIndex((source) => source.label === arrow.label);
+    if (fromIndex < 0) continue;
+    const x1 = sourceX(fromIndex) + 36;
+    const y1 = sourceY(arrow.row);
+    const x2 = roomX(arrow.room - 1) + 37;
+    const y2 = 100;
+    const path = `M ${x1} ${y1} L ${x2} ${y2}`;
+    const token = arrow.label === "новый" ? "N" : arrow.label;
+    addArrow(path, arrow.kind, token, "hotel-input-arrow");
   }
 
   parts.push('<text x="900" y="80" text-anchor="middle" font-size="20" fill="#5e6a75">…</text>');
