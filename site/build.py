@@ -365,7 +365,7 @@ def legacy_section(content: dict) -> str:
         '<span class="sheet-t">{title}</span>'
         '<span class="pill-fmt">PDF</span>'
         "</a></li>".format(file=html.escape(doc["file"]), title=escape(doc["title"]))
-        for index, doc in enumerate(content.get("legacy") or [], start=1)
+        for doc in content.get("legacy") or []
     )
     if not rows:
         return ""
