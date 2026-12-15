@@ -35,6 +35,13 @@
   width: 190px;
   max-width: 100%;
 }
+.lab-app .tm-limit-field input {
+  width: 96px;
+  max-width: 100%;
+}
+.lab-app .tm-limit-note {
+  margin-top: 4px;
+}
 .lab-app .theory-step-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -367,6 +374,172 @@
   font-size: 11px;
   white-space: nowrap;
 }
+.lab-app .tm-edit-toggle {
+  font-size: 12px;
+  padding: 5px 10px;
+}
+.lab-app .tm-edit-badge {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.lab-app .tm-state-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.lab-app .tm-role-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.lab-app .tm-role-field select {
+  min-width: 0;
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .tm-state-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.lab-app .tm-new-state {
+  flex: 1 1 120px;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .tm-state-add button {
+  font-size: 12px;
+  padding: 5px 9px;
+}
+.lab-app .tm-edit-error {
+  margin-bottom: 8px;
+  padding: 7px 9px;
+  border-left: 3px solid var(--red);
+  border-radius: 0 7px 7px 0;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.lab-app .tm-issues {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 8px 10px 8px 24px;
+  border-left: 3px solid var(--red);
+  border-radius: 0 7px 7px 0;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.lab-app .tm-state-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.lab-app .tm-state-jump {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  text-align: left;
+}
+.lab-app .tm-state-jump:hover,
+.lab-app .tm-state-jump:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.lab-app .tm-state-remove {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.lab-app .tm-state-remove:hover,
+.lab-app .tm-state-remove:focus-visible {
+  border-color: var(--red);
+  color: var(--red);
+}
+.lab-app .tm-cell-error {
+  display: block;
+  max-width: 160px;
+  margin-top: 3px;
+  color: var(--red);
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: normal;
+}
+.lab-app .tm-transition-input {
+  width: 100%;
+  min-width: 92px;
+  padding: 4px 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.lab-app .tm-transition-input:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 1px;
+}
+.lab-app .tm-table td.has-error {
+  background: var(--red-soft);
+}
+.lab-app .tm-table td.has-error .tm-transition-input {
+  border-color: var(--red);
+}
+.lab-app .tm-table td.is-active {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.lab-app .tm-transition-view {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.lab-app .tm-transition-view:hover,
+.lab-app .tm-transition-view:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.lab-app .tm-transition-missing {
+  color: var(--muted);
+}
+.lab-app .tm-trace-window-note {
+  padding: 2px 4px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
 .lab-app .lang-panel .panel-head {
   align-items: flex-start;
 }
@@ -483,8 +656,15 @@
     margin-left: 0;
   }
   .lab-app .dfa-word-field input,
-  .lab-app .tm-input-field input {
+  .lab-app .tm-input-field input,
+  .lab-app .tm-limit-field input {
     width: 100%;
+  }
+  .lab-app .tm-state-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab-app .tm-transition-input {
+    min-width: 78px;
   }
   .lab-app .lang-actions .theory-note {
     margin-left: 0;

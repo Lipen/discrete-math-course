@@ -263,6 +263,16 @@ for (const page of pages) {
       if (!tmStatus.includes("принято")) failures.push(`${page}: TM не приняла 101`);
       const tape = (await tab.locator(".tm-tape").textContent()) ?? "";
       if (!tape.includes("110")) failures.push(`${page}: TM не выдала 110`);
+      await tab.locator(".tm-preset-control select").selectOption("custom");
+      await tab.waitForTimeout(120);
+      if ((await tab.locator(".tm-transition-input").count()) < 1)
+        failures.push(`${page}: редактор своей машины Тьюринга не показан`);
+      if ((await tab.locator(".tm-edit-badge").count()) !== 1) failures.push(`${page}: бейдж своей машины не показан`);
+      await tab.locator(".tm-limit").fill("9999");
+      await tab.locator(".tm-limit").blur();
+      await tab.waitForTimeout(60);
+      if ((await tab.locator(".tm-limit").inputValue()) !== "5000")
+        failures.push(`${page}: лимит шагов не ограничен 5000`);
       await tab.getByRole("button", { name: "Автоматы", exact: true }).click();
       await tab.waitForSelector(".graph-editor-svg");
       await tab.locator(".dfa-graph-panel").scrollIntoViewIfNeeded();

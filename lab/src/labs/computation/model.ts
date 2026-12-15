@@ -74,6 +74,11 @@ export function runDfa(definition: DfaDefinition, word: string): DfaRun {
 export type TmMove = "L" | "R" | "N";
 export type TmStatus = "running" | "accept" | "reject" | "limit";
 
+export const TM_BLANK_SYMBOL = "_";
+export const TM_CUSTOM_SYMBOLS = ["0", "1", TM_BLANK_SYMBOL];
+export const TM_DEFAULT_MAX_STEPS = 300;
+export const TM_MAX_STEPS = 5000;
+
 export interface TmTransition {
   write: string;
   move: TmMove;
@@ -99,6 +104,7 @@ export interface TmFrame {
   status: TmStatus;
   step: number;
   action: string;
+  transitionKey: string | null;
 }
 
 export interface TmRun {
@@ -107,6 +113,45 @@ export interface TmRun {
   steps: number;
   machine: TmMachine;
 }
+
+export interface TmDraft {
+  states: string[];
+  start: string;
+  accept: string;
+  reject: string;
+  cells: Record<string, string>;
+}
+
+export type TmIssueCode =
+  | "no-states"
+  | "empty-state"
+  | "bad-state-name"
+  | "duplicate-state"
+  | "missing-start"
+  | "missing-accept"
+  | "missing-reject"
+  | "same-terminals"
+  | "syntax"
+  | "write"
+  | "move"
+  | "next"
+  | "write-symbol"
+  | "next-state";
+
+export interface TmIssue {
+  code: TmIssueCode;
+  key: string;
+  message: string;
+}
+
+export interface TmDraftBuild {
+  machine: TmMachine;
+  issues: TmIssue[];
+}
+
+export type TmParseResult =
+  | { ok: true; transition: TmTransition | null }
+  | { ok: false; code: "syntax" | "write" | "move" | "next"; message: string };
 
 export const TM_PRESETS: TmMachine[] = [
   {
@@ -166,10 +211,221 @@ export function tmPresetById(id: string): TmMachine | undefined {
   return TM_PRESETS.find((preset) => preset.id === id);
 }
 
-export function runTm(machine: TmMachine, input: string, maxSteps = 300): TmRun {
+export function tmSymbolsWithBlank(symbols: readonly string[]): string[] {
+  return symbols.includes(TM_BLANK_SYMBOL) ? [...symbols] : [...symbols, TM_BLANK_SYMBOL];
+}
+
+export function formatTmTransition(transition: TmTransition): string {
+  return `${transition.write}, ${transition.move}, ${transition.next}`;
+}
+
+export function parseTmTransitionCell(text: string): TmParseResult {
+  const trimmed = text.trim();
+  if (trimmed === "" || trimmed === "—" || trimmed === "–" || trimmed === "-") {
+    return { ok: true, transition: null };
+  }
+  const parts = trimmed.includes(",") ? trimmed.split(",").map((part) => part.trim()) : trimmed.split(/\s+/);
+  if (parts.length !== 3 || parts.some((part) => part.length === 0)) {
+    return { ok: false, code: "syntax", message: "нужны три поля: записать, сдвинуть (L/R/N), новое состояние" };
+  }
+  let write = parts[0];
+  if (write === "␣" || write === "·") write = TM_BLANK_SYMBOL;
+  if (write.length !== 1) {
+    return { ok: false, code: "write", message: "запись - ровно один символ (0, 1 или _)" };
+  }
+  const rawMove = parts[1].toUpperCase();
+  if (rawMove !== "L" && rawMove !== "R" && rawMove !== "N") {
+    return { ok: false, code: "move", message: "сдвиг должен быть L, R или N" };
+  }
+  const move: TmMove = rawMove;
+  const next = parts[2];
+  if (next.length === 0) {
+    return { ok: false, code: "next", message: "укажите новое состояние" };
+  }
+  return { ok: true, transition: { write, move, next } };
+}
+
+export function emptyTmDraft(): TmDraft {
+  return {
+    states: ["q0", "accept", "reject"],
+    start: "q0",
+    accept: "accept",
+    reject: "reject",
+    cells: {},
+  };
+}
+
+export function tmDraftFromMachine(machine: TmMachine): TmDraft {
+  const cells: Record<string, string> = {};
+  const symbols = tmSymbolsWithBlank(machine.symbols);
+  for (const state of machine.states) {
+    for (const symbol of symbols) {
+      const transition = machine.transitions[`${state}|${symbol}`];
+      cells[`${state}|${symbol}`] = transition ? formatTmTransition(transition) : "";
+    }
+  }
+  return {
+    states: [...machine.states],
+    start: machine.start,
+    accept: machine.accept,
+    reject: machine.reject,
+    cells,
+  };
+}
+
+export function setTmCell(draft: TmDraft, state: string, symbol: string, text: string): TmDraft {
+  return { ...draft, cells: { ...draft.cells, [`${state}|${symbol}`]: text } };
+}
+
+export type TmStateRole = "start" | "accept" | "reject";
+
+export function setTmStateRole(draft: TmDraft, role: TmStateRole, state: string): TmDraft {
+  if (role === "start") return { ...draft, start: state };
+  if (role === "accept") return { ...draft, accept: state };
+  return { ...draft, reject: state };
+}
+
+function stateNameProblem(name: string): string | null {
+  if (name.length === 0) return "Имя состояния не может быть пустым.";
+  if (/[\s,|]/.test(name)) return "Имя состояния не должно содержать пробелы, запятые или |.";
+  return null;
+}
+
+export function addTmState(draft: TmDraft, rawName: string): { draft: TmDraft; error: string | null } {
+  const name = rawName.trim();
+  const problem = stateNameProblem(name);
+  if (problem) return { draft, error: problem };
+  if (draft.states.includes(name)) return { draft, error: `Состояние ${name} уже есть.` };
+  return { draft: { ...draft, states: [...draft.states, name] }, error: null };
+}
+
+export function removeTmState(draft: TmDraft, name: string): { draft: TmDraft; error: string | null } {
+  if (name === draft.start || name === draft.accept || name === draft.reject) {
+    return { draft, error: "Нельзя удалить стартовое или терминальное состояние." };
+  }
+  if (!draft.states.includes(name)) return { draft, error: `Состояния ${name} нет.` };
+  const cells: Record<string, string> = {};
+  for (const [key, value] of Object.entries(draft.cells)) {
+    if (!key.startsWith(`${name}|`)) cells[key] = value;
+  }
+  return { draft: { ...draft, states: draft.states.filter((state) => state !== name), cells }, error: null };
+}
+
+export function buildTmFromDraft(draft: TmDraft): TmDraftBuild {
+  const issues: TmIssue[] = [];
+  const symbols = tmSymbolsWithBlank(["0", "1"]);
+  const states = [...draft.states];
+  if (states.length === 0) {
+    issues.push({ code: "no-states", key: "states", message: "В машине должно быть хотя бы одно состояние." });
+  }
+  const seen = new Set<string>();
+  for (const state of states) {
+    const problem = stateNameProblem(state);
+    if (problem) {
+      issues.push({
+        code: state.length === 0 ? "empty-state" : "bad-state-name",
+        key: `state:${state}`,
+        message: problem,
+      });
+    } else if (seen.has(state)) {
+      issues.push({
+        code: "duplicate-state",
+        key: `state:${state}`,
+        message: `Состояние ${state} объявлено несколько раз.`,
+      });
+    }
+    if (state.length > 0) seen.add(state);
+  }
+  if (!states.includes(draft.start)) {
+    issues.push({
+      code: "missing-start",
+      key: "start",
+      message: "Стартовое состояние отсутствует в списке состояний.",
+    });
+  }
+  if (!states.includes(draft.accept)) {
+    issues.push({
+      code: "missing-accept",
+      key: "accept",
+      message: "Принимающее состояние отсутствует в списке состояний.",
+    });
+  }
+  if (!states.includes(draft.reject)) {
+    issues.push({
+      code: "missing-reject",
+      key: "reject",
+      message: "Отвергающее состояние отсутствует в списке состояний.",
+    });
+  }
+  if (draft.accept === draft.reject && states.includes(draft.accept)) {
+    issues.push({
+      code: "same-terminals",
+      key: "accept",
+      message: "Принимающее и отвергающее состояния должны различаться.",
+    });
+  }
+  const transitions: Record<string, TmTransition> = {};
+  const usableStates = [...new Set(states.filter((state) => stateNameProblem(state) === null))];
+  for (const state of usableStates) {
+    for (const symbol of symbols) {
+      const key = `${state}|${symbol}`;
+      const symbolLabel = symbol === TM_BLANK_SYMBOL ? "␣" : symbol;
+      const parsed = parseTmTransitionCell(draft.cells[key] ?? "");
+      if (!parsed.ok) {
+        issues.push({ code: parsed.code, key, message: `${state} по ${symbolLabel}: ${parsed.message}.` });
+        continue;
+      }
+      if (!parsed.transition) continue;
+      const transition = parsed.transition;
+      let valid = true;
+      if (!symbols.includes(transition.write)) {
+        issues.push({
+          code: "write-symbol",
+          key,
+          message: `${state} по ${symbolLabel}: символ ${transition.write} не входит в алфавит {0, 1, ␣}.`,
+        });
+        valid = false;
+      }
+      if (!states.includes(transition.next)) {
+        issues.push({
+          code: "next-state",
+          key,
+          message: `${state} по ${symbolLabel}: состояние ${transition.next} не объявлено.`,
+        });
+        valid = false;
+      }
+      if (valid) transitions[key] = transition;
+    }
+  }
+  return {
+    machine: {
+      id: "custom",
+      label: "Своя машина",
+      description: "Машина собрана из вашей таблицы переходов.",
+      states,
+      symbols,
+      start: draft.start,
+      accept: draft.accept,
+      reject: draft.reject,
+      transitions,
+    },
+    issues,
+  };
+}
+
+export function clampTmStepLimit(value: number | string): number {
+  if (typeof value === "string" && value.trim() === "") return TM_DEFAULT_MAX_STEPS;
+  const parsed = typeof value === "number" ? value : Number(value.trim());
+  if (!Number.isFinite(parsed)) return TM_DEFAULT_MAX_STEPS;
+  return Math.min(TM_MAX_STEPS, Math.max(1, Math.floor(parsed)));
+}
+
+export function runTm(machine: TmMachine, input: string, maxSteps = TM_DEFAULT_MAX_STEPS): TmRun {
+  const stepLimit = Number.isFinite(maxSteps)
+    ? Math.min(TM_MAX_STEPS, Math.max(0, Math.floor(maxSteps)))
+    : TM_DEFAULT_MAX_STEPS;
   const clean = normalizeWord(input);
-  const tape = clean.length > 0 ? clean.split("") : ["_"];
-  if (tape[0] === undefined) tape.push("_");
+  const tape = clean.length > 0 ? clean.split("") : [TM_BLANK_SYMBOL];
   let head = 0;
   let state = machine.start;
   let status: TmStatus = "running";
@@ -178,15 +434,16 @@ export function runTm(machine: TmMachine, input: string, maxSteps = 300): TmRun 
   const frames: TmFrame[] = [];
   let action = "старт";
   let step = 0;
-  frames.push({ state, head, tape: tape.slice(), status, step, action });
+  frames.push({ state, head, tape: tape.slice(), status, step, action, transitionKey: null });
 
-  while (status === "running" && step < maxSteps) {
-    const symbol = tape[head] ?? "_";
-    const transition = machine.transitions[`${state}|${symbol}`];
+  while (status === "running" && step < stepLimit) {
+    const symbol = tape[head] ?? TM_BLANK_SYMBOL;
+    const key = `${state}|${symbol}`;
+    const transition = machine.transitions[key];
     if (!transition) {
       status = "reject";
       action = `нет перехода для (${state}, ${symbol})`;
-      frames.push({ state, head, tape: tape.slice(), status, step: step + 1, action });
+      frames.push({ state, head, tape: tape.slice(), status, step: step + 1, action, transitionKey: null });
       step++;
       break;
     }
@@ -194,23 +451,35 @@ export function runTm(machine: TmMachine, input: string, maxSteps = 300): TmRun 
     action = `прочитано ${symbol}, записано ${transition.write}, ${transition.move}, ${transition.next}`;
     if (transition.move === "L") {
       if (head === 0) {
-        tape.unshift("_");
+        tape.unshift(TM_BLANK_SYMBOL);
       } else {
         head--;
       }
     } else if (transition.move === "R") {
       head++;
-      if (head >= tape.length) tape.push("_");
+      if (head >= tape.length) tape.push(TM_BLANK_SYMBOL);
     }
     state = transition.next;
     step++;
     if (state === machine.accept) status = "accept";
     else if (state === machine.reject) status = "reject";
-    frames.push({ state, head, tape: tape.slice(), status, step, action });
+    frames.push({ state, head, tape: tape.slice(), status, step, action, transitionKey: key });
   }
   if (status === "running") {
     status = "limit";
-    frames.push({ state, head, tape: tape.slice(), status, step, action: `лимит ${maxSteps} шагов` });
+    if (step === 0) {
+      frames[0] = { ...frames[0], status, action: `лимит ${stepLimit} шагов` };
+    } else {
+      frames.push({
+        state,
+        head,
+        tape: tape.slice(),
+        status,
+        step,
+        action: `лимит ${stepLimit} шагов`,
+        transitionKey: null,
+      });
+    }
   }
   return { frames, status, steps: step, machine };
 }
