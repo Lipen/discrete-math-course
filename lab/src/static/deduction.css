@@ -781,6 +781,332 @@
   grid-template-areas: "level no formula rule refs";
 }
 
+.lab-app .fitch-board .fitch-row.witness-true {
+  background: var(--green-soft);
+}
+
+.lab-app .fitch-board .fitch-row.witness-true:hover {
+  background: color-mix(in srgb, var(--green-soft) 82%, var(--green));
+}
+
+.lab-app .fitch-board .fitch-row.witness-false {
+  background: var(--red-soft);
+}
+
+.lab-app .fitch-row.inspected {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.lab-app .fitch-row.editing.inspected {
+  box-shadow: inset 0 0 0 2px var(--accent-soft), inset 3px 0 0 var(--accent);
+}
+
+.lab-app .fitch-witness-mark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.lab-app .fitch-witness-mark.true {
+  background: var(--green);
+  color: #fff;
+}
+
+.lab-app .fitch-witness-mark.false {
+  background: var(--red);
+  color: #fff;
+}
+
+.lab-app .semantic-panel {
+  margin-top: 12px;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #fcfbf8;
+}
+
+.lab-app .semantic-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 8px;
+}
+
+.lab-app .semantic-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.lab-app .semantic-kicker {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lab-app .semantic-title {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.lab-app .semantic-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.lab-app .semantic-scope-label {
+  margin-left: 4px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lab-app .semantic-scope-label:first-child {
+  margin-left: 0;
+}
+
+.lab-app .semantic-scope-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: #f7f4ee;
+  color: var(--ink);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.lab-app .semantic-scope-chip .math-inline {
+  white-space: nowrap;
+}
+
+.lab-app .semantic-lead {
+  margin: 0 0 9px;
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.lab-app .semantic-lead.bad {
+  color: #8a2c2c;
+}
+
+.lab-app .semantic-lead.ok {
+  color: var(--green);
+}
+
+.lab-app .semantic-lead.muted {
+  color: var(--muted);
+}
+
+.lab-app .semantic-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+  gap: 10px 14px;
+  align-items: start;
+}
+
+.lab-app .semantic-block {
+  min-width: 0;
+}
+
+.lab-app .semantic-subhead {
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lab-app .semantic-vars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lab-app .semantic-var {
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.lab-app .semantic-var b {
+  padding: 5px 7px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.lab-app .semantic-var i {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 7px;
+  border-left: 1px solid var(--line);
+  background: #f4f0e8;
+  color: var(--muted);
+  font-style: normal;
+  font-weight: 750;
+}
+
+.lab-app .semantic-muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lab-app .semantic-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+}
+
+.lab-app .semantic-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.lab-app .semantic-table th {
+  padding: 5px 7px;
+  background: #f7f4ee;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lab-app .semantic-table td {
+  padding: 5px 7px;
+  border-top: 1px solid var(--line-soft);
+  vertical-align: middle;
+}
+
+.lab-app .semantic-table tr.is-true td.semantic-value {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.lab-app .semantic-table tr.is-false td {
+  background: var(--red-soft);
+}
+
+.lab-app .semantic-table tr.is-false td.semantic-value {
+  color: #8a2c2c;
+  font-weight: 750;
+}
+
+.lab-app .semantic-num {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.lab-app .semantic-formula {
+  min-width: 90px;
+}
+
+.lab-app .semantic-formula .math-inline {
+  white-space: nowrap;
+}
+
+.lab-app .semantic-value {
+  font-family: var(--mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.lab-app .semantic-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.lab-app .semantic-pager {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.lab-app .semantic-page {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.lab-app .semantic-page:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.lab-app .semantic-more {
+  color: var(--muted);
+}
+
+.lab-app .semantic-detail {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.lab-app .semantic-detail.bad {
+  margin-top: 6px;
+  color: #8a2c2c;
+}
+
 @media (max-width: 760px) {
   .lab-app .proof-exercise {
     max-width: none;
@@ -915,6 +1241,22 @@
   .lab-app .fitch-actions {
     left: 10px;
     right: 10px;
+  }
+
+  .lab-app .semantic-panel {
+    padding: 10px;
+  }
+
+  .lab-app .semantic-head {
+    align-items: stretch;
+  }
+
+  .lab-app .semantic-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-app .semantic-scope {
+    align-items: flex-start;
   }
 }
 
@@ -1056,6 +1398,70 @@ html[data-theme="dark"] .lab-app .composer-cancel:hover {
 
 html[data-theme="dark"] .lab-app .fitch-level-btn:hover:not(:disabled) {
   border-color: var(--line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .lab-app .fitch-board .fitch-row.witness-true {
+  background: color-mix(in srgb, var(--green-soft) 75%, var(--card));
+}
+
+html[data-theme="dark"] .lab-app .fitch-board .fitch-row.witness-true:hover {
+  background: var(--green-soft);
+}
+
+html[data-theme="dark"] .lab-app .fitch-board .fitch-row.witness-false {
+  background: var(--red-soft);
+}
+
+html[data-theme="dark"] .lab-app .fitch-board .fitch-row.witness-false:hover {
+  background: color-mix(in srgb, var(--red-soft) 80%, var(--red));
+}
+
+html[data-theme="dark"] .lab-app .fitch-witness-mark.true {
+  background: var(--green);
+  color: #0b0d12;
+}
+
+html[data-theme="dark"] .lab-app .fitch-witness-mark.false {
+  background: var(--red);
+  color: #0b0d12;
+}
+
+html[data-theme="dark"] .lab-app .semantic-panel {
+  border-color: var(--line);
+  background: var(--surface-soft);
+}
+
+html[data-theme="dark"] .lab-app .semantic-scope-chip,
+html[data-theme="dark"] .lab-app .semantic-var i,
+html[data-theme="dark"] .lab-app .semantic-table th {
+  border-color: var(--line-soft);
+  background: var(--surface-raised);
+}
+
+html[data-theme="dark"] .lab-app .semantic-lead.bad,
+html[data-theme="dark"] .lab-app .semantic-detail.bad,
+html[data-theme="dark"] .lab-app .semantic-table tr.is-false td.semantic-value {
+  color: var(--red);
+}
+
+html[data-theme="dark"] .lab-app .semantic-lead.ok,
+html[data-theme="dark"] .lab-app .semantic-table tr.is-true td.semantic-value {
+  color: var(--green);
+}
+
+html[data-theme="dark"] .lab-app .semantic-table tr.is-false td {
+  background: var(--red-soft);
+}
+
+html[data-theme="dark"] .lab-app .semantic-page {
+  border-color: var(--line);
+  background: var(--surface-raised);
+}
+
+html[data-theme="dark"] .lab-app .semantic-page:hover {
+  border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent);
 }

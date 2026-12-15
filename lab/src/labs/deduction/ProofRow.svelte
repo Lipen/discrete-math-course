@@ -3,7 +3,18 @@
   import MathTex from "./MathTex.svelte";
   import { refsLabel, ruleLabel } from "./model";
 
-  let { line, index, validity, editing, canClose, onAction, onDepth } = $props();
+  let {
+    line,
+    index,
+    validity,
+    editing,
+    canClose,
+    witness = null,
+    inspected = false,
+    onAction,
+    onDepth,
+    onSelect,
+  } = $props();
 
   const ast = $derived(validity.ast);
   const bars = $derived(Array.from({ length: line.depth }));
@@ -12,6 +23,8 @@
       (line.rule === "premise" ? " premise" : "") +
       (line.lemmaTitle ? " lemma" : "") +
       (validity.status === "error" ? " invalid" : validity.status === "warning" ? " warning" : "") +
+      (witness === "true" ? " witness-true" : witness === "false" ? " witness-false" : "") +
+      (inspected ? " inspected" : "") +
       (editing ? " editing" : ""),
   );
   const refsText = $derived(line.refs.length ? refsLabel(line.refs) : line.refsRaw || "·");
@@ -26,7 +39,10 @@
   role="group"
   tabindex="0"
   aria-label={"Строка " + (index + 1)}
+  aria-current={inspected ? "true" : undefined}
   data-index={String(index)}
+  data-inspected={inspected ? "true" : "false"}
+  onfocus={() => onSelect?.(index)}
   onclick={(event) => {
     if (!(event.target instanceof Element)) return;
     if (event.target.closest("button, input, select, a, .fitch-level")) return;
@@ -82,6 +98,17 @@
           <MathTex tex={toTex(ast)} />
         {:else}
           <span class="fitch-raw">{line.formula.trim() || "…"}</span>
+        {/if}
+        {#if witness === "true"}
+          <span
+            class="fitch-witness-mark true"
+            title="Истинно при показанном контрпримере"
+            aria-label="Истинно при показанном контрпримере">И</span>
+        {:else if witness === "false"}
+          <span
+            class="fitch-witness-mark false"
+            title="Ложно при показанном контрпримере"
+            aria-label="Ложно при показанном контрпримере">Л</span>
         {/if}
         {#if line.lemmaTitle}
           <span class="fitch-lemma-tag">{"подвывод · " + line.lemmaTitle}</span>

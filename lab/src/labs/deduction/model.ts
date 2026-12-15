@@ -47,6 +47,34 @@ export interface Validity {
   ast: Logic.PropAst | null;
 }
 
+export interface CountermodelEntry {
+  number: number;
+  formula: string;
+  ast: Logic.PropAst;
+  value: boolean;
+}
+
+export interface Countermodel {
+  vars: string[];
+  env: Logic.PropEnv;
+  citations: CountermodelEntry[];
+  conclusion: { formula: string; ast: Logic.PropAst; value: boolean };
+}
+
+export interface SemanticCheck {
+  kind: "countermodels" | "entails" | "unavailable";
+  vars: string[];
+  checked: number;
+  totalCountermodels: number;
+  countermodels: Countermodel[];
+  reason?: string;
+}
+
+export interface ScopeContext {
+  premises: number[];
+  assumptions: number[];
+}
+
 export interface Draft {
   ast: Logic.PropAst | null;
   formula: string;
@@ -475,4 +503,97 @@ export function exerciseLines(exercise: Exercise): Line[] {
     refs: [],
     depth: 0,
   }));
+}
+
+const MAX_COUNTERMODEL_VARS = 10;
+const MAX_COUNTERMODELS = 8;
+
+function unavailable(vars: string[], reason: string): SemanticCheck {
+  return { kind: "unavailable", vars, checked: 0, totalCountermodels: 0, countermodels: [], reason };
+}
+
+/* Checks the local semantic sequent: do the cited lines entail the conclusion?
+   A countermodel assigns truth values that make every citable line true and the conclusion false. */
+export function semanticCheck(
+  candidate: { formula?: string; ast?: Logic.PropAst | null; refs?: number[] },
+  previous: Line[],
+): SemanticCheck {
+  let conclusionAst: Logic.PropAst;
+  if (candidate.ast) {
+    conclusionAst = candidate.ast;
+  } else {
+    const text = String(candidate.formula || "").trim();
+    if (!text) return unavailable([], "Формула не задана.");
+    try {
+      conclusionAst = Logic.parse(text);
+    } catch (error) {
+      return unavailable([], "Формула не разобрана: " + errorText(error));
+    }
+  }
+  const refs = Array.from(new Set(candidate.refs || []));
+  if (!refs.length) return unavailable([], "У шага нет ссылок — локальному переходу не из чего следовать.");
+  const citations: Array<{ number: number; line: Line; ast: Logic.PropAst }> = [];
+  for (const number of refs) {
+    if (!Number.isInteger(number) || number < 1 || number > previous.length)
+      return unavailable([], "Ссылка на несуществующую строку" + (Number.isInteger(number) ? " " + number : "") + ".");
+    const line = previous[number - 1];
+    if (!line.ast) return unavailable([], "Строка " + number + " без разобранной формулы.");
+    citations.push({ number, line, ast: line.ast });
+  }
+  const varSet = new Set<string>();
+  for (const citation of citations) Logic.varsOf(citation.ast, varSet);
+  Logic.varsOf(conclusionAst, varSet);
+  const vars = Array.from(varSet).sort();
+  if (vars.length > MAX_COUNTERMODEL_VARS)
+    return unavailable(
+      vars,
+      "Перебор оценок ограничен " + MAX_COUNTERMODEL_VARS + " переменными, а в шаге их " + vars.length + ".",
+    );
+  const checked = 1 << vars.length;
+  const countermodels: Countermodel[] = [];
+  let totalCountermodels = 0;
+  for (let mask = 0; mask < checked; mask++) {
+    const env: Logic.PropEnv = {};
+    for (let i = 0; i < vars.length; i++) env[vars[i]] = Boolean(mask & (1 << (vars.length - 1 - i)));
+    const evaluated = citations.map((citation) => ({
+      number: citation.number,
+      formula: citation.line.formula,
+      ast: citation.ast,
+      value: Logic.evaluate(citation.ast, env),
+    }));
+    if (!evaluated.every((entry) => entry.value)) continue;
+    if (Logic.evaluate(conclusionAst, env)) continue;
+    totalCountermodels++;
+    if (countermodels.length < MAX_COUNTERMODELS) {
+      countermodels.push({
+        vars: vars.slice(),
+        env: { ...env },
+        citations: evaluated,
+        conclusion: { formula: String(candidate.formula || ""), ast: conclusionAst, value: false },
+      });
+    }
+  }
+  if (totalCountermodels > 0) return { kind: "countermodels", vars, checked, totalCountermodels, countermodels };
+  return { kind: "entails", vars, checked, totalCountermodels: 0, countermodels: [] };
+}
+
+/* Open premises and assumptions at a line, mirroring Fitch subproof scope. */
+export function scopeContext(lines: Line[], index: number): ScopeContext {
+  const premises: number[] = [];
+  let open: Array<{ number: number; depth: number }> = [];
+  const end = Math.min(index, lines.length - 1);
+  for (let i = 0; i <= end; i++) {
+    const line = lines[i];
+    if (line.rule === "premise") {
+      premises.push(i + 1);
+      continue;
+    }
+    if (line.rule === "assumption") {
+      open = open.filter((item) => item.depth < line.depth);
+      open.push({ number: i + 1, depth: line.depth });
+    } else {
+      open = open.filter((item) => item.depth <= line.depth);
+    }
+  }
+  return { premises, assumptions: open.map((item) => item.number) };
 }

@@ -1,6 +1,6 @@
 <script>
   import { onMount } from "svelte";
-  import { parse } from "../../domain/logic";
+  import { parse, toTex } from "../../domain/logic";
   import MathTex from "./MathTex.svelte";
   import ProofComposer from "./ProofComposer.svelte";
   import ProofRow from "./ProofRow.svelte";
@@ -14,6 +14,8 @@
     plural,
     refsLabel,
     same,
+    semanticCheck,
+    scopeContext,
     StepError,
     subproofEnd,
     validate,
@@ -25,12 +27,54 @@
   let composer = $state(null);
   let statusNote = $state(null);
   let directStatus = $state(null);
+  let selectedIndex = $state(null);
+  let witnessCursor = $state(0);
   let composerKey = 0;
 
   const currentExercise = $derived(exercises[exerciseIndex]);
   const goalAst = $derived(parse(currentExercise.goal));
   const goalFormulaTex = $derived(goalTex(currentExercise));
   const validity = $derived(analyzeLines(lines));
+
+  const firstErrorIndex = $derived(validity.findIndex((item) => item.status === "error"));
+  const inspectedIndex = $derived.by(() => {
+    if (selectedIndex !== null && selectedIndex >= 0 && selectedIndex < lines.length) return selectedIndex;
+    return firstErrorIndex;
+  });
+  const inspection = $derived.by(() => {
+    if (inspectedIndex < 0 || inspectedIndex >= lines.length) return null;
+    const line = lines[inspectedIndex];
+    return {
+      index: inspectedIndex,
+      line,
+      status: validity[inspectedIndex],
+      semantics: semanticCheck(
+        { formula: line.formula, ast: line.ast, refs: line.refs },
+        lines.slice(0, inspectedIndex),
+      ),
+      scope: scopeContext(lines, inspectedIndex),
+    };
+  });
+  const witnessInfo = $derived.by(() => {
+    const current = inspection;
+    if (!current) return null;
+    const semantics = current.semantics;
+    if (semantics.kind !== "countermodels" || !semantics.countermodels.length) return null;
+    const cursor = Math.min(Math.max(witnessCursor, 0), semantics.countermodels.length - 1);
+    return {
+      model: semantics.countermodels[cursor],
+      cursor,
+      count: semantics.countermodels.length,
+      total: semantics.totalCountermodels,
+    };
+  });
+  const witnessMarks = $derived.by(() => {
+    const marks = new Map();
+    if (!witnessInfo || !inspection) return marks;
+    for (const entry of witnessInfo.model.citations) marks.set(entry.number - 1, "true");
+    marks.set(inspection.index, "false");
+    return marks;
+  });
 
   const stateInfo = $derived.by(() => {
     const checked = validity;
@@ -86,6 +130,21 @@
     return state.at < 0 || state.at >= lines.length;
   });
 
+  function selectLine(index) {
+    if (selectedIndex !== index) {
+      selectedIndex = index;
+      witnessCursor = 0;
+    }
+  }
+
+  function stepWitness(delta) {
+    const semantics = inspection?.semantics;
+    if (!semantics || semantics.kind !== "countermodels" || semantics.countermodels.length < 2) return;
+    const count = semantics.countermodels.length;
+    const current = Math.min(Math.max(witnessCursor, 0), count - 1);
+    witnessCursor = (current + delta + count) % count;
+  }
+
   function cloneLines() {
     return lines.map((line) => ({ ...line, refs: line.refs.slice() }));
   }
@@ -111,6 +170,8 @@
     composer = null;
     statusNote = null;
     directStatus = null;
+    selectedIndex = null;
+    witnessCursor = 0;
   }
 
   function openComposer(mode, options) {
@@ -158,6 +219,8 @@
         lemmaTitle,
       };
       composer = null;
+      selectedIndex = index;
+      witnessCursor = 0;
       setNote("Строка изменена.", "ok");
       return;
     }
@@ -181,6 +244,8 @@
       lemmaTitle,
     });
     composer = null;
+    selectedIndex = at;
+    witnessCursor = 0;
     setNote("Строка добавлена.", "ok");
   }
 
@@ -208,6 +273,8 @@
     }
     lines.splice(index, 1);
     composer = null;
+    selectedIndex = null;
+    witnessCursor = 0;
     setNote("Строка удалена.", "info");
   }
 
@@ -245,6 +312,8 @@
     } else {
       line.depth = next;
     }
+    selectedIndex = index;
+    witnessCursor = 0;
     setNote("Уровень строки изменён.", "info");
   }
 
@@ -312,6 +381,8 @@
     if (!history.length) return;
     lines = history.pop() || [];
     composer = null;
+    selectedIndex = null;
+    witnessCursor = 0;
     setNote("Действие отменено.", "info");
   }
 
@@ -366,6 +437,8 @@
     закрывающее правило указывает диапазон от допущения до последней строки подвывода.
     Проверка поддерживает <b>∧I/E</b>, <b>∨I</b>, <b>→I/E</b>, <b>¬I/E</b>, <b>⊥E</b>, <b>↔E</b> и <b>RAA</b>.
     Для <b>∨E</b> и <b>↔I</b> оставьте письменный шаг.
+    Нажмите на строку — под доской появится семантическая проверка: для ошибочного шага она строит оценку,
+    при которой указанные ссылки истинны, а заключение ложно.
   </p>
   <div class="fitch-board" id="proof" role="region" aria-label="Вывод в стиле Фитча">
     <div class="fitch-head" aria-hidden="true">
@@ -410,8 +483,11 @@
         validity={validity[index]}
         editing={Boolean(composer && composer.mode === "edit" && composer.index === index)}
         canClose={enclosingAssumption(lines, index) >= 0}
+        inspected={inspectedIndex === index}
+        witness={witnessMarks.get(index) || null}
         onAction={handleAction}
         onDepth={changeDepth}
+        onSelect={selectLine}
       />
       {#if composer && composer.mode === "edit" && composer.index === index}
         {@render composerBox()}
@@ -421,6 +497,143 @@
       {@render composerBox()}
     {/if}
   </div>
+  {#if inspection}
+    {@const semantics = inspection.semantics}
+    <section class="semantic-panel" id="semantic-panel" aria-label="Семантическая проверка шага">
+      <div class="semantic-head">
+        <div class="semantic-heading">
+          <span class="semantic-kicker">Семантическая проверка</span>
+          <b class="semantic-title">Строка {inspection.index + 1}</b>
+        </div>
+        <div class="semantic-scope" aria-label="Область видимости строки">
+          {#if inspection.scope.premises.length}
+            <span class="semantic-scope-label">посылки</span>
+            {#each inspection.scope.premises as number (number)}
+              <span class="semantic-scope-chip">№{number}</span>
+            {/each}
+          {/if}
+          {#if inspection.scope.assumptions.length}
+            <span class="semantic-scope-label">допущения</span>
+            {#each inspection.scope.assumptions as number (number)}
+              {@const assumption = lines[number - 1]}
+              <span class="semantic-scope-chip">
+                №{number}{#if assumption && assumption.ast} <MathTex tex={toTex(assumption.ast)} />{/if}
+              </span>
+            {/each}
+          {/if}
+          {#if !inspection.scope.premises.length && !inspection.scope.assumptions.length}
+            <span class="semantic-scope-label">вне подвывода</span>
+          {/if}
+        </div>
+      </div>
+      {#if semantics.kind === "countermodels" && witnessInfo}
+        <p class="semantic-lead bad">
+          Локальный переход не держится: при оценке переменных ниже все указанные ссылки истинны,
+          а заключение строки {inspection.index + 1} ложно.
+        </p>
+        <div class="semantic-grid">
+          <div class="semantic-block">
+            <div class="semantic-subhead">Оценка переменных</div>
+            <div class="semantic-vars">
+              {#each semantics.vars as name (name)}
+                <span class="semantic-var">
+                  <b>{name}</b>
+                  <i>{witnessInfo.model.env[name] ? "1" : "0"}</i>
+                </span>
+              {/each}
+              {#if !semantics.vars.length}
+                <span class="semantic-muted">переменных нет</span>
+              {/if}
+            </div>
+          </div>
+          <div class="semantic-block">
+            <div class="semantic-subhead">Значения при этой оценке</div>
+            <div class="semantic-table-wrap">
+              <table class="semantic-table">
+                <thead>
+                  <tr>
+                    <th>строка</th>
+                    <th>формула</th>
+                    <th>значение</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each witnessInfo.model.citations as entry (entry.number)}
+                    <tr class="is-true">
+                      <td class="semantic-num">№{entry.number}</td>
+                      <td class="semantic-formula"><MathTex tex={toTex(entry.ast)} /></td>
+                      <td class="semantic-value">истина</td>
+                    </tr>
+                  {/each}
+                  <tr class="is-false">
+                    <td class="semantic-num">№{inspection.index + 1} вывод</td>
+                    <td class="semantic-formula">
+                      <MathTex tex={toTex(witnessInfo.model.conclusion.ast)} />
+                    </td>
+                    <td class="semantic-value">ложь</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="semantic-foot">
+          <div class="semantic-pager">
+            {#if witnessInfo.count > 1}
+              <button
+                type="button"
+                class="semantic-page"
+                aria-label="Предыдущий контрпример"
+                onclick={() => stepWitness(-1)}>←</button>
+              <span>контрпример {witnessInfo.cursor + 1} из {witnessInfo.count}</span>
+              <button
+                type="button"
+                class="semantic-page"
+                aria-label="Следующий контрпример"
+                onclick={() => stepWitness(1)}>→</button>
+            {:else}
+              <span>контрпример</span>
+            {/if}
+            {#if witnessInfo.total > witnessInfo.count}
+              <span class="semantic-more">всего {witnessInfo.total} оценок</span>
+            {/if}
+          </div>
+          {#if inspection.status && inspection.status.status !== "ok"}
+            <span class="semantic-detail bad">{inspection.status.error || inspection.status.warning}</span>
+          {:else}
+            <span class="semantic-detail">Правило не гарантирует истину заключения при данных ссылках.</span>
+          {/if}
+        </div>
+      {:else if semantics.kind === "entails"}
+        <p class="semantic-lead ok">
+          Контрмодели нет: при всех {semantics.checked}
+          {plural(semantics.checked, "оценке", "оценках", "оценках")} из указанных строк следует заключение.
+        </p>
+        {#if inspection.status && inspection.status.status !== "ok"}
+          <p class="semantic-detail bad">
+            Синтаксическая проверка всё равно не пройдена: {inspection.status.error || inspection.status.warning}
+          </p>
+        {:else}
+          <p class="semantic-detail">
+            Ссылки влекут заключение: семантика шага сходится с применением правила.
+          </p>
+        {/if}
+      {:else}
+        <p class="semantic-lead muted">
+          {#if inspection.line.rule === "premise"}
+            Посылка принимается истинной по условию — локального перехода у неё нет.
+          {:else if inspection.line.rule === "assumption"}
+            Допущение открывает подвывод: его истинность не выводится из предыдущих строк.
+          {:else}
+            Семантическая проверка недоступна: {semantics.reason || "недостаточно данных."}
+          {/if}
+        </p>
+        {#if inspection.status && inspection.status.status !== "ok"}
+          <p class="semantic-detail bad">{inspection.status.error || inspection.status.warning}</p>
+        {/if}
+      {/if}
+    </section>
+  {/if}
   <div
     class={"status" + (shownStatus.kind ? " " + shownStatus.kind : "")}
     id="status"

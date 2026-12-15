@@ -393,6 +393,12 @@ for (const page of pages) {
         failures.push(`${page}: нет упражнения эквивалентности`);
       if (!options.some((text) => text.includes("контрапозиция")))
         failures.push(`${page}: нет упражнения контрапозиции`);
+      await tab.locator(".fitch-row").first().click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator("#semantic-panel").count()) !== 1)
+        failures.push(`${page}: семантическая панель строки не показана`);
+      const semanticText = await tab.locator("#semantic-panel").textContent();
+      if (!semanticText?.includes("Семантическая проверка")) failures.push(`${page}: семантическая панель пуста`);
     }
 
     if (page === "minimization.html") {
