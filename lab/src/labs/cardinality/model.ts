@@ -3,6 +3,15 @@
 export const ROOM_COUNT = 10;
 export const BUS_ROWS = 4;
 export const BUS_SEATS = 4;
+export function plural(n: number, one: string, few: string, many: string): string {
+  const mod100 = Math.abs(n) % 100;
+  const mod10 = mod100 % 10;
+  if (mod100 >= 11 && mod100 <= 14) return many;
+  if (mod10 === 1) return one;
+  if (mod10 >= 2 && mod10 <= 4) return few;
+  return many;
+}
+
 export const COLORS = {
   old: "var(--blue)",
   new: "var(--green)",
@@ -105,7 +114,8 @@ export function stateFor(s: Scenario, currentStep: number, groupSize: number): H
     sources = currentStep < 2 ? Array.from({ length: k }, (_, i) => ({ row: "new", label: "N" + (i + 1) })) : [];
     localHint = "Сдвиг освобождает начало ряда.";
     if (currentStep === 0) {
-      note = "Все комнаты заняты. Снаружи ждут " + k + " новых гостей.";
+      const guestForms = k + " " + plural(k, "новый гость", "новых гостя", "новых гостей");
+      note = "Все комнаты заняты. Снаружи " + plural(k, "ждёт", "ждут", "ждут") + " " + guestForms + ".";
       equationTex = "\\left|\\mathbb{N}\\right| + " + k + " = \\left|\\mathbb{N}\\right|";
       formulaTex = "g(n) = n + " + k;
     } else if (currentStep === 1) {
@@ -113,7 +123,11 @@ export function stateFor(s: Scenario, currentStep: number, groupSize: number): H
       for (let i = k; i < ROOM_COUNT; i++) rooms[i] = { guest: "G" + (i - k + 1), kind: "old" };
       for (let i = 1; i <= ROOM_COUNT - k; i++)
         arrows.push({ row: "old", label: "G" + i, fromRoom: i, room: i + k, kind: "old" });
-      note = "Жильцы сдвигаются вправо. Первые " + k + " комнат свободны, новые гости ждут снаружи.";
+      const freeRooms = k + " " + plural(k, "комната", "комнаты", "комнат");
+      note =
+        "Жильцы сдвигаются вправо. " +
+        (k === 1 ? "Первая " + freeRooms + " свободна" : "Первые " + freeRooms + " свободны") +
+        ", новые гости ждут снаружи.";
       equationTex = "\\left|\\mathbb{N}\\right| + " + k + " = \\left|\\mathbb{N}\\right|";
       formulaTex = "g(n) = n + " + k;
     } else {
@@ -123,7 +137,8 @@ export function stateFor(s: Scenario, currentStep: number, groupSize: number): H
         const guest: Transfer = { row: "new", label: "N" + i, fromIndex: i - 1, room: i, kind: "new" };
         arrows.push(guest);
       }
-      note = "Новые гости занимают первые " + k + " комнат. Жильцы остаются в сдвинутых комнатах.";
+      const occupiedRooms = k + " " + plural(k, "комнату", "комнаты", "комнат");
+      note = "Новые гости занимают первые " + occupiedRooms + ". Жильцы остаются в сдвинутых комнатах.";
       equationTex = "\\left|\\mathbb{N}\\right| + " + k + " = \\left|\\mathbb{N}\\right|";
       formulaTex = "G_n \\mapsto n + " + k + ", \\quad N_j \\mapsto j";
     }
@@ -506,8 +521,11 @@ export function stepDetail(scenario: Scenario, groupSize: number, index: number)
   }
   if (scenario === "group") {
     return (
-      ["снаружи " + groupSize + " гостей", "сдвиг на " + groupSize, "первые " + groupSize + " комнат заняты"][index] ??
-      ""
+      [
+        "снаружи " + groupSize + " " + plural(groupSize, "гость", "гостя", "гостей"),
+        "сдвиг на " + groupSize,
+        "первые " + groupSize + " " + plural(groupSize, "комната", "комнаты", "комнат") + " заняты",
+      ][index] ?? ""
     );
   }
   if (scenario === "bus") {
