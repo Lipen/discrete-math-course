@@ -58,6 +58,7 @@ for (const page of pages) {
   try {
     await tab.goto(pathToFileURL(join(dist, page)).href);
     if (page === "minimization.html") await tab.waitForSelector(".kmap-cell");
+    if (page === "rsa.html") await tab.waitForSelector(".rsa-key-n");
     if (page === "hamming.html") await tab.waitForSelector(".pos");
     if (page === "reed-muller.html") await tab.waitForSelector(".rm-received");
     if (page === "reed-solomon.html") await tab.waitForSelector(".rs-slot");
@@ -107,7 +108,7 @@ for (const page of pages) {
 
     if (page === "index.html") {
       if (state.cards !== expectedLabs) failures.push(`${page}: карточек ${state.cards}, ожидалось ${expectedLabs}`);
-      if (state.modules !== 5) failures.push(`${page}: модулей ${state.modules}, ожидалось 5`);
+      if (state.modules !== 6) failures.push(`${page}: модулей ${state.modules}, ожидалось 6`);
       await tab.click(".filter[data-module='logic']");
       const visible = await tab.evaluate(
         () => Array.from(document.querySelectorAll<HTMLElement>(".lab-card")).filter((card) => !card.hidden).length,
@@ -188,6 +189,23 @@ for (const page of pages) {
       if ((await tab.locator(".pos.corrected").count()) !== 1) failures.push(`${page}: бит не исправлен`);
       const fixed = await tab.locator(".status").textContent();
       if (!fixed?.includes("Одна ошибка")) failures.push(`${page}: синдром не опознал одну ошибку`);
+    }
+
+    if (page === "rsa.html") {
+      const keyN = (await tab.locator(".rsa-key-n").textContent()) ?? "";
+      if (!keyN.includes("3233")) failures.push(`${page}: стартовый n не 3233`);
+      const cipher = (await tab.locator(".rsa-cipher-value").textContent()) ?? "";
+      if (!cipher.includes("2790")) failures.push(`${page}: стартовый шифротекст не 2790`);
+      const decrypted = (await tab.locator(".rsa-decrypt-value").textContent()) ?? "";
+      if (!decrypted.includes("65")) failures.push(`${page}: расшифровка не вернула 65`);
+      const common = (await tab.locator(".rsa-common-recovered").textContent()) ?? "";
+      if (!common.includes("42")) failures.push(`${page}: общий модуль не восстановил 42`);
+      await tab.locator(".rsa-preset-control select").selectOption("toy");
+      await tab.waitForTimeout(100);
+      const toyN = (await tab.locator(".rsa-key-n").textContent()) ?? "";
+      if (!toyN.includes("55")) failures.push(`${page}: пресет toy не дал n = 55`);
+      const toyCipher = (await tab.locator(".rsa-cipher-value").textContent()) ?? "";
+      if (!toyCipher.includes("13")) failures.push(`${page}: пресет toy не дал c = 13`);
     }
 
     if (page === "minimization.html") {

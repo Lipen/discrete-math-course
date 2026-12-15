@@ -1,0 +1,280 @@
+.lab-app .rsa-app {
+  display: grid;
+  gap: 16px;
+}
+.lab-app .rsa-controls {
+  align-items: flex-end;
+}
+.lab-app .rsa-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.lab-app .rsa-field input,
+.lab-app .rsa-field select {
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.lab-app .rsa-preset-control select {
+  min-width: min(320px, 100%);
+  max-width: 100%;
+}
+.lab-app .rsa-field input[type="number"] {
+  width: 120px;
+}
+.lab-app .rsa-message input {
+  width: 150px;
+}
+.lab-app .rsa-r-input,
+.lab-app .rsa-common-m-input {
+  max-width: 220px;
+  margin: 8px 0 12px;
+}
+.lab-app .rsa-error {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--red);
+  border-radius: 0 7px 7px 0;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 13px;
+}
+.lab-app .rsa-key-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+}
+.lab-app .rsa-key-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.lab-app .rsa-key-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.lab-app .rsa-key-card b {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.lab-app .rsa-key-note {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.lab-app .rsa-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .rsa-metrics span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lab-app .rsa-metrics i {
+  color: var(--muted);
+  font-style: normal;
+  font-size: 10px;
+}
+.lab-app .rsa-metrics b {
+  font-size: 15px;
+}
+.lab-app .rsa-work,
+.lab-app .rsa-attacks,
+.lab-app .rsa-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.lab-app .rsa-bottom {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+.lab-app .rsa-result-lines {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.lab-app .rsa-result-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.lab-app .rsa-result-label {
+  min-width: 125px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.lab-app .rsa-result-line b {
+  font-family: var(--mono);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.lab-app .rsa-message-value,
+.lab-app .rsa-cipher-value,
+.lab-app .rsa-decrypt-value {
+  font-size: 18px;
+}
+.lab-app .rsa-result-tail {
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: auto;
+}
+.lab-app .rsa-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 8px 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+.lab-app .rsa-checks b {
+  color: var(--ink);
+}
+.lab-app .rsa-verdict {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-left: 3px solid var(--line);
+  border-radius: 0 7px 7px 0;
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.lab-app .rsa-verdict.is-ok {
+  border-left-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+}
+.lab-app .rsa-verdict.is-warn {
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.lab-app .rsa-verdict.is-bad {
+  border-left-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+.lab-app .rsa-note,
+.lab-app .rsa-muted {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.lab-app .rsa-attack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.lab-app .rsa-attack-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.lab-app .rsa-attack-grid span {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.lab-app .rsa-attack-grid b {
+  font-family: var(--mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.lab-app .rsa-sign-panel .rsa-result-line b,
+.lab-app .rsa-factor-panel .rsa-result-line b {
+  font-size: 14px;
+}
+.lab-app .rsa-trace {
+  margin-top: 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+}
+.lab-app .rsa-trace summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+}
+.lab-app .rsa-trace-table {
+  max-height: 280px;
+  overflow: auto;
+  margin-top: 8px;
+}
+.lab-app .rsa-table {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .rsa-table th,
+.lab-app .rsa-table td {
+  padding: 4px 8px;
+  text-align: left;
+}
+.lab-app .rsa-table thead th {
+  color: var(--muted);
+  font-weight: 650;
+}
+.lab-app .rsa-table tbody tr + tr {
+  border-top: 1px solid var(--line-soft);
+}
+@media (max-width: 980px) {
+  .lab-app .rsa-key-grid,
+  .lab-app .rsa-work,
+  .lab-app .rsa-attacks,
+  .lab-app .rsa-bottom {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .lab-app .rsa-controls {
+    align-items: stretch;
+  }
+  .lab-app .rsa-field,
+  .lab-app .rsa-preset-control select,
+  .lab-app .rsa-message input,
+  .lab-app .rsa-field input[type="number"] {
+    width: 100%;
+    max-width: 100%;
+  }
+  .lab-app .rsa-key-grid {
+    gap: 8px;
+  }
+  .lab-app .rsa-result-label {
+    min-width: 0;
+  }
+  .lab-app .rsa-result-tail {
+    margin-left: 0;
+  }
+  .lab-app .rsa-attack-grid {
+    grid-template-columns: 1fr;
+  }
+}
