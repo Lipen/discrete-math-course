@@ -1,6 +1,6 @@
 /* Smoke pass over the built lab: every page loads clean and the shared layer works. */
 
-import { readdir } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Page } from "playwright";
@@ -12,6 +12,11 @@ const failures: string[] = [];
 const rows: string[] = [];
 const expectedLabs = catalog.labs.length;
 const expectedLogic = catalog.labsOf("logic").length;
+const labCss = await readFile(join(dist, "lab.css"), "utf8");
+for (const name of ["hotel-pop", "enc-new-row", "enc-fade-up"]) {
+  if (!labCss.includes(`@keyframes ${name}`)) failures.push(`lab.css: @keyframes ${name} не загружен`);
+}
+if (labCss.includes("@@")) failures.push("lab.css: найден сломанный @@ at-rule");
 
 async function arrowGaps(tab: Page, root: string, node: string, edge: string): Promise<number[]> {
   return tab.evaluate(
@@ -79,6 +84,14 @@ for (const page of pages) {
     if (!state.title) failures.push(`${page}: пустой заголовок`);
     if (state.sitebar !== 1) failures.push(`${page}: sitebar=${state.sitebar}`);
     if (!state.theme) failures.push(`${page}: тема не применена`);
+    const assetGate = await tab.evaluate(async () => {
+      await document.fonts.ready;
+      const loaded = Array.from(document.fonts).some(
+        (font) => font.family.replace(/["']/g, "") === "Golos Text" && font.status === "loaded",
+      );
+      return { font: document.fonts.check('14px "Golos Text"') && loaded };
+    });
+    if (!assetGate.font) failures.push(`${page}: шрифт Golos Text не загружен`);
     if (state.katexNodes > 0 && state.katex === 0)
       failures.push(`${page}: KaTeX не отрендерил ${state.katexNodes} узлов`);
     if (state.main < 200) failures.push(`${page}: пустое содержимое (${state.main})`);
