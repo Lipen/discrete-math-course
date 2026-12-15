@@ -17,9 +17,14 @@ import {
   vertexNames,
 } from "../src/labs/flow/model";
 
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("ожидаемое значение отсутствует");
+  return value;
+}
+
 describe("max-flow / min-cut", () => {
   test("book example has max flow 7 and matching min cut", () => {
-    const preset = presetById("book")!;
+    const preset = required(presetById("book"));
     const result = maxFlow(preset.n, preset.edges);
     expect(result.ok).toBe(true);
     expect(result.maxFlow).toBe(7);
@@ -35,7 +40,7 @@ describe("max-flow / min-cut", () => {
   });
 
   test("book trace example has three augmentations and value 5", () => {
-    const preset = presetById("trace")!;
+    const preset = required(presetById("trace"));
     const result = maxFlow(preset.n, preset.edges);
     expect(result.ok).toBe(true);
     expect(result.maxFlow).toBe(5);
@@ -45,7 +50,7 @@ describe("max-flow / min-cut", () => {
   });
 
   test("matching reduction reaches two units", () => {
-    const preset = presetById("matching")!;
+    const preset = required(presetById("matching"));
     const result = maxFlow(preset.n, preset.edges);
     expect(result.ok).toBe(true);
     expect(result.maxFlow).toBe(2);
@@ -87,7 +92,7 @@ describe("max-flow / min-cut", () => {
 
 describe("expanded flow networks", () => {
   test("layered eight-vertex preset reaches max flow 9", () => {
-    const preset = presetById("layered")!;
+    const preset = required(presetById("layered"));
     expect(preset.n).toBe(8);
     expect(vertexNames(8)).toEqual(["s", "a", "b", "c", "d", "e", "f", "t"]);
     const result = maxFlow(preset.n, preset.edges);
@@ -205,7 +210,7 @@ describe("expanded flow networks", () => {
 
 describe("residual reachability, decomposition and cut certificate", () => {
   test("reachability tracks multiple augmentation phases until t becomes unreachable", () => {
-    const preset = presetById("book")!;
+    const preset = required(presetById("book"));
     const result = maxFlow(preset.n, preset.edges);
     expect(result.ok).toBe(true);
     expect(residualReachable(preset.n, preset.edges, [0, 0, 0, 0, 0])).toEqual([0, 1, 2, 3]);
@@ -242,7 +247,7 @@ describe("residual reachability, decomposition and cut certificate", () => {
   });
 
   test("cut certificate lists forward saturated and backward empty edges", () => {
-    const preset = presetById("book")!;
+    const preset = required(presetById("book"));
     const result = maxFlow(preset.n, preset.edges);
     const certificate = cutCertificate(preset.n, preset.edges, result.flows);
     expect(certificate.left).toEqual([0, 1, 2]);

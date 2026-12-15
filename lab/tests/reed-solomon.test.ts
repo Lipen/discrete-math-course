@@ -28,6 +28,11 @@ import {
 
 const GF16_EXP = [1, 2, 4, 8, 3, 6, 12, 11, 5, 10, 7, 14, 15, 13, 9];
 
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("ожидаемое значение отсутствует");
+  return value;
+}
+
 describe("GF(8) and RS(7,k)", () => {
   test("GF(8) uses alpha^3 = alpha + 1", () => {
     expect(EXP).toEqual([1, 2, 4, 3, 6, 7, 5]);
@@ -47,7 +52,7 @@ describe("GF(8) and RS(7,k)", () => {
   });
 
   test("the book two-error received word decodes by both methods", () => {
-    const preset = presetById("book")!;
+    const preset = required(presetById("book"));
     const received = receivedFor(preset.message, preset.errors);
     expect(received).toEqual([7, 0, 7, 5, 5, 1, 1]);
     for (const result of [berlekampWelch(received, 3), bruteDecode(received, 3), decode("bw", received, 3)]) {
@@ -113,7 +118,7 @@ describe("GF(8) and RS(7,k)", () => {
   });
 
   test("more than t errors are outside the guarantee", () => {
-    const preset = presetById("clean")!;
+    const preset = required(presetById("clean"));
     const received = receivedFor(preset.message, [
       { position: 0, value: 0 },
       { position: 1, value: 0 },
@@ -125,7 +130,7 @@ describe("GF(8) and RS(7,k)", () => {
 
   test("RS parameters and k=4 preset", () => {
     expect(parameters(3)).toEqual({ n: 7, k: 3, d: 5, t: 2, rate: 3 / 7 });
-    const preset = presetById("rs4")!;
+    const preset = required(presetById("rs4"));
     const received = receivedFor(preset.message, preset.errors);
     const result = bruteDecode(received, 4);
     expect(result.ok).toBe(true);

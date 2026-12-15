@@ -41,9 +41,20 @@ function makeLoopMachine(): TmMachine {
   };
 }
 
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("ожидаемое значение отсутствует");
+  return value;
+}
+
+function last<T>(items: T[]): T {
+  const item = items.at(-1);
+  if (item === undefined) throw new Error("ожидаемый список пуст");
+  return item;
+}
+
 describe("automata", () => {
   test("ends with 01 recognizes 101 but not 110", () => {
-    const dfa = dfaPresetById("ends01")!;
+    const dfa = required(dfaPresetById("ends01"));
     const accepted = runDfa(dfa, "101");
     expect(accepted.accepted).toBe(true);
     expect(accepted.path).toEqual([0, 0, 1, 2]);
@@ -52,10 +63,10 @@ describe("automata", () => {
   });
 
   test("length modulo 3 and exactly one 1", () => {
-    const mod3 = dfaPresetById("mod3")!;
+    const mod3 = required(dfaPresetById("mod3"));
     expect(runDfa(mod3, "101").accepted).toBe(true);
     expect(runDfa(mod3, "11").accepted).toBe(false);
-    const one1 = dfaPresetById("one1")!;
+    const one1 = required(dfaPresetById("one1"));
     expect(runDfa(one1, "00100").accepted).toBe(true);
     expect(runDfa(one1, "00101").accepted).toBe(false);
     expect(DFA_PRESETS.length).toBe(3);
@@ -64,26 +75,26 @@ describe("automata", () => {
 
 describe("Turing machines", () => {
   test("binary increment handles carry and overflow", () => {
-    const machine = tmPresetById("increment")!;
+    const machine = required(tmPresetById("increment"));
     const first = runTm(machine, "101");
     expect(first.status).toBe("accept");
-    expect(first.frames.at(-1)!.tape.join("").replace(/_/g, "")).toBe("110");
+    expect(last(first.frames).tape.join("").replace(/_/g, "")).toBe("110");
     const second = runTm(machine, "111");
     expect(second.status).toBe("accept");
-    expect(second.frames.at(-1)!.tape.join("").replace(/_/g, "")).toBe("1000");
+    expect(last(second.frames).tape.join("").replace(/_/g, "")).toBe("1000");
     const empty = runTm(machine, "");
     expect(empty.status).toBe("accept");
-    expect(empty.frames.at(-1)!.tape.join("").replace(/_/g, "")).toBe("1");
+    expect(last(empty.frames).tape.join("").replace(/_/g, "")).toBe("1");
   });
 
   test("parity and flip machines", () => {
-    const parity = tmPresetById("parity")!;
+    const parity = required(tmPresetById("parity"));
     expect(runTm(parity, "101").status).toBe("accept");
     expect(runTm(parity, "111").status).toBe("reject");
-    const flip = tmPresetById("flip")!;
+    const flip = required(tmPresetById("flip"));
     const result = runTm(flip, "101");
     expect(result.status).toBe("accept");
-    expect(result.frames.at(-1)!.tape.join("").replace(/_/g, "")).toBe("010");
+    expect(last(result.frames).tape.join("").replace(/_/g, "")).toBe("010");
     expect(TM_PRESETS.length).toBe(3);
   });
 
