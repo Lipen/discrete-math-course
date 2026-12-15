@@ -57,6 +57,7 @@ for (const page of pages) {
 
   try {
     await tab.goto(pathToFileURL(join(dist, page)).href);
+    if (page !== "index.html") await tab.waitForSelector("main .lab-app > *");
     if (page === "minimization.html") await tab.waitForSelector(".kmap-cell");
     if (page === "rsa.html") await tab.waitForSelector(".rsa-key-n");
     if (page === "flow.html") await tab.waitForSelector(".flow-svg");

@@ -29,6 +29,7 @@
     totalRows: number;
     statusKind: "ok" | "bad";
     statusText: string;
+    minimal: { names: string[]; bits: boolean[] } | null;
   }
 
   interface ErrorView {
@@ -74,6 +75,14 @@
 
       const models = result.rows.filter((row) => row.premises.every(Boolean));
       const trueModels = models.filter((row) => row.conclusion);
+      const badRows = models.filter((row) => !row.conclusion);
+      const minimalRow = badRows
+        .slice()
+        .sort((a, b) => {
+          const countA = a.bits.filter(Boolean).length;
+          const countB = b.bits.filter(Boolean).length;
+          return countA - countB || a.bits.join("").localeCompare(b.bits.join(""));
+        })[0];
       return {
         ok: true,
         sequentTex,
@@ -85,6 +94,7 @@
         totalRows: result.rows.length,
         statusKind,
         statusText,
+        minimal: minimalRow ? { names: result.vars, bits: minimalRow.bits } : null,
       };
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : String(error) };
@@ -147,6 +157,13 @@
     aria-live="polite"
     aria-atomic="true"
   >{view.ok ? view.statusText : view.error}</div>
+  {#if view.ok && view.minimal}
+    <div class="callout warn" id="minimal-counterexample" style="margin-top:10px">
+      <b>Минимальный контрпример:</b>
+      {view.minimal.names.map((name, index) => `${name}=${view.minimal.bits[index] ? 1 : 0}`).join(", ")}.
+      Он выбран среди строк с истинными посылками и ложным заключением по наименьшему числу истинных переменных.
+    </div>
+  {/if}
 </section>
 
 <section class="card">
