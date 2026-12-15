@@ -548,14 +548,16 @@
   }
 
   draw.content(
-    (x0 - 0.3, yG + h / 2),
+    (x0 - 0.15, yG + h / 2),
+    anchor: "east",
     text(size: s-node, fill: c-ink)[$G =$],
   )
   block(x0, x0 + wk, yG, [$I_k$], c-bd, c-fl)
   block(x0 + wk, x0 + wk + wp, yG, [$P$], c-hot, c-conn)
 
   draw.content(
-    (x0 - 0.3, yH + h / 2),
+    (x0 - 0.15, yH + h / 2),
+    anchor: "east",
     text(size: s-node, fill: c-ink)[$H =$],
   )
   block(x0, x0 + wk, yH, [$P^T$], c-hot, c-conn)
