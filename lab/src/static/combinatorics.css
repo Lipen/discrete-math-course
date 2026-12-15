@@ -1,0 +1,305 @@
+.lab-app .tw-app {
+  display: grid;
+  gap: 16px;
+}
+.lab-app .tw-controls {
+  align-items: flex-end;
+}
+.lab-app .tw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.lab-app .tw-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.lab-app .tw-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.lab-app .tw-swatch-ball {
+  background: var(--accent);
+}
+.lab-app .tw-swatch-dot {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+}
+.lab-app .tw-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.lab-app .tw-shape {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.lab-app .tw-table-wrap {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+.lab-app .tw-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.lab-app .tw-table th,
+.lab-app .tw-table td {
+  padding: 5px;
+  text-align: left;
+  vertical-align: top;
+}
+.lab-app .tw-table thead th {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.lab-app .tw-table tbody th {
+  width: 220px;
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.lab-app .tw-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  min-height: 54px;
+  padding: 7px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: left;
+}
+.lab-app .tw-cell:hover {
+  border-color: var(--accent);
+}
+.lab-app .tw-cell.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.lab-app .tw-count {
+  font-family: var(--mono);
+  font-size: 21px;
+  line-height: 1;
+  color: var(--ink);
+}
+.lab-app .tw-cell.is-active .tw-count {
+  color: var(--accent);
+}
+.lab-app .tw-cell-label {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+.lab-app .tw-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.lab-app .tw-detail-head h2 {
+  margin-bottom: 4px;
+}
+.lab-app .tw-detail-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.lab-app .tw-selected-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+}
+.lab-app .tw-selected-count {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 28px;
+  line-height: 1;
+}
+.lab-app .tw-formula-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin: 12px 0 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.lab-app .tw-formula-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.lab-app .tw-formula {
+  font-size: 16px;
+  overflow-x: auto;
+}
+.lab-app .tw-why {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.lab-app .tw-empty-note {
+  margin-top: 12px;
+  padding: 9px 11px;
+  border-left: 3px solid var(--amber);
+  border-radius: 0 7px 7px 0;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 12.5px;
+}
+.lab-app .tw-configs-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+.lab-app .tw-configs-head h3 {
+  margin: 0 0 3px;
+  font-size: 16px;
+}
+.lab-app .tw-configs-count {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.lab-app .tw-configs-head button {
+  font-size: 12px;
+  padding: 5px 10px;
+}
+.lab-app .tw-config-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.lab-app .tw-config {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 12px 10px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.lab-app .tw-config-no {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.lab-app .tw-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+}
+.lab-app .tw-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 42px;
+  min-height: 54px;
+  padding: 6px 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+}
+.lab-app .tw-box.is-empty {
+  border-style: dashed;
+  opacity: 0.72;
+}
+.lab-app .tw-box-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1;
+}
+.lab-app .tw-box-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  max-width: 94px;
+}
+.lab-app .tw-ball {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+.lab-app .tw-ball.is-unlabeled {
+  width: 12px;
+  height: 12px;
+  border-color: var(--muted);
+  background: var(--muted);
+}
+.lab-app .tw-box-empty {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+.lab-app .tw-boxes-unlabeled .tw-box {
+  border-color: var(--line);
+}
+@media (max-width: 760px) {
+  .lab-app .tw-legend {
+    margin-left: 0;
+  }
+  .lab-app .tw-detail-head {
+    flex-direction: column;
+  }
+  .lab-app .tw-selected-result {
+    align-items: flex-start;
+  }
+  .lab-app .tw-config-grid {
+    grid-template-columns: 1fr;
+  }
+  .lab-app .tw-table {
+    min-width: 660px;
+  }
+}

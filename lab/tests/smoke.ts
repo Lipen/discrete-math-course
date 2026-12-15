@@ -61,6 +61,7 @@ for (const page of pages) {
     if (page === "rsa.html") await tab.waitForSelector(".rsa-key-n");
     if (page === "flow.html") await tab.waitForSelector(".flow-svg");
     if (page === "computation.html") await tab.waitForSelector(".theory-app");
+    if (page === "combinatorics.html") await tab.waitForSelector(".tw-table");
     if (page === "hamming.html") await tab.waitForSelector(".pos");
     if (page === "reed-muller.html") await tab.waitForSelector(".rm-received");
     if (page === "reed-solomon.html") await tab.waitForSelector(".rs-slot");
@@ -110,7 +111,7 @@ for (const page of pages) {
 
     if (page === "index.html") {
       if (state.cards !== expectedLabs) failures.push(`${page}: карточек ${state.cards}, ожидалось ${expectedLabs}`);
-      if (state.modules !== 8) failures.push(`${page}: модулей ${state.modules}, ожидалось 8`);
+      if (state.modules !== 9) failures.push(`${page}: модулей ${state.modules}, ожидалось 9`);
       await tab.click(".filter[data-module='logic']");
       const visible = await tab.evaluate(
         () => Array.from(document.querySelectorAll<HTMLElement>(".lab-card")).filter((card) => !card.hidden).length,
@@ -191,6 +192,17 @@ for (const page of pages) {
       if ((await tab.locator(".pos.corrected").count()) !== 1) failures.push(`${page}: бит не исправлен`);
       const fixed = await tab.locator(".status").textContent();
       if (!fixed?.includes("Одна ошибка")) failures.push(`${page}: синдром не опознал одну ошибку`);
+    }
+
+    if (page === "combinatorics.html") {
+      if ((await tab.locator(".tw-cell").count()) !== 12) failures.push(`${page}: клеток таблицы не 12`);
+      const selected = (await tab.locator(".tw-selected-count").textContent()) ?? "";
+      if (!selected.includes("36")) failures.push(`${page}: стартовый счёт не 36`);
+      if ((await tab.locator(".tw-config").count()) !== 12) failures.push(`${page}: стартовых конфигураций не 12`);
+      await tab.locator(".tw-cell").first().click();
+      await tab.waitForTimeout(100);
+      const anyCount = (await tab.locator(".tw-selected-count").textContent()) ?? "";
+      if (!anyCount.includes("81")) failures.push(`${page}: после выбора any счёт не 81`);
     }
 
     if (page === "computation.html") {

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Двенадцатеричный путь · лаборатория</title>
+<!-- @head -->
+<link rel="stylesheet" href="labs-base.css">
+<link rel="stylesheet" href="combinatorics.css">
+</head>
+<body>
+<header class="lab-header">
+<nav class="lab-nav">
+<a href="index.html"><- Все лаборатории</a>
+<span class="sep">/</span>
+<span class="here">Комбинаторика</span>
+</nav>
+<h1>Двенадцатеричный путь</h1>
+<p class="lead">
+Шары и ящики: различимы или нет, с ограничениями или без. Двенадцать случаев задают один словарь для функций, композиций, разбиений множеств и разбиений чисел.
+</p>
+</header>
+<main class="lab-main">
+<div id="combinatorics-app" class="lab-app"></div>
+<section class="card">
+<h2>Почему случаев ровно двенадцать?</h2>
+<p>Есть два выбора для шаров (различимые или неразличимые), два для ящиков и три ограничения: функция произвольна, каждый ящик не пуст или в каждом ящике не больше одного шара. Дважды дважды три - двенадцать. За каждой клеткой стоит своя формула: степени, факториалы и числа Стирлинга, звёзды и перегородки, разбиения чисел.</p>
+<p>Числа Стирлинга второго рода S(n,k) разбивают множество различимых шаров на k непустых неразличимых блоков; p к (n) считает разбиения числа n на k частей. Совпадение разных клеток - не ошибка, а признак того, что одна комбинаторная структура описана с разных сторон.</p>
+</section>
+</main>
+<footer class="footer">Лаборатория · Комбинаторика</footer>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="site.js"></script>
+<script src="combinatorics.js"></script>
+</body>
+</html>

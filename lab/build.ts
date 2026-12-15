@@ -84,6 +84,7 @@ export async function build(): Promise<void> {
   await cp(join(srcDir, "static", "rsa.css"), join(distDir, "rsa.css"));
   await cp(join(srcDir, "static", "flow.css"), join(distDir, "flow.css"));
   await cp(join(srcDir, "static", "computation.css"), join(distDir, "computation.css"));
+  await cp(join(srcDir, "static", "combinatorics.css"), join(distDir, "combinatorics.css"));
   if (svelteCss.length) {
     const cssPath = join(distDir, "karnaugh.css");
     await writeFile(cssPath, (await readFile(cssPath, "utf8")) + "\n" + svelteCss.join("\n"));
