@@ -498,6 +498,13 @@ for (const page of pages) {
       const initialVerdict = await tab.locator("#verdict").textContent();
       if (!initialVerdict?.includes("SAT")) failures.push("encodings: стартовая раскраска не решена");
       if ((await tab.locator("#solution svg").count()) !== 1) failures.push("encodings: нет рисунка раскраски");
+      const encClause = tab.locator(".enc-clause-btn").first();
+      await encClause.click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator("#inspector").count()) !== 1) failures.push("encodings: инспектор клаузы не открылся");
+      if ((await tab.locator(".is-inspected").count()) < 1) failures.push("encodings: клауза не подсветила объект");
+      await encClause.click();
+      await tab.waitForTimeout(60);
       const encMore = tab.locator(".enc-more").first();
       if ((await encMore.count()) > 0) {
         await encMore.click();

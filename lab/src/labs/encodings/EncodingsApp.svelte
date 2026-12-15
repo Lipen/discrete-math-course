@@ -7,6 +7,7 @@
   import { encodeGraph, graphPresets } from "../../domain/encoding/graph";
   import { edgeKey, graphical, mantelBound } from "../../domain/encoding/graph-utils";
   import { encodeHamilton, hamiltonPresets } from "../../domain/encoding/hamilton";
+  import { describeClause, describeVariable } from "../../domain/encoding/inspect";
   import { encodeTree, treePresets } from "../../domain/encoding/tree";
   import CircuitWitness from "./CircuitWitness.svelte";
   import ColorWitness from "./ColorWitness.svelte";
@@ -23,6 +24,7 @@
   import TheorySection from "./TheorySection.svelte";
   import TreeWitness from "./TreeWitness.svelte";
   import TruthTable from "./TruthTable.svelte";
+  import WitnessInspector from "./WitnessInspector.svelte";
 
   let mode = $state("color");
   let colorState = $state(clone(colorPresets[0].input));
@@ -36,6 +38,7 @@
   let treeRow = $state(0);
   let dfaFilter = $state("all");
   let dfaSort = $state("insert");
+  let inspected = $state(null);
   let lastWitness = $state.raw(null);
   let lastResult = $state.raw(null);
   let lastElapsed = $state(0);
@@ -136,7 +139,9 @@
       const amount = counts.get(group.key) ?? 0;
       if (amount === 0) continue;
       index++;
-      const clauses = formula.clauses.filter((clause) => clause.group === group.key);
+      const clauses = formula.clauses
+        .map((clause, clauseIndex) => ({ clause, clauseIndex }))
+        .filter((item) => item.clause.group === group.key);
       groups.push({
         index,
         term: (index - 1) % 12,
@@ -144,8 +149,13 @@
         rule: group.rule,
         amount,
         amountLabel: plural(amount, "клауза", "клаузы", "клауз"),
-        clauses: clauses.slice(0, 6).map((clause) => clauseTex(formula, clause)),
-        allClauses: clauses.map((clause) => clauseTex(formula, clause)),
+        clauses: clauses
+          .slice(0, 6)
+          .map(({ clause, clauseIndex }) => ({ index: clauseIndex, tex: clauseTex(formula, clause) })),
+        allClauses: clauses.map(({ clause, clauseIndex }) => ({
+          index: clauseIndex,
+          tex: clauseTex(formula, clause),
+        })),
         more: Math.max(0, clauses.length - 6),
       });
     }
@@ -159,6 +169,66 @@
     for (const clause of formula.clauses) lines.push(clause.lits.join(" ") + " 0");
     const rawText = lines.slice(0, 302).join("\n") + (lines.length > 302 ? "\n…" : "");
     return { groups, headText, rawText };
+  });
+
+  const inspectionContext = $derived.by(() => {
+    if (!formulaInfo.ok) return null;
+    const formula = formulaInfo.formula;
+    const model = lastResult?.model ?? null;
+    if (mode === "color")
+      return {
+        kind: "color",
+        formula,
+        model,
+        input: colorState,
+        witness: lastWitness?.mode === "color" ? lastWitness.data : null,
+      };
+    if (mode === "hamilton")
+      return {
+        kind: "hamilton",
+        formula,
+        model,
+        input: hamiltonState,
+        witness: lastWitness?.mode === "hamilton" ? lastWitness.data : null,
+      };
+    if (mode === "automaton")
+      return {
+        kind: "automaton",
+        formula,
+        model,
+        input: dfaState,
+        witness: lastWitness?.mode === "automaton" ? lastWitness.data : null,
+      };
+    if (mode === "tree")
+      return {
+        kind: "tree",
+        formula,
+        model,
+        input: treeState,
+        witness: lastWitness?.mode === "tree" ? lastWitness.data : null,
+      };
+    if (mode === "circuit")
+      return {
+        kind: "circuit",
+        formula,
+        model,
+        input: circuitState,
+        witness: lastWitness?.mode === "circuit" ? lastWitness.data : null,
+      };
+    return {
+      kind: "graph",
+      formula,
+      model,
+      input: graphState,
+      witness: lastWitness?.mode === "graph" ? lastWitness.data : null,
+    };
+  });
+
+  const inspection = $derived.by(() => {
+    const context = inspectionContext;
+    if (!context || !inspected) return null;
+    if (inspected.kind === "clause") return describeClause(context, inspected.index);
+    return describeVariable(context, inspected.id);
   });
 
   const theoryCells = $derived.by(() => {
@@ -279,6 +349,7 @@
   }
 
   function resetSolution(message = "Формула пересобрана. Нажмите «Решить».") {
+    inspected = null;
     lastWitness = null;
     lastResult = null;
     lastElapsed = 0;
@@ -479,6 +550,40 @@
     if (target === "color") colorView = view;
     else if (target === "hamilton") hamiltonView = view;
     clearWordUi();
+  }
+
+  function selectRowFromInfo(info) {
+    if (mode !== "tree" || !info) return;
+    const row = info.highlights?.rows?.[0];
+    if (row !== undefined) treeRow = row;
+  }
+
+  function selectClause(index) {
+    if (inspected?.kind === "clause" && inspected.index === index) {
+      inspected = null;
+      return;
+    }
+    inspected = { kind: "clause", index };
+    if (mode === "tree" && inspectionContext) {
+      const info = inspectionContext.kind === "tree" ? describeClause(inspectionContext, index) : null;
+      selectRowFromInfo(info);
+    }
+  }
+
+  function selectVariable(id) {
+    if (inspected?.kind === "variable" && inspected.id === id) {
+      inspected = null;
+      return;
+    }
+    inspected = { kind: "variable", id };
+    if (mode === "tree" && inspectionContext) {
+      const info = inspectionContext.kind === "tree" ? describeVariable(inspectionContext, id) : null;
+      selectRowFromInfo(info);
+    }
+  }
+
+  function clearInspection() {
+    inspected = null;
   }
 
   function toggleTruth(row) {
@@ -1169,28 +1274,45 @@
           {#if lastResult.model}
             {#if lastWitness}
               {#if lastWitness.mode === "color"}
-                <ColorWitness witness={lastWitness.data} n={colorState.n} k={colorState.k} view={colorView} />
+                <ColorWitness
+                  witness={lastWitness.data}
+                  n={colorState.n}
+                  k={colorState.k}
+                  view={colorView}
+                  highlight={inspection?.highlights ?? null}
+                />
               {:else if lastWitness.mode === "hamilton"}
-                <HamiltonWitness witness={lastWitness.data} n={hamiltonState.n} view={hamiltonView} />
+                <HamiltonWitness
+                  witness={lastWitness.data}
+                  n={hamiltonState.n}
+                  view={hamiltonView}
+                  highlight={inspection?.highlights ?? null}
+                />
               {:else if lastWitness.mode === "automaton"}
-                <DfaWitness witness={lastWitness.data} k={dfaState.k} />
+                <DfaWitness
+                  witness={lastWitness.data}
+                  k={dfaState.k}
+                  highlight={inspection?.highlights ?? null}
+                />
               {:else if lastWitness.mode === "tree"}
                 <TreeWitness
                   witness={lastWitness.data}
                   treeRow={treeRow}
                   f={treeState.f}
+                  highlight={inspection?.highlights ?? null}
                   onRow={(row) => {
                     treeRow = row;
                   }}
                 />
               {:else if lastWitness.mode === "circuit"}
-                <CircuitWitness witness={lastWitness.data} />
+                <CircuitWitness witness={lastWitness.data} highlight={inspection?.highlights ?? null} />
               {:else}
                 <GraphWitness
                   witness={lastWitness.data}
                   n={graphState.n}
                   triangleFree={graphState.triangleFree}
                   smallLabels={hamiltonView === "canon" && hamiltonState.n === 10}
+                  highlight={inspection?.highlights ?? null}
                 />
               {/if}
               {#if lastMin}
@@ -1216,5 +1338,17 @@
   </div>
 </section>
 
-<FormulaSection view={formulaView} />
+<FormulaSection
+  view={formulaView}
+  selectedClause={inspected?.kind === "clause" ? inspected.index : null}
+  onSelectClause={selectClause}
+/>
+{#if inspection}
+  <WitnessInspector
+    {inspection}
+    onClause={selectClause}
+    onVariable={selectVariable}
+    onClose={clearInspection}
+  />
+{/if}
 <TheorySection cells={theoryCells} />

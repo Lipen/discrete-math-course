@@ -1,10 +1,12 @@
 <script>
   import { bitAt, treePositions } from "./geometry";
 
-  let { witness, treeRow, f, onRow } = $props();
+  let { witness, treeRow, f, onRow, highlight = null } = $props();
 
   const positions = $derived(treePositions(witness.depth));
   const height = $derived(34 + witness.depth * 76 + 60);
+  const hotNodes = $derived(new Set(highlight?.treeNodes ?? []));
+  const hotRows = $derived(new Set(highlight?.rows ?? []));
   const path = $derived.by(() => {
     let node = 0;
     const nodes = new Set([0]);
@@ -32,7 +34,7 @@
     {#each positions as point, index (index)}
       {@const leaf = index >= witness.leavesFrom}
       {@const onPath = path.has(index)}
-      <g class={onPath ? "enc-tree-node is-path" : "enc-tree-node"}>
+      <g class={(onPath ? "enc-tree-node is-path" : "enc-tree-node") + (hotNodes.has(index) ? " is-inspected" : "")}>
         {#if leaf}
           <rect x={point.x - 20} y={point.y - 16} width="40" height="32" rx="7" class="enc-tree-leaf" />
           <text x={point.x} y={point.y + 6} class="enc-tree-label" text-anchor="middle">{witness.labels[index]}</text>
@@ -54,7 +56,7 @@
   {#each [0, 1, 2, 3, 4, 5, 6, 7] as row (row)}
     <button
       type="button"
-      class={"enc-row-btn" + (row === treeRow ? " active" : "")}
+      class={"enc-row-btn" + (row === treeRow ? " active" : "") + (hotRows.has(row) ? " is-inspected" : "")}
       data-action="tree-row"
       data-row={String(row)}
       data-focus-key={`tree-row-${row}`}

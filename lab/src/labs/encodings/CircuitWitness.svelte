@@ -1,6 +1,8 @@
 <script>
-  let { witness } = $props();
+  let { witness, highlight = null } = $props();
 
+  const hotGates = $derived(new Set(highlight?.gates ?? []));
+  const hotRows = $derived(new Set(highlight?.rows ?? []));
   const diagram = $derived.by(() => {
     const gates = witness.gates.length;
     const gateX = (gate) => 250 + gate * 92;
@@ -31,7 +33,7 @@
         return { slot, d: wirePath(from, to) };
       });
       const symbol = gate.type === "AND" ? "∧" : gate.type === "OR" ? "∨" : gate.type === "XOR" ? "⊕" : "¬";
-      return { x, y, wires, symbol, label: `g${index + 1}` };
+      return { index, x, y, wires, symbol, label: `g${index + 1}` };
     });
 
     const outputPoint = sourcePoint(witness.output);
@@ -51,6 +53,7 @@
 
     const columns = 3 + gates;
     const rows = Array.from({ length: 8 }, (_, row) => ({
+      index: row,
       values: Array.from({ length: columns }, (_, wire) => (witness.values[wire][row] ? "1" : "0")),
       output: witness.values[witness.output][row] ? "1" : "0",
     }));
@@ -79,12 +82,14 @@
       <text x="79" y={input.y + 5} class="enc-input-label" text-anchor="middle">{input.label}</text>
     {/each}
     {#each diagram.gateViews as gate (gate.label)}
-      {#each gate.wires as wire (wire.slot)}
-        <path d={wire.d} class="enc-wire" />
-      {/each}
-      <rect x={gate.x - 35} y={gate.y - 22} width="70" height="44" rx="8" class="enc-gate" />
-      <text x={gate.x} y={gate.y + 1} class="enc-gate-symbol" text-anchor="middle">{gate.symbol}</text>
-      <text x={gate.x} y={gate.y + 17} class="enc-gate-label" text-anchor="middle">{gate.label}</text>
+      <g class={hotGates.has(gate.index) ? "is-inspected" : ""}>
+        {#each gate.wires as wire (wire.slot)}
+          <path d={wire.d} class="enc-wire" />
+        {/each}
+        <rect x={gate.x - 35} y={gate.y - 22} width="70" height="44" rx="8" class="enc-gate" />
+        <text x={gate.x} y={gate.y + 1} class="enc-gate-symbol" text-anchor="middle">{gate.symbol}</text>
+        <text x={gate.x} y={gate.y + 17} class="enc-gate-label" text-anchor="middle">{gate.label}</text>
+      </g>
     {/each}
     <path d={diagram.outputWire} class="enc-wire is-output" marker-end="url(#enc-circuit-arrow)" />
     <text x={diagram.outX + 12} y={diagram.outY + 5} class="enc-output-label" text-anchor="start">выход</text>
@@ -103,8 +108,8 @@
       </tr>
     </thead>
     <tbody>
-      {#each diagram.rows as row, index (index)}
-        <tr>
+      {#each diagram.rows as row (row.index)}
+        <tr class={hotRows.has(row.index) ? "is-inspected" : ""}>
           {#each row.values as value, wire (wire)}<td>{value}</td>{/each}
           <td>{row.output}</td>
         </tr>

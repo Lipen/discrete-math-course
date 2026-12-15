@@ -1,10 +1,13 @@
 <script>
+  import { edgeKey } from "../../domain/encoding/graph-utils";
   import { circlePoints, nodeRadius } from "./geometry";
 
-  let { witness, n, triangleFree, smallLabels } = $props();
+  let { witness, n, triangleFree, smallLabels, highlight = null } = $props();
 
   const points = $derived(circlePoints(n));
   const radius = $derived(nodeRadius(n, "circle"));
+  const hotVertices = $derived(new Set(highlight?.vertices ?? []));
+  const hotEdges = $derived(new Set((highlight?.edges ?? []).map(([u, v]) => edgeKey(u, v))));
   const hint = $derived(
     `Рёбер ${witness.edges.length}. Степени совпали с заказом. ${
       triangleFree ? "Треугольников нет." : `Треугольников: ${witness.triangles.length}.`
@@ -18,10 +21,21 @@
 <div class="enc-draw">
   <svg viewBox="0 0 320 250" role="img" aria-label="Синтезированный граф">
     {#each witness.edges as [u, v]}
-      <line x1={points[u].x} y1={points[u].y} x2={points[v].x} y2={points[v].y} class="enc-edge-line" />
+      <line
+        x1={points[u].x}
+        y1={points[u].y}
+        x2={points[v].x}
+        y2={points[v].y}
+        class={"enc-edge-line" + (hotEdges.has(edgeKey(u, v)) ? " is-inspected" : "")}
+      />
     {/each}
     {#each witness.degrees as _degree, vertex (vertex)}
-      <circle cx={points[vertex].x} cy={points[vertex].y} r={radius} class="enc-node" />
+      <circle
+        cx={points[vertex].x}
+        cy={points[vertex].y}
+        r={radius}
+        class={"enc-node" + (hotVertices.has(vertex) ? " is-inspected" : "")}
+      />
       <text
         x={points[vertex].x}
         y={points[vertex].y + 5}
@@ -34,7 +48,7 @@
 
 <div class="enc-legend">
   {#each witness.degrees as degree, vertex (vertex)}
-    <span class="enc-degree-chip">v{vertex + 1}: {degree}</span>
+    <span class={"enc-degree-chip" + (hotVertices.has(vertex) ? " is-inspected" : "")}>v{vertex + 1}: {degree}</span>
   {/each}
 </div>
 <p class="hint">{hint}</p>

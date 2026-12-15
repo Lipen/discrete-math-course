@@ -3,7 +3,7 @@
   import RichText from "./RichText.svelte";
   import Modal from "../shared/Modal.svelte";
 
-  let { view } = $props();
+  let { view, selectedClause = null, onSelectClause = () => {} } = $props();
   let openIndex = $state(null);
   const openGroup = $derived(view?.groups.find((group) => group.index === openIndex) ?? null);
 </script>
@@ -11,6 +11,7 @@
 <section class="card">
   <h2>Формула</h2>
   <div class="enc-formula-head" id="formula-head">{#if view}<span>{view.headText}</span>{/if}</div>
+  <p class="hint enc-formula-hint">Нажмите на клаузу — она подсветит свой объект в свидетеле и покажет ограничение в терминах задачи.</p>
   <div class="enc-groups" id="groups">
     {#if view}
       {#each view.groups as group (group.index)}
@@ -22,8 +23,15 @@
           </div>
           <RichText text={group.rule} class="enc-rule" />
           <div class="enc-clauses">
-            {#each group.clauses as tex, index (index)}
-              <span class="enc-clause"><Formula {tex} /></span>
+            {#each group.clauses as item (item.index)}
+              <button
+                type="button"
+                class={"enc-clause enc-clause-btn" + (selectedClause === item.index ? " is-selected" : "")}
+                data-clause-index={item.index}
+                data-focus-key={`clause-${item.index}`}
+                aria-pressed={selectedClause === item.index ? "true" : "false"}
+                onclick={() => onSelectClause(item.index)}
+              ><Formula tex={item.tex} /></button>
             {/each}
             {#if group.more > 0}
               <button
@@ -58,8 +66,18 @@
       </div>
       <span class="enc-modal-label">Все клаузы</span>
       <div class="enc-clauses">
-        {#each openGroup.allClauses as tex, index (index)}
-          <span class="enc-clause"><Formula {tex} /></span>
+        {#each openGroup.allClauses as item (item.index)}
+          <button
+            type="button"
+            class={"enc-clause enc-clause-btn" + (selectedClause === item.index ? " is-selected" : "")}
+            data-clause-index={item.index}
+            data-focus-key={`modal-clause-${item.index}`}
+            aria-pressed={selectedClause === item.index ? "true" : "false"}
+            onclick={() => {
+              onSelectClause(item.index);
+              openIndex = null;
+            }}
+          ><Formula tex={item.tex} /></button>
         {/each}
       </div>
     </Modal>
