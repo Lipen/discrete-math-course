@@ -918,6 +918,9 @@
   font-size: 15px;
 }
 .sat-page .sat-cross a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
   text-decoration-thickness: 1px;
 }
 @media (max-width: 460px) {

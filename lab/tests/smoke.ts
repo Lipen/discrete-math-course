@@ -50,6 +50,10 @@ for (const page of pages) {
   tab.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
+  tab.on("requestfailed", (request) => errors.push(`requestfailed ${request.url()}`));
+  tab.on("response", (response) => {
+    if (response.status() >= 400) errors.push(`http ${response.status()} ${response.url()}`);
+  });
 
   try {
     await tab.goto(pathToFileURL(join(dist, page)).href);
