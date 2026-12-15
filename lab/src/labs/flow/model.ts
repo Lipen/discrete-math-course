@@ -40,6 +40,37 @@ export interface MaxFlowResult {
   reachable: number[];
 }
 
+export interface FlowPath {
+  path: number[];
+  edges: number[];
+  amount: number;
+}
+
+export interface FlowDecomposition {
+  paths: FlowPath[];
+  cycles: FlowPath[];
+  total: number;
+}
+
+export interface CutEdgeWitness {
+  edge: number;
+  from: number;
+  to: number;
+  cap: number;
+  flow: number;
+  saturated: boolean;
+}
+
+export interface CutCertificate {
+  left: number[];
+  right: number[];
+  forward: CutEdgeWitness[];
+  backward: CutEdgeWitness[];
+  capacity: number;
+  flowOnCut: number;
+  tight: boolean;
+}
+
 export interface FlowPreset {
   id: string;
   label: string;
@@ -48,11 +79,87 @@ export interface FlowPreset {
   edges: FlowEdge[];
 }
 
+export const FLOW_VIEWBOX = { width: 590, height: 320 } as const;
+export const MIN_FLOW_VERTICES = 2;
+export const MAX_FLOW_VERTICES = 8;
+
 export function vertexNames(n: number): string[] {
-  if (n === 4) return ["s", "a", "b", "t"];
-  if (n === 5) return ["s", "a", "b", "c", "t"];
-  if (n === 6) return ["s", "a", "b", "c", "d", "t"];
-  return Array.from({ length: n }, (_, index) => (index === 0 ? "s" : index === n - 1 ? "t" : `v${index}`));
+  if (n <= 0) return [];
+  if (n === 1) return ["s"];
+  const letters = "abcdefghijklmnopqrstuvwxyz";
+  return Array.from({ length: n }, (_, index) => {
+    if (index === 0) return "s";
+    if (index === n - 1) return "t";
+    const letter = letters[index - 1];
+    return letter ?? `v${index}`;
+  });
+}
+
+export function flowLayout(n: number): [number, number][] {
+  if (n <= 0) return [];
+  if (n === 1) return [[295, 160]];
+  if (n === 2)
+    return [
+      [80, 160],
+      [510, 160],
+    ];
+  if (n === 3)
+    return [
+      [80, 160],
+      [295, 160],
+      [510, 160],
+    ];
+  if (n === 4)
+    return [
+      [70, 160],
+      [260, 70],
+      [260, 250],
+      [500, 160],
+    ];
+  if (n === 5)
+    return [
+      [60, 160],
+      [220, 70],
+      [220, 250],
+      [380, 160],
+      [530, 160],
+    ];
+  if (n === 6)
+    return [
+      [50, 160],
+      [200, 70],
+      [200, 250],
+      [370, 70],
+      [370, 250],
+      [540, 160],
+    ];
+  if (n === 7)
+    return [
+      [50, 160],
+      [200, 55],
+      [200, 160],
+      [200, 265],
+      [380, 105],
+      [380, 215],
+      [540, 160],
+    ];
+  if (n === 8)
+    return [
+      [50, 160],
+      [200, 55],
+      [200, 160],
+      [200, 265],
+      [380, 55],
+      [380, 160],
+      [380, 265],
+      [540, 160],
+    ];
+  const points: [number, number][] = [];
+  for (let index = 0; index < n; index++) {
+    const angle = -Math.PI / 2 + (index / n) * Math.PI * 2;
+    points.push([Math.round(295 + Math.cos(angle) * 220), Math.round(160 + Math.sin(angle) * 120)]);
+  }
+  return points;
 }
 
 export const FLOW_PRESETS: FlowPreset[] = [
@@ -111,6 +218,28 @@ export const FLOW_PRESETS: FlowPreset[] = [
       { from: 4, to: 5, cap: 1 },
     ],
   },
+  {
+    id: "layered",
+    label: "Двухслойная: max 9",
+    description: "Восемь вершин: из s выходит 9 единиц, двухслойная середина и три ребра в t.",
+    n: 8,
+    edges: [
+      { from: 0, to: 1, cap: 4 },
+      { from: 0, to: 2, cap: 3 },
+      { from: 0, to: 3, cap: 2 },
+      { from: 1, to: 4, cap: 3 },
+      { from: 1, to: 5, cap: 2 },
+      { from: 2, to: 4, cap: 2 },
+      { from: 2, to: 5, cap: 3 },
+      { from: 2, to: 6, cap: 2 },
+      { from: 3, to: 5, cap: 2 },
+      { from: 4, to: 6, cap: 2 },
+      { from: 4, to: 7, cap: 4 },
+      { from: 5, to: 6, cap: 3 },
+      { from: 5, to: 7, cap: 3 },
+      { from: 6, to: 7, cap: 3 },
+    ],
+  },
 ];
 
 export function presetById(id: string): FlowPreset | undefined {
@@ -118,13 +247,25 @@ export function presetById(id: string): FlowPreset | undefined {
 }
 
 export function validateNetwork(n: number, edges: FlowEdge[]): string | null {
-  if (n < 2) return "Нужно хотя бы две вершины.";
+  if (!Number.isInteger(n) || n < MIN_FLOW_VERTICES)
+    return "Нужно хотя бы две вершины: источник и сток должны различаться.";
+  if (n > MAX_FLOW_VERTICES) return `Сеть поддерживает не больше ${MAX_FLOW_VERTICES} вершин.`;
   for (const [index, edge] of edges.entries()) {
     if (!Number.isInteger(edge.from) || !Number.isInteger(edge.to)) return `Ребро ${index + 1}: вершина не целая.`;
     if (edge.from < 0 || edge.from >= n || edge.to < 0 || edge.to >= n) return `Ребро ${index + 1}: вершина вне сети.`;
     if (edge.from === edge.to) return `Ребро ${index + 1}: петля не нужна.`;
     if (!Number.isInteger(edge.cap) || edge.cap < 0)
-      return `Ребро ${index + 1}: пропускная способность не может быть отрицательной.`;
+      return `Ребро ${index + 1}: пропускная способность должна быть целой и неотрицательной.`;
+  }
+  return null;
+}
+
+export function findMissingEdge(n: number, edges: FlowEdge[]): FlowEdge | null {
+  for (let from = 0; from < n; from++) {
+    for (let to = 0; to < n; to++) {
+      if (from === to) continue;
+      if (!edges.some((edge) => edge.from === from && edge.to === to)) return { from, to, cap: 1 };
+    }
   }
   return null;
 }
@@ -149,6 +290,66 @@ export function flowValue(_n: number, edges: FlowEdge[], flows: number[]): numbe
     if (edge.to === 0) value -= flows[index] ?? 0;
   }
   return value;
+}
+
+function reachableFromSource(n: number, residual: ResidualArc[]): number[] {
+  if (n <= 0) return [];
+  const reachable = new Array<boolean>(n).fill(false);
+  const adjacency: number[][] = Array.from({ length: n }, () => []);
+  for (const arc of residual) {
+    if (arc.from < 0 || arc.from >= n || arc.to < 0 || arc.to >= n) continue;
+    adjacency[arc.from].push(arc.to);
+  }
+  const queue = [0];
+  reachable[0] = true;
+  let head = 0;
+  while (head < queue.length) {
+    const node = queue[head++];
+    for (const next of adjacency[node]) {
+      if (reachable[next]) continue;
+      reachable[next] = true;
+      queue.push(next);
+    }
+  }
+  return Array.from({ length: n }, (_, index) => index).filter((index) => reachable[index]);
+}
+
+export function residualReachable(n: number, edges: FlowEdge[], flows: number[]): number[] {
+  return reachableFromSource(n, residualArcs(n, edges, flows));
+}
+
+export function cutCertificate(n: number, edges: FlowEdge[], flows: number[]): CutCertificate {
+  const left = residualReachable(n, edges, flows);
+  const leftSet = new Set(left);
+  const right = Array.from({ length: Math.max(0, n) }, (_, index) => index).filter((index) => !leftSet.has(index));
+  const forward: CutEdgeWitness[] = [];
+  const backward: CutEdgeWitness[] = [];
+  let capacity = 0;
+  let flowOnCut = 0;
+  for (let index = 0; index < edges.length; index++) {
+    const edge = edges[index];
+    const flow = flows[index] ?? 0;
+    const witness: CutEdgeWitness = {
+      edge: index,
+      from: edge.from,
+      to: edge.to,
+      cap: edge.cap,
+      flow,
+      saturated: flow === edge.cap,
+    };
+    const fromLeft = leftSet.has(edge.from);
+    const toLeft = leftSet.has(edge.to);
+    if (fromLeft && !toLeft) {
+      forward.push(witness);
+      capacity += edge.cap;
+      flowOnCut += flow;
+    } else if (!fromLeft && toLeft) {
+      backward.push(witness);
+      flowOnCut -= flow;
+    }
+  }
+  const tight = forward.every((edge) => edge.flow === edge.cap) && backward.every((edge) => edge.flow === 0);
+  return { left, right, forward, backward, capacity, flowOnCut, tight };
 }
 
 function findAugmentingPath(
@@ -228,31 +429,18 @@ export function maxFlow(n: number, edges: FlowEdge[]): MaxFlowResult {
     });
   }
   const residual = residualArcs(n, edges, flows);
-  const reachable = Array.from({ length: n }, () => false);
-  const adjacency: number[][] = Array.from({ length: n }, () => []);
-  for (const arc of residual) adjacency[arc.from].push(arc.to);
-  const queue = [0];
-  reachable[0] = true;
-  let head = 0;
-  while (head < queue.length) {
-    const node = queue[head++];
-    for (const next of adjacency[node]) {
-      if (reachable[next]) continue;
-      reachable[next] = true;
-      queue.push(next);
-    }
-  }
+  const left = reachableFromSource(n, residual);
+  const leftSet = new Set(left);
   const cutEdges: number[] = [];
   let cutCapacity = 0;
   for (let index = 0; index < edges.length; index++) {
     const edge = edges[index];
-    if (reachable[edge.from] && !reachable[edge.to]) {
+    if (leftSet.has(edge.from) && !leftSet.has(edge.to)) {
       cutEdges.push(index);
       cutCapacity += edge.cap;
     }
   }
-  const left = Array.from({ length: n }, (_, index) => index).filter((index) => reachable[index]);
-  const right = Array.from({ length: n }, (_, index) => index).filter((index) => !reachable[index]);
+  const right = Array.from({ length: n }, (_, index) => index).filter((index) => !leftSet.has(index));
   return {
     ok: true,
     steps,
@@ -273,6 +461,78 @@ export function flowOnCut(_n: number, edges: FlowEdge[], flows: number[], left: 
     if (leftSet.has(edge.to) && !leftSet.has(edge.from)) value -= flows[index] ?? 0;
   }
   return value;
+}
+
+export function decomposeFlow(n: number, edges: FlowEdge[], flows: number[]): FlowDecomposition {
+  const remaining = edges.map((_, index) => Math.max(0, flows[index] ?? 0));
+  const paths: FlowPath[] = [];
+  const cycles: FlowPath[] = [];
+
+  const findPath = (start: number, target: number): { nodes: number[]; edges: number[] } | null => {
+    if (start === target) return { nodes: [start], edges: [] };
+    if (start < 0 || start >= n || target < 0 || target >= n) return null;
+    const parentNode = new Array<number>(n).fill(-1);
+    const parentEdge = new Array<number>(n).fill(-1);
+    const queue = [start];
+    parentNode[start] = start;
+    let head = 0;
+    while (head < queue.length && parentNode[target] === -1) {
+      const node = queue[head++];
+      for (let index = 0; index < edges.length; index++) {
+        const edge = edges[index];
+        if (remaining[index] <= 0 || edge.from !== node) continue;
+        if (parentNode[edge.to] !== -1) continue;
+        parentNode[edge.to] = node;
+        parentEdge[edge.to] = index;
+        queue.push(edge.to);
+        if (edge.to === target) break;
+      }
+    }
+    if (parentNode[target] === -1) return null;
+    const nodes: number[] = [];
+    const used: number[] = [];
+    let node = target;
+    while (node !== start) {
+      nodes.push(node);
+      used.push(parentEdge[node]);
+      node = parentNode[node];
+    }
+    nodes.push(start);
+    nodes.reverse();
+    used.reverse();
+    return { nodes, edges: used };
+  };
+
+  while (true) {
+    const found = findPath(0, n - 1);
+    if (!found || found.edges.length === 0) break;
+    let amount = Number.POSITIVE_INFINITY;
+    for (const index of found.edges) amount = Math.min(amount, remaining[index]);
+    if (!(amount > 0) || !Number.isFinite(amount)) break;
+    for (const index of found.edges) remaining[index] -= amount;
+    paths.push({ path: found.nodes, edges: found.edges, amount });
+  }
+
+  for (let startEdge = 0; startEdge < edges.length; startEdge++) {
+    while (remaining[startEdge] > 0) {
+      const edge = edges[startEdge];
+      const returnPath = findPath(edge.to, edge.from);
+      if (!returnPath) break;
+      const cycleEdges = [startEdge, ...returnPath.edges];
+      let amount = remaining[startEdge];
+      for (const index of returnPath.edges) amount = Math.min(amount, remaining[index]);
+      if (!(amount > 0) || !Number.isFinite(amount)) break;
+      for (const index of cycleEdges) remaining[index] -= amount;
+      cycles.push({
+        path: [edge.from, ...returnPath.nodes],
+        edges: cycleEdges,
+        amount,
+      });
+    }
+  }
+
+  const total = paths.reduce((sum, item) => sum + item.amount, 0);
+  return { paths, cycles, total };
 }
 
 export function vertexName(n: number, index: number): string {

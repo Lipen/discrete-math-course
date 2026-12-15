@@ -103,6 +103,11 @@
   stroke: var(--red);
   stroke-width: 3;
 }
+.lab-app .flow-edge.is-decomp {
+  stroke: var(--green);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
 .lab-app .flow-edge-label {
   fill: var(--ink);
   font-family: var(--mono);
@@ -161,6 +166,7 @@
 .lab-app .flow-swatch-edge { background: var(--line); }
 .lab-app .flow-swatch-path { background: var(--accent); }
 .lab-app .flow-swatch-cut { background: var(--red); }
+.lab-app .flow-swatch-decomp { background: var(--green); }
 .lab-app .flow-current-path {
   margin-top: 10px;
   padding-top: 8px;
@@ -203,6 +209,12 @@
 }
 .lab-app .flow-edge-actions {
   margin-top: 8px;
+}
+.lab-app .flow-editor-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
 }
 .lab-app .flow-steps {
   display: grid;
@@ -254,6 +266,91 @@
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
+.lab-app .flow-decomp-list {
+  display: grid;
+  gap: 5px;
+}
+.lab-app .flow-decomp-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  font-size: 12.5px;
+}
+.lab-app .flow-decomp-row.is-active {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+.lab-app .flow-decomp-row.is-cycle {
+  border-style: dashed;
+  color: var(--muted);
+}
+.lab-app .flow-decomp-path {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+.lab-app .flow-decomp-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.lab-app .flow-decomp-note b {
+  color: var(--ink);
+  font-family: var(--mono);
+}
+.lab-app .flow-reach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.lab-app .flow-reach-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lab-app .flow-reach-chip {
+  padding: 2px 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  opacity: 0.65;
+}
+.lab-app .flow-reach-chip.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+  opacity: 1;
+}
+.lab-app .flow-reach-status {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.lab-app .flow-reach-status.is-open {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.lab-app .flow-reach-status.is-closed {
+  background: var(--green-soft);
+  color: var(--green);
+}
 .lab-app .flow-muted {
   margin: 8px 0 0;
   color: var(--muted);
@@ -300,13 +397,41 @@
   gap: 5px;
   margin: 8px 0;
 }
-.lab-app .flow-cut-edge {
+.lab-app .flow-cut-sub {
+  margin: 8px 0 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.lab-app .flow-cut-edge,
+.lab-app .flow-cut-back {
   padding: 4px 7px;
   border: 1px solid var(--line-soft);
   border-radius: 6px;
   background: var(--surface);
   font-family: var(--mono);
   font-size: 11px;
+}
+.lab-app .flow-cut-edge.is-tight {
+  border-color: var(--green);
+}
+.lab-app .flow-cut-back {
+  border-style: dashed;
+  color: var(--muted);
+}
+.lab-app .flow-cut-back.is-tight {
+  border-color: var(--line);
+}
+.lab-app .flow-cut-edge.is-bad,
+.lab-app .flow-cut-back.is-bad {
+  border-color: var(--red);
+  color: var(--red);
+}
+.lab-app .flow-cert-line {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
 }
 .lab-app .flow-cut-total {
   margin-top: 10px;
@@ -333,5 +458,8 @@
   }
   .lab-app .flow-edge-row {
     grid-template-columns: 52px 12px 52px 56px 28px;
+  }
+  .lab-app .flow-reach-status {
+    margin-left: 0;
   }
 }

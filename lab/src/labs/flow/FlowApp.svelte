@@ -3,11 +3,15 @@
   import Panel from "../shared/Panel.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import {
+    cutCertificate,
+    decomposeFlow,
+    findMissingEdge,
     FLOW_PRESETS,
+    flowLayout,
     maxFlow,
     presetById,
     residualArcs,
-    validateNetwork,
+    residualReachable,
     vertexName,
     vertexNames,
   } from "./model";
@@ -18,8 +22,11 @@
   let edges = $state(initial.edges.map((edge) => ({ ...edge })));
   let presetId = $state("book");
   let step = $state(0);
+  let decompIndex = $state(-1);
+  let addNotice = $state("");
 
   const names = $derived(vertexNames(n));
+  const positions = $derived(flowLayout(n));
   const result = $derived(maxFlow(n, edges));
   const stepCount = $derived(result.steps.length);
   const atEnd = $derived(result.ok && step === stepCount);
@@ -29,21 +36,40 @@
   );
   const currentValue = $derived(currentStep ? currentStep.value : 0);
   const currentResidual = $derived(residualArcs(n, edges, currentFlows));
+  const currentReachable = $derived(residualReachable(n, edges, currentFlows));
+  const sinkReachable = $derived(currentReachable.includes(n - 1));
+  const decomp = $derived(decomposeFlow(n, edges, currentFlows));
+  const selectedDecomp = $derived(decompIndex >= 0 ? (decomp.paths[decompIndex] ?? null) : null);
+  const decompEdges = $derived(new Set(selectedDecomp ? selectedDecomp.edges : []));
   const pathEdges = $derived(new Set(currentStep ? currentStep.pathEdges : []));
   const cutEdges = $derived(new Set(atEnd ? result.cut.edges : []));
   const cutLeft = $derived(new Set(atEnd ? result.cut.left : []));
-  const nOptions = [4, 5, 6].map((value) => ({ id: String(value), label: String(value) }));
-
-  const positions = $derived(
-    n === 4
-      ? [[70, 160], [260, 70], [260, 250], [500, 160]]
-      : n === 5
-        ? [[60, 160], [220, 70], [220, 250], [380, 160], [530, 160]]
-        : [[50, 160], [200, 70], [200, 250], [370, 70], [370, 250], [540, 160]],
+  const certificate = $derived(atEnd && result.ok ? cutCertificate(n, edges, result.flows) : null);
+  const nOptions = [3, 4, 5, 6, 7, 8].map((value) => ({ id: String(value), label: String(value) }));
+  const geometries = $derived(edges.map((edge, index) => edgeGeometry(edge, index, edges, positions)));
+  const edgeClasses = $derived(
+    edges.map((_, index) =>
+      [
+        "flow-edge",
+        pathEdges.has(index) ? "is-path" : "",
+        cutEdges.has(index) ? "is-cut" : "",
+        decompEdges.has(index) ? "is-decomp" : "",
+        currentFlows[index] > 0 ? "has-flow" : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    ),
   );
 
   function resetStep() {
     step = 0;
+    decompIndex = -1;
+    addNotice = "";
+  }
+
+  function goToStep(value) {
+    step = value;
+    decompIndex = -1;
   }
 
   function choosePreset(id) {
@@ -52,7 +78,7 @@
     if (!preset) return;
     n = preset.n;
     edges = preset.edges.map((edge) => ({ ...edge }));
-    step = 0;
+    resetStep();
   }
 
   function setN(value) {
@@ -60,19 +86,19 @@
     n = next;
     edges = edges.filter((edge) => edge.from < next && edge.to < next);
     presetId = "custom";
-    step = 0;
+    resetStep();
   }
 
   function updateEdge(index, patch) {
     edges = edges.map((edge, row) => (row === index ? { ...edge, ...patch } : edge));
     presetId = "custom";
-    step = 0;
+    resetStep();
   }
 
   function setCapacity(index, value) {
     const parsed = Number.parseInt(value, 10);
     if (!Number.isFinite(parsed)) return;
-    updateEdge(index, { cap: Math.max(0, Math.min(99, parsed)) });
+    updateEdge(index, { cap: Math.max(0, Math.min(999, parsed)) });
   }
 
   function setEdgeEndpoint(index, field, value) {
@@ -82,49 +108,78 @@
   function removeEdge(index) {
     edges = edges.filter((_, row) => row !== index);
     presetId = "custom";
-    step = 0;
+    resetStep();
   }
 
   function addEdge() {
-    for (let from = 0; from < n; from++) {
-      for (let to = 0; to < n; to++) {
-        if (from === to) continue;
-        if (!edges.some((edge) => edge.from === from && edge.to === to)) {
-          edges = [...edges, { from, to, cap: 1 }];
-          presetId = "custom";
-          step = 0;
-          return;
-        }
-      }
+    const candidate = findMissingEdge(n, edges);
+    if (!candidate) {
+      addNotice = "Все направленные пары уже есть; измените или удалите ребро.";
+      return;
     }
+    edges = [...edges, candidate];
+    presetId = "custom";
+    resetStep();
   }
 
   function nextStep() {
-    step = Math.min(stepCount, step + 1);
+    goToStep(Math.min(stepCount, step + 1));
   }
 
   function prevStep() {
-    step = Math.max(0, step - 1);
+    goToStep(Math.max(0, step - 1));
   }
 
   function runAll() {
-    step = stepCount;
+    goToStep(stepCount);
   }
 
-  function edgeGeometry(edge) {
-    const from = positions[edge.from] ?? [60, 160];
-    const to = positions[edge.to] ?? [530, 160];
+  function chooseDecomp(index) {
+    decompIndex = decompIndex === index ? -1 : index;
+  }
+
+  function edgeGeometry(edge, index, allEdges, points) {
+    const from = points[edge.from] ?? [60, 160];
+    const to = points[edge.to] ?? [530, 160];
     const dx = to[0] - from[0];
     const dy = to[1] - from[1];
     const length = Math.hypot(dx, dy) || 1;
     const pad = 28;
+    const x1 = from[0] + (dx / length) * pad;
+    const y1 = from[1] + (dy / length) * pad;
+    const x2 = to[0] - (dx / length) * pad;
+    const y2 = to[1] - (dy / length) * pad;
+    const low = Math.min(edge.from, edge.to);
+    const high = Math.max(edge.from, edge.to);
+    const group = allEdges
+      .map((item, row) => ({ item, row }))
+      .filter(({ item }) => Math.min(item.from, item.to) === low && Math.max(item.from, item.to) === high);
+    const count = group.length;
+    const slot = group.findIndex(({ row }) => row === index);
+    const mx = (x1 + x2) / 2;
+    const my = (y1 + y2) / 2;
+    if (count <= 1) {
+      return { x1, y1, x2, y2, lx: mx, ly: my - 7, d: "", curved: false };
+    }
+    const a = points[low] ?? from;
+    const b = points[high] ?? to;
+    const cdx = b[0] - a[0];
+    const cdy = b[1] - a[1];
+    const clen = Math.hypot(cdx, cdy) || 1;
+    const perpX = -cdy / clen;
+    const perpY = cdx / clen;
+    const offset = (slot - (count - 1) / 2) * 24;
+    const cx = mx + perpX * offset * 2;
+    const cy = my + perpY * offset * 2;
     return {
-      x1: from[0] + (dx / length) * pad,
-      y1: from[1] + (dy / length) * pad,
-      x2: to[0] - (dx / length) * pad,
-      y2: to[1] - (dy / length) * pad,
-      lx: (from[0] + to[0]) / 2,
-      ly: (from[1] + to[1]) / 2 - 7,
+      x1,
+      y1,
+      x2,
+      y2,
+      lx: mx + perpX * offset,
+      ly: my + perpY * offset - 7,
+      d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+      curved: true,
     };
   }
 
@@ -173,7 +228,7 @@
         <button type="button" onclick={resetStep} disabled={step === 0}>Сброс</button>
       </div>
     </div>
-    <p class="flow-preset-desc">{presetId === "custom" ? "Своя сеть: редактируйте рёбра и пропускные способности." : presetById(presetId)?.description}</p>
+    <p class="flow-preset-desc">{presetId === "custom" ? "Своя сеть: 3-8 вершин, пропускные способности 0-999, параллельные рёбра считаются отдельно." : presetById(presetId)?.description}</p>
     <div class={`flow-verdict ${atEnd && result.ok ? "is-ok" : ""}`} role="status">
       {statusText}
       <span class="flow-step-indicator">шаг {step} из {stepCount}</span>
@@ -197,15 +252,19 @@
             </marker>
           </defs>
           {#each edges as edge, index (index)}
-            {@const p = edgeGeometry(edge)}
-            <line
-              class={`flow-edge${pathEdges.has(index) ? " is-path" : ""}${cutEdges.has(index) ? " is-cut" : ""}${currentFlows[index] > 0 ? " has-flow" : ""}`}
-              x1={p.x1}
-              y1={p.y1}
-              x2={p.x2}
-              y2={p.y2}
-              marker-end="url(#flow-arrow)"
-            />
+            {@const p = geometries[index] ?? edgeGeometry(edge, index, edges, positions)}
+            {#if p.curved}
+              <path class={edgeClasses[index]} d={p.d} marker-end="url(#flow-arrow)" />
+            {:else}
+              <line
+                class={edgeClasses[index]}
+                x1={p.x1}
+                y1={p.y1}
+                x2={p.x2}
+                y2={p.y2}
+                marker-end="url(#flow-arrow)"
+              />
+            {/if}
             <text class={`flow-edge-label${cutEdges.has(index) ? " is-cut" : ""}`} x={p.lx} y={p.ly} text-anchor="middle">
               {currentFlows[index] ?? 0}/{edge.cap}
             </text>
@@ -222,6 +281,7 @@
         <span><i class="flow-swatch flow-swatch-edge"></i>f / c</span>
         <span><i class="flow-swatch flow-swatch-path"></i>текущий путь</span>
         <span><i class="flow-swatch flow-swatch-cut"></i>ребро минимального разреза</span>
+        <span><i class="flow-swatch flow-swatch-decomp"></i>путь разложения</span>
       </div>
       <div class="flow-current-path">
         {#if currentStep}
@@ -254,7 +314,7 @@
                   <option value={value.toString()}>{name}</option>
                 {/each}
               </select>
-              <input class="flow-edge-cap" type="number" min="0" max="99" aria-label={`Пропускная способность ребра ${index + 1}`} value={edge.cap} oninput={(event) => setCapacity(index, event.currentTarget.value)} />
+              <input class="flow-edge-cap" type="number" min="0" max="999" aria-label={`Пропускная способность ребра ${index + 1}`} value={edge.cap} oninput={(event) => setCapacity(index, event.currentTarget.value)} />
               <button type="button" class="flow-edge-remove" aria-label={`Удалить ребро ${index + 1}`} onclick={() => removeEdge(index)}>×</button>
             </div>
           {/each}
@@ -262,6 +322,9 @@
         <div class="flow-edge-actions">
           <button type="button" onclick={addEdge}>+ ребро</button>
         </div>
+        {#if addNotice}
+          <p class="flow-editor-note" role="status">{addNotice}</p>
+        {/if}
         {#if !result.ok}
           <div class="flow-error" role="alert">{result.error}</div>
         {/if}
@@ -280,13 +343,57 @@
         {:else}
           <div class="flow-steps">
             {#each result.steps as item, index}
-              <button type="button" class={`flow-step-row${step === index + 1 ? " is-current" : ""}`} onclick={() => (step = index + 1)}>
+              <button type="button" class={`flow-step-row${step === index + 1 ? " is-current" : ""}`} onclick={() => goToStep(index + 1)}>
                 <span class="flow-step-index">{index + 1}</span>
                 <span class="flow-step-path">{pathText(item.path)}</span>
                 <span class="flow-step-delta">Δ={item.bottleneck}</span>
               </button>
             {/each}
           </div>
+        {/if}
+      </Panel>
+
+      <Panel class="flow-decomp-panel">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Свидетель</div>
+            <h2>Разложение потока</h2>
+          </div>
+          <span class="flow-algo-tag">путей: {decomp.paths.length}</span>
+        </div>
+        {#if decomp.paths.length === 0 && decomp.cycles.length === 0}
+          <p class="flow-muted">Поток пока нулевой: разлагать нечего.</p>
+        {:else}
+          <div class="flow-decomp-list">
+            {#each decomp.paths as item, index}
+              <button
+                type="button"
+                class={`flow-decomp-row${decompIndex === index ? " is-active" : ""}`}
+                aria-pressed={decompIndex === index}
+                onclick={() => chooseDecomp(index)}
+              >
+                <span class="flow-step-index">{index + 1}</span>
+                <span class="flow-decomp-path">{pathText(item.path)}</span>
+                <span class="flow-step-delta">×{item.amount}</span>
+              </button>
+            {/each}
+            {#each decomp.cycles as item}
+              <div class="flow-decomp-row is-cycle">
+                <span class="flow-step-index">↻</span>
+                <span class="flow-decomp-path">{pathText(item.path)}</span>
+                <span class="flow-step-delta">×{item.amount}</span>
+              </div>
+            {/each}
+          </div>
+          <p class="flow-decomp-note">
+            {#if selectedDecomp}
+              Путь <b>{pathText(selectedDecomp.path)}</b> несёт <b>{selectedDecomp.amount}</b> ед.; рёбра подсвечены на графе.
+            {:else if atEnd && result.ok}
+              Сумма путей = <b>{decomp.total}</b> = |f|. Нажмите путь, чтобы увидеть его на графе.
+            {:else}
+              Текущий поток разложен на {decomp.paths.length} путей, сумма {decomp.total}.
+            {/if}
+          </p>
         {/if}
       </Panel>
 
@@ -297,6 +404,17 @@
             <h2>Остаточные рёбра</h2>
           </div>
         </div>
+        {#if result.ok}
+          <div class="flow-reach">
+            <span class="flow-reach-label">Из s достижимы</span>
+            {#each names as name, index}
+              <span class={`flow-reach-chip${currentReachable.includes(index) ? " is-on" : ""}`}>{name}</span>
+            {/each}
+            <span class={`flow-reach-status ${sinkReachable ? "is-open" : "is-closed"}`}>
+              {sinkReachable ? "t достижим - есть ещё путь" : "t недостижим - разрез готов"}
+            </span>
+          </div>
+        {/if}
         {#if currentResidual.length === 0}
           <p class="flow-muted">Положительных остаточных рёбер нет.</p>
         {:else}
@@ -317,17 +435,34 @@
             <h2>Минимальный разрез</h2>
           </div>
         </div>
-        {#if atEnd && result.ok}
-          <p class="flow-cut-sets">A = {#each result.cut.left as node}<span>{nodeLabel(node)}</span>{/each}; B = {#each result.cut.right as node}<span>{nodeLabel(node)}</span>{/each}</p>
+        {#if atEnd && result.ok && certificate}
+          <p class="flow-cut-sets">A = {#each certificate.left as node}<span>{nodeLabel(node)}</span>{/each}; B = {#each certificate.right as node}<span>{nodeLabel(node)}</span>{/each}</p>
+          <p class="flow-cut-sub">Прямые рёбра A → B (все насыщены):</p>
           <div class="flow-cut-list">
-            {#each result.cut.edges as edgeIndex}
-              {@const edge = edges[edgeIndex]}
-              <span class="flow-cut-edge">{nodeLabel(edge.from)} → {nodeLabel(edge.to)} : {edge.cap}</span>
+            {#each certificate.forward as witness}
+              <span class={`flow-cut-edge${witness.saturated ? " is-tight" : " is-bad"}`}>
+                {nodeLabel(witness.from)} → {nodeLabel(witness.to)} : {witness.flow}/{witness.cap}
+              </span>
             {/each}
           </div>
+          {#if certificate.backward.length > 0}
+            <p class="flow-cut-sub">Обратные рёбра B → A (поток нулевой):</p>
+            <div class="flow-cut-list">
+              {#each certificate.backward as witness}
+                <span class={`flow-cut-back${witness.flow === 0 ? " is-tight" : " is-bad"}`}>
+                  {nodeLabel(witness.from)} → {nodeLabel(witness.to)} : {witness.flow}/{witness.cap}
+                </span>
+              {/each}
+            </div>
+          {/if}
           <div class="flow-cut-total">
-            c(A, B) = <b class="flow-cut-value">{result.cut.capacity}</b> = |f| = <b class="flow-max-value">{result.maxFlow}</b>
+            c(A, B) = <b class="flow-cut-value">{certificate.capacity}</b> = |f| = <b class="flow-max-value">{certificate.flowOnCut}</b>
           </div>
+          <p class="flow-cert-line">
+            {certificate.tight
+              ? `Сертификат сходится: все рёбра A→B насыщены (${certificate.forward.length}), все обратные B→A пусты (${certificate.backward.length}).`
+              : "Сертификат не сходится: проверьте поток и разрез."}
+          </p>
           <div class="flow-verdict is-ok">Max-flow = min-cut: пропускная способность разреза совпадает с потоком.</div>
         {:else if !result.ok}
           <p class="flow-muted">Сначала исправьте сеть.</p>

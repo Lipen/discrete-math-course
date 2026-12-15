@@ -340,6 +340,20 @@ for (const page of pages) {
       await tab.waitForTimeout(100);
       const traceFlow = (await tab.locator(".flow-max-value").textContent()) ?? "";
       if (!traceFlow.includes("5")) failures.push(`${page}: trace max-flow не 5`);
+      if ((await tab.locator(".flow-decomp-panel").count()) !== 1)
+        failures.push(`${page}: панель разложения потока не показана`);
+      if ((await tab.locator(".flow-residual-panel").count()) !== 1)
+        failures.push(`${page}: панель остаточной сети не показана`);
+      if ((await tab.locator(".flow-cut-panel").count()) !== 1)
+        failures.push(`${page}: панель сертификата разреза не показана`);
+      const decompRows = tab.locator(".flow-decomp-row");
+      if ((await decompRows.count()) < 1) failures.push(`${page}: разложение потока пусто`);
+      if ((await decompRows.count()) > 0) {
+        await decompRows.first().click();
+        await tab.waitForTimeout(80);
+        if ((await tab.locator(".flow-decomp-row.is-active").count()) !== 1)
+          failures.push(`${page}: путь разложения не выделился`);
+      }
     }
 
     if (page === "rsa.html") {
