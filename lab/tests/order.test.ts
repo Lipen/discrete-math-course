@@ -4,9 +4,11 @@ import { describe, expect, test } from "bun:test";
 import {
   blockers,
   decompose,
+  dilworthCertificate,
   isAntichain,
   isChain,
   longestChain,
+  maximumMatching,
   minChainPartition,
   minimalRemaining,
   mirskyLevels,
@@ -228,5 +230,132 @@ describe("decomposition invariants", () => {
       const chains = new Set(d.widestAntichain.map((value) => d.chainOf[value - 1]));
       expect([name, chains.size]).toEqual([name, d.chains.length]);
     }
+  });
+});
+
+function bruteMatchingSize(matrix: Matrix): number {
+  const total = matrix.length;
+  const used = new Array<boolean>(total).fill(false);
+  const search = (from: number): number => {
+    if (from >= total) return 0;
+    let best = search(from + 1);
+    for (let to = 0; to < total; to++) {
+      if (from === to || !matrix[from][to] || used[to]) continue;
+      used[to] = true;
+      best = Math.max(best, 1 + search(from + 1));
+      used[to] = false;
+    }
+    return best;
+  };
+  return search(0);
+}
+
+describe("Dilworth certificate", () => {
+  const shuffledChain = transitiveClosure(
+    poset(5, [
+      [5, 2],
+      [2, 1],
+      [4, 3],
+    ]),
+  );
+  const cases: Array<[string, Matrix]> = [
+    ["divisibility-6", divisibility(6)],
+    ["chain-6", chain(6)],
+    ["antichain-6", antichain(6)],
+    ["branch-and-isolate", branchAndIsolate()],
+    ["shuffled-chain", shuffledChain],
+    ...[1, 2, 3, 4].flatMap((seed) =>
+      [4, 5, 6].map((n) => ["random-" + n + "-" + seed, randomPoset(n, seed)] as [string, Matrix]),
+    ),
+  ];
+
+  test("maximum matching is valid and exact against exhaustive search", () => {
+    for (const [name, matrix] of cases) {
+      const matching = maximumMatching(matrix);
+      const left = new Set<number>();
+      const right = new Set<number>();
+      for (const [from, to] of matching) {
+        expect([name, from === to]).toEqual([name, false]);
+        expect([name, matrix[from - 1][to - 1]]).toEqual([name, true]);
+        expect([name, left.has(from)]).toEqual([name, false]);
+        expect([name, right.has(to)]).toEqual([name, false]);
+        left.add(from);
+        right.add(to);
+      }
+      expect([name, matching.length]).toEqual([name, bruteMatchingSize(matrix)]);
+    }
+  });
+
+  test("matching chains partition the order, follow it, and meet the antichain once", () => {
+    for (const [name, matrix] of cases) {
+      const certificate = dilworthCertificate(matrix);
+      const total = matrix.length;
+      expect([name, certificate.checks.matching]).toEqual([name, true]);
+      expect([name, certificate.checks.chainCover]).toEqual([name, true]);
+      expect([name, certificate.checks.antichain]).toEqual([name, true]);
+      expect([name, certificate.checks.hits]).toEqual([name, true]);
+      expect([name, certificate.checks.sizes]).toEqual([name, true]);
+      expect([name, certificate.optimal]).toEqual([name, true]);
+      expect([name, certificate.chains.length]).toEqual([name, total - certificate.matching.length]);
+      expect(flat(certificate.chains)).toEqual(allValues(total));
+      for (const chain of certificate.chains) {
+        for (let index = 1; index < chain.length; index++) {
+          expect([name, matrix[chain[index - 1] - 1][chain[index] - 1]]).toEqual([name, true]);
+        }
+      }
+      const antiSet = new Set(certificate.antichain);
+      certificate.chains.forEach((chain, row) => {
+        const hits = chain.filter((value) => antiSet.has(value));
+        expect([name, certificate.chainHits[row]]).toEqual([name, hits]);
+        expect([name, hits.length]).toEqual([name, 1]);
+      });
+      expect([name, certificate.chains.length]).toEqual([name, certificate.antichain.length]);
+    }
+  });
+
+  test("decomposition carries the same certificate as the standalone builder", () => {
+    for (const [name, matrix] of cases) {
+      const d = decompose(matrix);
+      expect([name, d.certificate]).toEqual([name, dilworthCertificate(matrix)]);
+      expect([name, d.certificate.chains]).toEqual([name, d.chains]);
+      expect([name, d.certificate.chains]).toEqual([name, minChainPartition(matrix)]);
+      expect([name, d.certificate.antichain]).toEqual([name, d.widestAntichain]);
+      expect([name, d.certificate.optimal]).toEqual([name, true]);
+    }
+  });
+
+  test("the shuffled chain is ordered by the relation, not by labels", () => {
+    const certificate = dilworthCertificate(shuffledChain);
+    const chain = certificate.chains.find((item) => item.includes(5));
+    expect(chain).toEqual([5, 2, 1]);
+    expect(certificate.chains.find((item) => item.includes(4))).toEqual([4, 3]);
+    expect(certificate.chains.length).toBe(2);
+  });
+
+  test("empty and singleton orders certify trivially", () => {
+    const empty = dilworthCertificate([]);
+    expect(empty.optimal).toBe(true);
+    expect(empty.chains).toEqual([]);
+    expect(empty.antichain).toEqual([]);
+    expect(empty.chainHits).toEqual([]);
+    const one = dilworthCertificate([[true]]);
+    expect(one.optimal).toBe(true);
+    expect(one.matching).toEqual([]);
+    expect(one.chains).toEqual([[1]]);
+    expect(one.antichain).toEqual([1]);
+    expect(one.chainHits).toEqual([[1]]);
+  });
+
+  test("certificate checks reject relations that are not partial orders", () => {
+    const cyclic: Matrix = [
+      [true, true],
+      [true, true],
+    ];
+    const nontransitive = poset(3, [
+      [1, 2],
+      [2, 3],
+    ]);
+    expect(dilworthCertificate(cyclic).optimal).toBe(false);
+    expect(dilworthCertificate(nontransitive).optimal).toBe(false);
   });
 });

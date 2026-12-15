@@ -282,6 +282,14 @@
       (marks.length ? ", " + marks.join(", ") : "")
     );
   }
+
+  function pairList(pairs) {
+    return pairs.length ? pairs.map(([from, to]) => `${from}→${to}`).join(", ") : "∅";
+  }
+
+  function setList(values) {
+    return values.length ? `{${values.join(", ")}}` : "∅";
+  }
 </script>
 
 <div class="order-page">
@@ -507,8 +515,8 @@
         </div>
       </header>
       <p class="hint">
-        Строки — цепи Дилуорса, столбцы — уровни Мирского. Цепь берёт не больше одной клетки из столбца, антицепь — не
-        больше одной из строки.
+        Строки — цепи Дилуорса (из максимального паросочетания), столбцы — уровни Мирского. Цепь берёт не больше одной
+        клетки из столбца, антицепь — не больше одной из строки.
       </p>
       <div class="ord-duality-body">
         <div class="ord-grid-wrap">
@@ -589,14 +597,55 @@
               {/if}
             {/if}
           </div>
-          <p class="ord-proof">
-            <b>Почему это оптимум.</b>
-            Цепь не может взять две клетки из одного столбца: столбец — антицепь.
-            Значит, длина цепи не больше числа уровней.
-            Антицепь не может взять две клетки из одной строки: строка — цепь.
-            Значит, её размер не больше числа цепей.
-            Свидетели берут по клетке в каждом столбце и каждой строке, поэтому обе оценки достигаются.
-          </p>
+          <div class="ord-proof" id="dilworth-certificate" aria-live="polite">
+            {#if !dec}
+              <p class="hint" style="margin: 0">
+                Сертификат Дилуорса появится, когда отношение станет частичным порядком.
+              </p>
+            {:else}
+              <div style="display: grid; gap: 8px">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+                  <b>Сертификат Дилуорса</b>
+                  <span class={`pill ${dec.certificate.optimal ? "ok" : "no"}`}>
+                    {dec.certificate.optimal ? "оптимум подтверждён" : "проверка не сходится"}
+                  </span>
+                </div>
+                <div class="formula-box" style="color: var(--ink)">
+                  <div>M = {pairList(dec.certificate.matching)}</div>
+                  <div>
+                    |M| = {dec.certificate.matching.length}; n − |M| = {n} − {dec.certificate.matching.length} =
+                    {dec.certificate.chains.length}
+                  </div>
+                  <div>A = {setList(dec.certificate.antichain)}; |A| = {dec.certificate.antichain.length}</div>
+                </div>
+                <div>
+                  {#each dec.certificate.chains as chain, row (row)}
+                    <div class="ord-witness-line">
+                      <span
+                        class="ord-chain-dot"
+                        style={`--chain:${chainStyle(row).stroke}`}
+                        aria-hidden="true"
+                      ></span>
+                      <span>
+                        <b>C{row + 1}</b>
+                        {chain.join(" < ")}; A ∩ C{row + 1} = {setList(dec.certificate.chainHits[row])}
+                      </span>
+                    </div>
+                  {/each}
+                </div>
+                <div>
+                  <b>Почему это оптимум.</b>
+                  Паросочетание в двудольном графе сравнений i_L → j_R (i &lt; j) склеивает
+                  {dec.certificate.chains.length} цепей, а антицепь A пересекает каждую строку ровно один раз.
+                  Значит, любое разбиение на цепи содержит не меньше |A| = {dec.width} цепей; построенное разбиение
+                  содержит {dec.certificate.chains.length}, поэтому минимум равен ширине. Столбцы сетки — уровни
+                  Мирского (антицепи), поэтому цепь берёт не больше одной клетки из столбца: её длина не больше
+                  {dec.height}. Цепь {dec.longestChain.join(" < ")} занимает
+                  {dec.height === 1 ? "единственный столбец" : `все ${dec.height} столбцов`}, значит высота = {dec.height}.
+                </div>
+              </div>
+            {/if}
+          </div>
         </div>
       </div>
       <div
@@ -719,8 +768,9 @@
       <article>
         <h3>Цепи (Дилуорс)</h3>
         <p>
-          Минимальное разбиение на цепи даёт ширину. Строки сетки — эти цепи; в каждой строке элементы идут слева
-          направо по возрастанию уровня.
+          Двудольный граф сравнений: ребро i_L → j_R при i &lt; j. Максимальное паросочетание размера m склеивает n − m
+          цепей; антицепь ширины w пересекает каждую цепь не более чем один раз. Когда n − m = w, разбиение минимально,
+          а строки сетки дают сертификат оптимальности.
         </p>
       </article>
       <article>

@@ -10,10 +10,18 @@
     pairKey,
     pairsListTex,
     pairsTex,
+    propertyWitnesses,
     roundsLabel,
+    witnessCountLabel,
   } from "./model";
 
   const SIZES = ["3", "4", "5", "6"];
+  const PROPERTY_LABELS = {
+    reflexive: "рефлексивность",
+    symmetric: "симметричность",
+    transitive: "транзитивность",
+    antisymmetric: "антисимметричность",
+  };
 
   let n = $state(4);
   let R = $state.raw(defaultMatrix(4));
@@ -21,6 +29,7 @@
   let stepper = $state.raw(null);
   let delta = $state.raw({ pairs: [], emptyLabel: "добавка", emptyHint: "примените замыкание" });
   let closureStatus = $state.raw({ text: "", kind: "" });
+  let selectedWitness = $state("");
 
   const indices = $derived(Array.from({ length: n }, (_, i) => i));
   const properties = $derived(Sets.relationProperties(R));
@@ -46,7 +55,20 @@
   const composed = $derived(composition(R));
   const squareTex = $derived("R^2 = " + pairsTex(composed.square));
   const inverseTex = $derived("R^{-1} = " + pairsTex(composed.inverse));
-  const layout = $derived(graphLayout(R, recent));
+  const witnesses = $derived(propertyWitnesses(R));
+  const activeWitness = $derived(witnesses.find((witness) => witness.property === selectedWitness) ?? null);
+  const witnessPresent = $derived(activeWitness ? keysOf(activeWitness.present) : new Set());
+  const witnessMissing = $derived(activeWitness ? keysOf(activeWitness.missing) : new Set());
+  const witnessNodes = $derived.by(() => {
+    const nodes = new Set();
+    if (!activeWitness) return nodes;
+    for (const [a, b] of [...activeWitness.present, ...activeWitness.missing]) {
+      nodes.add(a);
+      nodes.add(b);
+    }
+    return nodes;
+  });
+  const layout = $derived(graphLayout(R, recent, witnessPresent));
   const currentStep = $derived(stepper && stepper.index > 0 ? stepper.steps[stepper.index - 1] : null);
   const stepCountText = $derived(
     stepper === null
@@ -72,6 +94,11 @@
   function stopStepper() {
     stepper = null;
     recent = new Set();
+    selectedWitness = "";
+  }
+
+  function selectWitness(property) {
+    selectedWitness = selectedWitness === property ? "" : property;
   }
 
   function syncStepper() {
@@ -155,6 +182,7 @@
 
   function stepForward() {
     if (!stepper || stepper.index >= stepper.steps.length) return;
+    selectedWitness = "";
     const step = stepper.steps[stepper.index];
     R = Sets.copyMatrix(step.matrix);
     const index = stepper.index + 1;
@@ -166,6 +194,7 @@
 
   function stepBack() {
     if (!stepper || stepper.index === 0) return;
+    selectedWitness = "";
     const index = stepper.index - 1;
     R = index === 0 ? Sets.copyMatrix(stepper.base) : Sets.copyMatrix(stepper.steps[index - 1].matrix);
     recent = index === 0 ? new Set() : keysOf(stepper.steps[index - 1].added);
@@ -179,6 +208,7 @@
 
   function finishStepper() {
     if (!stepper) return;
+    selectedWitness = "";
     const steps = stepper.steps;
     const base = stepper.base;
     R = Sets.copyMatrix(steps[steps.length - 1].matrix);
@@ -286,6 +316,8 @@
                       type="button"
                       class:on={R[i][j]}
                       class:added={recent.has(pairKey(i + 1, j + 1))}
+                      class:witness={witnessPresent.has(pairKey(i + 1, j + 1))}
+                      class:missing={witnessMissing.has(pairKey(i + 1, j + 1))}
                       aria-label={`пара (${i + 1},${j + 1})`}
                       aria-pressed={R[i][j]}
                       data-focus-key={`rel-${i}-${j}`}
@@ -416,7 +448,13 @@
             {/if}
           {/each}
           {#each layout.nodes as point, index}
-            <circle cx={point.x} cy={point.y} r="24" class="rel-node" />
+            <circle
+              cx={point.x}
+              cy={point.y}
+              r="24"
+              class="rel-node"
+              class:witness={witnessNodes.has(index + 1)}
+            />
             <text x={point.x} y={point.y + 5} text-anchor="middle" class="rel-node-label">{index + 1}</text>
           {/each}
         </svg>
@@ -445,6 +483,37 @@
       {/each}
     </div>
     <div class={`status ${kind.kind}`} id="kind" role="status" aria-live="polite" aria-atomic="true">{kind.text}</div>
+    <div class="rel-witnesses" id="witnesses">
+      {#if witnesses.length}
+        <div class="rel-witnesses-head">
+          <span class="panel-kicker">Контрпримеры</span>
+          <span class="rel-hint">клик подсвечивает</span>
+        </div>
+        {#each witnesses as witness (witness.property)}
+          {@const active = activeWitness?.property === witness.property}
+          <button
+            type="button"
+            class={`rel-witness${active ? " is-active" : ""}`}
+            data-witness={witness.property}
+            aria-pressed={active}
+            onclick={() => selectWitness(witness.property)}
+          >
+            <span class="rel-witness-head">
+              <span class="rel-witness-prop">{PROPERTY_LABELS[witness.property]}</span>
+              <span class="rel-witness-count">{witnessCountLabel(witness.count)}</span>
+            </span>
+            <span class="rel-witness-text">{witness.text}</span>
+          </button>
+        {/each}
+        <p class="hint rel-witness-hint">
+          Клик по карточке подсвечивает пары в матрице и графе. Пунктир отмечает отсутствующую пару.
+        </p>
+      {:else}
+        <p class="hint">
+          Все четыре свойства выполнены: рефлексивность, симметричность, транзитивность и антисимметричность.
+        </p>
+      {/if}
+    </div>
   </article>
 
   <article class="rel-read rel-classes">

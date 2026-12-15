@@ -134,6 +134,12 @@ for (const page of pages) {
       const witness = await tab.locator("#witness").textContent();
       if (!witness?.includes("Контрпример") || !witness.includes("001"))
         failures.push(`${page}: выбранный контрпример не показан`);
+      if ((await tab.locator(".sets-model").count()) !== 1) failures.push(`${page}: конкретная модель не показана`);
+      if ((await tab.locator(".sets-venn-node").count()) !== 8) failures.push(`${page}: диаграмма Венна не построена`);
+      await tab.locator(".sets-model-preset").last().click();
+      await tab.waitForTimeout(80);
+      const modelVerdict = await tab.locator("#model-verdict").textContent();
+      if (!modelVerdict?.includes("модели")) failures.push(`${page}: вердикт конкретной модели не обновлён`);
       await tab.click('.sets-case[data-case="distributive"]');
       const trueStatus = await tab.locator("#identity-status").textContent();
       if (!trueStatus?.includes("Тождество: совпало 8 из 8"))
@@ -144,6 +150,18 @@ for (const page of pages) {
       await tab.press("#right-input", "Enter");
       const error = await tab.locator("#identity-status").textContent();
       if (!error?.includes("Ошибка")) failures.push(`${page}: битое выражение не объяснено`);
+    }
+
+    if (page === "functions.html") {
+      if ((await tab.locator("#inverse-compose").count()) !== 1)
+        failures.push(`${page}: блок обратной функции и композиции не показан`);
+      if ((await tab.locator("#inverse-status").count()) !== 1) failures.push(`${page}: статус обратимости не показан`);
+      await tab.locator("#compose-map button").nth(1).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator("#composition-table tbody tr").count()) < 1)
+        failures.push(`${page}: таблица композиции не построена`);
+      if ((await tab.locator("#composition-verdict").count()) !== 1)
+        failures.push(`${page}: вердикт композиции не показан`);
     }
 
     if (page === "reed-solomon.html") {
@@ -543,6 +561,12 @@ for (const page of pages) {
     }
 
     if (page === "relations.html") {
+      if ((await tab.locator("#witnesses .rel-witness").count()) < 1)
+        failures.push(`${page}: нет свидетелей нарушенных свойств`);
+      await tab.locator(".rel-witness").first().click();
+      await tab.waitForTimeout(60);
+      if ((await tab.locator(".rel-witness.is-active, .rel-witness.active").count()) < 1)
+        failures.push(`${page}: свидетель не подсвечен`);
       await tab.click("#clear");
       await tab.click("[data-closure=reflexive]");
       const delta = await tab.locator("#closure-delta").textContent();
@@ -568,6 +592,9 @@ for (const page of pages) {
     }
 
     if (page === "order.html") {
+      const cert = await tab.locator("#dilworth-certificate").textContent();
+      if (!cert?.includes("оптимум") || !cert?.includes("|M|"))
+        failures.push(`${page}: сертификат Дилуорса не показан`);
       await tab.click("#identity");
       for (const pair of ["1,4", "2,3"]) {
         const [a, b] = pair.split(",");

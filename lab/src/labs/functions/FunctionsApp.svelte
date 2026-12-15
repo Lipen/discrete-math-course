@@ -4,6 +4,11 @@
 
   const SUB = ["", "₁", "₂", "₃", "₄", "₅"];
   const SIZES = F.range(5);
+  const COMPOSE_OPTIONS: Array<{ id: F.SecondMapKind; label: string }> = [
+    { id: "identity", label: "Тождество" },
+    { id: "cycle", label: "Цикл" },
+    { id: "constant", label: "Константа" },
+  ];
 
   let m = $state(4);
   let k = $state(4);
@@ -11,10 +16,13 @@
   let selected = $state<number | null>(null);
   let focused = $state<number | null>(null);
   let squeezed = $state(false);
+  let gKind = $state<F.SecondMapKind>("cycle");
 
   const base = $derived(F.facts(mapping, F.range(m), F.range(k)));
   const codomain = $derived(squeezed ? base.image : F.range(k));
   const facts = $derived(F.facts(mapping, F.range(m), codomain));
+  const domain = $derived(F.range(m));
+  const inverse = $derived(F.inverseAnalysis(mapping, domain, codomain));
   const kv = $derived(codomain.length);
   const c = $derived(F.counts(m, kv));
   const level = $derived(
@@ -95,11 +103,171 @@
   });
 
   const inverseTex = $derived.by(() => {
-    if (!facts.bijective) return "";
-    const pairs = F.inversePairs(mapping, F.range(m))
+    if (!inverse.bijective) return "";
+    const pairs = inverse.pairs
       .map(([value, x]) => `b_{${value}} \\mapsto a_{${x}}`)
       .join(",\\ ");
     return `f^{-1} = \\{${pairs}\\}`;
+  });
+
+  const inverseStatus = $derived.by(() => {
+    if (inverse.bijective) {
+      return {
+        kind: "ok",
+        text: squeezed
+          ? "Биекция A → im f: обратная функция определена на всём образе."
+          : "Биекция: обратная функция определена на всём B.",
+      };
+    }
+    if (squeezed) {
+      return {
+        kind: "warn",
+        text: "Кодомен сужен до образа, но f не инъективно: склейки мешают обратной функции.",
+      };
+    }
+    if (!facts.injective && !facts.surjective) {
+      return {
+        kind: "bad",
+        text: "Обратной функции нет: f не инъективно и не сюръективно.",
+      };
+    }
+    if (!facts.injective) {
+      return {
+        kind: "warn",
+        text: "Обратной функции нет: каждый b имеет прообраз, но некоторые прообразы склеены.",
+      };
+    }
+    return {
+      kind: "warn",
+      text: "Обратной функции нет: f инъективно, но не сюръективно — есть пропуски.",
+    };
+  });
+
+  const obstructionNote = $derived.by(() => {
+    if (inverse.bijective) return "";
+    if (squeezed) {
+      return "Тождества f⁻¹∘f = id и f∘f⁻¹ = id требуют функции f⁻¹; при склейке её нельзя определить однозначно.";
+    }
+    if (facts.injective) {
+      return "f — инъекция: на образе обратная функция есть, но пропуски не дают определить её на всём B. Тождества f⁻¹∘f = id и f∘f⁻¹ = id требуют функции B → A.";
+    }
+    if (facts.surjective) {
+      return "Тождества f⁻¹∘f = id и f∘f⁻¹ = id требуют функции f⁻¹: B → A; склейки не дают выбрать единственный прообраз.";
+    }
+    return "Тождества f⁻¹∘f = id и f∘f⁻¹ = id требуют функции f⁻¹: B → A; склейки и пропуски делают её невозможной.";
+  });
+
+  const identityRows = $derived.by(() => {
+    const rows: Array<{ tex: string; ok: boolean; checked: number; failures: number[] }> = [];
+    if (inverse.left) {
+      rows.push({
+        tex: String.raw`f^{-1}\circ f = \operatorname{id}_A`,
+        ok: inverse.left.holds,
+        checked: inverse.left.checked,
+        failures: inverse.left.failures,
+      });
+    }
+    if (inverse.right) {
+      rows.push({
+        tex: String.raw`f\circ f^{-1} = \operatorname{id}_B`,
+        ok: inverse.right.holds,
+        checked: inverse.right.checked,
+        failures: inverse.right.failures,
+      });
+    }
+    return rows;
+  });
+
+  const inverseDiagram = $derived.by(() => {
+    const rows = Math.max(m, inverse.pairs.length, 2);
+    const W = 340;
+    const H = Math.max(190, rows * 42 + 48);
+    const leftX = 46;
+    const rightX = 294;
+    const top = 34;
+    const bottom = H - 30;
+    const yAt = (index: number, count: number): number =>
+      count <= 1 ? (top + bottom) / 2 : top + (index * (bottom - top)) / (count - 1);
+    return { W, H, leftX, rightX, yAt };
+  });
+
+  const inverseDiagramLabel = $derived.by(() => {
+    const pairs = inverse.pairs.map(([value, x]) => `b${value} в a${x}`).join(", ");
+    return "Обратное отображение: " + (pairs || "пусто") + ".";
+  });
+
+  const g = $derived(F.secondMap(gKind, codomain));
+  const gFacts = $derived(F.facts(g, codomain, codomain));
+  const composed = $derived(F.compose(g, mapping, domain));
+  const composedFacts = $derived(F.facts(composed, domain, codomain));
+  const gPairs = $derived(F.mappingPairs(g, codomain));
+  const composedPairs = $derived(F.mappingPairs(composed, domain));
+  const gTex = $derived.by(() => {
+    const pairs = gPairs.map(([from, to]) => `b_{${from}} \\mapsto b_{${to}}`).join(",\\ ");
+    return `g = \\{${pairs}\\}`;
+  });
+  const composedTex = $derived.by(() => {
+    const pairs = composedPairs.map(([from, to]) => `a_{${from}} \\mapsto b_{${to}}`).join(",\\ ");
+    return `h = g \\circ f = \\{${pairs}\\}`;
+  });
+  const gType = $derived.by(() => {
+    if (gFacts.bijective) return "биекция B → B";
+    if (gFacts.injective) return "инъекция B → B";
+    if (gFacts.surjective) return "сюръекция B → B";
+    return "не инъекция и не сюръекция B → B";
+  });
+  const composedVerdict = $derived.by(() => {
+    if (composedFacts.bijective) {
+      return { kind: "ok", text: "g∘f — биекция: потерь нет." };
+    }
+    if (composedFacts.injective) {
+      return {
+        kind: "warn",
+        text:
+          "g∘f — инъекция, но не сюръекция: " +
+          composedFacts.gaps +
+          " " +
+          plural(composedFacts.gaps, "значение", "значения", "значений") +
+          " без прообраза.",
+      };
+    }
+    if (composedFacts.surjective) {
+      return {
+        kind: "warn",
+        text:
+          "g∘f — сюръекция, но не инъекция: " +
+          composedFacts.collisions +
+          " " +
+          plural(composedFacts.collisions, "склейка", "склейки", "склеек") +
+          ".",
+      };
+    }
+    return {
+      kind: "bad",
+      text:
+        "g∘f: " +
+        composedFacts.collisions +
+        " " +
+        plural(composedFacts.collisions, "склейка", "склейки", "склеек") +
+        " и " +
+        composedFacts.gaps +
+        " " +
+        plural(composedFacts.gaps, "значение", "значения", "значений") +
+        " без прообраза.",
+    };
+  });
+  const compositionNote = $derived.by(() => {
+    const addedCollisions = composedFacts.collisions - facts.collisions;
+    const addedGaps = composedFacts.gaps - facts.gaps;
+    if (addedCollisions === 0 && addedGaps === 0) {
+      return gFacts.bijective
+        ? "g — биекция B → B: пост-композиция сохраняет склейки и пропуски f."
+        : "Число склеек и пропусков то же, что у f: на образе f отображение g не добавило новых потерь.";
+    }
+    const parts: string[] = [];
+    if (addedCollisions > 0) parts.push("склеек на " + addedCollisions + " больше");
+    if (addedGaps > 0) parts.push("пропусков на " + addedGaps + " больше");
+    return "Композиция добавила потери: " + parts.join(", ") + ", чем у f.";
   });
 
   const editText = $derived.by(() => {
@@ -203,6 +371,7 @@
     squeezed = false;
     selected = null;
     focused = null;
+    gKind = "cycle";
   }
 
   function toggleSqueeze(): void {
@@ -445,6 +614,244 @@
       {/each}
     </div>
     <p class="hint">Нажмите на значение, чтобы подсветить его слой на диаграмме.</p>
+  </div>
+</section>
+
+<section class="card" id="inverse-compose">
+  <h2>Обратная функция и композиция</h2>
+  <p class="hint">
+    Обратная функция f⁻¹ существует только у биекции: она возвращает единственный прообраз каждого значения.
+    Композиция g∘f применяет сначала f, потом второе отображение g на кодомене.
+  </p>
+  <div class="split">
+    <div style="min-width:0; display:flex; flex-direction:column; gap:10px">
+      <h3 style="margin:0">Обратная функция</h3>
+      <div class={`status ${inverseStatus.kind}`} id="inverse-status" role="status" aria-live="polite">
+        {inverseStatus.text}
+      </div>
+
+      {#if inverse.bijective}
+        <div
+          class="graph-wrap fun-diagram"
+          id="inverse-diagram"
+          style="min-height:0; width:100%; max-width:340px; margin-left:auto; margin-right:auto"
+        >
+          <svg
+            viewBox={`0 0 ${inverseDiagram.W} ${inverseDiagram.H}`}
+            role="img"
+            aria-label={inverseDiagramLabel}
+          >
+            <defs>
+              {#each inverse.pairs as [value] (value)}
+                <marker
+                  id={`inv-head-${value}`}
+                  viewBox="0 0 10 10"
+                  refX="10"
+                  refY="5"
+                  markerWidth="10"
+                  markerHeight="10"
+                  orient="auto"
+                  class={term(value)}
+                >
+                  <path d="M0,0 L10,5 L0,10 z" class="fun-head" />
+                </marker>
+              {/each}
+            </defs>
+            <text x={inverseDiagram.leftX} y="20" class="fun-axis" aria-hidden="true">B</text>
+            <text x={inverseDiagram.rightX} y="20" class="fun-axis" aria-hidden="true">A</text>
+
+            {#each inverse.pairs as [value, x], index (value)}
+              {@const cy = inverseDiagram.yAt(index, inverse.pairs.length)}
+              {@const active = focused === value}
+              <line
+                x1={inverseDiagram.leftX + 18}
+                y1={cy}
+                x2={inverseDiagram.rightX - 20}
+                y2={inverseDiagram.yAt(x - 1, m)}
+                class={`fun-arrow ${term(value)}${focused !== null ? (active ? " is-hot" : " is-dim") : ""}`}
+                marker-end={`url(#inv-head-${value})`}
+              />
+            {/each}
+
+            {#each inverse.pairs as [value], index (value)}
+              {@const cy = inverseDiagram.yAt(index, inverse.pairs.length)}
+              <g
+                class={`fun-node has-term ${term(value)}${focused === value ? " is-hot" : ""}`}
+                aria-hidden="true"
+              >
+                <circle cx={inverseDiagram.leftX} cy={cy} r="17" />
+                <text x={inverseDiagram.leftX} y={cy + 4} class="fun-label">b{SUB[value]}</text>
+              </g>
+            {/each}
+
+            {#each domain as x (x)}
+              {@const y = mapping[x]}
+              {@const cy = inverseDiagram.yAt(x - 1, m)}
+              <g
+                class={`fun-node has-term ${term(y)}${focused === y ? " is-hot" : ""}`}
+                aria-hidden="true"
+              >
+                <circle cx={inverseDiagram.rightX} cy={cy} r="17" />
+                <text x={inverseDiagram.rightX} y={cy + 4} class="fun-label">a{SUB[x]}</text>
+              </g>
+            {/each}
+          </svg>
+        </div>
+
+        <div
+          class="formula-box"
+          id="inverse-identities"
+          style="display:flex; flex-direction:column; gap:6px"
+        >
+          {#each identityRows as row (row.tex)}
+            <div
+              style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 10px"
+            >
+              <Formula tex={row.tex} />
+              <span class={`pill ${row.ok ? "ok" : "no"}`}>
+                {row.ok
+                  ? `✓ проверено: ${row.checked} из ${row.checked}`
+                  : `расхождений: ${row.failures.length}`}
+              </span>
+            </div>
+          {/each}
+        </div>
+
+        <div class="fun-fiber-list" id="inverse-pairs">
+          {#each inverse.pairs as [value, x] (value)}
+            <div
+              class={`fun-fiber ${term(value)}${focused === value ? " is-active" : ""}`}
+              data-focus-key={`inverse-${value}`}
+              role="button"
+              tabindex="0"
+              aria-label={`Обратная функция: b${value} переходит в a${x}`}
+              onclick={() => toggleFiber(value)}
+              onkeydown={(event) => activateKey(event, () => toggleFiber(value))}
+            >
+              <span class="fun-fiber-value">b{SUB[value]}</span>
+              <span class="fun-fiber-count">↦ a{SUB[x]}</span>
+              <span class="fun-fiber-set">f(a{SUB[x]}) = b{SUB[value]}</span>
+            </div>
+          {/each}
+        </div>
+        <p class="hint" style="margin:0">
+          Нажмите на пару, чтобы подсветить её на основной диаграмме.
+          {#if squeezed}Кодомен сужен до образа, поэтому id<sub>B</sub> действует на im f.{/if}
+        </p>
+      {:else}
+        <div id="inverse-witnesses" style="display:flex; flex-direction:column; gap:8px">
+          {#if inverse.collision}
+            {@const witness = inverse.collision}
+            <div
+              class={`fun-fiber ${term(witness.value)}${focused === witness.value ? " is-active" : ""}`}
+              data-focus-key={`witness-collision-${witness.value}`}
+              role="button"
+              tabindex="0"
+              aria-label={`Склейка: a${witness.first} и a${witness.second} переходят в b${witness.value}`}
+              onclick={() => toggleFiber(witness.value)}
+              onkeydown={(event) => activateKey(event, () => toggleFiber(witness.value))}
+              style="width:100%; min-width:0; grid-template-columns:minmax(0, 1fr)"
+            >
+              <span class="fun-fiber-value">Склейка: b{SUB[witness.value]}</span>
+              <div class="formula-box" style="margin-top:4px">
+                <Formula
+                  tex={`f(a_{${witness.first}}) = f(a_{${witness.second}}) = b_{${witness.value}},\\quad a_{${witness.first}} \\ne a_{${witness.second}}`}
+                />
+              </div>
+              <span class="fun-fiber-set">
+                У значения b{SUB[witness.value]} несколько прообразов, поэтому обратная функция не может выбрать один.
+              </span>
+            </div>
+          {/if}
+          {#each inverse.gaps as gap (gap)}
+            <div
+              class={`fun-fiber is-empty ${term(gap)}${focused === gap ? " is-active" : ""}`}
+              data-focus-key={`witness-gap-${gap}`}
+              role="button"
+              tabindex="0"
+              aria-label={`Пропуск: значение b${gap} без прообраза`}
+              onclick={() => toggleFiber(gap)}
+              onkeydown={(event) => activateKey(event, () => toggleFiber(gap))}
+              style="width:100%; min-width:0; grid-template-columns:minmax(0, 1fr)"
+            >
+              <span class="fun-fiber-value">Пропуск: b{SUB[gap]}</span>
+              <div class="formula-box" style="margin-top:4px">
+                <Formula tex={`f^{-1}(b_{${gap}}) = \\varnothing`} />
+              </div>
+              <span class="fun-fiber-set">
+                Прообраз значения b{SUB[gap]} пуст: f⁻¹ не определена на этом элементе кодомена.
+              </span>
+            </div>
+          {/each}
+        </div>
+        <p class="hint" id="inverse-obstruction" style="margin:0">{obstructionNote}</p>
+        <p class="hint" style="margin:0">
+          Нажмите на свидетельство, чтобы подсветить его слой на диаграмме.
+        </p>
+      {/if}
+    </div>
+
+    <div style="min-width:0; display:flex; flex-direction:column; gap:10px">
+      <h3 style="margin:0">Композиция g ∘ f</h3>
+      <div class="field">
+        <span class="field-label">Второе отображение g: B → B</span>
+        <div
+          class="segmented"
+          id="compose-map"
+          role="group"
+          aria-label="Второе отображение g"
+        >
+          {#each COMPOSE_OPTIONS as option (option.id)}
+            <button
+              type="button"
+              data-value={option.id}
+              class:active={gKind === option.id}
+              aria-pressed={gKind === option.id}
+              onclick={() => (gKind = option.id)}
+            >{option.label}</button>
+          {/each}
+        </div>
+      </div>
+      <div class="formula-box" id="compose-g">
+        <Formula tex={gTex} />
+      </div>
+      <p class="hint" id="compose-g-type" style="margin:0">g — {gType}.</p>
+      <div class="formula-box" id="compose-formula">
+        <Formula tex={composedTex} />
+      </div>
+      <div class="fun-table-wrap">
+        <table class="data" id="composition-table">
+          <thead>
+            <tr>
+              <th scope="col" class="left">a</th>
+              <th scope="col">f(a)</th>
+              <th scope="col">g(f(a))</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each domain as x (x)}
+              <tr>
+                <td class="left">a{SUB[x]}</td>
+                <td>b{SUB[mapping[x]]}</td>
+                <td><b>b{SUB[composed[x]]}</b></td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+      <div
+        class={`status ${composedVerdict.kind}`}
+        id="composition-verdict"
+        role="status"
+        aria-live="polite"
+      >
+        {composedVerdict.text}
+      </div>
+      <p class="hint" id="composition-note" style="margin:0">{compositionNote}</p>
+      <p class="hint" style="margin:0">
+        Композиция не может убрать склейки f: если f(a₁) = f(a₂), то и g(f(a₁)) = g(f(a₂)).
+      </p>
+    </div>
   </div>
 </section>
 

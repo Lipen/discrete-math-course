@@ -62,6 +62,156 @@ export function composition(matrix: Sets.Matrix): { square: Sets.Matrix; inverse
   return { square, inverse };
 }
 
+export const WITNESS_PROPERTIES = ["reflexive", "symmetric", "transitive", "antisymmetric"] as const;
+
+export type WitnessProperty = (typeof WITNESS_PROPERTIES)[number];
+
+export type WitnessKind = "missing-diagonal" | "missing-reverse" | "missing-shortcut" | "both-directions";
+
+export interface PropertyWitness {
+  property: WitnessProperty;
+  kind: WitnessKind;
+  /** Pairs present in R that take part in the counterexample (1-based). */
+  present: Pair[];
+  /** Pairs that the property requires but R lacks (1-based). */
+  missing: Pair[];
+  /** Number of counterexamples of this kind in the whole relation. */
+  count: number;
+  /** Plain-language explanation of the first counterexample. */
+  text: string;
+}
+
+function reflexiveWitness(matrix: Sets.Matrix): PropertyWitness | null {
+  let first = -1;
+  let count = 0;
+  for (let i = 0; i < matrix.length; i++) {
+    if (matrix[i][i]) continue;
+    count++;
+    if (first < 0) first = i;
+  }
+  if (first < 0) return null;
+  const x = first + 1;
+  return {
+    property: "reflexive",
+    kind: "missing-diagonal",
+    present: [],
+    missing: [[x, x]],
+    count,
+    text: `Нет петли у элемента ${x}: пара (${x},${x}) отсутствует.`,
+  };
+}
+
+function symmetricWitness(matrix: Sets.Matrix): PropertyWitness | null {
+  const n = matrix.length;
+  let count = 0;
+  let first: { present: Pair; missing: Pair } | null = null;
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if (matrix[i][j] === matrix[j][i]) continue;
+      count++;
+      if (first) continue;
+      if (matrix[i][j]) first = { present: [i + 1, j + 1], missing: [j + 1, i + 1] };
+      else first = { present: [j + 1, i + 1], missing: [i + 1, j + 1] };
+    }
+  }
+  if (!first) return null;
+  return {
+    property: "symmetric",
+    kind: "missing-reverse",
+    present: [first.present],
+    missing: [first.missing],
+    count,
+    text: `Пара (${first.present[0]},${first.present[1]}) есть, а обратной (${first.missing[0]},${first.missing[1]}) нет.`,
+  };
+}
+
+function transitiveWitness(matrix: Sets.Matrix): PropertyWitness | null {
+  const n = matrix.length;
+  let count = 0;
+  let first: { a: number; b: number; c: number } | null = null;
+  for (let a = 0; a < n; a++) {
+    for (let b = 0; b < n; b++) {
+      if (!matrix[a][b]) continue;
+      for (let c = 0; c < n; c++) {
+        if (!matrix[b][c] || matrix[a][c]) continue;
+        count++;
+        if (!first) first = { a: a + 1, b: b + 1, c: c + 1 };
+      }
+    }
+  }
+  if (!first) return null;
+  const { a, b, c } = first;
+  return {
+    property: "transitive",
+    kind: "missing-shortcut",
+    present: [
+      [a, b],
+      [b, c],
+    ],
+    missing: [[a, c]],
+    count,
+    text: `Цепочка ${a} → ${b} → ${c} есть, а пары (${a},${c}) нет.`,
+  };
+}
+
+function antisymmetricWitness(matrix: Sets.Matrix): PropertyWitness | null {
+  const n = matrix.length;
+  let count = 0;
+  let first: [number, number] | null = null;
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if (!matrix[i][j] || !matrix[j][i]) continue;
+      count++;
+      if (!first) first = [i + 1, j + 1];
+    }
+  }
+  if (!first) return null;
+  const [a, b] = first;
+  return {
+    property: "antisymmetric",
+    kind: "both-directions",
+    present: [
+      [a, b],
+      [b, a],
+    ],
+    missing: [],
+    count,
+    text: `Есть обе пары (${a},${b}) и (${b},${a}), хотя ${a} ≠ ${b}.`,
+  };
+}
+
+/** First counterexample for a property, or null when the property holds. */
+export function propertyWitness(matrix: Sets.Matrix, property: WitnessProperty): PropertyWitness | null {
+  switch (property) {
+    case "reflexive":
+      return reflexiveWitness(matrix);
+    case "symmetric":
+      return symmetricWitness(matrix);
+    case "transitive":
+      return transitiveWitness(matrix);
+    case "antisymmetric":
+      return antisymmetricWitness(matrix);
+  }
+}
+
+/** One first counterexample for every failed property, in a fixed order. */
+export function propertyWitnesses(matrix: Sets.Matrix): PropertyWitness[] {
+  const out: PropertyWitness[] = [];
+  for (const property of WITNESS_PROPERTIES) {
+    const witness = propertyWitness(matrix, property);
+    if (witness) out.push(witness);
+  }
+  return out;
+}
+
+export function witnessCountLabel(count: number): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return count + " нарушение";
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return count + " нарушения";
+  return count + " нарушений";
+}
+
 export type GraphEdge =
   | { kind: "path"; d: string; cls: string }
   | { kind: "line"; x1: number; y1: number; x2: number; y2: number; cls: string };
@@ -71,7 +221,7 @@ export interface GraphLayout {
   edges: GraphEdge[];
 }
 
-export function graphLayout(matrix: Sets.Matrix, recent: Set<string>): GraphLayout {
+export function graphLayout(matrix: Sets.Matrix, recent: Set<string>, highlight: Set<string> = new Set()): GraphLayout {
   const n = matrix.length;
   const width = 520;
   const height = 470;
@@ -86,11 +236,16 @@ export function graphLayout(matrix: Sets.Matrix, recent: Set<string>): GraphLayo
 
   const edges: GraphEdge[] = [];
   const edgeGap = 30;
-  const edgeClass = (from: number, to: number) => "rel-edge" + (recent.has(pairKey(from + 1, to + 1)) ? " added" : "");
+  const edgeClass = (from: number, to: number) => {
+    const key = pairKey(from + 1, to + 1);
+    return "rel-edge" + (recent.has(key) ? " added" : "") + (highlight.has(key) ? " witness" : "");
+  };
 
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
       if (!matrix[i][j]) continue;
+      // A mutual pair is drawn once from the lower index as two curved arcs.
+      if (i !== j && matrix[j][i] && i > j) continue;
       const a = nodes[i];
       const b = nodes[j];
       if (i === j) {
