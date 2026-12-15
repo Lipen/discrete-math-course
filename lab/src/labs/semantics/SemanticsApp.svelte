@@ -157,19 +157,49 @@
     aria-live="polite"
     aria-atomic="true"
   >{view.ok ? view.statusText : view.error}</div>
-  {#if view.ok && view.minimal}
-    <div class="callout warn" id="minimal-counterexample" style="margin-top:10px">
+</section>
+
+<section class="card" id="minimal-panel">
+  <h2>Минимальный контрпример</h2>
+  {#if !view.ok}
+    <div class="status bad" role="status">{view.error}</div>
+  {:else if view.minimal}
+    <p class="hint">Поиск идёт по строкам, где все посылки истинны, а заключение ложно; выбирается строка с наименьшим числом истинных переменных.</p>
+    <div class="callout warn" id="minimal-counterexample">
       <b>Минимальный контрпример:</b>
       {view.minimal.names.map((name, index) => `${name}=${view.minimal.bits[index] ? 1 : 0}`).join(", ")}.
-      Он выбран среди строк с истинными посылками и ложным заключением по наименьшему числу истинных переменных.
+      На нём посылки истинны, а заключение ложно.
     </div>
+  {:else}
+    <p class="hint">Контрпримера нет: на каждой модели посылок заключение истинно.</p>
   {/if}
+  <div id="models">
+    {#if view.ok}
+      <div class="metric-row">
+        <div class="metric">
+          <span class="k">моделей посылок</span>
+          <span class="v">{view.modelsCount}</span>
+        </div>
+        <div class="metric">
+          <span class="k">с заключением</span>
+          <span class="v">{view.trueModelsCount}</span>
+        </div>
+        <div class="metric">
+          <span class="k">всего строк</span>
+          <span class="v">{view.totalRows}</span>
+        </div>
+      </div>
+      {#if view.modelsCount === 0}
+        <p class="hint">Посылки несовместны: моделей нет, поэтому следствие выполняется.</p>
+      {/if}
+    {/if}
+  </div>
 </section>
 
 <section class="card">
-  <h2>Таблица моделей</h2>
-  <div class="split-wide-left">
-    <div class="tt-wrap" id="table">
+  <details class="models-details">
+    <summary>Показать все модели и таблицу истинности ({view.ok ? view.totalRows : 0})</summary>
+    <div class="tt-wrap" id="table" style="margin-top:10px">
       {#if view.ok}
         <table class="data">
           <thead>
@@ -201,30 +231,5 @@
         </table>
       {/if}
     </div>
-    <div>
-      <h3>Что проверяем</h3>
-      <div id="models">
-        {#if view.ok}
-          <div class="metric-row">
-            <div class="metric">
-              <span class="k">моделей посылок</span>
-              <span class="v">{view.modelsCount}</span>
-            </div>
-            <div class="metric">
-              <span class="k">с заключением</span>
-              <span class="v">{view.trueModelsCount}</span>
-            </div>
-            <div class="metric">
-              <span class="k">всего строк</span>
-              <span class="v">{view.totalRows}</span>
-            </div>
-          </div>
-          {#if view.modelsCount === 0}
-            <p class="hint">Посылки несовместны: моделей нет, поэтому следствие выполняется.</p>
-          {/if}
-        {/if}
-      </div>
-      <p class="hint">Строки с истинными посылками выделены. Если в такой строке заключение ложно, это контрпример.</p>
-    </div>
-  </div>
+  </details>
 </section>
