@@ -2850,7 +2850,10 @@ html[data-theme="dark"] .hotel-svg text {
 fill: var(--ink);
 }
 html[data-theme="dark"] .hotel-svg text[fill="#5e6a75"] {
-fill: var(--muted);
+  fill: var(--muted);
+}
+html[data-theme="dark"] .hotel-summary-label {
+  stroke: var(--card);
 }
 html[data-theme="dark"] .hotel-svg text[fill="#18222d"] {
 fill: var(--ink);
