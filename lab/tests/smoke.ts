@@ -55,6 +55,7 @@ for (const page of pages) {
     await tab.goto(pathToFileURL(join(dist, page)).href);
     if (page === "minimization.html") await tab.waitForSelector(".kmap-cell");
     if (page === "hamming.html") await tab.waitForSelector(".pos");
+    if (page === "reed-muller.html") await tab.waitForSelector(".rm-received");
     await tab.waitForTimeout(200);
 
     const state = await tab.evaluate(() => {
@@ -133,6 +134,25 @@ for (const page of pages) {
       await tab.press("#right-input", "Enter");
       const error = await tab.locator("#identity-status").textContent();
       if (!error?.includes("Ошибка")) failures.push(`${page}: битое выражение не объяснено`);
+    }
+
+    if (page === "reed-muller.html") {
+      if ((await tab.locator(".rm-received").count()) !== 8) failures.push(`${page}: стартовое слово m=3 не построено`);
+      if ((await tab.locator(".rm-received.is-error").count()) !== 1)
+        failures.push(`${page}: ошибка из книги не отмечена`);
+      const initial = await tab.locator(".rm-verdict").textContent();
+      if (!initial?.includes("Ошибок 1")) failures.push(`${page}: стартовый вердикт неверен`);
+      await tab.locator(".rm-received").first().click();
+      await tab.waitForTimeout(80);
+      const worse = await tab.locator(".rm-verdict").textContent();
+      if (!worse?.includes("Ничья") && !worse?.includes("гарантии нет"))
+        failures.push(`${page}: вторая ошибка не вывела за t`);
+      await tab.locator(".rm-preset-control select").selectOption("mariner");
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".rm-received").count()) !== 32) failures.push(`${page}: Mariner RM(1,5) не построен`);
+      const mariner = await tab.locator(".rm-verdict").textContent();
+      if (!mariner?.includes("Ошибок 3")) failures.push(`${page}: Mariner не восстановил слово`);
+      if ((await tab.locator(".rm-monomial").count()) !== 7) failures.push(`${page}: базис RM(3,2) неверен`);
     }
 
     if (page === "hamming.html") {
