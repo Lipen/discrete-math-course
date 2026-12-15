@@ -224,6 +224,10 @@ for (const page of pages) {
       const mariner = await tab.locator(".rm-verdict").textContent();
       if (!mariner?.includes("Ошибок 3")) failures.push(`${page}: Mariner не восстановил слово`);
       if ((await tab.locator(".rm-monomial").count()) !== 7) failures.push(`${page}: базис RM(3,2) неверен`);
+      if ((await tab.locator(".rm-gen-cells .rm-cell").count()) !== 8)
+        failures.push(`${page}: общий кодер RM не построил слово длины 8`);
+      const genText = await tab.locator(".rm-gen-meta").textContent();
+      if (!genText?.includes("Вес слова")) failures.push(`${page}: вес слова общего RM не показан`);
     }
 
     if (page === "hamming.html") {

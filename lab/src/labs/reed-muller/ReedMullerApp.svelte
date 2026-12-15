@@ -3,6 +3,7 @@
   import Panel from "../shared/Panel.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import {
+    affineCoeffsFromRm,
     basisRows,
     codeword,
     correctable,
@@ -13,8 +14,11 @@
     monomials,
     PRESETS,
     presetById,
+    rmCodeword,
+    rmExpressionTex,
     rmParameters,
     sameCoefficients,
+    wordWeight,
   } from "./model";
 
   let m = $state(3);
@@ -23,9 +27,10 @@
   let errors = $state([4]);
   let explorerM = $state(3);
   let explorerR = $state(2);
+  let explorerCoeffs = $state([0, 0, 0, 0, 1, 0, 0]);
 
-  const mOptions = [2, 3, 4, 5].map((value) => ({ id: String(value), label: String(value) }));
-  const explorerMOptions = [2, 3, 4].map((value) => ({ id: String(value), label: String(value) }));
+  const mOptions = [2, 3, 4, 5, 6].map((value) => ({ id: String(value), label: String(value) }));
+  const explorerMOptions = [2, 3, 4, 5].map((value) => ({ id: String(value), label: String(value) }));
   const explorerROptions = $derived(Array.from({ length: explorerM + 1 }, (_, value) => ({ id: String(value), label: String(value) })));
 
   const errorSet = $derived(new Set(errors));
@@ -42,6 +47,10 @@
   const familyMonomials = $derived(monomials(explorerM, explorerR));
   const familyParams = $derived(rmParameters(explorerM, explorerR));
   const familyBasis = $derived(basisRows(explorerM, explorerR));
+  const generalCodeword = $derived(rmCodeword(explorerM, explorerR, explorerCoeffs));
+  const generalWeight = $derived(wordWeight(generalCodeword));
+  const generalFormula = $derived(`f(x) = ${rmExpressionTex(explorerM, explorerR, explorerCoeffs)}`);
+  const denseWord = $derived(m >= 6);
   const presetDescription = $derived(
     presetById(presetId)?.description ?? "Своя аффинная функция; ошибки включаются кликом по принятому слову.",
   );
@@ -106,6 +115,35 @@
   function votePercent(vote) {
     return vote.votes.length ? Math.round((vote.ones / vote.votes.length) * 100) : 0;
   }
+
+  function setExplorer(nextM, nextR) {
+    const previous = monomials(explorerM, explorerR);
+    const saved = new Map(previous.map((monomial, index) => [monomial.mask, explorerCoeffs[index] ?? 0]));
+    explorerM = nextM;
+    explorerR = nextR;
+    explorerCoeffs = monomials(explorerM, explorerR).map((monomial) => saved.get(monomial.mask) ?? 0);
+  }
+
+  function toggleExplorerCoeff(index) {
+    explorerCoeffs = explorerCoeffs.map((bit, position) => (position === index ? bit ^ 1 : bit));
+  }
+
+  function randomExplorer() {
+    explorerCoeffs = familyMonomials.map(() => Math.floor(Math.random() * 2));
+  }
+
+  function clearExplorer() {
+    explorerCoeffs = familyMonomials.map(() => 0);
+  }
+
+  function loadExplorerIntoDecoder() {
+    const nextCoeffs = affineCoeffsFromRm(explorerM, explorerR, explorerCoeffs);
+    if (!nextCoeffs) return;
+    m = explorerM;
+    coeffs = nextCoeffs;
+    errors = [];
+    presetId = "custom";
+  }
 </script>
 
 <div class="rm-app">
@@ -158,7 +196,7 @@
         <div class="rm-word-scroll">
           <div class="rm-word-row">
             <span class="rm-row-label"><Formula tex="c" /></span>
-            <div class="rm-cells">
+            <div class="rm-cells" class:is-dense={denseWord}>
               {#each sent as bit, index}
                 <div class="rm-cell rm-sent">
                   <span class="rm-x">{inputLabel(m, index)}</span>
@@ -169,7 +207,7 @@
           </div>
           <div class="rm-word-row">
             <span class="rm-row-label"><Formula tex="r" /></span>
-            <div class="rm-cells">
+            <div class="rm-cells" class:is-dense={denseWord}>
               {#each received as bit, index}
                 {@const bad = errorSet.has(index)}
                 <button
@@ -189,7 +227,7 @@
           </div>
           <div class="rm-word-row">
             <span class="rm-row-label"><Formula tex={"\\hat c"} /></span>
-            <div class="rm-cells">
+            <div class="rm-cells" class:is-dense={denseWord}>
               {#each decoded.codeword as bit, index}
                 <div class="rm-cell rm-decoded"><span class="rm-x">{inputLabel(m, index)}</span><span class="rm-bit">{bit}</span></div>
               {/each}
@@ -255,35 +293,41 @@
           <span class="rm-basis-coef">{coeffs[index]}</span>
           <span class="rm-basis-label"><Formula tex={row.tex} /></span>
           <span class="rm-basis-word">{row.bits.join("")}</span>
+          <span class="rm-basis-weight">w={row.weight}</span>
         </div>
       {/each}
     </div>
-    <p class="rm-note">Строка с единичным коэффициентом входит в XOR-сумму; выбранные строки складываются в кодовое слово c.</p>
+    <p class="rm-note">Строка с единичным коэффициентом входит в XOR-сумму; выбранные строки складываются в кодовое слово c. Вес строки — число единиц: у константы он равен n, у переменных n/2.</p>
   </Panel>
 
   <Panel class="rm-family-panel">
     <div class="panel-head">
       <div>
         <div class="eyebrow">Семейство кодов</div>
-        <h2>RM(r, m): порядок и расстояние</h2>
+        <h2>RM(r, m): параметры и конструктор слова</h2>
       </div>
     </div>
-    <div class="controls">
+    <div class="controls rm-family-controls">
       <div class="control-group">
         <span class="control-label">m</span>
         <Segmented
           options={explorerMOptions}
           value={String(explorerM)}
           onChange={(value) => {
-            explorerM = Number(value);
-            explorerR = Math.min(explorerR, explorerM);
+            const nextM = Number(value);
+            setExplorer(nextM, Math.min(explorerR, nextM));
           }}
           label="Число переменных семейства"
         />
       </div>
       <div class="control-group">
         <span class="control-label">Порядок r</span>
-        <Segmented options={explorerROptions} value={String(explorerR)} onChange={(value) => (explorerR = Number(value))} label="Порядок кода" />
+        <Segmented
+          options={explorerROptions}
+          value={String(explorerR)}
+          onChange={(value) => setExplorer(explorerM, Number(value))}
+          label="Порядок кода"
+        />
       </div>
     </div>
     <div class="rm-params">
@@ -304,18 +348,69 @@
         RM({explorerR}, {explorerM}) строится из мономов степени не выше {explorerR}; расстояние равно 2^(m - r) = {familyParams.d}.
       {/if}
     </p>
-    <div class="rm-monomials">
-      {#each familyMonomials as monomial}
-        <span class="rm-monomial"><Formula tex={monomial.tex} /></span>
+    <div class="rm-monomials" aria-label="Коэффициенты при мономах">
+      {#each familyMonomials as monomial, index}
+        <button
+          type="button"
+          class="rm-monomial"
+          class:is-on={explorerCoeffs[index] === 1}
+          aria-pressed={explorerCoeffs[index] === 1}
+          aria-label={`Коэффициент при ${monomial.tex}: ${explorerCoeffs[index] ?? 0}`}
+          title={`Коэффициент при ${monomial.tex}, вес монома ${monomial.weight}`}
+          onclick={() => toggleExplorerCoeff(index)}
+        >
+          <Formula tex={monomial.tex} />
+          <span class="rm-monomial-coef">{explorerCoeffs[index] ?? 0}</span>
+        </button>
       {/each}
     </div>
+    <div class="btn-row rm-actions rm-gen-actions">
+      <button type="button" onclick={randomExplorer}>Случайные коэффициенты</button>
+      <button type="button" onclick={clearExplorer}>Очистить</button>
+      {#if explorerR <= 1}
+        <button type="button" class="rm-load-decoder" onclick={loadExplorerIntoDecoder}>Загрузить в декодер RM(1, {explorerM})</button>
+      {/if}
+    </div>
+    <p class="rm-note rm-link-note">
+      {#if explorerR <= 1}
+        Слово RM({explorerR}, {explorerM}) совпадает с кодовым словом аффинной функции в декодере выше: кнопка переносит выбранные коэффициенты в основную таблицу.
+      {:else}
+        Декодер выше работает только для r = 1; для r = {explorerR} доступны кодер, таблица слова и проверка веса.
+      {/if}
+    </p>
+    <div class="rm-gen-panel">
+      <div class="rm-formula"><span>Кодовое слово</span><Formula tex={generalFormula} /></div>
+      <div class="rm-gen-meta">
+        <span>Вес слова <b>{generalWeight}</b></span>
+        {#if generalWeight === 0}
+          <span>нулевое слово</span>
+        {:else if generalWeight === familyParams.d}
+          <span class="rm-witness-ok">вес равен d = {familyParams.d}: граница достигнута</span>
+        {:else}
+          <span>d = {familyParams.d}, вес не меньше d</span>
+        {/if}
+      </div>
+      <div class="rm-gen-cells-wrap">
+        <div class="rm-gen-cells" class:is-dense={explorerM >= 5}>
+          {#each generalCodeword as bit, index}
+            <div class="rm-cell rm-gen-cell" class:is-one={bit === 1}>
+              <span class="rm-x">{inputLabel(explorerM, index)}</span>
+              <span class="rm-bit">{bit}</span>
+            </div>
+          {/each}
+        </div>
+      </div>
+      <p class="rm-note">Коэффициенты выбираются кликом по мономальному базису; единичные строки базиса ниже складываются по XOR в это слово, а вес слова всегда не меньше d = {familyParams.d}.</p>
+    </div>
     <details class="rm-basis-details">
-      <summary>Базисные кодовые слова ({familyBasis.length})</summary>
+      <summary>Базисные кодовые слова ({familyBasis.length}) и их веса</summary>
       <div class="rm-basis-list">
-        {#each familyBasis as row}
-          <div class="rm-basis-row">
+        {#each familyBasis as row, index}
+          <div class="rm-basis-row" class:is-on={explorerCoeffs[index] === 1}>
+            <span class="rm-basis-coef">{explorerCoeffs[index] ?? 0}</span>
             <span class="rm-basis-label"><Formula tex={row.tex} /></span>
             <span class="rm-basis-word">{row.bits.join("")}</span>
+            <span class="rm-basis-weight">w={row.weight}</span>
           </div>
         {/each}
       </div>

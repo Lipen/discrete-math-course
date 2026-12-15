@@ -1,6 +1,6 @@
 /* First-order Reed-Muller RM(1,m): affine truth tables, majority decoding and the RM(r,m) family. */
 
-export type Vars = 2 | 3 | 4 | 5;
+export type Vars = 2 | 3 | 4 | 5 | 6;
 
 export interface Vote {
   vote: number;
@@ -45,6 +45,15 @@ export interface Monomial {
   mask: number;
   degree: number;
   tex: string;
+  weight: number;
+}
+
+export interface BasisRow {
+  mask: number;
+  degree: number;
+  tex: string;
+  bits: number[];
+  weight: number;
 }
 
 export interface RmParameters {
@@ -198,25 +207,28 @@ export function sameCoefficients(a: number[], b: number[]): boolean {
 }
 
 export function monomials(m: number, r: number): Monomial[] {
+  if (r < 0) return [];
   const out: Monomial[] = [];
+  const limit = Math.min(r, m);
   for (let mask = 0; mask < 1 << m; mask++) {
     const degree = popcount(mask);
-    if (degree > r) continue;
+    if (degree > limit) continue;
     const factors: string[] = [];
     for (let i = 0; i < m; i++) if ((mask >> i) & 1) factors.push(`x_${i + 1}`);
-    out.push({ mask, degree, tex: factors.length ? factors.join(" ") : "1" });
+    out.push({ mask, degree, tex: factors.length ? factors.join(" ") : "1", weight: 1 << (m - degree) });
   }
   return out.sort((a, b) => a.degree - b.degree || a.mask - b.mask);
 }
 
 export function rmParameters(m: number, r: number): RmParameters {
+  const order = Math.max(0, Math.min(m, r));
   const n = 1 << m;
-  const k = monomials(m, r).length;
-  const d = 1 << (m - r);
+  const k = monomials(m, order).length;
+  const d = 1 << (m - order);
   return { n, k, d, t: Math.max(0, Math.floor((d - 1) / 2)), rate: k / n };
 }
 
-export function basisRows(m: number, r: number): Array<{ tex: string; bits: number[] }> {
+export function basisRows(m: number, r: number): BasisRow[] {
   return monomials(m, r).map((monomial) => {
     const bits = Array.from({ length: 1 << m }, (_, index) => {
       if (monomial.mask === 0) return 1;
@@ -224,8 +236,43 @@ export function basisRows(m: number, r: number): Array<{ tex: string; bits: numb
       for (let i = 0; i < m; i++) if ((monomial.mask >> i) & 1 && input[i] === 0) return 0;
       return 1;
     });
-    return { tex: monomial.tex, bits };
+    const weight = bits.reduce<number>((sum, bit) => sum + bit, 0);
+    return { mask: monomial.mask, degree: monomial.degree, tex: monomial.tex, bits, weight };
   });
+}
+
+export function rmCodeword(m: number, r: number, coeffs: number[]): number[] {
+  const rows = basisRows(m, r);
+  const size = 1 << m;
+  const word = new Array<number>(size).fill(0);
+  for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+    if (!((coeffs[rowIndex] ?? 0) & 1)) continue;
+    const bits = rows[rowIndex].bits;
+    for (let index = 0; index < size; index++) word[index] ^= bits[index];
+  }
+  return word;
+}
+
+export function wordWeight(bits: number[]): number {
+  return bits.reduce((sum, bit) => sum + (bit ? 1 : 0), 0);
+}
+
+export function rmExpressionTex(m: number, r: number, coeffs: number[]): string {
+  const terms = monomials(m, r)
+    .filter((_, index) => (coeffs[index] ?? 0) & 1)
+    .map((monomial) => monomial.tex);
+  return terms.length ? terms.join(" \\oplus ") : "0";
+}
+
+export function affineCoeffsFromRm(m: number, r: number, coeffs: number[]): number[] | null {
+  if (r > 1) return null;
+  const affine = new Array<number>(m + 1).fill(0);
+  if (r === 1) {
+    for (let index = 0; index <= m; index++) affine[index] = (coeffs[index] ?? 0) & 1;
+  } else {
+    affine[0] = (coeffs[0] ?? 0) & 1;
+  }
+  return affine;
 }
 
 export const PRESETS: RmPreset[] = [
@@ -268,6 +315,14 @@ export const PRESETS: RmPreset[] = [
     m: 5,
     coeffs: [0, 1, 0, 1, 0, 1],
     errors: [3, 17, 28],
+  },
+  {
+    id: "m6",
+    label: "RM(1,6): 64 бита",
+    description: "64 бита, 7 бит данных, расстояние 32; три ошибки из пятнадцати исправимых.",
+    m: 6,
+    coeffs: [1, 0, 1, 1, 0, 1, 0],
+    errors: [0, 27, 50],
   },
 ];
 
