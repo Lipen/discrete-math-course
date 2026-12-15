@@ -2,7 +2,16 @@
 
 import { describe, expect, test } from "bun:test";
 import type { Model } from "../src/domain/fol";
-import { evalFormula, freeVars, initialModel, parse, quantifierRows, toTex } from "../src/domain/fol";
+import {
+  evalFormula,
+  freeVars,
+  initialModel,
+  parse,
+  quantifierRows,
+  quantifierScopes,
+  toPlain,
+  toTex,
+} from "../src/domain/fol";
 
 function model(): Model {
   return {
@@ -32,6 +41,33 @@ describe("parsing", () => {
 
   test("unicode quantifiers normalize", () => {
     expect(freeVars(parse("∃x P(x)")).size).toBe(0);
+  });
+});
+
+describe("quantifier scopes", () => {
+  test("collects nested and sibling quantifiers in reading order", () => {
+    const ast = parse("(∀x ∃y R(x, y)) ∧ ∀z P(z)");
+    const scopes = quantifierScopes(ast);
+    expect(scopes.map((scope) => [scope.index, scope.type, scope.variable, scope.depth])).toEqual([
+      [0, "forall", "x", 0],
+      [1, "exists", "y", 1],
+      [2, "forall", "z", 0],
+    ]);
+    expect(scopes[0].body.type).toBe("exists");
+    expect(scopes[1].body).toMatchObject({ type: "atom", pred: "R" });
+    expect(scopes[2].body).toMatchObject({ type: "atom", pred: "P" });
+  });
+
+  test("scope follows quantifier under negation and inside a binary body", () => {
+    const scopes = quantifierScopes(parse("¬∀x (P(x) → ∃y R(x, y))"));
+    expect(scopes).toHaveLength(2);
+    expect(scopes[0].body.type).toBe("impl");
+    expect(scopes[1].body.type).toBe("atom");
+    expect(toPlain(scopes[0].body)).toBe("P(x) → (∃y R(x, y))");
+  });
+
+  test("quantifier-free formulas have no scopes", () => {
+    expect(quantifierScopes(parse("P(1) & Q(2)"))).toEqual([]);
   });
 });
 
@@ -83,5 +119,11 @@ describe("rendering", () => {
 
   test("binary quantifier body is parenthesized", () => {
     expect(toTex(parse("forall x (P(x) -> Q(x))"))).toBe("\\forall x\\,\\left(P(x) \\to Q(x)\\right)");
+  });
+
+  test("toPlain matches the rendered quantifier scope", () => {
+    expect(toPlain(parse("forall x P(x) & Q(1)"))).toBe("(∀x P(x)) ∧ Q(1)");
+    expect(toPlain(parse("forall x (P(x) -> Q(x))"))).toBe("∀x (P(x) → Q(x))");
+    expect(toPlain(parse("exists x P(x)"))).toBe("∃x P(x)");
   });
 });

@@ -1,6 +1,7 @@
 <script>
   import Formula from "../shared/Formula.svelte";
   import * as Logic from "../../domain/logic";
+  import { analyzeFormula } from "./model";
 
   const presets = [
     ["A → (B → A)", "тавтология"],
@@ -79,6 +80,7 @@
       table: null,
       tree: null,
       metrics: null,
+      trail: null,
     };
   }
 
@@ -110,6 +112,7 @@
         table: info.table,
         tree: layoutTree(ast),
         metrics: { vars: vars.length, rows: total, trueCount: info.trueCount },
+        trail: analyzeFormula(text, ast, info.table),
       };
     } catch (error) {
       return errorView(messageOf(error));
@@ -232,6 +235,66 @@
     aria-atomic="true"
   >
     {formulaView.parseStatus.text}
+  </div>
+  <div
+    class={`status ${formulaView.trail ? (formulaView.trail.warnings.length ? "warn" : "info") : "info"}`}
+    id="precedence-status"
+    style="margin-top:10px"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    {#if formulaView.trail}
+      {#if formulaView.trail.warnings.length}
+        {#each formulaView.trail.warnings as warning, index}
+          <div style={index ? "margin-top:8px" : ""}>
+            <strong>{warning.title}.</strong> {warning.text}
+          </div>
+        {/each}
+      {:else}
+        {formulaView.trail.precedenceSummary}
+      {/if}
+    {:else}
+      Приоритеты и скобки проверяются после успешного разбора формулы.
+    {/if}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Ход разбора и вычисления</h2>
+  <p class="hint">
+    Трасса строится по текущей формуле: нормализация записи, токенизация, приоритеты связок, дерево разбора и
+    вычисление на примере строки таблицы.
+  </p>
+  <div id="parse-trail" role="region" aria-label="Ход разбора и вычисления">
+    {#if formulaView.trail}
+      {@const trail = formulaView.trail}
+      <div class="tt-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>шаг</th>
+              <th class="left">этап</th>
+              <th class="left">результат</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each trail.steps as step}
+              <tr>
+                <td class="mono">{step.number}</td>
+                <td class="left">
+                  <strong>{step.title}</strong>
+                  <div class="hint">{step.detail}</div>
+                </td>
+                <td class="left mono">{step.result}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    {:else}
+      <p class="hint">Формула не разобрана — трасса появится после исправления ошибки.</p>
+    {/if}
   </div>
 </section>
 

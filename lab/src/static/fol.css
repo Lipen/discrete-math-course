@@ -186,9 +186,170 @@
   background: var(--accent-soft);
 }
 
+.lab-app .fol-scope-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0 0 8px;
+}
+
+.lab-app .fol-scope-caption {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.lab-app .fol-scope-all {
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.lab-app .fol-scope-all:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.lab-app .fol-scope-all[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.lab-app .fol-formula-view {
+  display: flex;
+  align-items: center;
+  padding: 14px 12px;
+}
+
+.lab-app .fol-scope-canvas {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 62px;
+}
+
+.lab-app .fol-f-formula {
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #efe9dd;
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 2;
+  letter-spacing: .01em;
+  overflow-wrap: anywhere;
+  transition: border-color .15s, background .15s;
+}
+
+.lab-app .fol-f-formula.is-whole {
+  border-color: rgba(216, 255, 62, .45);
+  background: rgba(216, 255, 62, .07);
+}
+
+.lab-app .fol-f-pred {
+  color: #efe9dd;
+  font-weight: 700;
+}
+
+.lab-app .fol-f-var {
+  color: #cfe0ff;
+  font-style: italic;
+}
+
+.lab-app .fol-f-num,
+.lab-app .fol-f-const {
+  color: #f3d49a;
+}
+
+.lab-app .fol-f-op,
+.lab-app .fol-f-paren,
+.lab-app .fol-f-sep {
+  color: #b9c2cf;
+}
+
+.lab-app .fol-q-token {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  min-height: 26px;
+  margin: 0;
+  padding: 1px 7px;
+  border: 1px solid rgba(239, 233, 221, .34);
+  border-radius: 6px;
+  background: rgba(239, 233, 221, .07);
+  color: #efe9dd;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  vertical-align: baseline;
+  transition: border-color .15s, background .15s, color .15s;
+}
+
+.lab-app .fol-q-token:hover {
+  border-color: var(--acid);
+  background: rgba(216, 255, 62, .12);
+  color: #fff;
+}
+
+.lab-app .fol-q-token.is-selected {
+  border-color: var(--acid);
+  background: var(--acid);
+  color: #101216;
+}
+
+.lab-app .fol-q-token:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 2px;
+}
+
+.lab-app .fol-f-body {
+  display: inline-block;
+  max-width: 100%;
+  margin-left: 4px;
+  padding: 2px 5px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  vertical-align: baseline;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+
+.lab-app .fol-f-body.is-active {
+  border-color: rgba(216, 255, 62, .75);
+  background: rgba(216, 255, 62, .13);
+  box-shadow: 0 0 0 2px rgba(216, 255, 62, .1);
+}
+
+.lab-app .fol-scope-summary {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 html[data-theme="dark"] .lab-app .fol-pred.p.on,
 html[data-theme="dark"] .lab-app button.fol-check,
 html[data-theme="dark"] .lab-app .fol-r-cell.on {
+  color: var(--on-accent);
+}
+
+html[data-theme="dark"] .lab-app .fol-scope-all[aria-pressed="true"] {
   color: var(--on-accent);
 }
 
@@ -196,5 +357,28 @@ html[data-theme="dark"] .lab-app .fol-r-cell.on {
   .lab-app .fol-r-cell {
     width: 34px;
     height: 31px;
+  }
+
+  .lab-app .fol-scope-bar {
+    align-items: flex-start;
+  }
+
+  .lab-app .fol-formula-view {
+    padding: 12px 9px;
+  }
+
+  .lab-app .fol-f-formula {
+    padding: 3px 4px;
+    font-size: 14px;
+  }
+
+  .lab-app .fol-f-body {
+    margin-left: 3px;
+    padding: 1px 3px;
+  }
+
+  .lab-app .fol-q-token {
+    padding: 1px 5px;
+    font-size: 14px;
   }
 }

@@ -86,6 +86,10 @@ export const exercises: Exercise[] = [
   { title: "дизъюнкция", premises: ["A"], goal: "A ∨ B" },
   { title: "цепочка", premises: ["A → B", "B → C"], goal: "A → C" },
   { title: "RAA", premises: ["¬A → B", "¬A → ¬B"], goal: "A" },
+  { title: "эквивалентность", premises: ["A ↔ B", "A"], goal: "B" },
+  { title: "взрыв", premises: ["A", "¬A"], goal: "B" },
+  { title: "контрапозиция", premises: ["A → B"], goal: "¬B → ¬A" },
+  { title: "закон непротиворечия", premises: [], goal: "¬(A ∧ ¬A)" },
 ];
 
 export const rules: Rule[] = [
@@ -169,33 +173,68 @@ function stepWarn(message: string): never {
   throw new StepError("warning", message);
 }
 
+function activeBefore(lines: Line[], end: number): { line: Line; number: number }[] {
+  let active: { line: Line; number: number }[] = [];
+  for (let i = 0; i < end; i++) {
+    const line = lines[i];
+    const number = i + 1;
+    if (line.rule === "assumption") {
+      active = active.filter((item) => item.line.depth < line.depth);
+    } else {
+      active = active.filter((item) => item.line.depth <= line.depth);
+    }
+    active.push({ line, number });
+  }
+  return active;
+}
+
 export function validate(candidate: Candidate, previous: Line[]): { ast: Logic.PropAst } {
   const ast = candidate.ast || Logic.parse(candidate.formula);
   const depth = Number(candidate.depth);
   const refs = candidate.refs || [];
+  const ruleName = ruleById.get(candidate.rule)?.label || candidate.rule;
   function source(number: number): Source {
     if (!Number.isInteger(number) || number < 1 || number > previous.length)
-      throw new Error("Ссылка на несуществующую строку.");
+      throw new Error("Ссылка на несуществующую строку" + (Number.isInteger(number) ? " " + number : "") + ".");
     const line = previous[number - 1];
     if (!line.ast) stepWarn("Ссылка на строку " + number + " без разобранной формулы.");
     return { line, ast: line.ast };
   }
-  function accessible(number: number, sourceLine: Source): Source {
+  const active = activeBefore(previous, previous.length);
+  const scope = new Set(active.filter((item) => item.line.depth <= depth).map((item) => item.number));
+  function inaccessibleError(number: number, sourceLine: Source): never {
+    const lineDepth = sourceLine.line.depth;
+    let closed = false;
     for (let i = number; i < previous.length; i++) {
-      if (previous[i].depth < sourceLine.line.depth)
-        throw new Error("Ссылка на строку " + number + " уже закрыта: подвывод закончился раньше.");
+      if (previous[i].depth < lineDepth) {
+        closed = true;
+        break;
+      }
     }
-    if (depth < sourceLine.line.depth)
-      throw new Error("Нельзя ссылаться на строку " + number + " из закрытого подвывода.");
+    if (closed) throw new Error("Ссылка на строку " + number + ": подвывод, содержащий эту строку, уже закрыт.");
+    if (depth < lineDepth)
+      throw new Error(
+        "Ссылка на строку " +
+          number +
+          ": строка находится в подвыводе глубины " +
+          lineDepth +
+          ", а текущая строка на глубине " +
+          depth +
+          " — на неё можно ссылаться только изнутри этого подвывода.",
+      );
+    throw new Error(
+      "Ссылка на строку " + number + " вне области видимости: строка не входит в открытый подвывод текущей строки.",
+    );
+  }
+  function accessible(number: number): Source {
+    const sourceLine = source(number);
+    if (!scope.has(number)) inaccessibleError(number, sourceLine);
     return sourceLine;
   }
   function needAccessible(count: number): Source[] {
     if (refs.length === 0) stepWarn("Ссылки не указаны: нужно " + count + ".");
     if (refs.length !== count) stepWarn("Нужно ссылок: " + count + ", указано " + refs.length + ".");
-    return refs.map((number) => {
-      const line = source(number);
-      return accessible(number, line);
-    });
+    return refs.map((number) => accessible(number));
   }
   function hasOpenAssumption(targetDepth: number): boolean {
     for (let i = previous.length - 1; i >= 0; i--) {
@@ -276,16 +315,66 @@ export function validate(candidate: Candidate, previous: Line[]): { ast: Logic.P
   }
   if (candidate.rule === "implI" || candidate.rule === "notI" || candidate.rule === "raa") {
     if (!refs.length) stepWarn("Укажите диапазон подвывода, например 3-5.");
-    if (!contiguous(refs)) throw new Error("Диапазон подвывода должен идти подряд.");
-    const start = source(refs[0]);
-    const end = source(refs[refs.length - 1]);
+    if (!contiguous(refs)) throw new Error(ruleName + ": диапазон подвывода должен идти подряд по возрастанию.");
+    const refSources = refs.map((number) => ({ number, source: source(number) }));
+    const first = refSources[0];
+    const last = refSources[refSources.length - 1];
+    const start = first.source;
+    const end = last.source;
     if (end.line !== previous[previous.length - 1])
-      throw new Error("Подвывод должен заканчиваться прямо перед этой строкой.");
-    if (start.line.rule !== "assumption") throw new Error("Подвывод должен начинаться с допущения.");
-    if (start.line.depth !== depth + 1 || end.line.depth !== depth + 1)
-      throw new Error("Глубина подвывода не совпадает.");
-    for (const ref of refs) {
-      if (source(ref).line.depth < depth + 1) throw new Error("Подвывод выходит за свою глубину.");
+      throw new Error(
+        ruleName +
+          ": подвывод должен заканчиваться прямо перед этой строкой — последняя ссылка " +
+          last.number +
+          ", а предыдущая строка " +
+          previous.length +
+          ".",
+      );
+    if (start.line.rule !== "assumption")
+      throw new Error(
+        ruleName + ": подвывод должен начинаться с допущения, но строка " + first.number + " — не допущение.",
+      );
+    const expectedDepth = depth + 1;
+    if (start.line.depth !== expectedDepth || end.line.depth !== expectedDepth) {
+      const actual = start.line.depth !== expectedDepth ? first : last;
+      throw new Error(
+        ruleName +
+          ": глубина подвывода не совпадает — строка " +
+          actual.number +
+          " на глубине " +
+          actual.source.line.depth +
+          ", ожидалась глубина " +
+          expectedDepth +
+          ".",
+      );
+    }
+    const beforeRange = activeBefore(previous, first.number - 1);
+    if (depth > 0 && !beforeRange.some((item) => item.line.depth === depth && item.line.rule === "assumption"))
+      throw new Error(ruleName + ": перед подвыводом нет открытого внешнего допущения на глубине " + depth + ".");
+    if (beforeRange.some((item) => item.line.depth >= expectedDepth))
+      throw new Error(ruleName + ": перед допущением строки " + first.number + " уже открыт вложенный подвывод.");
+    for (let i = 0; i < refSources.length; i++) {
+      const entry = refSources[i];
+      if (entry.source.line.depth < expectedDepth)
+        throw new Error(
+          ruleName +
+            ": подвывод выходит за свою глубину — строка " +
+            entry.number +
+            " на глубине " +
+            entry.source.line.depth +
+            ", нужна глубина не меньше " +
+            expectedDepth +
+            ".",
+        );
+      if (i > 0 && entry.source.line.rule === "assumption" && entry.source.line.depth === expectedDepth)
+        throw new Error(
+          ruleName +
+            ": внутри диапазона допущение строки " +
+            entry.number +
+            " открывает второй подвывод на той же глубине " +
+            expectedDepth +
+            ".",
+        );
     }
     if (candidate.rule === "implI") {
       if (ast.type !== "impl" || !same(ast.a, start.ast) || !same(ast.b, end.ast))

@@ -74,6 +74,7 @@
   let scenario = $state<ScenarioName | null>(null);
   let inputText = $state(INITIAL_FORMULA);
   let committedText = $state(INITIAL_FORMULA);
+  let selectedQuantifier = $state<number | null>(0);
 
   const domain = $derived(Array.from({ length: n }, (_, i) => i + 1));
   const model = $derived({
@@ -93,6 +94,50 @@
   });
 
   const formulaKind = $derived(parsed.error !== null ? "ошибка" : "замкнутая");
+
+  const scopeModel = $derived.by(() => {
+    const list: FOL.QuantifierScope[] = parsed.ast ? FOL.quantifierScopes(parsed.ast) : [];
+    const byNode = new Map<FOL.Formula, number>();
+    for (const scope of list) byNode.set(scope.node, scope.index);
+    return { list, byNode };
+  });
+
+  const activeQuantifier = $derived(
+    parsed.ast && selectedQuantifier !== null && selectedQuantifier >= 0 && selectedQuantifier < scopeModel.list.length
+      ? selectedQuantifier
+      : null,
+  );
+
+  const activeScope = $derived(activeQuantifier === null ? null : (scopeModel.list[activeQuantifier] ?? null));
+
+  const scopeSummary = $derived.by(() => {
+    if (!parsed.ast) return "";
+    if (!scopeModel.list.length) return "Кванторов нет: показана вся формула.";
+    const scope = activeScope;
+    if (!scope) return "Показана вся формула целиком.";
+    return "Область действия " + quantifierSymbol(scope.type) + scope.variable + ": " + scopeBodyText(scope.body);
+  });
+
+  function quantifierSymbol(kind: "forall" | "exists"): string {
+    return kind === "forall" ? "∀" : "∃";
+  }
+
+  function quantifierWord(kind: "forall" | "exists"): string {
+    return kind === "forall" ? "Квантор всеобщности" : "Квантор существования";
+  }
+
+  function scopeBodyText(body: FOL.Formula): string {
+    const text = FOL.toPlain(body);
+    return FOL.quantifierBodyNeedsParens(body) ? "(" + text + ")" : text;
+  }
+
+  function quantifierLabel(kind: "forall" | "exists", variable: string, body: FOL.Formula): string {
+    return quantifierWord(kind) + " " + variable + ". Область действия: " + scopeBodyText(body);
+  }
+
+  function selectQuantifier(index: number | null): void {
+    selectedQuantifier = index;
+  }
 
   const verdict = $derived.by(() => {
     if (parsed.error !== null) return { text: parsed.error, kind: "bad" };
@@ -315,6 +360,7 @@
     inputText = text;
     committedText = text;
     scenario = null;
+    selectedQuantifier = 0;
   }
 
   function applyScenario(name: ScenarioName): void {
@@ -395,6 +441,9 @@
     commitFormula(inputText);
   }
 </script>
+
+{#snippet termNode(term: FOL.Term)}{#if term.type === "const"}<span class="fol-f-num">{term.value}</span>{:else}<span class="fol-f-var">{term.name}</span>{/if}{/snippet}
+{#snippet formulaNode(node: FOL.Formula, parentPrec: number)}{@const prec = FOL.formulaPrecedence(node)}{@const wrap = prec < parentPrec}{#if wrap}<span class="fol-f-paren">(</span>{/if}{#if node.type === "const"}<span class="fol-f-const">{node.value ? "⊤" : "⊥"}</span>{:else if node.type === "atom"}<span class="fol-f-atom"><span class="fol-f-pred">{node.pred}</span><span class="fol-f-paren">(</span>{#each node.args as arg, index (index)}{#if index > 0}<span class="fol-f-sep">,</span>{" "}{/if}{@render termNode(arg)}{/each}<span class="fol-f-paren">)</span></span>{:else if node.type === "eq"}<span class="fol-f-atom">{@render termNode(node.a)}{" "}<span class="fol-f-op">=</span>{" "}{@render termNode(node.b)}</span>{:else if node.type === "not"}<span class="fol-f-op">¬</span>{@render formulaNode(node.a, FOL.precedenceOfType("not"))}{:else if node.type === "and" || node.type === "or" || node.type === "impl" || node.type === "iff"}{@const leftPrec = node.type === "impl" || node.type === "iff" ? prec + 1 : prec}{@render formulaNode(node.a, leftPrec)}{" "}<span class="fol-f-op">{node.type === "and" ? "∧" : node.type === "or" ? "∨" : node.type === "impl" ? "→" : "↔"}</span>{" "}{@render formulaNode(node.b, prec)}{:else}{@const qIndex = scopeModel.byNode.get(node) ?? -1}{@const selected = qIndex >= 0 && activeQuantifier === qIndex}<button type="button" class={`fol-q-token${selected ? " is-selected" : ""}`} aria-pressed={selected ? "true" : "false"} aria-label={quantifierLabel(node.type, node.variable, node.body)} onclick={() => selectQuantifier(qIndex >= 0 ? qIndex : null)}>{quantifierSymbol(node.type)}{node.variable}</button><span class={`fol-f-body${selected ? " is-active" : ""}`}>{#if FOL.quantifierBodyNeedsParens(node.body)}<span class="fol-f-paren">(</span>{@render formulaNode(node.body, 0)}<span class="fol-f-paren">)</span>{:else}{@render formulaNode(node.body, 0)}{/if}</span>{/if}{#if wrap}<span class="fol-f-paren">)</span>{/if}{/snippet}
 
 <section class="fol-scenarios" id="scenarios" aria-labelledby="scenarios-title">
   <div class="fol-scenarios-head">
@@ -621,6 +670,18 @@
         {/each}
       </div>
 
+      {#if parsed.ast}
+        <div class="fol-scope-bar" id="scope-bar" role="group" aria-labelledby="scope-caption">
+          <span class="fol-scope-caption" id="scope-caption">Область действия</span>
+          <button
+            type="button"
+            class="fol-scope-all"
+            aria-pressed={activeQuantifier === null ? "true" : "false"}
+            aria-label="Показать всю формулу целиком"
+            onclick={() => selectQuantifier(null)}
+          >вся формула</button>
+        </div>
+      {/if}
       <div
         class={`formula-box fol-formula-view${parsed.error !== null ? " is-error" : ""}`}
         id="formula-tex"
@@ -629,9 +690,16 @@
         {#if parsed.error !== null}
           {committedText}
         {:else if parsed.ast}
-          <Formula tex={FOL.toTex(parsed.ast)} />
+          <div class="fol-scope-canvas">
+            <div class={`fol-f-formula${activeQuantifier === null ? " is-whole" : ""}`}>
+              {@render formulaNode(parsed.ast, 0)}
+            </div>
+          </div>
         {/if}
       </div>
+      {#if parsed.ast}
+        <p class="fol-scope-summary" id="scope-summary" aria-live="polite">{scopeSummary}</p>
+      {/if}
       <div
         class={`status ${verdict.kind}`}
         id="verdict"

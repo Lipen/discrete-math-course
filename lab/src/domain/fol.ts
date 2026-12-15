@@ -31,6 +31,17 @@ export interface QuantifierRow {
   truth: boolean;
 }
 
+export type QuantifierNode = Extract<Formula, { type: "forall" | "exists" }>;
+
+export interface QuantifierScope {
+  index: number;
+  node: QuantifierNode;
+  type: "forall" | "exists";
+  variable: string;
+  body: Formula;
+  depth: number;
+}
+
 const PREC: Record<Formula["type"], number> = {
   iff: 1,
   impl: 2,
@@ -47,10 +58,52 @@ const PREC: Record<Formula["type"], number> = {
 /** Quantifiers bind tighter than any connective in the parser, so render them parenthesized there. */
 const QUANT_PREC = 0.5;
 
+export function formulaPrecedence(ast: Formula): number {
+  if (ast.type === "forall" || ast.type === "exists") return QUANT_PREC;
+  return PREC[ast.type] || 0;
+}
+
+export function precedenceOfType(type: Formula["type"]): number {
+  if (type === "forall" || type === "exists") return QUANT_PREC;
+  return PREC[type] || 0;
+}
+
+export function quantifierBodyNeedsParens(body: Formula): boolean {
+  return body.type === "and" || body.type === "or" || body.type === "impl" || body.type === "iff";
+}
+
 function quantifierBody(body: Formula): string {
   const text = toTex(body);
-  const binary = body.type === "and" || body.type === "or" || body.type === "impl" || body.type === "iff";
-  return binary ? "\\left(" + text + "\\right)" : text;
+  return quantifierBodyNeedsParens(body) ? "\\left(" + text + "\\right)" : text;
+}
+
+/** Lists every quantifier occurrence in reading order together with the exact body in its scope. */
+export function quantifierScopes(ast: Formula): QuantifierScope[] {
+  const scopes: QuantifierScope[] = [];
+  function walk(node: Formula, depth: number): void {
+    if (node.type === "forall" || node.type === "exists") {
+      scopes.push({
+        index: scopes.length,
+        node,
+        type: node.type,
+        variable: node.variable,
+        body: node.body,
+        depth,
+      });
+      walk(node.body, depth + 1);
+      return;
+    }
+    if (node.type === "not") {
+      walk(node.a, depth);
+      return;
+    }
+    if (node.type === "and" || node.type === "or" || node.type === "impl" || node.type === "iff") {
+      walk(node.a, depth);
+      walk(node.b, depth);
+    }
+  }
+  walk(ast, 0);
+  return scopes;
 }
 
 type Token =
@@ -330,8 +383,7 @@ function termTex(term: Term): string {
 }
 
 export function toTex(ast: Formula, parentPrec?: number): string {
-  const quantifier = ast.type === "forall" || ast.type === "exists";
-  const prec = quantifier ? QUANT_PREC : PREC[ast.type] || 0;
+  const prec = formulaPrecedence(ast);
   let body: string;
   switch (ast.type) {
     case "const":
@@ -367,6 +419,57 @@ export function toTex(ast: Formula, parentPrec?: number): string {
   }
   const needParens = parentPrec !== undefined && prec < parentPrec;
   return needParens ? "\\left(" + body + "\\right)" : body;
+}
+
+function termPlain(term: Term): string {
+  return term.type === "const" ? String(term.value) : term.name;
+}
+
+export function toPlain(ast: Formula, parentPrec?: number): string {
+  const prec = formulaPrecedence(ast);
+  let body: string;
+  switch (ast.type) {
+    case "const":
+      body = ast.value ? "⊤" : "⊥";
+      break;
+    case "eq":
+      body = termPlain(ast.a) + " = " + termPlain(ast.b);
+      break;
+    case "atom":
+      body = ast.pred + "(" + ast.args.map(termPlain).join(", ") + ")";
+      break;
+    case "not":
+      body = "¬" + toPlain(ast.a, PREC.not);
+      break;
+    case "and":
+      body = toPlain(ast.a, PREC.and) + " ∧ " + toPlain(ast.b, PREC.and);
+      break;
+    case "or":
+      body = toPlain(ast.a, PREC.or) + " ∨ " + toPlain(ast.b, PREC.or);
+      break;
+    case "impl":
+      body = toPlain(ast.a, PREC.impl + 1) + " → " + toPlain(ast.b, PREC.impl);
+      break;
+    case "iff":
+      body = toPlain(ast.a, PREC.iff + 1) + " ↔ " + toPlain(ast.b, PREC.iff);
+      break;
+    case "forall":
+      body =
+        "∀" +
+        ast.variable +
+        " " +
+        (quantifierBodyNeedsParens(ast.body) ? "(" + toPlain(ast.body) + ")" : toPlain(ast.body));
+      break;
+    case "exists":
+      body =
+        "∃" +
+        ast.variable +
+        " " +
+        (quantifierBodyNeedsParens(ast.body) ? "(" + toPlain(ast.body) + ")" : toPlain(ast.body));
+      break;
+  }
+  const needParens = parentPrec !== undefined && prec < parentPrec;
+  return needParens ? "(" + body + ")" : body;
 }
 
 export function initialModel(n: number): Model {

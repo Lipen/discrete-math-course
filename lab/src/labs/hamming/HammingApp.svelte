@@ -1,32 +1,78 @@
 <script>
-  import { codeword, corrected, errorCount, received, syndrome } from "./code";
+  import {
+    codeword,
+    corrected,
+    decodeExtended,
+    errorCount,
+    extendedCodeword,
+    received,
+    syndrome,
+  } from "./code";
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import Segmented from "../shared/Segmented.svelte";
 
   let data = $state([1, 0, 1, 1]);
   let errorMask = $state(0);
+  let extended = $state(false);
 
-  const positions = [1, 2, 3, 4, 5, 6, 7];
+  const modes = [
+    { id: "hamming", label: "(7,4)" },
+    { id: "extended", label: "(8,4,4)" },
+  ];
   const presets = [
     { id: "1011", label: "1011" },
     { id: "0000", label: "0000" },
   ];
 
+  const positions = $derived(extended ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 4, 5, 6, 7]);
+
   function roleOf(pos) {
     if (pos === 1 || pos === 2 || pos === 4) return { cls: "parity", label: "p" + pos };
+    if (extended && pos === 8) return { cls: "parity", label: "p0" };
     if (pos === 3) return { cls: "data", label: "d1" };
     if (pos === 5) return { cls: "data", label: "d2" };
     if (pos === 6) return { cls: "data", label: "d3" };
     return { cls: "data", label: "d4" };
   }
 
-  const code = $derived(codeword(data));
+  const code = $derived(extended ? extendedCodeword(data) : codeword(data));
   const row = $derived(received(code, errorMask));
   const syn = $derived(syndrome(row));
-  const fixed = $derived(corrected(row, syn.value));
+  const ext = $derived(extended ? decodeExtended(row) : null);
+  const fixed = $derived(ext ? ext.word : corrected(row, syn.value));
   const actualErrors = $derived(errorCount(errorMask));
+  const correctedPos = $derived.by(() => {
+    if (actualErrors !== 1) return null;
+    return extended ? (ext?.position ?? null) : syn.value;
+  });
   const check = $derived.by(() => {
+    if (extended) {
+      const synValue = ext?.syndrome.value ?? syn.value;
+      const parity = ext?.parity ?? 0;
+      if (actualErrors === 0) {
+        return { kind: "ok", text: "Ошибки нет: синдром 0, общая чётность 0." };
+      }
+      if (actualErrors === 1) {
+        const position = ext?.position ?? null;
+        const where =
+          position === 8 ? "бит общей чётности p0 (позиция 8)" : `позицию ${position}`;
+        return {
+          kind: "ok",
+          text: `Одна ошибка. Общая чётность 1, синдром ${synValue}. Декодер исправляет ${where}.`,
+        };
+      }
+      if (actualErrors === 2) {
+        return {
+          kind: "warn",
+          text: `Две ошибки. Синдром ${synValue}, общая чётность ${parity}: расширенный код обнаруживает двойную ошибку, но декодер НЕ исправляет её — слово оставлено как принято.`,
+        };
+      }
+      return {
+        kind: "warn",
+        text: `Перевёрнутых битов: ${actualErrors}. SECDED гарантирует исправление одной ошибки и обнаружение двух; при трёх и более коррекция может быть неверной.`,
+      };
+    }
     if (actualErrors === 0 && syn.value === 0) return { kind: "ok", text: "Ошибки нет: синдром 0." };
     if (actualErrors === 1) {
       return {
@@ -45,7 +91,15 @@
   });
   const formulas = $derived.by(() => {
     const [d1, d2, d3, d4] = data;
-    return `\\begin{aligned} p_1 &= d_1 \\oplus d_2 \\oplus d_4 = ${d1 ^ d2 ^ d4} \\\\ p_2 &= d_1 \\oplus d_3 \\oplus d_4 = ${d1 ^ d3 ^ d4} \\\\ p_4 &= d_2 \\oplus d_3 \\oplus d_4 = ${d2 ^ d3 ^ d4} \\end{aligned}`;
+    const lines = [
+      `p_1 &= d_1 \\oplus d_2 \\oplus d_4 = ${d1 ^ d2 ^ d4}`,
+      `p_2 &= d_1 \\oplus d_3 \\oplus d_4 = ${d1 ^ d3 ^ d4}`,
+      `p_4 &= d_2 \\oplus d_3 \\oplus d_4 = ${d2 ^ d3 ^ d4}`,
+    ];
+    if (extended) {
+      lines.push(`p_0 &= c_1 \\oplus c_2 \\oplus \\dots \\oplus c_7 = ${code[7]}`);
+    }
+    return `\\begin{aligned} ${lines.join(" \\\\ ")} \\end{aligned}`;
   });
 
   function toggleBit(position) {
@@ -56,16 +110,39 @@
     errorMask = 0;
   }
   function randomError() {
-    errorMask ^= 1 << Math.floor(Math.random() * 7);
+    const length = extended ? 8 : 7;
+    errorMask ^= 1 << Math.floor(Math.random() * length);
+  }
+  function randomTwoErrors() {
+    const length = extended ? 8 : 7;
+    const first = Math.floor(Math.random() * length);
+    let second = Math.floor(Math.random() * (length - 1));
+    if (second >= first) second += 1;
+    errorMask = (1 << first) | (1 << second);
   }
   function setPreset(id) {
     data = id.split("").map(Number);
+    errorMask = 0;
+  }
+  function setMode(id) {
+    const next = id === "extended";
+    if (next === extended) return;
+    extended = next;
     errorMask = 0;
   }
 </script>
 
 <Panel class="hamming-panel">
   <div class="controls">
+    <div class="control-group">
+      <span class="control-label">Код</span>
+      <Segmented
+        options={modes}
+        value={extended ? "extended" : "hamming"}
+        onChange={setMode}
+        label="Код Хэмминга"
+      />
+    </div>
     <div class="control-group">
       <span class="control-label">Данные</span>
       <div class="bit-row">
@@ -89,6 +166,7 @@
     </div>
     <div class="btn-row">
       <button type="button" onclick={randomError}>Случайная ошибка</button>
+      <button type="button" onclick={randomTwoErrors}>Две ошибки</button>
       <button type="button" onclick={() => { errorMask = 0; }}>Сбросить ошибки</button>
     </div>
   </div>
@@ -97,6 +175,14 @@
     <div>
       <h3>Кодовое слово</h3>
       <div class="anf"><Formula tex={formulas} display /></div>
+      {#if extended}
+        <p class="hint">
+          Расширенный код (8,4,4) добавляет к слову (7,4) бит общей чётности
+          <Formula tex={"p_0 = c_1 \\oplus \\dots \\oplus c_7"} />, поэтому всё слово содержит
+          чётное число единиц. Это SECDED (single-error correction, double-error detection):
+          одну ошибку код исправляет, две обнаруживает, но <strong>не исправляет</strong>.
+        </p>
+      {/if}
       <div class="word-table">
         <div class="word-row head">
           <span class="word-label"></span>
@@ -150,7 +236,7 @@
             {#each fixed as bit, index}
               {@const pos = index + 1}
               {@const role = roleOf(pos)}
-              <div class={`pos ${role.cls}${actualErrors === 1 && syn.value === pos ? " corrected" : ""}`} title="После декодера">
+              <div class={`pos ${role.cls}${correctedPos === pos ? " corrected" : ""}`} title="После декодера">
                 <div class="pbit">{bit}</div>
               </div>
             {/each}
@@ -164,6 +250,11 @@
         {#each [`s_1 = ${syn.s1}`, `s_2 = ${syn.s2}`, `s_4 = ${syn.s4}`, `s = (s_4 s_2 s_1)_2 = (${syn.s4}${syn.s2}${syn.s1})_2 = ${syn.value}`] as tex}
           <span class="sbit"><Formula {tex} /></span>
         {/each}
+        {#if extended}
+          <span class="sbit">
+            <Formula tex={`p_0 = r_1 \\oplus \\dots \\oplus r_8 = ${ext?.parity ?? 0}`} />
+          </span>
+        {/if}
       </div>
       <div class={`status ${check.kind}`} role="status">{check.text}</div>
       <div class="anf" style="margin-top:10px">
@@ -203,6 +294,13 @@
         Столбец j задаёт двоичную запись номера j.
         Синдром одной ошибки совпадает со столбцом её позиции, поэтому декодер определяет, какой бит переворачивать.
       </p>
+      {#if extended}
+        <p class="hint">
+          В расширенном коде восьмой столбец нулевой: бит общей чётности p0 не входит в H.
+          Его проверяет отдельное уравнение <Formula tex={"r_1 \\oplus \\dots \\oplus r_8 = 0"} />;
+          при нечётной общей чётности и нулевом синдроме ошибка находится именно в p0.
+        </p>
+      {/if}
     </div>
   </div>
 </Panel>

@@ -260,6 +260,68 @@ for (const page of pages) {
       if (!toyCipher.includes("13")) failures.push(`${page}: пресет toy не дал c = 13`);
     }
 
+    if (page === "statements.html") {
+      const formula = tab.locator(".formula-input").first();
+      await formula.fill("A ∨ B ∧ C");
+      await tab.waitForTimeout(120);
+      const precedence = (await tab.locator("#precedence-status").textContent()) ?? "";
+      if (!precedence.includes("Приоритет")) failures.push(`${page}: приоритет связок не объяснён`);
+      if ((await tab.locator("#parse-trail tr").count()) < 4) failures.push(`${page}: трасса разбора не построена`);
+    }
+
+    if (page === "fol.html") {
+      const quantifier = tab.locator(".fol-q-token").first();
+      if ((await quantifier.count()) < 1) failures.push(`${page}: кванторы не выделены в формуле`);
+      else {
+        await quantifier.click();
+        await tab.waitForTimeout(80);
+        const summary = (await tab.locator("#scope-summary").textContent()) ?? "";
+        if (!summary.includes("Область действия")) failures.push(`${page}: область действия квантора не показана`);
+        if ((await tab.locator(".fol-f-body.is-active").count()) < 1)
+          failures.push(`${page}: тело квантора не подсвечено`);
+        await tab.locator(".fol-scope-all").click();
+        await tab.waitForTimeout(50);
+        const whole = (await tab.locator("#scope-summary").textContent()) ?? "";
+        if (!whole.includes("вся формула")) failures.push(`${page}: возврат ко всей формуле не работает`);
+      }
+    }
+
+    if (page === "huffman.html") {
+      await tab.locator("#preset").selectOption("equal");
+      await tab.waitForTimeout(100);
+      await tab.locator("#merge-next").click();
+      await tab.waitForTimeout(80);
+      const step = (await tab.locator("#huffman-step").textContent()) ?? "";
+      if (!step.includes("шаг 1")) failures.push(`${page}: шаг слияния не показан`);
+      if (!step.includes("Слияние 1")) failures.push(`${page}: первое слияние не описано`);
+      if ((await tab.locator("#merges table tbody tr").count()) < 3)
+        failures.push(`${page}: таблица слияний не построена`);
+      await tab.locator("#merge-end").click();
+      await tab.waitForTimeout(60);
+      if (!(await tab.locator("#merge-end").isDisabled()))
+        failures.push(`${page}: кнопка «В конец» не завершила слияния`);
+    }
+
+    if (page === "hamming.html") {
+      await tab.getByRole("button", { name: "(8,4,4)", exact: true }).click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".pos").count()) !== 32) failures.push(`${page}: расширенный код не дал 8 позиций`);
+      await tab.getByRole("button", { name: "Две ошибки", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".pos.error").count()) !== 2) failures.push(`${page}: две ошибки не отмечены`);
+      const status = (await tab.locator(".status").textContent()) ?? "";
+      if (!status.includes("двойную")) failures.push(`${page}: двойная ошибка не обнаружена`);
+    }
+
+    if (page === "deduction.html") {
+      const options = await tab.locator("#exercise option").allTextContents();
+      if (options.length < 11) failures.push(`${page}: новых упражнений не 4`);
+      if (!options.some((text) => text.includes("эквивалентность")))
+        failures.push(`${page}: нет упражнения эквивалентности`);
+      if (!options.some((text) => text.includes("контрапозиция")))
+        failures.push(`${page}: нет упражнения контрапозиции`);
+    }
+
     if (page === "minimization.html") {
       if ((await tab.locator(".kmap-cell").count()) !== 8) failures.push(`${page}: стартовая карта maj3 не построена`);
       await tab.locator(".sample-button").click();

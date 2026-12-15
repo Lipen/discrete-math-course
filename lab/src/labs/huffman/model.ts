@@ -14,10 +14,32 @@ export interface TreeNode {
   order: number;
 }
 
+export interface ForestNode {
+  id: number;
+  label: string;
+  weight: number;
+  symbol: string | null;
+  isLeaf: boolean;
+}
+
+export type TieKind = "minimum" | "second";
+
+export interface TieInfo {
+  kind: TieKind;
+  weight: number;
+  labels: string[];
+  hasChoice: boolean;
+  chosen: string[];
+}
+
 export interface Merge {
+  step: number;
   left: TreeNode;
   right: TreeNode;
   weight: number;
+  tie: TieInfo | null;
+  forestBefore: ForestNode[];
+  forestAfter: ForestNode[];
 }
 
 export interface Stats {
@@ -25,6 +47,7 @@ export interface Stats {
   L: number;
   H: number;
   gap: number;
+  initialForest: ForestNode[];
   merges: Merge[];
 }
 
@@ -130,6 +153,49 @@ export function parseFrequencies(text: string): Entry[] {
   return rows;
 }
 
+function compareNodes(a: TreeNode, b: TreeNode): number {
+  return a.weight - b.weight || a.order - b.order;
+}
+
+function toForestNode(node: TreeNode): ForestNode {
+  return {
+    id: node.id,
+    label: nodeName(node),
+    weight: node.weight,
+    symbol: node.symbol,
+    isLeaf: !node.left && !node.right,
+  };
+}
+
+function snapshotForest(nodes: TreeNode[]): ForestNode[] {
+  return nodes.map(toForestNode);
+}
+
+function detectTie(nodes: TreeNode[], left: TreeNode, right: TreeNode): TieInfo | null {
+  const chosen = [nodeName(left), nodeName(right)];
+  const minNodes = nodes.filter((node) => node.weight === left.weight);
+  if (minNodes.length >= 2) {
+    return {
+      kind: "minimum",
+      weight: left.weight,
+      labels: minNodes.map(nodeName),
+      hasChoice: minNodes.length > 2,
+      chosen,
+    };
+  }
+  const secondNodes = nodes.filter((node) => node.weight === right.weight);
+  if (secondNodes.length >= 2) {
+    return {
+      kind: "second",
+      weight: right.weight,
+      labels: secondNodes.map(nodeName),
+      hasChoice: true,
+      chosen,
+    };
+  }
+  return null;
+}
+
 export function computeHuffman(entries: Entry[]): HuffmanModel {
   const nodes: TreeNode[] = [];
   const merges: Merge[] = [];
@@ -144,10 +210,13 @@ export function computeHuffman(entries: Entry[]): HuffmanModel {
       order: counter,
     });
   }
+  const initialForest = snapshotForest([...nodes].sort(compareNodes));
   while (nodes.length > 1) {
-    nodes.sort((a, b) => a.weight - b.weight || a.order - b.order);
+    nodes.sort(compareNodes);
+    const forestBefore = snapshotForest(nodes);
     const left = nodes[0];
     const right = nodes[1];
+    const tie = detectTie(nodes, left, right);
     nodes.splice(0, 2);
     const parent: TreeNode = {
       id: counter++,
@@ -158,7 +227,17 @@ export function computeHuffman(entries: Entry[]): HuffmanModel {
       order: counter,
     };
     nodes.push(parent);
-    merges.push({ left, right, weight: parent.weight });
+    nodes.sort(compareNodes);
+    const forestAfter = snapshotForest(nodes);
+    merges.push({
+      step: merges.length + 1,
+      left,
+      right,
+      weight: parent.weight,
+      tie,
+      forestBefore,
+      forestAfter,
+    });
   }
   const tree = nodes[0] || null;
   const codes = new Map<TreeNode, string>();
@@ -177,7 +256,7 @@ export function computeHuffman(entries: Entry[]): HuffmanModel {
     L += p * code.length;
     H -= p * Math.log2(p);
   }
-  const stats: Stats = { total, L, H, gap: L - H, merges };
+  const stats: Stats = { total, L, H, gap: L - H, initialForest, merges };
   return { tree, codes, stats };
 }
 
@@ -202,6 +281,19 @@ export function codeRows(codes: Map<TreeNode, string>): CodeRow[] {
 
 export function nodeLabel(node: TreeNode): string {
   return node.symbol ? node.symbol + " (" + node.weight + ")" : "(" + node.weight + ")";
+}
+
+function clusterName(node: TreeNode): string {
+  if (node.symbol !== null) return node.symbol;
+  const left = node.left ? clusterName(node.left) : "?";
+  const right = node.right ? clusterName(node.right) : "?";
+  const leftText = node.left && node.left.symbol === null ? "(" + left + ")" : left;
+  const rightText = node.right && node.right.symbol === null ? "(" + right + ")" : right;
+  return leftText + "+" + rightText;
+}
+
+export function nodeName(node: TreeNode): string {
+  return clusterName(node) + " (" + node.weight + ")";
 }
 
 function leafList(node: TreeNode | null): TreeNode[] {
