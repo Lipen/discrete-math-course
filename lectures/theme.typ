@@ -212,7 +212,7 @@
     {
       if title != none [
         #text(weight: "bold", fill: color.darken(15%))[#title]
-        #v(1em, weak: true)
+        #v(0.8em, weak: true)
       ]
       body
     },
@@ -224,7 +224,7 @@
       right: 0.4pt + color.lighten(50%),
     ),
     radius: 4pt,
-    inset: (x: 1em, y: 0.5em),
+    inset: (x: 1em, y: 0.35em),
     ..args.named(),
   )
 }
