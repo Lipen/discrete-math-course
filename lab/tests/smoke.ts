@@ -251,6 +251,18 @@ for (const page of pages) {
       await tab.waitForTimeout(100);
       const anyCount = (await tab.locator(".tw-selected-count").textContent()) ?? "";
       if (!anyCount.includes("81")) failures.push(`${page}: после выбора any счёт не 81`);
+      if ((await tab.locator(".tw-witness-panel").count()) !== 1)
+        failures.push(`${page}: панель крупных размеров не показана`);
+      if ((await tab.locator(".tw-witness-size").count()) < 1)
+        failures.push(`${page}: в панели крупных размеров нет строк`);
+      await tab.locator(".tw-controls .seg").nth(0).locator("button").last().click();
+      await tab.locator(".tw-controls .seg").nth(1).locator("button").last().click();
+      await tab.waitForTimeout(180);
+      const bigCount = await tab.locator(".tw-selected-count").textContent();
+      if (!bigCount || bigCount.includes("∞") || bigCount.includes("Infinity"))
+        failures.push(`${page}: крупный счёт не посчитан точно`);
+      if ((await tab.locator(".tw-table .tw-cell").count()) !== 12)
+        failures.push(`${page}: таблица 12 клеток сломалась на n=9, k=7`);
     }
 
     if (page === "computation.html") {
