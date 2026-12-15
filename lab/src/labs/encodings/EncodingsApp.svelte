@@ -145,6 +145,7 @@
         amount,
         amountLabel: plural(amount, "клауза", "клаузы", "клауз"),
         clauses: clauses.slice(0, 6).map((clause) => clauseTex(formula, clause)),
+        allClauses: clauses.map((clause) => clauseTex(formula, clause)),
         more: Math.max(0, clauses.length - 6),
       });
     }

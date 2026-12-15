@@ -2,9 +2,11 @@
   import { CARDINALITY_ENCODINGS } from "../../domain/sat/cardinality";
   import Formula from "../shared/Formula.svelte";
   import EncodingCard from "./EncodingCard.svelte";
+  import Modal from "../shared/Modal.svelte";
   import { clauseTex, plural } from "./model";
 
   let { current, encoding, onEncoding } = $props();
+  let openKey = $state(null);
 
   const cards = $derived.by(() => {
     const built = current;
@@ -56,10 +58,13 @@
         rule: group.rule,
         count: clauses.length,
         clauses: clauses.slice(0, 8).map((clause) => clauseTex(f, clause)),
+        allClauses: clauses.map((clause) => clauseTex(f, clause)),
         more: Math.max(0, clauses.length - 8),
       };
     });
   });
+
+  const openGroup = $derived(formulaGroups.find((group) => group.key === openKey) ?? null);
 
   const dimacs = $derived.by(() => {
     const f = current?.formula;
@@ -113,7 +118,14 @@
               {#each group.clauses as tex, index (index)}
                 <span class="sat-clause"><Formula {tex} /></span>
               {/each}
-              {#if group.more > 0}<span class="sat-more">+{group.more}</span>{/if}
+              {#if group.more > 0}
+                <button
+                  type="button"
+                  class="sat-more"
+                  aria-label={`Показать все клаузы: ${group.title}`}
+                  onclick={() => (openKey = group.key)}
+                >+{group.more}</button>
+              {/if}
             </div>
           </div>
         {/each}
@@ -122,6 +134,25 @@
         <summary>DIMACS</summary>
         <pre>{dimacs}</pre>
       </details>
+      {#if openGroup}
+        <Modal
+          eyebrow={`Группа · ${openGroup.count} ${plural(openGroup.count, "клауза", "клаузы", "клауз")}`}
+          title={openGroup.title}
+          description="Принцип ограничения и все клаузы группы."
+          onClose={() => (openKey = null)}
+        >
+          <div class="sat-modal-principle">
+            <span class="sat-modal-label">Принцип ограничения</span>
+            <p class="sat-group-rule">{openGroup.rule}</p>
+          </div>
+          <span class="sat-modal-label">Все клаузы</span>
+          <div class="sat-clauses">
+            {#each openGroup.allClauses as tex, index (index)}
+              <span class="sat-clause"><Formula {tex} /></span>
+            {/each}
+          </div>
+        </Modal>
+      {/if}
     {/if}
   </div>
 </section>

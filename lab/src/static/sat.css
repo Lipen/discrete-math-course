@@ -543,9 +543,40 @@
 }
 .lab-app .sat-more {
   align-self: center;
+  min-height: 24px;
+  min-width: 24px;
+  padding: 2px 7px;
+  border: 1px solid var(--line-soft);
+  border-radius: 5px;
+  background: transparent;
   color: var(--muted);
   font-family: var(--mono);
   font-size: 10px;
+}
+.lab-app .sat-more:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.lab-app .sat-modal-principle,
+.lab-app .enc-modal-principle {
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 7px 7px 0;
+  background: var(--surface);
+}
+.lab-app .sat-modal-label {
+  display: block;
+  margin: 10px 0 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.lab-app .sat-modal-principle .sat-modal-label,
+.lab-app .enc-modal-principle .enc-modal-label {
+  margin-top: 0;
 }
 .lab-app .sat-raw {
   margin-top: 10px;

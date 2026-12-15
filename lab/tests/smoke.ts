@@ -401,6 +401,18 @@ for (const page of pages) {
       const initialVerdict = await tab.locator("#verdict").textContent();
       if (!initialVerdict?.includes("SAT")) failures.push("encodings: стартовая раскраска не решена");
       if ((await tab.locator("#solution svg").count()) !== 1) failures.push("encodings: нет рисунка раскраски");
+      const encMore = tab.locator(".enc-more").first();
+      if ((await encMore.count()) > 0) {
+        await encMore.click();
+        await tab.waitForSelector(".modal-panel");
+        const encModal = await tab.locator(".modal-body").textContent();
+        if (!encModal?.includes("Принцип ограничения")) failures.push("encodings: в модалке нет принципа ограничения");
+        if ((await tab.locator(".modal-body .enc-clause").count()) <= 6)
+          failures.push("encodings: модалка не показала все клаузы");
+        await tab.getByRole("button", { name: "Закрыть" }).click();
+        await tab.waitForTimeout(80);
+        if (await tab.locator(".modal-panel").count()) failures.push("encodings: модалка не закрылась");
+      }
       await tab.selectOption("#preset", "c5");
       await tab.click('#editor button[data-param="color-k"][data-value="2"]');
       await tab.waitForTimeout(150);
@@ -434,6 +446,18 @@ for (const page of pages) {
       if ((await tab.locator("#encodings button.sat-enc-card").count()) !== 4)
         failures.push("sat: нет четырёх кодировок");
       if ((await tab.locator(".sat-pipe-stage").count()) !== 5) failures.push("sat: конвейер не из пяти шагов");
+      const satMore = tab.locator(".sat-more").first();
+      if ((await satMore.count()) > 0) {
+        await satMore.click();
+        await tab.waitForSelector(".modal-panel");
+        const satModal = await tab.locator(".modal-body").textContent();
+        if (!satModal?.includes("Принцип ограничения")) failures.push("sat: в модалке нет принципа ограничения");
+        if ((await tab.locator(".modal-body .sat-clause").count()) <= 8)
+          failures.push("sat: модалка не показала все клаузы");
+        await tab.getByRole("button", { name: "Закрыть" }).click();
+        await tab.waitForTimeout(80);
+        if (await tab.locator(".modal-panel").count()) failures.push("sat: модалка не закрылась");
+      }
 
       await tab.click('#scenarios button[data-scenario="pigeon"]');
       await tab.waitForTimeout(700);

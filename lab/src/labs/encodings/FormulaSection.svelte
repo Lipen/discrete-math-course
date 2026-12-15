@@ -1,8 +1,11 @@
 <script>
   import Formula from "../shared/Formula.svelte";
   import RichText from "./RichText.svelte";
+  import Modal from "../shared/Modal.svelte";
 
   let { view } = $props();
+  let openIndex = $state(null);
+  const openGroup = $derived(view?.groups.find((group) => group.index === openIndex) ?? null);
 </script>
 
 <section class="card">
@@ -22,7 +25,14 @@
             {#each group.clauses as tex, index (index)}
               <span class="enc-clause"><Formula {tex} /></span>
             {/each}
-            {#if group.more > 0}<span class="enc-more">+{group.more}</span>{/if}
+            {#if group.more > 0}
+              <button
+                type="button"
+                class="enc-more"
+                aria-label={`Показать все клаузы: ${group.title}`}
+                onclick={() => (openIndex = group.index)}
+              >+{group.more}</button>
+            {/if}
           </div>
         </div>
       {/each}
@@ -35,4 +45,23 @@
     <summary>Сырой CNF</summary>
     <pre id="raw">{view ? view.rawText : ""}</pre>
   </details>
+  {#if openGroup}
+    <Modal
+      eyebrow={`Группа ${openGroup.index} · ${openGroup.amount} ${openGroup.amountLabel}`}
+      title={openGroup.title}
+      description="Принцип ограничения и все клаузы группы."
+      onClose={() => (openIndex = null)}
+    >
+      <div class="enc-modal-principle">
+        <span class="enc-modal-label">Принцип ограничения</span>
+        <RichText text={openGroup.rule} class="enc-rule" />
+      </div>
+      <span class="enc-modal-label">Все клаузы</span>
+      <div class="enc-clauses">
+        {#each openGroup.allClauses as tex, index (index)}
+          <span class="enc-clause"><Formula {tex} /></span>
+        {/each}
+      </div>
+    </Modal>
+  {/if}
 </section>
