@@ -350,11 +350,11 @@
     mark(((l + r) / 2, y + h / 2), label, size: 17pt)
   }
 
-  mark((x0 - 0.35, yG + h / 2), [$G =$], size: 17pt)
+  draw.content((x0 - 0.15, yG + h / 2), anchor: "east", text(size: 17pt, fill: ink)[$G =$])
   block(x0, x0 + wk, yG, [$I_k$], cool, panel-cool)
   block(x0 + wk, x0 + wk + wp, yG, [$P$], warm, panel-warm)
 
-  mark((x0 - 0.35, yH + h / 2), [$H =$], size: 17pt)
+  draw.content((x0 - 0.15, yH + h / 2), anchor: "east", text(size: 17pt, fill: ink)[$H =$])
   block(x0, x0 + wk, yH, [$P^T$], warm, panel-warm)
   block(x0 + wk, x0 + wk + wp, yH, [$I_(n-k)$], cool, panel-cool)
 
