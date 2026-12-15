@@ -212,7 +212,7 @@
     {
       if title != none [
         #text(weight: "bold", fill: color.darken(15%))[#title]
-        #v(0.5em, weak: true)
+        #v(1em, weak: true)
       ]
       body
     },
