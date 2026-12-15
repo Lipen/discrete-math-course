@@ -1,0 +1,74 @@
+/* Sets lab: restore lab.css component styles under labs-base inside the Svelte root. */
+
+.lab-app .sets-head h2 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.lab-app .sets-head p {
+  margin: 3px 0 0;
+}
+
+.lab-app .sets-syntax {
+  margin: 0 0 10px;
+}
+
+.lab-app button.sets-check {
+  min-height: 40px;
+  padding: 0 16px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.lab-app button.sets-case {
+  padding: 5px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.lab-app button.sets-case:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.lab-app .sets-panel-head h3,
+.lab-app .sets-readout-panel h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.lab-app .sets-panel-head p {
+  margin: 3px 0 0;
+}
+
+.lab-app .sets-witness-copy {
+  margin: 5px 0;
+}
+
+.lab-app .sets-checks-head h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+.lab-app .sets-checks-head p {
+  margin: 4px 0 0;
+}
+
+@media (max-width: 700px) {
+  .lab-app button.sets-check {
+    min-height: 38px;
+  }
+}
+
+@media (max-width: 520px) {
+  .lab-app .sets-head h2,
+  .lab-app .sets-checks-head h2 {
+    font-size: 22px;
+  }
+}

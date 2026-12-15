@@ -73,18 +73,9 @@ export async function build(): Promise<void> {
     throw new Error("Бандлы не собрались.");
   }
 
-  await cp(join(srcDir, "static", "lab.css"), join(distDir, "lab.css"));
-  await cp(join(srcDir, "static", "labs-base.css"), join(distDir, "labs-base.css"));
-  await cp(join(srcDir, "static", "karnaugh.css"), join(distDir, "karnaugh.css"));
-  await cp(join(srcDir, "static", "encodings.css"), join(distDir, "encodings.css"));
-  await cp(join(srcDir, "static", "deduction.css"), join(distDir, "deduction.css"));
-  await cp(join(srcDir, "static", "sat.css"), join(distDir, "sat.css"));
-  await cp(join(srcDir, "static", "reed-muller.css"), join(distDir, "reed-muller.css"));
-  await cp(join(srcDir, "static", "reed-solomon.css"), join(distDir, "reed-solomon.css"));
-  await cp(join(srcDir, "static", "rsa.css"), join(distDir, "rsa.css"));
-  await cp(join(srcDir, "static", "flow.css"), join(distDir, "flow.css"));
-  await cp(join(srcDir, "static", "computation.css"), join(distDir, "computation.css"));
-  await cp(join(srcDir, "static", "combinatorics.css"), join(distDir, "combinatorics.css"));
+  for (const name of await readdir(join(srcDir, "static"))) {
+    if (name.endsWith(".css")) await cp(join(srcDir, "static", name), join(distDir, name));
+  }
   if (svelteCss.length) {
     const cssPath = join(distDir, "karnaugh.css");
     await writeFile(cssPath, (await readFile(cssPath, "utf8")) + "\n" + svelteCss.join("\n"));

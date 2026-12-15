@@ -1,0 +1,104 @@
+/* Order lab: restore the legacy widget look inside the Svelte app. */
+
+.lab-app .ord-panel-head h2 {
+  margin: 3px 0 0;
+  font-family: var(--display);
+  font-size: clamp(21px, 2.4vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.lab-app .ord-theory-grid h3 {
+  margin-bottom: 6px;
+  font-family: var(--display);
+  font-size: 16px;
+}
+
+.lab-app .ord-actions button {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lab-app .ord-actions button:hover {
+  border-color: var(--ink);
+  background: var(--acid);
+  color: #101216;
+}
+
+.lab-app .bit-matrix button {
+  padding: 0;
+  border: 1px solid #d7d0c2;
+  border-radius: 5px;
+  background: #fff;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lab-app .bit-matrix button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.lab-app .bit-matrix .diag button {
+  border-color: #b7ae9e;
+}
+
+.lab-app .ord-editor .bit-matrix button {
+  width: clamp(28px, 3.4vw, 38px);
+  height: clamp(27px, 3.2vw, 35px);
+  border-radius: 2px;
+  font-size: 11px;
+}
+
+.lab-app .toggle-chip {
+  padding: 5px 9px;
+  border: 1px solid #cfc7b8;
+  border-radius: 8px;
+  background: #fff;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lab-app .toggle-chip.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.lab-app .ord-rook {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--chain, var(--accent));
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lab-app .ord-rook:hover,
+.lab-app .ord-rook:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+@media (max-width: 620px) {
+  .lab-app .ord-rook {
+    font-size: 11px;
+  }
+}

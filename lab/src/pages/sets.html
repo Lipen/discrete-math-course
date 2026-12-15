@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Тождества и контрпримеры · лаборатория</title>
 <!-- @head -->
+<link rel="stylesheet" href="labs-base.css">
+<link rel="stylesheet" href="sets.css">
 </head>
 <body>
 <header class="lab-header">
@@ -25,67 +27,7 @@
 </header>
 
 <main class="lab-main sets-page">
-  <section class="card sets-workbench" aria-labelledby="identity-title">
-    <div class="sets-head">
-      <div>
-        <h2 id="identity-title">Два выражения</h2>
-        <p>Соберите тождество или загрузите готовую пару. Пробел и регистр не важны.</p>
-      </div>
-      <div class="status" id="identity-status" role="status" aria-live="polite"></div>
-    </div>
-
-    <form class="sets-form" id="identity-form">
-      <label class="sets-expr">
-        <span>Левая часть</span>
-        <input id="left-input" type="text" value="A \ (B \ C)" spellcheck="false" autocomplete="off">
-      </label>
-      <span class="sets-equal" aria-hidden="true">=</span>
-      <label class="sets-expr">
-        <span>Правая часть</span>
-        <input id="right-input" type="text" value="(A \ B) ∪ C" spellcheck="false" autocomplete="off">
-      </label>
-      <button class="sets-check" id="check" type="submit">Проверить</button>
-    </form>
-    <p class="sets-syntax">Синтаксис: A, B, C, ∪, ∩, \, △, ᶜ и скобки. Вместо ∪ и ∩ можно писать | и &amp;.</p>
-
-    <div class="sets-cases" id="cases" aria-label="Готовые пары выражений"></div>
-
-    <div class="sets-preview" id="preview" aria-live="polite">
-      <span id="left-preview"></span>
-      <span class="sets-preview-eq">=</span>
-      <span id="right-preview"></span>
-    </div>
-
-    <div class="sets-stage">
-      <section class="sets-cube-panel" aria-labelledby="cube-title">
-        <div class="sets-panel-head">
-          <div>
-            <h3 id="cube-title">Типы элементов</h3>
-            <p>Клик по вершине выбирает тип элемента. Красные вершины ломают тождество.</p>
-          </div>
-          <span class="pill" id="pattern-count"></span>
-        </div>
-        <div class="sets-cube" id="cube"></div>
-      </section>
-
-      <section class="sets-readout-panel" aria-labelledby="witness-title">
-        <div class="sets-panel-head">
-          <h3 id="witness-title">Контрпример</h3>
-        </div>
-        <div id="witness" aria-live="polite"></div>
-      </section>
-    </div>
-  </section>
-
-  <section class="card sets-checks" aria-labelledby="checks-title">
-    <div class="sets-checks-head">
-      <div>
-        <h2 id="checks-title">Все восемь проверок</h2>
-        <p>Один тип элемента это одна строка. Если строки совпали во всех восьми, других вариантов для A, B и C нет.</p>
-      </div>
-    </div>
-    <div class="tt-wrap" id="pattern-table"></div>
-  </section>
+  <div id="sets-app" class="lab-app"></div>
 
     <section class="card">
     <h2>Тождество или совпадение?</h2>
