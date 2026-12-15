@@ -5,10 +5,19 @@
     ARITHMETIC_ROWS,
     BUS_SEATS,
     busGridData,
+    checkRoomQuery,
     hotelSvg,
     integerOf,
     makeDiagonalTable,
     movesFor,
+    PAIR_WINDOW_COUNT,
+    PAIR_WINDOW_SUM,
+    pairDiagonal,
+    pairingState,
+    pairingWitness,
+    pairIntegerOf,
+    pairWindow,
+    plural,
     type Scenario,
     stateFor,
     stepDetail,
@@ -24,6 +33,7 @@
   ];
   const TABS: Array<{ id: Tab; label: string }> = [
     { id: "hotel", label: "Отель" },
+    { id: "pairs", label: "Пары" },
     { id: "integers", label: "Целые" },
     { id: "diagonal", label: "Диагональ" },
   ];
@@ -33,6 +43,9 @@
     "f(n) = \\begin{cases} 0, & n = 0 \\\\ (n+1)/2, & n \\text{ нечётно} \\\\ -n/2, & n \\text{ чётно} \\end{cases}";
   const ALEPH_TEX = "\\aleph_0 = \\left|\\mathbb{N}\\right|";
   const DIAGONAL_FORMULA = "d_i = 1 - b_{ii}";
+  const PAIR_FORMULA =
+    "\\begin{aligned} \\operatorname{room}(b,n) &= \\frac{s(s+1)}{2} + b + 1 \\\\ s &= b + n - 1 \\end{aligned}";
+  const PAIR_INVERSE_FORMULA = "T_s < k \\le T_{s+1},\\quad b = k - T_s - 1,\\quad n = s - b + 1";
   const reduceMotion =
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -44,6 +57,10 @@
   let diagonalStep = $state(0);
   let diagonalTable = $state.raw<number[][]>(makeDiagonalTable());
   let finiteTried = $state(false);
+  let pairRoom = $state(1);
+  let pairProbeInput = $state("11");
+  let pairProbeChecked = $state("11");
+  let linkedPairRoom = $state<number | null>(null);
   let hotelTimer: number | null = null;
 
   const hotel = $derived(stateFor(scenario, step, groupSize));
@@ -53,6 +70,24 @@
   const integerValues = $derived(
     Array.from({ length: integerSteps + 1 }, (_, n) => ({ n, value: integerOf(n) })),
   );
+  const pairGrid = $derived(pairWindow(pairRoom));
+  const pairState = $derived(pairingState(pairRoom));
+  const pairProof = $derived(pairState ? pairingWitness(pairState) : null);
+  const pairStepText = $derived(
+    pairState
+      ? `Шаг ${pairState.room} из ${PAIR_WINDOW_COUNT}: комната ${pairState.room} — пара B${pairState.bus}·${pairState.seat}, диагональ s = ${pairState.sum}.`
+      : "",
+  );
+  const pairWindowText = $derived(
+    pairGrid.contiguous
+      ? `В окне ${pairGrid.count} ${plural(pairGrid.count, "пара", "пары", "пар")}, ${pairGrid.distinct} ${plural(pairGrid.distinct, "разная комната", "разные комнаты", "разных комнат")}: номера 1–${PAIR_WINDOW_COUNT} идут подряд.`
+      : `В окне ${pairGrid.count} ${plural(pairGrid.count, "пара", "пары", "пар")}, ${pairGrid.distinct} ${plural(pairGrid.distinct, "разная комната", "разные комнаты", "разных комнат")}: в номерах есть пропуск.`,
+  );
+  const probeResult = $derived(checkRoomQuery(pairProbeChecked));
+  const probeState = $derived(probeResult.ok ? probeResult.state : null);
+  const probeProof = $derived(probeState ? pairingWitness(probeState) : null);
+  const probeDiagonal = $derived(probeState ? pairDiagonal(probeState.sum, 6) : null);
+  const linkedInteger = $derived(linkedPairRoom === null ? null : pairIntegerOf(linkedPairRoom));
   const hotelHeading = $derived(
     scenario === "one"
       ? "Один гость"
@@ -157,6 +192,50 @@
     if (diagonalStep < 2) diagonalStep += 1;
   }
 
+  function selectPairRoom(room: number): void {
+    pairRoom = Math.min(PAIR_WINDOW_COUNT, Math.max(1, room));
+  }
+
+  function stepPair(delta: number): void {
+    selectPairRoom(pairRoom + delta);
+  }
+
+  function resetIntegers(): void {
+    integerSteps = 8;
+    linkedPairRoom = null;
+  }
+
+  function signedInteger(value: number): string {
+    return value < 0 ? `−${Math.abs(value)}` : String(value);
+  }
+
+  function openInBusGrid(): void {
+    const sum = pairState?.sum ?? 0;
+    stopAuto();
+    activeTab = "hotel";
+    scenario = "buses";
+    step = sum + 1;
+    if (!reduceMotion) startAuto();
+  }
+
+  function openPairsFromBuses(): void {
+    const diagonal = step > 0 ? step - 1 : 0;
+    const sum = Math.min(diagonal, PAIR_WINDOW_SUM);
+    const firstRoom = (sum * (sum + 1)) / 2 + 1;
+    pairRoom = Math.min(PAIR_WINDOW_COUNT, firstRoom);
+    showTab("pairs");
+  }
+
+  function openInIntegers(): void {
+    if (!pairState) return;
+    linkedPairRoom = pairState.room;
+    const composed = pairIntegerOf(pairState.room);
+    if (composed && integerSteps < composed.n) {
+      integerSteps = Math.ceil(composed.n / 4) * 4;
+    }
+    showTab("integers");
+  }
+
   onMount(() => {
     if (activeTab === "hotel") startAuto();
     return () => stopAuto();
@@ -244,6 +323,11 @@
                   <b>{item.label}</b>
                 </div>
               {/each}
+            </div>
+            <div class="btn-row" style="margin-top:8px">
+              <button type="button" id="buses-to-pairs" onclick={openPairsFromBuses}>
+                Разобрать нумерацию пар
+              </button>
             </div>
           {:else}
             <div class="hotel-svg-wrap">{@html hotelSvg(hotel, reduceMotion)}</div>
@@ -380,6 +464,174 @@
     </div>
   </div>
 
+  <div class="tab-panel" class:hidden={activeTab !== "pairs"} id="tab-pairs">
+    <div class="split-wide-left">
+      <div class="pair-main">
+        <h3>Пары N×N</h3>
+        <p class="hint">
+          Автобус b и место n задают пару (b, n). Диагональ s = b + n − 1 собирает пары с одинаковой суммой:
+          сначала s = 0, затем s = 1 и так далее. Та же формула нумерует комнаты в сетке автобусов.
+        </p>
+        <div class="btn-row" id="pair-controls">
+          <button id="pair-prev" type="button" onclick={() => stepPair(-1)} disabled={pairRoom <= 1}>Назад</button>
+          <button
+            id="pair-next"
+            type="button"
+            class="active"
+            onclick={() => stepPair(1)}
+            disabled={pairRoom >= PAIR_WINDOW_COUNT}
+          >Следующая пара</button>
+          <button id="pair-reset" type="button" onclick={() => selectPairRoom(1)}>Сброс</button>
+        </div>
+        <p class="hint pair-step" id="pair-step" aria-live="polite">{pairStepText}</p>
+        <div class="pair-grid-wrap">
+          <div class="pair-grid" id="pair-grid">
+            <div class="pair-corner">автобус \ место</div>
+            {#each HEADS as seat (seat)}
+              <div class="pair-head">место {seat}</div>
+            {/each}
+            {#each pairGrid.rows as row (row.bus)}
+              <div class="pair-row-label">B{row.bus}</div>
+              {#each row.cells as cell (cell.seat)}
+                <button
+                  type="button"
+                  class={`pair-cell${cell.state === "done" ? " is-done" : ""}${cell.state === "current" ? " is-current" : ""}${cell.onDiagonal ? " is-diagonal" : ""}`}
+                  aria-pressed={cell.state === "current"}
+                  aria-label={`Комната ${cell.room}: автобус ${cell.bus}, место ${cell.seat}, диагональ ${cell.sum}`}
+                  onclick={() => selectPairRoom(cell.room)}
+                >
+                  <b>№{cell.room}</b>
+                  <small>s={cell.sum}</small>
+                </button>
+              {/each}
+              {#each Array.from({ length: BUS_SEATS - row.cells.length }, (_, blank) => blank) as blank (blank)}
+                <span class="pair-blank" aria-hidden="true"></span>
+              {/each}
+            {/each}
+          </div>
+        </div>
+        <p class="hint">
+          Окно берёт полные диагонали 0–{PAIR_WINDOW_SUM}. {pairWindowText} Следующие диагонали продолжают
+          нумерацию без пропусков.
+        </p>
+        <h3 class="pair-subhead">Лента комнат</h3>
+        <div class="pair-ribbon" id="pair-ribbon" role="group" aria-label="Порядок комнат по парам">
+          {#each pairGrid.ordered as cell (cell.room)}
+            <button
+              type="button"
+              class={`pair-ribbon-item${cell.state === "done" ? " is-done" : ""}${cell.state === "current" ? " is-current" : ""}${cell.onDiagonal ? " is-diagonal" : ""}`}
+              aria-pressed={cell.state === "current"}
+              onclick={() => selectPairRoom(cell.room)}
+            >
+              <b>№{cell.room}</b>
+              <small>B{cell.bus}·{cell.seat}</small>
+            </button>
+          {/each}
+        </div>
+      </div>
+
+      <div class="pair-side">
+        <h3>Почему все пары достигнуты</h3>
+        <div class="formula-box" id="pair-formula">
+          <Formula tex={PAIR_FORMULA} display />
+        </div>
+        {#if pairState && pairProof}
+          <div class="pair-selected" id="pair-selected">
+            <div class="pair-selected-head">
+              <span class="pair-kicker">Выбрано</span>
+              <b>Комната {pairState.room} · {pairProof.pairLabel}</b>
+            </div>
+            <dl class="pair-facts">
+              <div>
+                <dt>Диагональ</dt>
+                <dd>{pairProof.sumLine}</dd>
+              </div>
+              <div>
+                <dt>Формула</dt>
+                <dd>{pairProof.formulaLine}</dd>
+              </div>
+            </dl>
+            <ul class="pair-proof" id="pair-proof">
+              <li>{pairProof.beforeLine}</li>
+              <li>{pairProof.diagonalLine}</li>
+              <li>{pairProof.nextLine}</li>
+            </ul>
+            <div class="status ok" id="pair-status" role="status" aria-live="polite" aria-atomic="true">
+              {pairProof.status} {pairWindowText}
+            </div>
+            <p class="hint pair-integer-note" id="pair-integer-note">{pairProof.integerLine}</p>
+          </div>
+        {/if}
+        <div class="btn-row pair-actions">
+          <button type="button" id="pair-to-buses" onclick={openInBusGrid}>Открыть в сетке автобусов</button>
+          <button type="button" id="pair-to-integers" onclick={openInIntegers}>К нумерации целых</button>
+        </div>
+        <h3 class="pair-subhead">Проверить комнату по номеру</h3>
+        <p class="hint">
+          Формула работает для любой комнаты, даже вне окна. Введите k и найдите единственную пару.
+        </p>
+        <form
+          class="pair-query"
+          novalidate
+          onsubmit={(event) => {
+            event.preventDefault();
+            pairProbeChecked = pairProbeInput;
+          }}
+        >
+          <label for="pair-room-input">Номер комнаты</label>
+          <input
+            id="pair-room-input"
+            type="number"
+            min="1"
+            max="1000000"
+            step="1"
+            value={pairProbeInput}
+            oninput={(event) => (pairProbeInput = event.currentTarget.value)}
+          />
+          <button type="submit" id="pair-room-check">Проверить</button>
+        </form>
+        <div id="pair-probe" role="status" aria-live="polite" aria-atomic="true">
+          {#if probeResult.ok && probeState && probeProof && probeDiagonal}
+            <div class="pair-probe-result">
+              <p class="pair-probe-head">
+                <b>Комната {probeState.room} → {probeProof.pairLabel}</b>
+                <span>{probeProof.sumLine}</span>
+              </p>
+              <p class="hint">{probeProof.formulaLine}</p>
+              <p class="hint">
+                {probeProof.diagonalLine} {probeProof.nextLine}
+              </p>
+              <p class="pair-members">
+                {#each probeDiagonal.members as member (member.room)}
+                  <span class={`pair-member${member.room === probeState.room ? " is-current" : ""}`}>
+                    B{member.bus}·{member.seat} → {member.room}
+                  </span>
+                {/each}
+                {#if probeDiagonal.truncated}
+                  <span class="pair-member is-muted">
+                    … ещё {probeDiagonal.total - probeDiagonal.members.length}
+                  </span>
+                {/if}
+              </p>
+              <p class="hint">
+                {probeState.inWindow
+                  ? `Пара попадает в окно первых ${PAIR_WINDOW_COUNT} комнат.`
+                  : `Пара вне окна первых ${PAIR_WINDOW_COUNT} комнат: это диагональ s = ${probeState.sum}, комнаты ${probeState.diagonalFirstRoom}–${probeState.diagonalLastRoom}; формула всё равно находит её однозначно.`}
+              </p>
+            </div>
+          {:else if !probeResult.ok}
+            <div class="status warn" id="pair-probe-error">{probeResult.error}</div>
+          {/if}
+        </div>
+        <p class="hint pair-inverse">
+          Обратная формула: <Formula tex={PAIR_INVERSE_FORMULA} />.
+          Здесь диагональ не ломается: пар счётно много, каждая диагональ конечна. На вкладке «Диагональ» тот же
+          приём строит последовательность вне любого списка.
+        </p>
+      </div>
+    </div>
+  </div>
+
   <div class="tab-panel" class:hidden={activeTab !== "integers"} id="tab-integers">
     <div class="split-wide-left">
       <div>
@@ -391,11 +643,11 @@
           <button id="integers-add" type="button" class="active" onclick={() => (integerSteps += 4)}>
             Добавить пару
           </button>
-          <button id="integers-reset" type="button" onclick={() => (integerSteps = 8)}>Сброс</button>
+          <button id="integers-reset" type="button" onclick={resetIntegers}>Сброс</button>
         </div>
         <div class="mapping-grid" id="integers-list" style="margin-top:14px">
           {#each integerValues as item (item.n)}
-            <div class="map-column">
+            <div class={`map-column${linkedPairRoom !== null && item.n === linkedPairRoom - 1 ? " linked" : ""}`}>
               <small>n={item.n}</small>
               <span class="map-arrow">↓</span>
               <b>{item.value}</b>
@@ -420,6 +672,12 @@
           Ноль стоит в начале. Дальше идут пары: положительное число получает нечётный номер, отрицательное
           чётный.
         </p>
+        {#if linkedPairRoom !== null && linkedInteger}
+          <div class="status info" id="integers-link" role="status" aria-live="polite" style="margin-top:8px">
+            Комната {linkedPairRoom} из пар соответствует n = {linkedPairRoom} − 1 = {linkedInteger.n}, поэтому в
+            нумерации целых ей достаётся f({linkedInteger.n}) = {signedInteger(linkedInteger.value)}.
+          </div>
+        {/if}
       </div>
     </div>
   </div>

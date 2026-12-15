@@ -1,0 +1,382 @@
+/* Cardinality lab: pairing window, ordered ribbon and room probe. */
+
+.lab-app .pair-main,
+.lab-app .pair-side {
+  min-width: 0;
+}
+
+.lab-app .pair-step {
+  margin: 8px 0 10px;
+  color: var(--ink);
+  font-weight: 550;
+}
+
+.lab-app .pair-grid-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--paper-deep);
+  padding: 7px;
+}
+
+.lab-app .pair-grid {
+  display: grid;
+  grid-template-columns: 64px repeat(4, minmax(44px, 1fr));
+  gap: 4px;
+}
+
+.lab-app .pair-corner,
+.lab-app .pair-head,
+.lab-app .pair-row-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.lab-app .pair-corner {
+  justify-content: flex-start;
+}
+
+.lab-app .pair-row-label {
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.lab-app .pair-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 46px;
+  padding: 4px 2px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--ink);
+  line-height: 1.1;
+  transition: background 0.16s, border-color 0.16s, box-shadow 0.16s;
+}
+
+.lab-app .pair-cell b {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lab-app .pair-cell small {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 8.5px;
+}
+
+.lab-app .pair-cell:hover {
+  border-color: var(--accent);
+}
+
+.lab-app .pair-cell.is-done {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+}
+
+.lab-app .pair-cell.is-diagonal {
+  background: var(--amber-soft);
+  border-color: color-mix(in srgb, var(--amber) 46%, var(--line));
+}
+
+.lab-app .pair-cell.is-current {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--amber) 55%, transparent) inset;
+}
+
+.lab-app .pair-blank {
+  min-height: 46px;
+  border: 1px dashed var(--line-soft);
+  border-radius: 7px;
+  background: transparent;
+}
+
+.lab-app .pair-subhead {
+  margin: 16px 0 8px;
+  font-size: 15px;
+}
+
+.lab-app .pair-ribbon {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+  gap: 5px;
+}
+
+.lab-app .pair-ribbon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 3px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--ink);
+  line-height: 1.15;
+  transition: background 0.16s, border-color 0.16s, box-shadow 0.16s;
+}
+
+.lab-app .pair-ribbon-item b {
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.lab-app .pair-ribbon-item small {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 8.5px;
+}
+
+.lab-app .pair-ribbon-item:hover {
+  border-color: var(--accent);
+}
+
+.lab-app .pair-ribbon-item.is-done {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+}
+
+.lab-app .pair-ribbon-item.is-diagonal {
+  background: var(--amber-soft);
+  border-color: color-mix(in srgb, var(--amber) 46%, var(--line));
+}
+
+.lab-app .pair-ribbon-item.is-current {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--amber) 55%, transparent) inset;
+  font-weight: 700;
+}
+
+.lab-app .pair-selected {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lab-app .pair-selected-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-bottom: 8px;
+}
+
+.lab-app .pair-kicker {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lab-app .pair-selected-head b {
+  font-size: 14px;
+}
+
+.lab-app .pair-facts {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 8px;
+}
+
+.lab-app .pair-facts > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.lab-app .pair-facts dt {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lab-app .pair-facts dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .pair-proof {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.lab-app .pair-proof li + li {
+  margin-top: 4px;
+}
+
+.lab-app .pair-selected .status {
+  min-height: 0;
+  padding: 8px 10px;
+  font-size: 12.5px;
+}
+
+.lab-app .pair-integer-note {
+  margin: 8px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.lab-app .pair-actions {
+  margin: 12px 0;
+}
+
+.lab-app .pair-actions button {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.lab-app .pair-query {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px auto;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0 10px;
+}
+
+.lab-app .pair-query label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lab-app .pair-query input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-input);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.lab-app .pair-query button {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.lab-app .pair-query input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lab-app .pair-probe-result {
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lab-app .pair-probe-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 6px;
+}
+
+.lab-app .pair-probe-head b {
+  font-size: 13px;
+}
+
+.lab-app .pair-probe-head span {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.lab-app .pair-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 8px;
+}
+
+.lab-app .pair-member {
+  padding: 3px 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--paper-deep);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.lab-app .pair-member.is-current {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.lab-app .pair-member.is-muted {
+  color: var(--muted);
+}
+
+.lab-app .pair-inverse {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+  line-height: 1.6;
+}
+
+.lab-app .pair-inverse .formula {
+  white-space: normal;
+}
+
+.lab-app .map-column.linked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent) inset;
+}
+
+.lab-app .map-column.linked b {
+  color: var(--accent);
+}
+
+@media (max-width: 620px) {
+  .lab-app .pair-grid {
+    grid-template-columns: 54px repeat(4, minmax(42px, 1fr));
+  }
+
+  .lab-app .pair-corner,
+  .lab-app .pair-head {
+    font-size: 8px;
+  }
+
+  .lab-app .pair-query {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .lab-app .pair-query label {
+    grid-column: 1 / -1;
+  }
+
+  .lab-app .pair-query button {
+    grid-column: 2;
+  }
+}

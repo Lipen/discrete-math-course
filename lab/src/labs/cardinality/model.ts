@@ -3,6 +3,9 @@
 export const ROOM_COUNT = 10;
 export const BUS_ROWS = 4;
 export const BUS_SEATS = 4;
+export const PAIR_WINDOW_SUM = 3;
+export const PAIR_WINDOW_COUNT = ((PAIR_WINDOW_SUM + 1) * (PAIR_WINDOW_SUM + 2)) / 2;
+export const MAX_ROOM_QUERY = 1_000_000;
 export function plural(n: number, one: string, few: string, many: string): string {
   const mod100 = Math.abs(n) % 100;
   const mod10 = mod100 % 10;
@@ -537,6 +540,217 @@ export function stepDetail(scenario: Scenario, groupSize: number, index: number)
 export function integerOf(n: number): number {
   if (n === 0) return 0;
   return n % 2 === 1 ? (n + 1) / 2 : -n / 2;
+}
+
+function triangular(n: number): number {
+  return (n * (n + 1)) / 2;
+}
+
+export interface PairCoord {
+  bus: number;
+  seat: number;
+  room: number;
+  sum: number;
+}
+
+export function pairFromRoom(room: number): PairCoord | null {
+  if (!Number.isInteger(room) || room < 1) return null;
+  let sum = Math.floor((Math.sqrt(8 * room - 1) - 1) / 2);
+  while (triangular(sum) >= room) sum -= 1;
+  while (triangular(sum + 1) < room) sum += 1;
+  const bus = room - triangular(sum) - 1;
+  const seat = sum - bus + 1;
+  return { bus, seat, room, sum };
+}
+
+export interface PairingState {
+  room: number;
+  bus: number;
+  seat: number;
+  sum: number;
+  before: number;
+  diagonalSize: number;
+  diagonalFirstRoom: number;
+  diagonalLastRoom: number;
+  inWindow: boolean;
+}
+
+export function pairingState(room: number): PairingState | null {
+  const pair = pairFromRoom(room);
+  if (!pair) return null;
+  const before = triangular(pair.sum);
+  return {
+    room: pair.room,
+    bus: pair.bus,
+    seat: pair.seat,
+    sum: pair.sum,
+    before,
+    diagonalSize: pair.sum + 1,
+    diagonalFirstRoom: before + 1,
+    diagonalLastRoom: before + pair.sum + 1,
+    inWindow: pair.sum <= PAIR_WINDOW_SUM,
+  };
+}
+
+export type PairCellState = "done" | "current" | "future";
+
+export interface PairWindowCell {
+  bus: number;
+  seat: number;
+  room: number;
+  sum: number;
+  state: PairCellState;
+  onDiagonal: boolean;
+}
+
+export interface PairWindow {
+  maxSum: number;
+  count: number;
+  rows: Array<{ bus: number; cells: PairWindowCell[] }>;
+  ordered: PairWindowCell[];
+  diagonal: PairWindowCell[];
+  selected: PairWindowCell | null;
+  distinct: number;
+  contiguous: boolean;
+}
+
+export function pairWindow(selectedRoom: number): PairWindow {
+  const selectedState = pairingState(selectedRoom);
+  const selectedSum = selectedState?.inWindow ? selectedState.sum : null;
+  const rows: PairWindow["rows"] = [];
+  const ordered: PairWindowCell[] = [];
+
+  for (let bus = 0; bus < BUS_ROWS; bus++) {
+    const cells: PairWindowCell[] = [];
+    for (let seat = 1; seat <= BUS_SEATS; seat++) {
+      const sum = bus + seat - 1;
+      if (sum > PAIR_WINDOW_SUM) continue;
+      const room = busRoom(bus, seat);
+      const state: PairCellState = !selectedState
+        ? "future"
+        : !selectedState.inWindow
+          ? "done"
+          : room < selectedState.room
+            ? "done"
+            : room === selectedState.room
+              ? "current"
+              : "future";
+      const cell: PairWindowCell = {
+        bus,
+        seat,
+        room,
+        sum,
+        state,
+        onDiagonal: selectedSum !== null && sum === selectedSum,
+      };
+      cells.push(cell);
+      ordered.push(cell);
+    }
+    rows.push({ bus, cells });
+  }
+
+  ordered.sort((a, b) => a.room - b.room);
+  const distinct = new Set(ordered.map((cell) => cell.room)).size;
+  const contiguous = ordered.every((cell, index) => cell.room === index + 1);
+  const selected = ordered.find((cell) => cell.room === selectedRoom) ?? null;
+  const diagonal = ordered.filter((cell) => cell.onDiagonal);
+
+  return {
+    maxSum: PAIR_WINDOW_SUM,
+    count: ordered.length,
+    rows,
+    ordered,
+    diagonal,
+    selected,
+    distinct,
+    contiguous,
+  };
+}
+
+export interface PairDiagonalMember {
+  bus: number;
+  seat: number;
+  room: number;
+}
+
+export interface PairDiagonalData {
+  sum: number;
+  total: number;
+  members: PairDiagonalMember[];
+  truncated: boolean;
+}
+
+export function pairDiagonal(sum: number, limit = 8): PairDiagonalData {
+  if (!Number.isInteger(sum) || sum < 0) {
+    return { sum, total: 0, members: [], truncated: false };
+  }
+  const total = sum + 1;
+  const cap = Math.max(0, Math.min(Number.isFinite(limit) ? Math.floor(limit) : total, total));
+  const members: PairDiagonalMember[] = [];
+  for (let bus = 0; bus < cap; bus++) {
+    const seat = sum - bus + 1;
+    members.push({ bus, seat, room: busRoom(bus, seat) });
+  }
+  return { sum, total, members, truncated: cap < total };
+}
+
+export interface PairInteger {
+  n: number;
+  value: number;
+}
+
+export function pairIntegerOf(room: number): PairInteger | null {
+  if (!Number.isInteger(room) || room < 1) return null;
+  const n = room - 1;
+  return { n, value: integerOf(n) };
+}
+
+export interface PairingWitness {
+  pairLabel: string;
+  sumLine: string;
+  formulaLine: string;
+  beforeLine: string;
+  diagonalLine: string;
+  nextLine: string;
+  status: string;
+  integerLine: string;
+}
+
+export function pairingWitness(state: PairingState): PairingWitness {
+  const pairs = (n: number) => `${n} ${plural(n, "пара", "пары", "пар")}`;
+  const pairLabel = `B${state.bus}·${state.seat}`;
+  const sumLine = `s = b + n − 1 = ${state.bus} + ${state.seat} − 1 = ${state.sum}`;
+  const formulaLine = `T_${state.sum} + b + 1 = ${state.before} + ${state.bus} + 1 = ${state.room}`;
+  const beforeLine =
+    state.before === 0
+      ? "Перед диагональю пар нет: она первая."
+      : `Перед диагональю уже ${pairs(state.before)}: комнаты 1–${state.before}.`;
+  const diagonalLine =
+    state.diagonalSize === 1
+      ? `На диагонали s = ${state.sum} ровно 1 пара: комната ${state.diagonalFirstRoom}.`
+      : `На диагонали s = ${state.sum} ровно ${pairs(state.diagonalSize)}: комнаты ${state.diagonalFirstRoom}–${state.diagonalLastRoom} подряд.`;
+  const nextLine = `Следующая диагональ начинается с комнаты ${state.diagonalLastRoom + 1}.`;
+  const status = `Комната ${state.room} — пара ${pairLabel}: s = ${state.sum}.`;
+  const integer = pairIntegerOf(state.room);
+  const signed = integer && integer.value < 0 ? `−${Math.abs(integer.value)}` : String(integer?.value ?? "");
+  const integerLine = integer ? `В нумерации целых: n = ${state.room} − 1 = ${integer.n}, f(n) = ${signed}.` : "";
+  return { pairLabel, sumLine, formulaLine, beforeLine, diagonalLine, nextLine, status, integerLine };
+}
+
+export type RoomQueryResult = { ok: true; state: PairingState } | { ok: false; error: string };
+
+export function checkRoomQuery(raw: string): RoomQueryResult {
+  const text = raw.trim();
+  if (!/^\d+$/.test(text)) {
+    return { ok: false, error: "Номер комнаты — целое число от 1 до 1 000 000." };
+  }
+  const room = Number(text);
+  if (!Number.isSafeInteger(room) || room < 1 || room > MAX_ROOM_QUERY) {
+    return { ok: false, error: "Номер комнаты — целое число от 1 до 1 000 000." };
+  }
+  const state = pairingState(room);
+  if (!state) return { ok: false, error: "Номер комнаты — целое число от 1 до 1 000 000." };
+  return { ok: true, state };
 }
 
 export function makeDiagonalTable(): number[][] {

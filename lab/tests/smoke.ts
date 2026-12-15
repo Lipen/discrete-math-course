@@ -479,6 +479,19 @@ for (const page of pages) {
       });
       if (!tabStyle || tabStyle.color === tabStyle.background)
         failures.push(`${page}: активная вкладка сливается с фоном`);
+      await tab.click('#tabs button[data-tab="pairs"]');
+      await tab.waitForTimeout(120);
+      if (!(await tab.locator("#tab-pairs").isVisible())) failures.push(`${page}: вкладка пар не открылась`);
+      if ((await tab.locator("#pair-grid .pair-cell").count()) !== 10)
+        failures.push(`${page}: окно пар должно содержать 10 клеток`);
+      if ((await tab.locator("#pair-ribbon .pair-ribbon-item").count()) !== 10)
+        failures.push(`${page}: лента комнат пар неполна`);
+      await tab.fill("#pair-room-input", "11");
+      await tab.click("#pair-room-check");
+      await tab.waitForTimeout(100);
+      const pairProbe = await tab.locator("#pair-probe").textContent();
+      if (!pairProbe?.includes("B0") || !pairProbe.includes("5"))
+        failures.push(`${page}: разбор комнаты 11 не сошёлся к B0·5`);
     }
 
     if (page === "encodings.html") {
