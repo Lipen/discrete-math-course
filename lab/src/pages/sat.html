@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SAT-плейграунд · лаборатория</title>
   <!-- @head -->
+  <link rel="stylesheet" href="labs-base.css">
+  <link rel="stylesheet" href="sat.css">
 </head>
 <body class="sat-page">
 <header class="lab-header">
@@ -23,48 +25,7 @@
 </header>
 
 <main class="lab-main">
-  <section class="card sat-top">
-    <div class="segmented" id="scenarios" role="group" aria-label="Сценарий"></div>
-    <div class="sat-pipeline" id="pipeline" role="list" aria-label="Конвейер SAT"></div>
-  </section>
-
-  <section class="card sat-controls-card">
-    <div class="sat-controls-head">
-      <h2>Параметры</h2>
-      <span class="sat-controls-note">Изменения пересобирают CNF и запускают оба солвера.</span>
-    </div>
-    <div id="controls"></div>
-  </section>
-
-  <div class="sat-work">
-    <section class="card sat-panel sat-instance-panel">
-      <h2>Инстанс</h2>
-      <div id="instance"></div>
-    </section>
-
-    <section class="card sat-panel sat-encoding-panel">
-      <h2>Кодировка</h2>
-      <div id="encodings"></div>
-      <div id="formula"></div>
-    </section>
-
-    <section class="card sat-panel sat-solver-panel">
-      <h2>Солверы</h2>
-      <div id="solvers"></div>
-    </section>
-  </div>
-
-  <section class="card">
-    <h2>Трассы</h2>
-    <details class="sat-trace-details">
-      <summary>Трасса DPLL</summary>
-      <div id="trace"></div>
-    </details>
-    <details class="sat-trace-details">
-      <summary>Трасса WalkSAT</summary>
-      <div id="walk-trace"></div>
-    </details>
-  </section>
+  <div id="sat-app" class="lab-app"></div>
 
   <section class="card sat-walksat-explainer">
     <h2>WalkSAT: локальный поиск и его границы</h2>
