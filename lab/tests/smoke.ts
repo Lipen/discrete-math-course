@@ -109,7 +109,7 @@ for (const page of pages) {
 
     if (page === "index.html") {
       if (state.cards !== expectedLabs) failures.push(`${page}: карточек ${state.cards}, ожидалось ${expectedLabs}`);
-      if (state.modules !== 6) failures.push(`${page}: модулей ${state.modules}, ожидалось 6`);
+      if (state.modules !== 7) failures.push(`${page}: модулей ${state.modules}, ожидалось 7`);
       await tab.click(".filter[data-module='logic']");
       const visible = await tab.evaluate(
         () => Array.from(document.querySelectorAll<HTMLElement>(".lab-card")).filter((card) => !card.hidden).length,

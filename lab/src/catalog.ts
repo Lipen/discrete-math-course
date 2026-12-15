@@ -79,6 +79,14 @@ const modules: ModuleEntry[] = [
     soft: "#f8e7ef",
     blurb: "Модулярная арифметика, RSA, подпись и атаки: открытый ключ, общий модуль, факторизация.",
   },
+  {
+    id: "graphs",
+    name: "Графы и потоки",
+    short: "Графы",
+    accent: "#0369a1",
+    soft: "#e0f2fe",
+    blurb: "Сети, потоки и разрезы: остаточная сеть, теорема max-flow = min-cut, паросочетания.",
+  },
 ];
 
 const labs: LabEntry[] = [
@@ -116,7 +124,7 @@ const labs: LabEntry[] = [
   {
     id: "flow",
     file: "flow.html",
-    module: "structures",
+    module: "graphs",
     mark: "s-t",
     topic: "Сетевые потоки",
     title: "Поток и разрез",
