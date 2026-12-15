@@ -294,6 +294,7 @@ for (const page of pages) {
       const step = (await tab.locator("#huffman-step").textContent()) ?? "";
       if (!step.includes("шаг 1")) failures.push(`${page}: шаг слияния не показан`);
       if (!step.includes("Слияние 1")) failures.push(`${page}: первое слияние не описано`);
+      if ((await tab.locator("#huffman-tie").count()) !== 1) failures.push(`${page}: ничья не объяснена на шаге 1`);
       if ((await tab.locator("#merges table tbody tr").count()) < 3)
         failures.push(`${page}: таблица слияний не построена`);
       await tab.locator("#merge-end").click();
