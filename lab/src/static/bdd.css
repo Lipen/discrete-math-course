@@ -1,0 +1,12 @@
+.lab-app .chip button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.lab-app .chip .up, .lab-app .chip .down {
+  font-weight: 700;
+}

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Порядок переменных в ROBDD · лаборатория</title>
 <!-- @head -->
+<link rel="stylesheet" href="labs-base.css">
+<link rel="stylesheet" href="bdd.css">
 </head>
 <body>
 <header class="lab-header">
@@ -20,45 +22,13 @@
 </header>
 
 <main class="lab-main">
+  <div id="bdd-app" class="lab-app"></div>
+
   <section class="card">
-    <div class="controls">
-      <label>Функция
-        <select id="preset">
-          <option value="pairs3" selected>три пары, n = 6</option>
-          <option value="maj3">медиана трёх</option>
-          <option value="xor4">чётность четырёх</option>
-          <option value="mux">мультиплексор 2:1</option>
-          <option value="eq4">равенство двух битовых пар</option>
-        </select>
-      </label>
-      <div class="metric" style="min-width:160px">
-        <span class="k">функция</span>
-        <span class="v" id="formula" style="font-size:13px;font-weight:600;line-height:1.35"></span>
-      </div>
-    </div>
-
-    <div class="split-wide-left">
-      <div>
-        <div class="bdd-wrap" id="diagram"></div>
-        <div class="metric-row" id="metrics"></div>
-      </div>
-      <div>
-        <h3>Порядок переменных</h3>
-        <p class="hint">Кнопки со стрелками меняют порядок, диаграмма перестраивается сразу.</p>
-        <div class="chips" id="order"></div>
-
-        <h3 style="margin-top:20px">Сравнение порядков</h3>
-        <div id="compare"></div>
-      </div>
-    </div>
-  </section>
-
-    <section class="card">
     <h2>Как порядок переменных меняет размер?</h2>
     <p>ROBDD канонична при фиксированном порядке переменных: одинаковые функции дают одинаковую диаграмму. Порядок влияет на размер, но не на функцию; лаборатория строит диаграмму и сравнивает число узлов для разных порядков.</p>
     <p>Размер ROBDD может быть экспоненциальным; выбор порядка — NP-трудная задача в общем случае. BDD используются в верификации, синтезе и символьных вычислениях; порядок переменных — ключевой инженерный выбор.</p>
   </section>
-
 </main>
 
 <footer class="footer">Лаборатория · Диаграммы решений</footer>

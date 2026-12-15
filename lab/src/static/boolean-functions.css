@@ -1,0 +1,30 @@
+.lab-app .segmented button {
+border: 0;
+  border-radius: 1px;
+  background: transparent;
+  padding: 6px 9px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lab-app .segmented button.active {
+background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+html[data-theme="dark"] .lab-app .segmented button.active {
+background: var(--surface-raised);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.lab-app button.bit {
+padding: 0;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
