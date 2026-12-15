@@ -1073,3 +1073,197 @@
   font-size: 12.5px;
   opacity: 0.85;
 }
+
+/* Cost ledger and DPLL strategy comparison. */
+.lab-app .sat-cost-panel {
+  padding-top: 16px;
+}
+.lab-app .sat-cost-panel > h2 {
+  margin-bottom: 10px;
+}
+.lab-app .sat-cost-intro {
+  max-width: 920px;
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.lab-app .sat-cost-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px 22px;
+  align-items: start;
+}
+.lab-app .sat-cost-block {
+  min-width: 0;
+}
+.lab-app .sat-cost-block + .sat-cost-block {
+  padding-left: 22px;
+  border-left: 1px solid var(--line-soft);
+}
+.lab-app .sat-cost-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+}
+.lab-app .sat-cost-block-head h3 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.lab-app .sat-cost-block .sat-muted {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .sat-cost-list {
+  border-top: 1px solid var(--line-soft);
+}
+.lab-app .sat-cost-row {
+  padding: 8px 9px;
+  border-bottom: 1px solid var(--line-soft);
+  border-left: 3px solid transparent;
+}
+.lab-app .sat-cost-row.active {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+.lab-app .sat-cost-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.lab-app .sat-cost-row-head b {
+  font-size: 14px;
+}
+.lab-app .sat-cost-row-head .sat-pill {
+  font-size: 11.5px;
+}
+.lab-app .sat-cost-formula {
+  display: grid;
+  gap: 2px;
+  margin-top: 4px;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.lab-app .sat-cost-measured {
+  margin-top: 3px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.lab-app .sat-cost-block .hint {
+  margin: 8px 0 0;
+}
+.lab-app .sat-strategy-list {
+  display: grid;
+  gap: 7px;
+}
+.lab-app button.sat-strategy {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.lab-app button.sat-strategy:hover {
+  border-color: var(--accent);
+  background: var(--surface-soft);
+}
+.lab-app button.sat-strategy.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.lab-app .sat-strategy-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.lab-app .sat-strategy-head b {
+  font-size: 14px;
+}
+.lab-app .sat-strategy-short {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+.lab-app .sat-strategy-tag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  padding: 1px 6px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+.lab-app .sat-strategy-tag.best {
+  border-color: color-mix(in srgb, var(--green) 28%, var(--line-soft));
+  background: var(--green-soft);
+  color: var(--green);
+}
+.lab-app .sat-strategy-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .sat-strategy-metrics b {
+  color: var(--ink);
+  font-size: 13px;
+}
+.lab-app .sat-strategy-witness {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.lab-app .sat-strategy-witness code {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .sat-strategy-witness em {
+  color: var(--amber);
+  font-style: normal;
+}
+@media (max-width: 860px) {
+  .lab-app .sat-cost-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-app .sat-cost-block + .sat-cost-block {
+    padding-left: 0;
+    padding-top: 14px;
+    border-left: 0;
+    border-top: 1px solid var(--line-soft);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-app button.sat-strategy {
+    transition: none;
+  }
+}

@@ -27,14 +27,30 @@ export interface DpllResult {
   elapsed: number;
 }
 
+export type DpllStrategy = "jeroslow" | "occurrence" | "index";
+
+export interface DpllStrategyInfo {
+  id: DpllStrategy;
+  label: string;
+  short: string;
+}
+
+export const DPLL_STRATEGIES: DpllStrategyInfo[] = [
+  { id: "jeroslow", label: "Jeroslow–Wang", short: "веса 2^-|C|" },
+  { id: "occurrence", label: "Частота", short: "число вхождений" },
+  { id: "index", label: "По индексу", short: "x₁ → xₙ" },
+];
+
 export interface DpllOptions {
   nodeLimit?: number;
   traceLimit?: number;
+  strategy?: DpllStrategy;
 }
 
 export function solveDpll(formula: Formula, options: DpllOptions = {}): DpllResult {
   const nodeLimit = options.nodeLimit ?? 120000;
   const traceLimit = options.traceLimit ?? 400;
+  const strategy = options.strategy ?? "jeroslow";
   const started = performance.now();
   const n = formula.vars.length;
   const clauses = formula.clauses;
@@ -45,11 +61,20 @@ export function solveDpll(formula: Formula, options: DpllOptions = {}): DpllResu
   let traceTruncated = false;
 
   const score = new Float64Array(n + 1);
-  for (const clause of clauses) {
-    const weight = 2 ** -clause.lits.length;
-    for (const lit of clause.lits) score[Math.abs(lit)] += weight;
+  if (strategy === "jeroslow") {
+    for (const clause of clauses) {
+      const weight = 2 ** -clause.lits.length;
+      for (const lit of clause.lits) score[Math.abs(lit)] += weight;
+    }
+  } else if (strategy === "occurrence") {
+    for (const clause of clauses) {
+      for (const lit of clause.lits) score[Math.abs(lit)] += 1;
+    }
   }
-  const order = Array.from({ length: n }, (_, index) => index + 1).sort((a, b) => score[b] - score[a]);
+  const order = Array.from({ length: n }, (_, index) => index + 1);
+  if (strategy !== "index") {
+    order.sort((a, b) => score[b] - score[a] || a - b);
+  }
 
   function push(step: TraceStep): void {
     if (trace.length < traceLimit) trace.push(step);
@@ -162,6 +187,40 @@ export function solveDpll(formula: Formula, options: DpllOptions = {}): DpllResu
     traceTruncated,
     elapsed: performance.now() - started,
   };
+}
+
+export interface StrategyComparison {
+  strategy: DpllStrategy;
+  label: string;
+  short: string;
+  nodes: number;
+  decisions: number;
+  conflicts: number;
+  propagations: number;
+  model: boolean;
+  limitHit: boolean;
+  firstDecision: string | null;
+  result: DpllResult;
+}
+
+export function compareDpllStrategies(formula: Formula, options: DpllOptions = {}): StrategyComparison[] {
+  return DPLL_STRATEGIES.map((info) => {
+    const result = solveDpll(formula, { ...options, strategy: info.id });
+    const decision = result.trace.find((step) => step.type === "decision");
+    return {
+      strategy: info.id,
+      label: info.label,
+      short: info.short,
+      nodes: result.stats.nodes,
+      decisions: result.stats.decisions,
+      conflicts: result.stats.conflicts,
+      propagations: result.stats.propagations,
+      model: result.model !== null,
+      limitHit: result.stats.limitHit,
+      firstDecision: decision?.text ?? null,
+      result,
+    };
+  });
 }
 
 export interface WalkSatOptions {

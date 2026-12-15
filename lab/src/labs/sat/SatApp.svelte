@@ -1,8 +1,9 @@
 <script>
   import { onMount, tick } from "svelte";
-  import { solveDpll, solveWalkSat } from "../../domain/sat/solvers";
+  import { compareDpllStrategies, solveWalkSat } from "../../domain/sat/solvers";
   import { buildCurrent, clamp, exampleCandidate } from "./model";
   import ControlsCard from "./ControlsCard.svelte";
+  import CostPanel from "./CostPanel.svelte";
   import EncodingPanel from "./EncodingPanel.svelte";
   import InstancePanel from "./InstancePanel.svelte";
   import ScenariosCard from "./ScenariosCard.svelte";
@@ -17,12 +18,14 @@
     queens: { n: 4 },
     random: { n: 8, m: 20, seed: 20261212 },
     encoding: "sequential",
+    strategy: "jeroslow",
     walkSeed: 20261212,
   });
 
   let current = $state.raw(buildCurrent(state));
   let dpll = $state.raw(null);
   let walksat = $state.raw(null);
+  let strategyRows = $state.raw([]);
   let candidate = $state.raw(null);
   let solving = $state(true);
   let runToken = 0;
@@ -51,7 +54,9 @@
   function runSolvers(token) {
     if (!current || token !== runToken) return;
     const built = current;
-    const dpllResult = solveDpll(built.formula, { nodeLimit: 120000, traceLimit: 360 });
+    const strategies = compareDpllStrategies(built.formula, { nodeLimit: 120000, traceLimit: 360 });
+    const dpllResult =
+      strategies.find((row) => row.strategy === state.strategy)?.result ?? strategies[0].result;
     const walkResult = solveWalkSat(built.formula, {
       maxFlips: 12000,
       seed: state.walkSeed,
@@ -61,6 +66,7 @@
     keepFocus(() => {
       dpll = dpllResult;
       walksat = walkResult;
+      strategyRows = strategies;
       solving = false;
       if (built.scenario === "constraint" && built.cardinality) {
         if (candidate === null || candidate.length !== built.cardinality.inputs.length) {
@@ -78,6 +84,7 @@
       current = buildCurrent(state);
       dpll = null;
       walksat = null;
+      strategyRows = [];
       if (!preserveCandidate) candidate = null;
       solving = true;
     });
@@ -94,10 +101,21 @@
     keepFocus(() => {
       dpll = null;
       walksat = null;
+      strategyRows = [];
       solving = true;
     });
     clearTimeout(timer);
     timer = window.setTimeout(() => runSolvers(token), 16);
+  }
+
+  function selectStrategy(next) {
+    if (!next || next === state.strategy) return;
+    const row = strategyRows.find((item) => item.strategy === next);
+    keepFocus(() => {
+      state.strategy = next;
+      if (row) dpll = row.result;
+    });
+    if (!row) rerun();
   }
 
   function selectScenario(next) {
@@ -213,5 +231,13 @@
   <EncodingPanel {current} encoding={state.encoding} onEncoding={selectEncoding} />
   <SolverPanel {current} {dpll} {walksat} {solving} onRun={rerun} onWalkSeed={newWalkSeed} />
 </div>
+
+<CostPanel
+  {current}
+  {strategyRows}
+  strategy={state.strategy}
+  {solving}
+  onStrategy={selectStrategy}
+/>
 
 <TraceSection {current} {dpll} {walksat} />

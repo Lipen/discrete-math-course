@@ -550,6 +550,17 @@ for (const page of pages) {
       if ((await tab.locator("#encodings button.sat-enc-card").count()) !== 4)
         failures.push("sat: нет четырёх кодировок");
       if ((await tab.locator(".sat-pipe-stage").count()) !== 5) failures.push("sat: конвейер не из пяти шагов");
+      if ((await tab.locator("#cost-ledger .sat-cost-row").count()) < 1)
+        failures.push("sat: смета стоимости кодировок не показана");
+      const strategies = tab.locator("#strategy-list .sat-strategy");
+      if ((await strategies.count()) !== 3) failures.push("sat: нет трёх стратегий DPLL");
+      const indexStrategy = tab.locator('#strategy-list .sat-strategy[data-strategy="index"]');
+      await indexStrategy.click();
+      await tab.waitForTimeout(120);
+      if ((await indexStrategy.getAttribute("aria-pressed")) !== "true")
+        failures.push("sat: выбор стратегии не переключил DPLL");
+      await tab.locator('#strategy-list .sat-strategy[data-strategy="jeroslow"]').click();
+      await tab.waitForTimeout(80);
       const satMore = tab.locator(".sat-more").first();
       if ((await satMore.count()) > 0) {
         await satMore.click();

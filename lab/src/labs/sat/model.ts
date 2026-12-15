@@ -11,6 +11,14 @@ import {
   constraintLabel,
 } from "../../domain/sat/cardinality";
 import {
+  type CostEstimate,
+  cardinalityCost,
+  coloringCost,
+  pigeonholeCost,
+  queensCost,
+  random3SatCost,
+} from "../../domain/sat/cost";
+import {
   buildColoring,
   buildPigeonhole,
   buildQueens,
@@ -21,7 +29,7 @@ import {
   type RandomBuilt,
   type Scenario,
 } from "../../domain/sat/problems";
-import type { DpllResult, WalkSatResult } from "../../domain/sat/solvers";
+import type { DpllResult, DpllStrategy, WalkSatResult } from "../../domain/sat/solvers";
 
 export type Edge = [number, number];
 
@@ -39,6 +47,18 @@ export interface ComparisonEntry {
   aux: number;
 }
 
+export interface CostLedgerRow {
+  encoding: CardinalityEncoding | null;
+  label: string;
+  predictedClauses: number;
+  predictedAux: number;
+  measuredClauses: number;
+  measuredAux: number;
+  clauseFormula: string;
+  auxFormula: string;
+  match: boolean;
+}
+
 export interface BuiltView {
   scenario: Scenario;
   formula: Formula;
@@ -52,6 +72,7 @@ export interface BuiltView {
   queens?: QueensBuilt;
   random?: RandomBuilt;
   comparison: ComparisonEntry[];
+  costRows: CostLedgerRow[];
   decode(model: number[]): unknown;
   unsatReason(): string | null;
 }
@@ -64,7 +85,28 @@ export interface SatState {
   queens: { n: number };
   random: { n: number; m: number; seed: number };
   encoding: CardinalityEncoding;
+  strategy: DpllStrategy;
   walkSeed: number;
+}
+
+function costRow(
+  encoding: CardinalityEncoding | null,
+  label: string,
+  estimate: CostEstimate,
+  measuredClauses: number,
+  measuredAux: number,
+): CostLedgerRow {
+  return {
+    encoding,
+    label,
+    predictedClauses: estimate.clauses,
+    predictedAux: estimate.aux,
+    measuredClauses,
+    measuredAux,
+    clauseFormula: estimate.clauseFormula,
+    auxFormula: estimate.auxFormula,
+    match: estimate.clauses === measuredClauses && estimate.aux === measuredAux,
+  };
 }
 
 export const SCENARIO_LIST: Array<{ id: Scenario; label: string }> = [
@@ -180,18 +222,24 @@ export function buildCurrent(state: SatState): BuiltView {
   const encoding = state.encoding;
   if (state.scenario === "constraint") {
     const built = buildCardinality({ ...state.constraint, encoding });
-    const comparison =
-      state.constraint.kind === "at-least-1"
-        ? []
-        : CARDINALITY_ENCODINGS.map((info) => {
-            const variant = buildCardinality({ ...state.constraint, encoding: info.id });
-            return {
-              encoding: info.id,
-              vars: variant.formula.vars.length,
-              clauses: variant.formula.clauses.length,
-              aux: variant.auxCount,
-            };
-          });
+    const comparison: ComparisonEntry[] = [];
+    const costRows: CostLedgerRow[] = [];
+    if (state.constraint.kind === "at-least-1") {
+      const estimate = cardinalityCost({ ...state.constraint, encoding });
+      costRows.push(costRow(null, "ALO", estimate, built.formula.clauses.length, built.auxCount));
+    } else {
+      for (const info of CARDINALITY_ENCODINGS) {
+        const variant = buildCardinality({ ...state.constraint, encoding: info.id });
+        comparison.push({
+          encoding: info.id,
+          vars: variant.formula.vars.length,
+          clauses: variant.formula.clauses.length,
+          aux: variant.auxCount,
+        });
+        const estimate = cardinalityCost({ ...state.constraint, encoding: info.id });
+        costRows.push(costRow(info.id, info.label, estimate, variant.formula.clauses.length, variant.auxCount));
+      }
+    }
     const suffix = ["at-most-k", "at-least-k", "exactly-k"].includes(state.constraint.kind)
       ? ` · k = ${state.constraint.k}`
       : "";
@@ -204,6 +252,7 @@ export function buildCurrent(state: SatState): BuiltView {
       encoding,
       cardinality: built,
       comparison,
+      costRows,
       decode: (model) => built.decode(model),
       unsatReason: () => null,
     };
@@ -212,13 +261,17 @@ export function buildCurrent(state: SatState): BuiltView {
   if (state.scenario === "pigeon") {
     const built = buildPigeonhole(state.pigeon.pigeons, state.pigeon.holes, encoding);
     const inputs = built.cells.flat();
+    const costRows: CostLedgerRow[] = [];
     const comparison = CARDINALITY_ENCODINGS.map((info) => {
       const variant = buildPigeonhole(state.pigeon.pigeons, state.pigeon.holes, info.id);
+      const aux = variant.formula.vars.length - inputs.length;
+      const estimate = pigeonholeCost(state.pigeon.pigeons, state.pigeon.holes, info.id);
+      costRows.push(costRow(info.id, info.label, estimate, variant.formula.clauses.length, aux));
       return {
         encoding: info.id,
         vars: variant.formula.vars.length,
         clauses: variant.formula.clauses.length,
-        aux: variant.formula.vars.length - inputs.length,
+        aux,
       };
     });
     return {
@@ -230,6 +283,7 @@ export function buildCurrent(state: SatState): BuiltView {
       encoding,
       pigeon: built,
       comparison,
+      costRows,
       decode: (model) => built.decode(model),
       unsatReason: () => built.unsatReason(),
     };
@@ -239,13 +293,17 @@ export function buildCurrent(state: SatState): BuiltView {
     const preset = colorPreset(state.color.preset);
     const built = buildColoring(preset.n, state.color.colors, preset.edges, encoding);
     const inputs = built.formula.vars.filter((variable) => variable.group === "vertex").map((variable) => variable.id);
+    const costRows: CostLedgerRow[] = [];
     const comparison = CARDINALITY_ENCODINGS.map((info) => {
       const variant = buildColoring(preset.n, state.color.colors, preset.edges, info.id);
+      const aux = variant.formula.vars.length - inputs.length;
+      const estimate = coloringCost(preset.n, state.color.colors, preset.edges, info.id);
+      costRows.push(costRow(info.id, info.label, estimate, variant.formula.clauses.length, aux));
       return {
         encoding: info.id,
         vars: variant.formula.vars.length,
         clauses: variant.formula.clauses.length,
-        aux: variant.formula.vars.length - inputs.length,
+        aux,
       };
     });
     return {
@@ -257,6 +315,7 @@ export function buildCurrent(state: SatState): BuiltView {
       encoding,
       coloring: built,
       comparison,
+      costRows,
       decode: (model) => built.decode(model),
       unsatReason: () => built.unsatReason(),
     };
@@ -265,13 +324,17 @@ export function buildCurrent(state: SatState): BuiltView {
   if (state.scenario === "queens") {
     const built = buildQueens(state.queens.n, encoding);
     const inputs = built.formula.vars.filter((variable) => variable.group === "row").map((variable) => variable.id);
+    const costRows: CostLedgerRow[] = [];
     const comparison = CARDINALITY_ENCODINGS.map((info) => {
       const variant = buildQueens(state.queens.n, info.id);
+      const aux = variant.formula.vars.length - inputs.length;
+      const estimate = queensCost(state.queens.n, info.id);
+      costRows.push(costRow(info.id, info.label, estimate, variant.formula.clauses.length, aux));
       return {
         encoding: info.id,
         vars: variant.formula.vars.length,
         clauses: variant.formula.clauses.length,
-        aux: variant.formula.vars.length - inputs.length,
+        aux,
       };
     });
     return {
@@ -283,6 +346,7 @@ export function buildCurrent(state: SatState): BuiltView {
       encoding,
       queens: built,
       comparison,
+      costRows,
       decode: (model) => built.decode(model),
       unsatReason: () => built.unsatReason(),
     };
@@ -299,6 +363,15 @@ export function buildCurrent(state: SatState): BuiltView {
     encoding: null,
     random: built,
     comparison: [],
+    costRows: [
+      costRow(
+        null,
+        "3-SAT",
+        random3SatCost(built.m),
+        built.formula.clauses.length,
+        built.formula.vars.length - inputs.length,
+      ),
+    ],
     decode: (model) => built.decode(model),
     unsatReason: () => null,
   };
