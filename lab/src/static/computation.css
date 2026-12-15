@@ -1,0 +1,496 @@
+.lab-app .theory-app {
+  display: grid;
+  gap: 16px;
+}
+.lab-app .theory-tabs {
+  display: flex;
+  justify-content: flex-start;
+}
+.lab-app .theory-tab {
+  display: grid;
+  gap: 16px;
+}
+.lab-app .theory-controls {
+  align-items: flex-end;
+}
+.lab-app .theory-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.lab-app .theory-field select,
+.lab-app .theory-field input {
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.lab-app .dfa-preset-control select,
+.lab-app .tm-preset-control select {
+  min-width: min(290px, 100%);
+  max-width: 100%;
+}
+.lab-app .dfa-word-field input,
+.lab-app .tm-input-field input {
+  width: 190px;
+  max-width: 100%;
+}
+.lab-app .theory-step-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+.lab-app .theory-step-buttons button {
+  font-size: 13px;
+  padding: 6px 11px;
+}
+.lab-app .theory-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.lab-app .theory-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-left: 3px solid var(--line);
+  border-radius: 0 7px 7px 0;
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.lab-app .theory-status b {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.lab-app .theory-status.is-ok {
+  border-left-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+}
+.lab-app .theory-status.is-bad {
+  border-left-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+.lab-app .theory-status.is-limit {
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.lab-app .theory-step-indicator {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.lab-app .theory-warning {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--amber);
+  border-radius: 0 7px 7px 0;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 12.5px;
+}
+.lab-app .theory-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+.lab-app .theory-side {
+  display: grid;
+  gap: 14px;
+}
+.lab-app .theory-formula {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.lab-app .theory-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.lab-app .theory-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.lab-app .theory-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+}
+.lab-app .theory-swatch-start { background: var(--accent); }
+.lab-app .theory-swatch-accept { background: var(--green); }
+.lab-app .theory-swatch-current { background: var(--amber); }
+.lab-app .dfa-canvas {
+  margin: 6px 0 8px;
+  padding: 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.lab-app .dfa-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.lab-app #dfa-arrow path {
+  fill: var(--ink);
+}
+.lab-app .dfa-transition-edge {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.8;
+}
+.lab-app .dfa-transition-edge.is-active {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.lab-app .dfa-start-arrow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  marker-end: url(#dfa-arrow);
+}
+.lab-app .dfa-start-label {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.lab-app .dfa-edge-label {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.lab-app .dfa-edge-label.is-active {
+  fill: var(--accent);
+}
+.lab-app .dfa-node-circle {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.8;
+}
+.lab-app .dfa-node.is-current .dfa-node-circle {
+  stroke: var(--accent);
+  stroke-width: 3;
+  fill: var(--accent-soft);
+}
+.lab-app .dfa-accept-ring {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 1.5;
+}
+.lab-app .dfa-node-label {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+.lab-app .dfa-trace {
+  display: grid;
+  gap: 5px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 12.5px;
+}
+.lab-app .dfa-trace b {
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.lab-app .theory-k {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.lab-app .dfa-table,
+.lab-app .tm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.lab-app .dfa-table th,
+.lab-app .dfa-table td,
+.lab-app .tm-table th,
+.lab-app .tm-table td {
+  padding: 5px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+.lab-app .dfa-table thead th,
+.lab-app .tm-table thead th {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.lab-app .dfa-table tbody tr + tr,
+.lab-app .tm-table tbody tr + tr {
+  border-top: 1px solid var(--line-soft);
+}
+.lab-app .dfa-table tbody tr.is-current,
+.lab-app .tm-table tbody tr.is-current {
+  background: var(--accent-soft);
+}
+.lab-app .dfa-table th[scope="row"],
+.lab-app .tm-table th[scope="row"] {
+  font-family: var(--mono);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.lab-app .dfa-transition {
+  width: 100%;
+  min-width: 58px;
+  padding: 4px 5px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .dfa-accept-toggle {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--accent);
+}
+.lab-app .tm-tape {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  margin: 10px 0 8px;
+  padding-bottom: 5px;
+}
+.lab-app .tm-cell {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+}
+.lab-app .tm-cell.is-blank {
+  color: var(--muted);
+}
+.lab-app .tm-cell.is-head {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.lab-app .tm-head-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+.lab-app .tm-head-note b {
+  color: var(--ink);
+  font-family: var(--mono);
+}
+.lab-app .tm-action {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--line);
+  border-radius: 0 7px 7px 0;
+  background: var(--surface);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.lab-app .theory-trace-list {
+  display: grid;
+  gap: 4px;
+  max-height: 230px;
+  overflow: auto;
+  margin-top: 10px;
+}
+.lab-app .tm-trace-row {
+  display: grid;
+  grid-template-columns: 32px 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.lab-app .tm-trace-row.is-current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.lab-app .tm-trace-step {
+  color: var(--muted);
+  text-align: right;
+}
+.lab-app .tm-trace-state {
+  color: var(--ink);
+  font-weight: 650;
+}
+.lab-app .tm-trace-tape {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.lab-app .tm-table-wrap {
+  overflow-x: auto;
+}
+.lab-app .tm-table td {
+  font-family: var(--mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.lab-app .lang-panel .panel-head {
+  align-items: flex-start;
+}
+.lab-app .lang-score {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.lab-app .lang-score.is-perfect {
+  color: var(--green);
+}
+.lab-app .lang-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.lab-app .lang-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.lab-app .lang-card.is-correct {
+  border-color: var(--green);
+}
+.lab-app .lang-card.is-wrong {
+  border-color: var(--red);
+}
+.lab-app .lang-card.is-unanswered {
+  border-color: var(--amber);
+}
+.lab-app .lang-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lab-app .lang-card h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.lab-app .lang-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.lab-app .lang-verdict {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.lab-app .lang-verdict.is-ok { color: var(--green); }
+.lab-app .lang-verdict.is-bad { color: var(--red); }
+.lab-app .lang-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.lab-app .lang-choice {
+  min-height: 28px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: left;
+}
+.lab-app .lang-choice.is-picked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.lab-app .lang-why {
+  padding: 7px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.lab-app .lang-why.is-ok {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.lab-app .lang-why.is-bad {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.lab-app .lang-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.lab-app .lang-actions .theory-note {
+  margin: 0 0 0 auto;
+}
+.lab-app .theory-diagonal-panel .theory-formula-block {
+  margin: 10px 0;
+  overflow-x: auto;
+}
+@media (max-width: 980px) {
+  .lab-app .theory-work {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .lab-app .theory-step-buttons {
+    margin-left: 0;
+  }
+  .lab-app .dfa-word-field input,
+  .lab-app .tm-input-field input {
+    width: 100%;
+  }
+  .lab-app .lang-actions .theory-note {
+    margin-left: 0;
+  }
+  .lab-app .dfa-table th,
+  .lab-app .dfa-table td {
+    padding: 4px 3px;
+  }
+}

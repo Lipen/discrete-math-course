@@ -60,6 +60,7 @@ for (const page of pages) {
     if (page === "minimization.html") await tab.waitForSelector(".kmap-cell");
     if (page === "rsa.html") await tab.waitForSelector(".rsa-key-n");
     if (page === "flow.html") await tab.waitForSelector(".flow-svg");
+    if (page === "computation.html") await tab.waitForSelector(".theory-app");
     if (page === "hamming.html") await tab.waitForSelector(".pos");
     if (page === "reed-muller.html") await tab.waitForSelector(".rm-received");
     if (page === "reed-solomon.html") await tab.waitForSelector(".rs-slot");
@@ -109,7 +110,7 @@ for (const page of pages) {
 
     if (page === "index.html") {
       if (state.cards !== expectedLabs) failures.push(`${page}: карточек ${state.cards}, ожидалось ${expectedLabs}`);
-      if (state.modules !== 7) failures.push(`${page}: модулей ${state.modules}, ожидалось 7`);
+      if (state.modules !== 8) failures.push(`${page}: модулей ${state.modules}, ожидалось 8`);
       await tab.click(".filter[data-module='logic']");
       const visible = await tab.evaluate(
         () => Array.from(document.querySelectorAll<HTMLElement>(".lab-card")).filter((card) => !card.hidden).length,
@@ -190,6 +191,25 @@ for (const page of pages) {
       if ((await tab.locator(".pos.corrected").count()) !== 1) failures.push(`${page}: бит не исправлен`);
       const fixed = await tab.locator(".status").textContent();
       if (!fixed?.includes("Одна ошибка")) failures.push(`${page}: синдром не опознал одну ошибку`);
+    }
+
+    if (page === "computation.html") {
+      if ((await tab.locator(".dfa-node").count()) !== 3) failures.push(`${page}: автомат не из 3 состояний`);
+      await tab.getByRole("button", { name: "В конец" }).click();
+      await tab.waitForTimeout(100);
+      const dfaResult = (await tab.locator(".dfa-result").textContent()) ?? "";
+      if (!dfaResult.includes("принято")) failures.push(`${page}: DFA не принял 101`);
+      await tab.getByRole("button", { name: "Машина Тьюринга" }).click();
+      await tab.waitForSelector(".tm-tape");
+      await tab.getByRole("button", { name: "В конец" }).click();
+      await tab.waitForTimeout(100);
+      const tmStatus = (await tab.locator(".tm-status").textContent()) ?? "";
+      if (!tmStatus.includes("принято")) failures.push(`${page}: TM не приняла 101`);
+      const tape = (await tab.locator(".tm-tape").textContent()) ?? "";
+      if (!tape.includes("110")) failures.push(`${page}: TM не выдала 110`);
+      await tab.getByRole("button", { name: "Неразрешимость" }).click();
+      await tab.waitForSelector(".lang-card");
+      if ((await tab.locator(".lang-card").count()) !== 8) failures.push(`${page}: карточек классификации не 8`);
     }
 
     if (page === "flow.html") {
