@@ -3,53 +3,87 @@
   import Panel from "../shared/Panel.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import {
+    binomialCoefficient,
+    bruteAvailable,
     decode,
-    ELEMENTS,
-    EXP,
+    defaultPresetFor,
     encode,
     fieldBits,
     fieldTex,
     fieldText,
-    LOG,
+    FIELDS,
     parameters,
+    points,
     polynomialTex,
     PRESETS,
     presetById,
+    presetsForField,
     receivedFor,
     sameMessage,
   } from "./model";
 
+  const fieldOptions = [
+    { id: "gf8", label: "GF(8)" },
+    { id: "gf16", label: "GF(16)" },
+  ];
+  const kOptionsByField = {
+    gf8: [2, 3, 4, 5, 6].map((value) => ({ id: String(value), label: String(value) })),
+  };
+  const methodOptionsFor = (field) => [
+    { id: "bw", label: "Берлекамп — Уэлч" },
+    ...(bruteAvailable(field) ? [{ id: "brute", label: "Перебор k точек" }] : []),
+  ];
+
   const initial = presetById("book") ?? PRESETS[0];
+  let field = $state(initial.field);
   let k = $state(initial.k);
   let message = $state(initial.message.slice());
-  let received = $state(receivedFor(initial.message, initial.errors));
+  let received = $state(receivedFor(initial.message, initial.errors, initial.field));
   let presetId = $state(initial.id);
   let method = $state("bw");
 
-  const kOptions = [2, 3, 4, 5, 6].map((value) => ({ id: String(value), label: String(value) }));
-  const methodOptions = [
-    { id: "bw", label: "Берлекамп — Уэлч" },
-    { id: "brute", label: "Перебор k точек" },
-  ];
-
+  const fieldInfo = $derived(FIELDS[field]);
+  const fieldPresets = $derived(presetsForField(field));
+  const kSelectValues = $derived(Array.from({ length: fieldInfo.n - 1 }, (_, index) => index + 1));
+  const methodOptions = $derived(methodOptionsFor(field));
+  const fieldPoints = $derived(points(field));
   const preset = $derived(presetById(presetId));
   const presetDescription = $derived(
     preset?.description ?? "Своя конфигурация: сообщение, ошибки и метод декодирования.",
   );
-  const params = $derived(parameters(k));
-  const codeword = $derived(encode(message));
-  const decoded = $derived(decode(method, received, k));
-  const errorPositions = $derived(received.map((value, index) => (value !== codeword[index] ? index : -1)).filter((index) => index >= 0));
+  const params = $derived(parameters(k, field));
+  const codeword = $derived(encode(message, field));
+  const activeMethod = $derived(bruteAvailable(field) ? method : "bw");
+  const decoded = $derived(decode(activeMethod, received, k, field));
+  const errorPositions = $derived(
+    received.map((value, index) => (value !== codeword[index] ? index : -1)).filter((index) => index >= 0),
+  );
   const errorCount = $derived(errorPositions.length);
   const equal = $derived(decoded.message ? sameMessage(decoded.message, message) : false);
   const withinT = $derived(errorCount <= params.t);
   const verdictKind = $derived(decoded.ok && withinT && equal ? "ok" : "warn");
 
+  function applyPreset(selected) {
+    field = selected.field;
+    if (!bruteAvailable(selected.field)) method = "bw";
+    k = selected.k;
+    message = selected.message.slice();
+    received = receivedFor(selected.message, selected.errors, selected.field);
+    presetId = selected.id;
+  }
+
+  function setField(value) {
+    if (value === field) return;
+    applyPreset(defaultPresetFor(value));
+  }
+
   function setK(value) {
     const next = Number(value);
+    if (!Number.isInteger(next) || next < 1 || next >= fieldInfo.n) return;
     k = next;
-    message = [1, 2, 4, 3, 6, 7].slice(0, next);
-    received = encode(message);
+    message = fieldInfo.exp.slice(0, next);
+    while (message.length < next) message.push(0);
+    received = encode(message, field);
     presetId = "custom";
   }
 
@@ -59,15 +93,12 @@
       presetId = "custom";
       return;
     }
-    k = selected.k;
-    message = selected.message.slice();
-    received = receivedFor(selected.message, selected.errors);
-    presetId = id;
+    applyPreset(selected);
   }
 
   function setMessageSymbol(index, value) {
     message = message.map((symbol, position) => (position === index ? Number(value) : symbol));
-    received = encode(message);
+    received = encode(message, field);
     presetId = "custom";
   }
 
@@ -77,14 +108,17 @@
   }
 
   function randomMessage() {
-    message = Array.from({ length: k }, () => ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)]);
-    received = encode(message);
+    message = Array.from(
+      { length: k },
+      () => fieldInfo.elements[Math.floor(Math.random() * fieldInfo.elements.length)],
+    );
+    received = encode(message, field);
     presetId = "custom";
   }
 
   function randomError() {
     const position = Math.floor(Math.random() * received.length);
-    const options = ELEMENTS.filter((value) => value !== codeword[position]);
+    const options = fieldInfo.elements.filter((value) => value !== codeword[position]);
     const value = options[Math.floor(Math.random() * options.length)];
     received = received.map((symbol, index) => (index === position ? value : symbol));
     presetId = "custom";
@@ -99,7 +133,7 @@
       [positions[i], positions[j]] = [positions[j], positions[i]];
     }
     for (const position of positions.slice(0, count)) {
-      const options = ELEMENTS.filter((value) => value !== codeword[position]);
+      const options = fieldInfo.elements.filter((value) => value !== codeword[position]);
       next[position] = options[Math.floor(Math.random() * options.length)];
     }
     received = next;
@@ -116,17 +150,48 @@
   <Panel class="rs-controls-panel">
     <div class="controls rs-controls">
       <div class="control-group">
+        <span class="control-label">Поле</span>
+        <Segmented options={fieldOptions} value={field} onChange={setField} label="Поле" />
+      </div>
+      <div class="control-group rs-k-control">
         <span class="control-label">k — символов сообщения</span>
-        <Segmented options={kOptions} value={String(k)} onChange={setK} label="Длина сообщения" />
+        {#if field === "gf8"}
+          <Segmented
+            options={kOptionsByField.gf8}
+            value={String(k)}
+            onChange={setK}
+            label="Длина сообщения"
+          />
+        {:else}
+          <select
+            class="rs-k-select"
+            value={String(k)}
+            onchange={(event) => setK(event.currentTarget.value)}
+            aria-label="Длина сообщения"
+          >
+            {#each kSelectValues as value}
+              <option value={String(value)}>{value}</option>
+            {/each}
+          </select>
+        {/if}
       </div>
       <div class="control-group">
         <span class="control-label">Декодер</span>
-        <Segmented options={methodOptions} value={method} onChange={(value) => (method = value)} label="Метод декодирования" />
+        <Segmented
+          options={methodOptions}
+          value={activeMethod}
+          onChange={(value) => (method = value)}
+          label="Метод декодирования"
+        />
       </div>
       <div class="control-group rs-preset-control">
         <span class="control-label">Пресет</span>
-        <select value={presetId} onchange={(event) => choosePreset(event.currentTarget.value)} aria-label="Пресет">
-          {#each PRESETS as item}
+        <select
+          value={presetId}
+          onchange={(event) => choosePreset(event.currentTarget.value)}
+          aria-label="Пресет"
+        >
+          {#each fieldPresets as item}
             <option value={item.id}>{item.label}</option>
           {/each}
           <option value="custom">своя конфигурация</option>
@@ -139,9 +204,16 @@
         <button type="button" onclick={clearErrors}>Очистить ошибки</button>
       </div>
     </div>
+    {#if !bruteAvailable(field)}
+      <p class="rs-note rs-brute-note">
+        Перебор k точек отключён для {fieldInfo.label} (n = {fieldInfo.n}): при k = {k} это C({fieldInfo.n}, {k}) =
+        {binomialCoefficient(fieldInfo.n, k)} сочетаний, а перебор оставлен только для короткого RS(7,k) над GF(8).
+        Используйте Берлекампа — Уэлча.
+      </p>
+    {/if}
     <p class="rs-preset-desc">{presetDescription}</p>
     <div class="rs-params">
-      <div class="rs-metric"><span>n</span><b>{params.n}</b><small>GF(8), длина</small></div>
+      <div class="rs-metric"><span>n</span><b>{params.n}</b><small>{fieldInfo.label}, длина</small></div>
       <div class="rs-metric"><span>k</span><b>{params.k}</b><small>символов</small></div>
       <div class="rs-metric"><span>d</span><b>{params.d}</b><small>расстояние</small></div>
       <div class="rs-metric"><span>t</span><b>{params.t}</b><small>исправление</small></div>
@@ -167,15 +239,18 @@
               aria-label={`m_${index}`}
               onchange={(event) => setMessageSymbol(index, event.currentTarget.value)}
             >
-              {#each ELEMENTS as element}
-                <option value={String(element)}>{fieldText(element)}</option>
+              {#each fieldInfo.elements as element}
+                <option value={String(element)}>{fieldText(element, field)}</option>
               {/each}
             </select>
           </label>
         {/each}
       </div>
-      <div class="rs-formula"><Formula tex={polynomialTex(message, "m")} /></div>
-      <p class="rs-note">Коэффициенты m_0, ..., m_{k-1} — элементы GF(8). Кодовое слово — значения m(x) в α^0, ..., α^6.</p>
+      <div class="rs-formula"><Formula tex={polynomialTex(message, "m", "x", field)} /></div>
+      <p class="rs-note">
+        Коэффициенты m_0, ..., m_{k - 1} — элементы {fieldInfo.label}. Кодовое слово — значения m(x) в
+        α^0, ..., α^{fieldInfo.n - 1}.
+      </p>
     </Panel>
 
     <Panel class="rs-channel-panel">
@@ -186,13 +261,16 @@
         </div>
         <span class="rs-legend"><i></i> ошибка символа</span>
       </div>
-      <div class="rs-slots">
+      <div class="rs-slots" class:is-dense={fieldInfo.n > 7}>
         {#each codeword as transmitted, index}
           {@const current = received[index]}
           {@const bad = current !== transmitted}
           <div class="rs-slot" class:is-error={bad}>
-            <span class="rs-point"><Formula tex={`x_${index} = ${fieldTex(EXP[index])}`} /></span>
-            <div class="rs-line"><span>c</span><span class="rs-symbol"><Formula tex={fieldTex(transmitted)} /></span></div>
+            <span class="rs-point"><Formula tex={`x_${index} = ${fieldTex(fieldPoints[index], field)}`} /></span>
+            <div class="rs-line">
+              <span>c</span>
+              <span class="rs-symbol"><Formula tex={fieldTex(transmitted, field)} /></span>
+            </div>
             <label class="rs-line rs-received">
               <span>r</span>
               <select
@@ -200,15 +278,18 @@
                 aria-label={`r_${index}`}
                 onchange={(event) => setReceivedSymbol(index, event.currentTarget.value)}
               >
-                {#each ELEMENTS as element}
-                  <option value={String(element)}>{fieldText(element)}</option>
+                {#each fieldInfo.elements as element}
+                  <option value={String(element)}>{fieldText(element, field)}</option>
                 {/each}
               </select>
             </label>
           </div>
         {/each}
       </div>
-      <p class="rs-note">Ошибка — позиция, где принятый символ r_i отличается от переданного c_i; один искажённый символ может скрывать несколько бит.</p>
+      <p class="rs-note">
+        Ошибка — позиция, где принятый символ r_i отличается от переданного c_i; один искажённый символ может скрывать
+        несколько бит.
+      </p>
     </Panel>
   </div>
 
@@ -223,7 +304,7 @@
       <div class="rs-result-card">
         <span>Восстановленное сообщение</span>
         {#if decoded.ok && decoded.message}
-          <Formula tex={polynomialTex(decoded.message, "m")} />
+          <Formula tex={polynomialTex(decoded.message, "m", "x", field)} />
         {:else}
           <b>не восстановлено</b>
         {/if}
@@ -235,18 +316,25 @@
       </div>
       <div class="rs-result-card">
         <span>Метод</span>
-        <b>{method === "bw" ? "Берлекамп — Уэлч" : "Перебор k точек"}</b>
-        <small>{method === "bw" ? `Q степени < ${k + params.t}` : `сочетаний: ${decoded.combinations ?? "—"}`}</small>
+        <b>{activeMethod === "bw" ? "Берлекамп — Уэлч" : "Перебор k точек"}</b>
+        <small>
+          {activeMethod === "bw"
+            ? `Q степени < ${k + params.t}`
+            : `сочетаний: ${decoded.combinations ?? "—"}`}
+        </small>
       </div>
     </div>
     {#if decoded.locator}
-      <div class="rs-formula"><Formula tex={polynomialTex(decoded.locator, "E")} /></div>
-      <p class="rs-note">Корни локатора E(x) среди α^i: {decoded.roots.length ? decoded.roots.map((position) => `i=${position}`).join(", ") : "нет"}.</p>
+      <div class="rs-formula"><Formula tex={polynomialTex(decoded.locator, "E", "x", field)} /></div>
+      <p class="rs-note">
+        Корни локатора E(x) среди α^i:
+        {decoded.roots.length ? decoded.roots.map((position) => `i=${position}`).join(", ") : "нет"}.
+      </p>
     {/if}
     {#if decoded.Q}
       <details class="rs-details">
         <summary>Многочлен Q(x) из системы Берлекампа — Уэлча</summary>
-        <div class="rs-formula"><Formula tex={polynomialTex(decoded.Q, "Q")} /></div>
+        <div class="rs-formula"><Formula tex={polynomialTex(decoded.Q, "Q", "x", field)} /></div>
       </details>
     {/if}
     <div class={`rs-verdict ${verdictKind}`} role="status">
@@ -266,23 +354,28 @@
     <div class="panel-head">
       <div>
         <div class="eyebrow">Поле</div>
-        <h2>GF(8) = GF(2)[α] / (α³ + α + 1)</h2>
+        <h2>{fieldInfo.title}</h2>
       </div>
     </div>
-    <p class="rs-note">α³ = α + 1, α⁷ = 1. Каждый элемент — три бита; сложение — XOR, умножение — сложение показателей α.</p>
+    <p class="rs-note">{fieldInfo.note}</p>
     <div class="rs-field-table-wrap">
       <table class="rs-field-table">
         <thead>
           <tr><th>e</th><th>α^e</th><th>биты</th><th>элемент</th></tr>
         </thead>
         <tbody>
-          <tr><td>—</td><td><Formula tex="0" /></td><td>000</td><td>0</td></tr>
-          {#each [1, 2, 4, 3, 6, 7, 5] as element}
+          <tr>
+            <td>—</td>
+            <td><Formula tex="0" /></td>
+            <td class="mono">{fieldBits(0, field)}</td>
+            <td>0</td>
+          </tr>
+          {#each fieldInfo.exp as element}
             <tr>
-              <td>{LOG[element]}</td>
-              <td>α^{LOG[element]}</td>
-              <td class="mono">{fieldBits(element)}</td>
-              <td><Formula tex={fieldTex(element)} /></td>
+              <td>{fieldInfo.log[element]}</td>
+              <td>α^{fieldInfo.log[element]}</td>
+              <td class="mono">{fieldBits(element, field)}</td>
+              <td><Formula tex={fieldTex(element, field)} /></td>
             </tr>
           {/each}
         </tbody>

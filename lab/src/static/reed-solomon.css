@@ -257,3 +257,72 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* GF(16) / 15-symbol layout additions */
+.lab-app .rs-k-control select {
+  min-width: 96px;
+}
+.lab-app .rs-brute-note {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.lab-app .rs-slots.is-dense {
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+}
+.lab-app .rs-slot {
+  min-width: 0;
+}
+.lab-app .rs-point {
+  display: block;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.lab-app .rs-slots.is-dense .rs-slot {
+  padding: 7px 6px;
+}
+.lab-app .rs-slots.is-dense .rs-received select {
+  width: 64px;
+  padding: 3px 4px;
+}
+.lab-app .rs-symbol .formula {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .lab-app .rs-controls .btn-row {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 620px) {
+  .lab-app .rs-controls {
+    align-items: stretch;
+  }
+  .lab-app .rs-controls .control-group {
+    min-width: 0;
+  }
+  .lab-app .rs-preset-control select {
+    min-width: 0;
+    width: 100%;
+  }
+  .lab-app .rs-coeff {
+    min-width: 58px;
+  }
+  .lab-app .rs-slots,
+  .lab-app .rs-slots.is-dense {
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  }
+  .lab-app .rs-received select {
+    width: 62px;
+  }
+  .lab-app .rs-slots.is-dense .rs-received select {
+    width: 58px;
+  }
+  .lab-app .rs-field-panel h2 {
+    font-size: 19px;
+  }
+  .lab-app .rs-field-table {
+    font-size: 11.5px;
+  }
+}

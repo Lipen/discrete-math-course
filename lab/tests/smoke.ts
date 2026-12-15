@@ -192,6 +192,19 @@ for (const page of pages) {
       const brute = await tab.locator(".rs-verdict").textContent();
       if (!brute?.includes("Ошибки 1")) failures.push(`${page}: перебор не исправил ошибку`);
       await tab.getByRole("button", { name: "Берлекамп — Уэлч", exact: true }).click();
+      await tab.getByRole("button", { name: "GF(16)", exact: true }).click();
+      await tab.waitForTimeout(150);
+      if ((await tab.locator(".rs-slot").count()) !== 15) failures.push(`${page}: GF(16) не построил слово длины 15`);
+      if ((await tab.locator(".rs-field-table tbody tr").count()) !== 16)
+        failures.push(`${page}: таблица GF(16) не из 16 элементов`);
+      if ((await tab.getByRole("button", { name: "Перебор k точек", exact: true }).count()) !== 0)
+        failures.push(`${page}: перебор k точек остался доступен для GF(16)`);
+      if ((await tab.locator(".rs-brute-note").count()) !== 1)
+        failures.push(`${page}: не объяснено отключение перебора для GF(16)`);
+      await tab.getByRole("button", { name: "GF(8)", exact: true }).click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".rs-slot").count()) !== 7)
+        failures.push(`${page}: возврат к GF(8) не восстановил RS(7,k)`);
     }
 
     if (page === "reed-muller.html") {
