@@ -1,0 +1,337 @@
+.lab-app .flow-app {
+  display: grid;
+  gap: 16px;
+}
+.lab-app .flow-controls {
+  align-items: flex-end;
+}
+.lab-app .flow-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.lab-app .flow-preset-control select {
+  min-width: min(290px, 100%);
+  max-width: 100%;
+}
+.lab-app .flow-step-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+.lab-app .flow-step-buttons button {
+  font-size: 13px;
+  padding: 6px 11px;
+}
+.lab-app .flow-preset-desc {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.lab-app .flow-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-left: 3px solid var(--line);
+  border-radius: 0 7px 7px 0;
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.lab-app .flow-verdict.is-ok {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.lab-app .flow-step-indicator {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.lab-app .flow-error {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--red);
+  border-radius: 0 7px 7px 0;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 13px;
+}
+.lab-app .flow-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+.lab-app .flow-side {
+  display: grid;
+  gap: 14px;
+}
+.lab-app .flow-canvas {
+  margin: 6px 0 8px;
+  padding: 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.lab-app .flow-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.lab-app .flow-edge {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.lab-app .flow-edge.has-flow {
+  stroke: var(--muted);
+}
+.lab-app .flow-edge.is-path {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.lab-app .flow-edge.is-cut {
+  stroke: var(--red);
+  stroke-width: 3;
+}
+.lab-app .flow-edge-label {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 650;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.lab-app .flow-edge-label.is-cut {
+  fill: var(--red);
+}
+.lab-app .flow-node circle {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.lab-app .flow-node.is-source circle {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.lab-app .flow-node.is-sink circle {
+  fill: var(--green-soft);
+  stroke: var(--green);
+}
+.lab-app .flow-node.is-left circle {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.lab-app .flow-node text {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+.lab-app .flow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.lab-app .flow-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.lab-app .flow-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+}
+.lab-app .flow-swatch-edge { background: var(--line); }
+.lab-app .flow-swatch-path { background: var(--accent); }
+.lab-app .flow-swatch-cut { background: var(--red); }
+.lab-app .flow-current-path {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.lab-app .flow-current-path b {
+  font-family: var(--mono);
+}
+.lab-app .flow-edge-list {
+  display: grid;
+  gap: 6px;
+}
+.lab-app .flow-edge-row {
+  display: grid;
+  grid-template-columns: 58px 14px 58px 64px 28px;
+  align-items: center;
+  gap: 5px;
+}
+.lab-app .flow-edge-row select,
+.lab-app .flow-edge-row input {
+  min-width: 0;
+  width: 100%;
+  padding: 5px 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .flow-arrow-symbol {
+  color: var(--muted);
+  text-align: center;
+}
+.lab-app .flow-edge-remove {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+}
+.lab-app .flow-edge-actions {
+  margin-top: 8px;
+}
+.lab-app .flow-steps {
+  display: grid;
+  gap: 5px;
+}
+.lab-app .flow-step-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  font-size: 12.5px;
+}
+.lab-app .flow-step-row.is-current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.lab-app .flow-step-index {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.lab-app .flow-step-path {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+.lab-app .flow-step-delta {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.lab-app .flow-algo-tag {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.lab-app .flow-muted {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.lab-app .flow-residual-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.lab-app .flow-residual-arc {
+  padding: 4px 7px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.lab-app .flow-residual-arc.is-reverse {
+  border-style: dashed;
+  color: var(--muted);
+}
+.lab-app .flow-residual-arc b {
+  color: var(--ink);
+}
+.lab-app .flow-cut-sets {
+  margin: 6px 0;
+  font-size: 13px;
+}
+.lab-app .flow-cut-sets span {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 1px 5px;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .flow-cut-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0;
+}
+.lab-app .flow-cut-edge {
+  padding: 4px 7px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.lab-app .flow-cut-total {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.lab-app .flow-cut-total b {
+  font-size: 16px;
+}
+.lab-app .flow-cut-total .flow-cut-value {
+  color: var(--accent);
+}
+@media (max-width: 980px) {
+  .lab-app .flow-work {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .lab-app .flow-step-buttons {
+    margin-left: 0;
+  }
+  .lab-app .flow-row {
+    grid-template-columns: 1fr;
+  }
+  .lab-app .flow-edge-row {
+    grid-template-columns: 52px 12px 52px 56px 28px;
+  }
+}

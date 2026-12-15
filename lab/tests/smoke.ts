@@ -59,6 +59,7 @@ for (const page of pages) {
     await tab.goto(pathToFileURL(join(dist, page)).href);
     if (page === "minimization.html") await tab.waitForSelector(".kmap-cell");
     if (page === "rsa.html") await tab.waitForSelector(".rsa-key-n");
+    if (page === "flow.html") await tab.waitForSelector(".flow-svg");
     if (page === "hamming.html") await tab.waitForSelector(".pos");
     if (page === "reed-muller.html") await tab.waitForSelector(".rm-received");
     if (page === "reed-solomon.html") await tab.waitForSelector(".rs-slot");
@@ -189,6 +190,24 @@ for (const page of pages) {
       if ((await tab.locator(".pos.corrected").count()) !== 1) failures.push(`${page}: бит не исправлен`);
       const fixed = await tab.locator(".status").textContent();
       if (!fixed?.includes("Одна ошибка")) failures.push(`${page}: синдром не опознал одну ошибку`);
+    }
+
+    if (page === "flow.html") {
+      if ((await tab.locator(".flow-edge").count()) !== 5) failures.push(`${page}: стартовая сеть не из 5 рёбер`);
+      const stepText = (await tab.locator(".flow-step-indicator").textContent()) ?? "";
+      if (!stepText.includes("шаг 0 из 3")) failures.push(`${page}: стартовый шаг не 0 из 3`);
+      await tab.getByRole("button", { name: "В конец" }).click();
+      await tab.waitForTimeout(100);
+      const maxFlow = (await tab.locator(".flow-max-value").textContent()) ?? "";
+      if (!maxFlow.includes("7")) failures.push(`${page}: max-flow не 7`);
+      const cutValue = (await tab.locator(".flow-cut-value").textContent()) ?? "";
+      if (!cutValue.includes("7")) failures.push(`${page}: min-cut не 7`);
+      await tab.locator(".flow-preset-control select").selectOption("trace");
+      await tab.waitForTimeout(100);
+      await tab.getByRole("button", { name: "В конец" }).click();
+      await tab.waitForTimeout(100);
+      const traceFlow = (await tab.locator(".flow-max-value").textContent()) ?? "";
+      if (!traceFlow.includes("5")) failures.push(`${page}: trace max-flow не 5`);
     }
 
     if (page === "rsa.html") {

@@ -114,6 +114,16 @@ const labs: LabEntry[] = [
     tags: ["склейки", "прообраз", "мощность"],
   },
   {
+    id: "flow",
+    file: "flow.html",
+    module: "structures",
+    mark: "s-t",
+    topic: "Сетевые потоки",
+    title: "Поток и разрез",
+    blurb: "Редактируемая сеть, шаги Эдмондса - Карпа, остаточная сеть и минимальный разрез той же ёмкости.",
+    tags: ["поток", "разрез", "Эдмондс-Карп"],
+  },
+  {
     id: "sets",
     file: "sets.html",
     module: "infinity",
