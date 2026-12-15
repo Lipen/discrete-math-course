@@ -247,6 +247,16 @@ const labs: LabEntry[] = [
     tags: ["RM", "мажоритарное", "Хэмминг"],
   },
   {
+    id: "reed-solomon",
+    file: "reed-solomon.html",
+    module: "codes",
+    mark: "RS",
+    topic: "Коды Рида — Соломона",
+    title: "Код Рида — Соломона",
+    blurb: "GF(8), RS(7,k), символьные ошибки и восстановление многочлена: интерполяция и Берлекамп — Уэлч.",
+    tags: ["RS", "GF(8)", "интерполяция"],
+  },
+  {
     id: "huffman",
     file: "huffman.html",
     module: "codes",

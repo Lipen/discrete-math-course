@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Код Рида — Соломона · лаборатория</title>
+  <!-- @head -->
+  <link rel="stylesheet" href="labs-base.css">
+  <link rel="stylesheet" href="reed-solomon.css">
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html">← Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Коды Рида — Соломона</span>
+  </nav>
+  <h1>Код Рида — Соломона</h1>
+  <p class="lead">
+    RS(7, k) над GF(8) кодирует многочлен сообщения его значениями в семи точках.
+    Две символьные ошибки исправляются интерполяцией или системой Берлекампа — Уэлча; один испорченный символ может скрывать несколько бит.
+  </p>
+</header>
+
+<main class="lab-main">
+  <div id="reed-solomon-app" class="lab-app"></div>
+
+  <section class="card">
+    <h2>Почему RS исправляет ошибки?</h2>
+    <p>Многочлен степени меньше k однозначно задаётся значениями в любых k точках. Поэтому два разных кодовых слова совпадают не более чем в k − 1 позициях, а расстояние кода равно d = n − k + 1 и достигает границы Синглтона. При e ≤ t = floor((n − k) / 2) правильный многочлен — единственный, согласующийся с принятым словом хотя бы в n − t позициях.</p>
+    <p>Стирание с известной позицией требует d − 1 проверок, а неизвестная ошибка стоит двух: декодеру нужно найти и позицию, и значение. Коды Рида — Соломона работают с символами, поэтому царапина диска или пакетная ошибка считаются числом испорченных символов; они используются в QR-кодах, CD/DVD и спутниковой связи.</p>
+  </section>
+</main>
+
+<footer class="footer">Лаборатория · Коды Рида — Соломона</footer>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="site.js"></script>
+<script src="reed-solomon.js"></script>
+</body>
+</html>

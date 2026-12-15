@@ -60,6 +60,7 @@ for (const page of pages) {
     if (page === "minimization.html") await tab.waitForSelector(".kmap-cell");
     if (page === "hamming.html") await tab.waitForSelector(".pos");
     if (page === "reed-muller.html") await tab.waitForSelector(".rm-received");
+    if (page === "reed-solomon.html") await tab.waitForSelector(".rs-slot");
     await tab.waitForTimeout(200);
 
     const state = await tab.evaluate(() => {
@@ -138,6 +139,24 @@ for (const page of pages) {
       await tab.press("#right-input", "Enter");
       const error = await tab.locator("#identity-status").textContent();
       if (!error?.includes("Ошибка")) failures.push(`${page}: битое выражение не объяснено`);
+    }
+
+    if (page === "reed-solomon.html") {
+      if ((await tab.locator(".rs-slot").count()) !== 7) failures.push(`${page}: слово RS(7,k) не построено`);
+      if ((await tab.locator(".rs-slot.is-error").count()) !== 2)
+        failures.push(`${page}: две книжные ошибки не отмечены`);
+      const initial = await tab.locator(".rs-verdict").textContent();
+      if (!initial?.includes("Ошибки 2")) failures.push(`${page}: книжный пример не декодирован`);
+      await tab.locator(".rs-preset-control select").selectOption("clean");
+      await tab.waitForTimeout(80);
+      await tab.locator(".rs-received select").first().selectOption("0");
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".rs-slot.is-error").count()) !== 1) failures.push(`${page}: ручная ошибка не отмечена`);
+      await tab.getByRole("button", { name: "Перебор k точек", exact: true }).click();
+      await tab.waitForTimeout(80);
+      const brute = await tab.locator(".rs-verdict").textContent();
+      if (!brute?.includes("Ошибки 1")) failures.push(`${page}: перебор не исправил ошибку`);
+      await tab.getByRole("button", { name: "Берлекамп — Уэлч", exact: true }).click();
     }
 
     if (page === "reed-muller.html") {

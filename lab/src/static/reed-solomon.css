@@ -1,0 +1,259 @@
+.lab-app .rs-app {
+  display: grid;
+  gap: 16px;
+}
+.lab-app .rs-controls {
+  align-items: flex-end;
+}
+.lab-app .rs-preset-control select {
+  min-width: min(320px, 100%);
+  max-width: 100%;
+}
+.lab-app .rs-preset-desc {
+  margin: 8px 0 12px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.lab-app .rs-params {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+.lab-app .rs-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 88px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.lab-app .rs-metric span {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.lab-app .rs-metric b {
+  font-family: var(--mono);
+  font-size: 19px;
+  line-height: 1.1;
+}
+.lab-app .rs-metric b.is-bad {
+  color: var(--red);
+}
+.lab-app .rs-metric small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+.lab-app .rs-main {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 16px;
+  align-items: start;
+}
+.lab-app .rs-message-panel,
+.lab-app .rs-channel-panel,
+.lab-app .rs-decode-panel,
+.lab-app .rs-field-panel {
+  min-width: 0;
+}
+.lab-app .rs-coeffs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.lab-app .rs-coeff {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 66px;
+}
+.lab-app .rs-coeff > span {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.lab-app .rs-coeff select {
+  min-width: 0;
+  width: 100%;
+  padding: 4px 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .rs-formula {
+  overflow-x: auto;
+  padding: 9px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.lab-app .rs-formula .formula {
+  display: inline-block;
+  max-width: 100%;
+}
+.lab-app .rs-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.lab-app .rs-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.lab-app .rs-legend i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--red);
+  border-radius: 3px;
+  background: var(--red-soft);
+}
+.lab-app .rs-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 8px;
+}
+.lab-app .rs-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.lab-app .rs-slot.is-error {
+  border-color: var(--red);
+  background: var(--red-soft);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.lab-app .rs-point {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.lab-app .rs-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.lab-app .rs-symbol {
+  color: var(--ink);
+  font-size: 14px;
+}
+.lab-app .rs-received select {
+  min-width: 0;
+  width: 70px;
+  padding: 3px 5px;
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--surface-input);
+}
+.lab-app .rs-slot.is-error .rs-received select {
+  border-color: var(--red);
+  color: var(--red);
+}
+.lab-app .rs-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.lab-app .rs-result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.lab-app .rs-result-card > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.lab-app .rs-result-card b {
+  font-size: 13px;
+}
+.lab-app .rs-result-card small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.lab-app .rs-result-card .formula {
+  overflow-x: auto;
+  max-width: 100%;
+  font-size: 13px;
+}
+.lab-app .rs-verdict {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--surface-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.lab-app .rs-verdict.ok {
+  border-left-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+}
+.lab-app .rs-verdict.warn {
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.lab-app .rs-details {
+  margin-top: 8px;
+}
+.lab-app .rs-details summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.lab-app .rs-details .rs-formula {
+  margin-top: 7px;
+}
+.lab-app .rs-field-table-wrap {
+  overflow-x: auto;
+  margin-top: 10px;
+}
+.lab-app .rs-field-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.lab-app .rs-field-table th,
+.lab-app .rs-field-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+}
+.lab-app .rs-field-table th {
+  color: var(--muted);
+  font-weight: 650;
+}
+@media (max-width: 900px) {
+  .lab-app .rs-main {
+    grid-template-columns: 1fr;
+  }
+  .lab-app .rs-result-grid {
+    grid-template-columns: 1fr;
+  }
+}
