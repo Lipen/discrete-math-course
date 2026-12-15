@@ -158,10 +158,14 @@ display: grid;
   gap: 22px;
 }
 .split-wide-left {
-grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+  display: grid;
+  gap: 22px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
 }
 .split-wide-right {
-grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  display: grid;
+  gap: 22px;
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
 }
 @media (max-width: 820px) {
   .split, .split-wide-left, .split-wide-right {
