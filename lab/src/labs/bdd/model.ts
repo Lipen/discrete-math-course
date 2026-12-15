@@ -27,6 +27,27 @@ export interface OrderCandidate {
   arr: number[];
 }
 
+export interface BranchCounts {
+  lo: number;
+  hi: number;
+}
+
+export interface BddStats {
+  totalModels: number;
+  nodeModels: Map<number, number>;
+  branches: Map<number, BranchCounts>;
+  widths: number[];
+  peakWidth: number;
+}
+
+export interface OrderScan {
+  total: number;
+  min: number;
+  max: number;
+  best: number[];
+  worst: number[];
+}
+
 export const PRESETS: Record<string, Preset> = {
   pairs3: {
     n: 6,
@@ -134,6 +155,85 @@ export function nodeMap(nodes: BddNode[]): Map<number, BddNode> {
   const map = new Map<number, BddNode>();
   for (const node of nodes) map.set(node.id, node);
   return map;
+}
+
+export function analyzeBdd(model: BddModel, n: number): BddStats {
+  const byId = nodeMap(model.nodes);
+  const memo = new Map<string, number>();
+
+  function suffix(id: number, fromLevel: number): number {
+    if (id === 0) return 0;
+    if (id === 1) return 2 ** (n - fromLevel);
+    const node = byId.get(id);
+    if (!node) return 0;
+    if (fromLevel < node.level) {
+      return suffix(id, node.level) * 2 ** (node.level - fromLevel);
+    }
+    const key = id + ":" + fromLevel;
+    const cached = memo.get(key);
+    if (cached !== undefined) return cached;
+    const value = suffix(node.lo, fromLevel + 1) + suffix(node.hi, fromLevel + 1);
+    memo.set(key, value);
+    return value;
+  }
+
+  const nodeModels = new Map<number, number>();
+  const branches = new Map<number, BranchCounts>();
+  const widths = Array.from({ length: n }, () => 0);
+  for (const node of model.nodes) {
+    const lo = suffix(node.lo, node.level + 1);
+    const hi = suffix(node.hi, node.level + 1);
+    branches.set(node.id, { lo, hi });
+    nodeModels.set(node.id, lo + hi);
+    if (node.level >= 0 && node.level < n) widths[node.level]++;
+  }
+
+  return {
+    totalModels: suffix(model.root, 0),
+    nodeModels,
+    branches,
+    widths,
+    peakWidth: widths.length ? Math.max(...widths) : 0,
+  };
+}
+
+export function modelCount(model: BddModel, n: number): number {
+  return analyzeBdd(model, n).totalModels;
+}
+
+export function permutations(n: number): number[][] {
+  const result: number[][] = [];
+  function pick(prefix: number[], rest: number[]): void {
+    if (rest.length === 0) {
+      result.push(prefix);
+      return;
+    }
+    for (let i = 0; i < rest.length; i++) {
+      pick([...prefix, rest[i]], rest.slice(0, i).concat(rest.slice(i + 1)));
+    }
+  }
+  pick([], naturalOrder(n));
+  return result;
+}
+
+export function scanOrders(n: number, values: number[]): OrderScan {
+  const all = permutations(n);
+  let min = Number.POSITIVE_INFINITY;
+  let max = Number.NEGATIVE_INFINITY;
+  let best: number[] = [];
+  let worst: number[] = [];
+  for (const ordering of all) {
+    const size = buildBdd(n, values, ordering).nodes.length;
+    if (size < min) {
+      min = size;
+      best = ordering;
+    }
+    if (size > max) {
+      max = size;
+      worst = ordering;
+    }
+  }
+  return { total: all.length, min, max, best, worst };
 }
 
 export function orderCandidates(n: number): OrderCandidate[] {

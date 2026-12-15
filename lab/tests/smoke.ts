@@ -454,6 +454,18 @@ for (const page of pages) {
       if (!customKind?.includes("замкнутая")) failures.push(`${page}: формула из поля не принята`);
     }
 
+    if (page === "bdd.html") {
+      if ((await tab.locator("#scan").count()) !== 1) failures.push(`${page}: перебор порядков не показан`);
+      const scanText = await tab.locator("#scan").textContent();
+      if (!scanText?.includes("Перебор всех перестановок")) failures.push(`${page}: текст перебора порядков не найден`);
+      const metricsText = await tab.locator("#metrics").textContent();
+      if (!metricsText?.includes("моделей")) failures.push(`${page}: метрика числа моделей не показана`);
+      const compareText = await tab.locator("#compare").textContent();
+      if (!compareText?.includes("ширина") || !compareText.includes("моделей"))
+        failures.push(`${page}: сравнение порядков не содержит ширину и модели`);
+      if ((await tab.locator("#diagram .bdd-node").count()) < 1) failures.push(`${page}: диаграмма BDD пуста`);
+    }
+
     if (page === "cardinality.html") {
       const steps = await tab.locator("#hotel-steps .hotel-step").count();
       const active = await tab.locator("#hotel-steps .hotel-step.active").count();

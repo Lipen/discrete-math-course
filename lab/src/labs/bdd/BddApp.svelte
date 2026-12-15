@@ -2,6 +2,7 @@
   import { tick } from "svelte";
   import Formula from "../shared/Formula.svelte";
   import {
+    analyzeBdd,
     buildBdd,
     type BddNode,
     nameTex,
@@ -10,6 +11,7 @@
     orderCandidates,
     orderTitle,
     PRESETS,
+    scanOrders,
     truthValues,
   } from "./model";
 
@@ -31,6 +33,8 @@
   const values = $derived(truthValues(preset));
   const model = $derived(buildBdd(n, values, order));
   const byId = $derived(nodeMap(model.nodes));
+  const stats = $derived(analyzeBdd(model, n));
+  const scan = $derived(scanOrders(n, values));
 
   const metrics = $derived.by(() => {
     const maxLevel = model.nodes.length ? Math.max(...model.nodes.map((node) => node.level)) : 0;
@@ -38,7 +42,19 @@
       { k: "узлов", v: String(model.nodes.length) },
       { k: "уровней", v: String(maxLevel + 1) },
       { k: "переменных", v: String(n) },
+      { k: "ширина", v: String(stats.peakWidth) },
+      { k: "моделей", v: `${stats.totalModels} из ${1 << n}` },
     ];
+  });
+
+  const inspect = $derived.by(() => {
+    if (focusId === null) {
+      return "Число внизу узла — сколько моделей проходит через него. Наведите или сфокусируйте узел, чтобы увидеть ветви.";
+    }
+    const node = byId.get(focusId);
+    const branch = stats.branches.get(focusId);
+    if (!node || !branch) return "";
+    return `${names[node.v]}: 0 → ${branch.lo}, 1 → ${branch.hi}, всего ${branch.lo + branch.hi}.`;
   });
 
   const layout = $derived.by(() => {
@@ -134,6 +150,7 @@
       if (!p) return [];
       const name = names[node.v];
       const match = name.match(/^([A-Za-z]+)(\d+)$/);
+      const count = stats.nodeModels.get(node.id) ?? 0;
       return [
         {
           id: node.id,
@@ -142,13 +159,16 @@
           name,
           prefix: match ? match[1] : null,
           suffix: match ? match[2] : null,
+          count,
           aria:
             "Узел " +
             name +
             ", ноль ведёт к " +
             targetText(node.lo) +
             ", единица ведёт к " +
-            targetText(node.hi),
+            targetText(node.hi) +
+            ", моделей под узлом " +
+            count,
         },
       ];
     });
@@ -198,14 +218,31 @@
     return { nodesOn, neighborsOn, edgesOn };
   });
 
-  const compared = $derived.by(() =>
-    orderCandidates(n).map((candidate) => ({
-      name: candidate.name,
-      title: orderTitle(names, candidate.arr),
-      count: buildBdd(n, values, candidate.arr).nodes.length,
-      current: candidate.arr.every((v, i) => v === order[i]),
-    })),
-  );
+  const compared = $derived.by(() => {
+    const rows = orderCandidates(n).map((candidate) => {
+      const built = buildBdd(n, values, candidate.arr);
+      const candidateStats = analyzeBdd(built, n);
+      return {
+        name: candidate.name,
+        title: orderTitle(names, candidate.arr),
+        count: built.nodes.length,
+        width: candidateStats.peakWidth,
+        models: candidateStats.totalModels,
+        current: candidate.arr.every((v, i) => v === order[i]),
+      };
+    });
+    if (!rows.some((row) => row.current)) {
+      rows.push({
+        name: "текущий",
+        title: orderTitle(names, order),
+        count: model.nodes.length,
+        width: stats.peakWidth,
+        models: stats.totalModels,
+        current: true,
+      });
+    }
+    return rows;
+  });
 
   function keepFocus(update: () => void): void {
     const active = document.activeElement;
@@ -242,6 +279,13 @@
       const next = order.slice();
       [next[index], next[other]] = [next[other], next[index]];
       order = next;
+      focusId = null;
+    });
+  }
+
+  function applyOrder(next: number[]): void {
+    keepFocus(() => {
+      order = next.slice();
       focusId = null;
     });
   }
@@ -299,13 +343,22 @@
               <circle cx={node.x} cy={node.y} r={22} fill="#ffffff" stroke="#7b7366" stroke-width="1.5" />
               <text
                 x={node.x}
-                y={node.y + 5}
+                y={node.y - 2}
                 text-anchor="middle"
                 font-family="var(--mono)"
                 font-size="12"
                 font-weight="650"
                 fill="#1d2733"
               >{#if node.prefix !== null}{node.prefix}<tspan baseline-shift="sub" font-size="9">{node.suffix}</tspan>{:else}{node.name}{/if}</text>
+              <text
+                x={node.x}
+                y={node.y + 13}
+                text-anchor="middle"
+                font-family="var(--mono)"
+                font-size="8.5"
+                font-weight="600"
+                fill="#5f6d7c"
+              >{node.count}</text>
             </g>
           {/each}
 
@@ -345,6 +398,7 @@
           </div>
         {/each}
       </div>
+      <p class="bdd-inspect" aria-live="polite">{inspect}</p>
     </div>
 
     <div>
@@ -380,6 +434,8 @@
             <tr>
               <th class="left">порядок</th>
               <th>узлов</th>
+              <th>ширина</th>
+              <th>моделей</th>
             </tr>
           </thead>
           <tbody>
@@ -387,10 +443,41 @@
               <tr class={row.current ? "current" : ""}>
                 <td class="left"><Formula tex={row.title} /></td>
                 <td class="mono">{row.count}</td>
+                <td class="mono">{row.width}</td>
+                <td class="mono">{row.models}</td>
               </tr>
             {/each}
           </tbody>
         </table>
+      </div>
+
+      <h3 style="margin-top:20px">Все порядки</h3>
+      <div id="scan">
+        {#if scan.min === scan.max}
+          <p class="hint">Перебор всех перестановок ({scan.total}): число узлов всегда {scan.min}.</p>
+        {:else}
+          <p class="hint">Перебор всех перестановок ({scan.total}): число узлов от {scan.min} до {scan.max}.</p>
+          <div class="bdd-scan-row">
+            <span class="bdd-scan-label">лучший</span>
+            <span class="bdd-scan-tex"><Formula tex={orderTitle(names, scan.best)} /></span>
+            <span class="mono">узлов: {scan.min}</span>
+            <button
+              type="button"
+              data-focus-key="scan-best"
+              onclick={() => applyOrder(scan.best)}
+            >Показать</button>
+          </div>
+          <div class="bdd-scan-row">
+            <span class="bdd-scan-label">худший</span>
+            <span class="bdd-scan-tex"><Formula tex={orderTitle(names, scan.worst)} /></span>
+            <span class="mono">узлов: {scan.max}</span>
+            <button
+              type="button"
+              data-focus-key="scan-worst"
+              onclick={() => applyOrder(scan.worst)}
+            >Показать</button>
+          </div>
+        {/if}
       </div>
     </div>
   </div>
