@@ -164,6 +164,18 @@ for (const page of pages) {
         failures.push(`${page}: вердикт композиции не показан`);
     }
 
+    if (page === "boolean-functions.html") {
+      if ((await tab.locator("#canonical").count()) !== 1) failures.push(`${page}: блок канонических форм не показан`);
+      if ((await tab.locator(".canon-term").count()) < 1) failures.push(`${page}: нет термов канонических форм`);
+      await tab.locator(".canon-term").first().click();
+      await tab.waitForTimeout(60);
+      const witness = await tab.locator("#canon-witness").textContent();
+      if (!witness?.includes("набор") || !witness.includes("строка"))
+        failures.push(`${page}: свидетель канонического терма не показан`);
+      if ((await tab.locator("#canon-metrics .metric").count()) !== 4)
+        failures.push(`${page}: метрики канонических форм неполны`);
+    }
+
     if (page === "reed-solomon.html") {
       if ((await tab.locator(".rs-slot").count()) !== 7) failures.push(`${page}: слово RS(7,k) не построено`);
       if ((await tab.locator(".rs-slot.is-error").count()) !== 2)

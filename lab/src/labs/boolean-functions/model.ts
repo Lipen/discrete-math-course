@@ -112,3 +112,121 @@ export function vertexCoords(m: number, n: number): { x: number; y: number } {
   const [a, b, c] = bitsOf(m, 3);
   return { x: 80 + 150 * b + 105 * c, y: 270 - 160 * a - 70 * c };
 }
+
+export type CanonicalKind = "minterm" | "maxterm";
+
+export interface CanonicalLiteral {
+  variable: string;
+  negated: boolean;
+  tex: string;
+}
+
+export interface CanonicalTerm {
+  kind: CanonicalKind;
+  row: number;
+  bits: number[];
+  literals: CanonicalLiteral[];
+  tex: string;
+  literalCount: number;
+}
+
+export interface CanonicalForm {
+  kind: "dnf" | "cnf";
+  terms: CanonicalTerm[];
+  count: number;
+  literals: number;
+  tex: string;
+}
+
+export interface CanonicalSummary {
+  dnf: CanonicalForm;
+  cnf: CanonicalForm;
+  assignments: number;
+  totalTerms: number;
+  totalLiterals: number;
+}
+
+export interface CanonicalSelection {
+  kind: CanonicalKind;
+  row: number;
+}
+
+export function canonicalTerm(kind: CanonicalKind, row: number, n: number): CanonicalTerm {
+  const bits = bitsOf(row, n);
+  const literals = bits.map((bit, index) => {
+    const variable = VARS[index] ?? `x${index + 1}`;
+    const negated = kind === "minterm" ? bit === 0 : bit === 1;
+    return {
+      variable,
+      negated,
+      tex: negated ? `\\overline{${variable}}` : variable,
+    };
+  });
+  const joiner = kind === "minterm" ? " \\land " : " \\lor ";
+  return {
+    kind,
+    row,
+    bits,
+    literals,
+    tex: literals.map((literal) => literal.tex).join(joiner),
+    literalCount: literals.length,
+  };
+}
+
+function canonicalForm(kind: "dnf" | "cnf", terms: CanonicalTerm[]): CanonicalForm {
+  const joiner = kind === "dnf" ? " \\lor " : " \\land ";
+  const fallback = kind === "dnf" ? "0" : "1";
+  const tex = terms.length ? terms.map((term) => `(${term.tex})`).join(joiner) : fallback;
+  return {
+    kind,
+    terms,
+    count: terms.length,
+    literals: terms.reduce((sum, term) => sum + term.literalCount, 0),
+    tex,
+  };
+}
+
+export function canonicalForms(values: number[], n: number): CanonicalSummary {
+  const minterms: CanonicalTerm[] = [];
+  const maxterms: CanonicalTerm[] = [];
+  for (let row = 0; row < values.length; row++) {
+    if (values[row] === 1) minterms.push(canonicalTerm("minterm", row, n));
+    else maxterms.push(canonicalTerm("maxterm", row, n));
+  }
+  const dnf = canonicalForm("dnf", minterms);
+  const cnf = canonicalForm("cnf", maxterms);
+  return {
+    dnf,
+    cnf,
+    assignments: values.length,
+    totalTerms: dnf.count + cnf.count,
+    totalLiterals: dnf.literals + cnf.literals,
+  };
+}
+
+export function canonicalTermValue(term: CanonicalTerm, row: number): number {
+  if (term.kind === "minterm") return row === term.row ? 1 : 0;
+  return row === term.row ? 0 : 1;
+}
+
+export function mergeableNeighbors(row: number, values: number[], n: number): number[] {
+  if (row < 0 || row >= values.length) return [];
+  const out: number[] = [];
+  for (let bit = 0; bit < n; bit++) {
+    const other = row ^ (1 << bit);
+    if (other < values.length && values[other] === values[row]) out.push(other);
+  }
+  return out.sort((a, b) => a - b);
+}
+
+export function resolveSelection(selection: CanonicalSelection | null, values: number[]): CanonicalSelection | null {
+  if (selection && selection.row >= 0 && selection.row < values.length) {
+    const ownsRow = selection.kind === "minterm" ? values[selection.row] === 1 : values[selection.row] === 0;
+    if (ownsRow) return selection;
+  }
+  for (let row = 0; row < values.length; row++) {
+    if (values[row] === 1) return { kind: "minterm", row };
+  }
+  if (values.length) return { kind: "maxterm", row: 0 };
+  return null;
+}

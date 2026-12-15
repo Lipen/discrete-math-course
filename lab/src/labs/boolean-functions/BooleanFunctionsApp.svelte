@@ -1,6 +1,17 @@
 <script lang="ts">
   import { bitsOf, fmt, mapLayout, mintermOf } from "../../core/bits";
-  import { PRESETS, VARS, anfSummary, checkPost, postRows, vertexCoords } from "./model";
+  import {
+    PRESETS,
+    VARS,
+    anfSummary,
+    canonicalForms,
+    checkPost,
+    mergeableNeighbors,
+    postRows,
+    resolveSelection,
+    type CanonicalSelection,
+    vertexCoords,
+  } from "./model";
   import Formula from "../shared/Formula.svelte";
 
   const ARITIES = ["2", "3", "4"];
@@ -8,6 +19,7 @@
   let n = $state(3);
   let values = $state<number[]>(PRESETS.maj3.vals.slice());
   let presetId = $state("maj3");
+  let selected = $state<CanonicalSelection | null>(null);
 
   const varNames = $derived(VARS.slice(0, n));
   const minterms = $derived(Array.from({ length: 1 << n }, (_, m) => m));
@@ -21,6 +33,16 @@
   const post = $derived(checkPost(values, n));
   const rows = $derived(postRows(post));
   const postOutside = $derived(rows.filter((row) => !row.ok).map((row) => row.name));
+  const canonical = $derived(canonicalForms(values, n));
+  const selection = $derived(resolveSelection(selected, values));
+  const selectedTerm = $derived.by(() => {
+    if (!selection) return null;
+    const form = selection.kind === "minterm" ? canonical.dnf : canonical.cnf;
+    return form.terms.find((term) => term.row === selection.row) ?? null;
+  });
+  const neighborSet = $derived(
+    new Set(selection ? mergeableNeighbors(selection.row, values, n) : []),
+  );
   const verdict = $derived.by(() => {
     if (postOutside.length === 5) {
       return {
@@ -86,8 +108,23 @@
   }
 
   function toggleMinterm(m: number): void {
+    const current = selection;
     values = values.map((value, index) => (index === m ? value ^ 1 : value));
+    if (current && current.row === m) {
+      selected = {
+        kind: current.kind === "minterm" ? "maxterm" : "minterm",
+        row: m,
+      };
+    }
     markCustom();
+  }
+
+  function selectTerm(kind: "minterm" | "maxterm", row: number): void {
+    selected = { kind, row };
+  }
+
+  function selectRow(row: number): void {
+    selected = { kind: values[row] === 1 ? "minterm" : "maxterm", row };
   }
 
   function chooseArity(value: string): void {
@@ -95,6 +132,7 @@
     if (next === n) return;
     n = next;
     values = Array.from({ length: 1 << n }, () => 0);
+    selected = null;
     markCustom();
   }
 
@@ -117,6 +155,7 @@
     n = preset.n;
     values = preset.vals.slice();
     presetId = name;
+    selected = null;
   }
 
   function handlePresetChange(event: Event): void {
@@ -127,11 +166,13 @@
 
   function fill(value: 0 | 1): void {
     values = values.map(() => value);
+    selected = null;
     markCustom();
   }
 
   function randomize(): void {
     values = values.map(() => (Math.random() < 0.5 ? 0 : 1));
+    selected = null;
     markCustom();
   }
 
@@ -206,8 +247,21 @@
           </thead>
           <tbody>
             {#each tableRows as row (row.m)}
-              <tr>
-                <td class="muted small">{row.m}</td>
+              <tr
+                class:is-witness={selection?.row === row.m}
+                class:is-neighbor={neighborSet.has(row.m)}
+                data-m={row.m}
+              >
+                <td class="muted small">
+                  <button
+                    type="button"
+                    class={`row-pick${selection?.row === row.m ? " is-witness" : ""}`}
+                    aria-label={`Выбрать набор ${row.bits.join("")}`}
+                    aria-pressed={selection?.row === row.m}
+                    title="Показать канонический терм этой строки"
+                    onclick={() => selectRow(row.m)}
+                  >{row.m}</button>
+                </td>
                 {#each row.bits as bit, index (index)}
                   <td class="mono">{bit}</td>
                 {/each}
@@ -278,6 +332,116 @@
   </div>
 </section>
 
+<section class="card" id="canonical">
+  <h2>Канонические формы: по терму на строку</h2>
+  <p class="canon-note">
+    СДНФ перечисляет единицы, СКНФ — нули. Вместе они дают ровно 2<sup>n</sup> термов и n·2<sup>n</sup> литералов при любом n: каждая строка получает собственный терм, а соседство наборов из куба и карты в формулы не попадает.
+  </p>
+  <div class="canon-grid">
+    <div class="canon-pane">
+      <div class="canon-head">
+        <h3>СДНФ</h3>
+        <span class="canon-count">{canonical.dnf.count} × {n} = {canonical.dnf.literals} литер</span>
+      </div>
+      <p class="hint">Дизъюнкция минтермов для строк с f = 1; минтерм равен 1 только на своём наборе.</p>
+      {#if canonical.dnf.terms.length}
+        <div class="canon-terms" role="group" aria-label="Минтермы СДНФ">
+          {#each canonical.dnf.terms as term, index (term.row)}
+            {#if index > 0}<span class="canon-op" aria-hidden="true">∨</span>{/if}
+            <button
+              type="button"
+              class={`canon-term${selection?.kind === "minterm" && selection.row === term.row ? " is-witness" : ""}`}
+              aria-pressed={selection?.kind === "minterm" && selection.row === term.row}
+              aria-label={`Выбрать минтерм для набора ${term.bits.join("")}`}
+              data-term-row={term.row}
+              onclick={() => selectTerm("minterm", term.row)}
+            ><Formula tex={term.tex} /></button>
+          {/each}
+        </div>
+      {:else}
+        <div class="canon-empty"><Formula tex={canonical.dnf.tex} /><span>единиц нет</span></div>
+      {/if}
+    </div>
+    <div class="canon-pane">
+      <div class="canon-head">
+        <h3>СКНФ</h3>
+        <span class="canon-count">{canonical.cnf.count} × {n} = {canonical.cnf.literals} литер</span>
+      </div>
+      <p class="hint">Конъюнкция макстермов для строк с f = 0; макстерм равен 0 только на своём наборе.</p>
+      {#if canonical.cnf.terms.length}
+        <div class="canon-terms" role="group" aria-label="Макстермы СКНФ">
+          {#each canonical.cnf.terms as term, index (term.row)}
+            {#if index > 0}<span class="canon-op" aria-hidden="true">∧</span>{/if}
+            <button
+              type="button"
+              class={`canon-term${selection?.kind === "maxterm" && selection.row === term.row ? " is-witness" : ""}`}
+              aria-pressed={selection?.kind === "maxterm" && selection.row === term.row}
+              aria-label={`Выбрать макстерм для набора ${term.bits.join("")}`}
+              data-term-row={term.row}
+              onclick={() => selectTerm("maxterm", term.row)}
+            ><Formula tex={term.tex} /></button>
+          {/each}
+        </div>
+      {:else}
+        <div class="canon-empty"><Formula tex={canonical.cnf.tex} /><span>нулей нет</span></div>
+      {/if}
+    </div>
+  </div>
+
+  <div class="metric-row" id="canon-metrics">
+    <div class="metric">
+      <span class="k">литер СДНФ</span>
+      <span class="v">{canonical.dnf.literals}</span>
+    </div>
+    <div class="metric">
+      <span class="k">литер СКНФ</span>
+      <span class="v">{canonical.cnf.literals}</span>
+    </div>
+    <div class="metric">
+      <span class="k">литер всего</span>
+      <span class="v">{canonical.totalLiterals}</span>
+    </div>
+    <div class="metric">
+      <span class="k">вместе термов</span>
+      <span class="v">{canonical.totalTerms}</span>
+    </div>
+  </div>
+  <p class="hint">
+    Точный счёт: ({canonical.dnf.count} + {canonical.cnf.count}) × {n} = {canonical.totalLiterals} литер, то есть каждая из {canonical.assignments} строк оплачена ровно один раз.
+  </p>
+
+  {#if selectedTerm && selection}
+    <div
+      class="canon-witness"
+      id="canon-witness"
+      role="status"
+      aria-live="polite"
+      data-kind={selection.kind}
+      data-row={selection.row}
+    >
+      <div class="witness-head">
+        <h3>{selection.kind === "minterm" ? "Выбранный минтерм" : "Выбранный макстерм"}</h3>
+        <span class="witness-assignment">
+          набор <b class="mono">{selectedTerm.bits.join("")}</b> · строка {selectedTerm.row}
+        </span>
+      </div>
+      <div class="witness-formula"><Formula tex={selectedTerm.tex} /></div>
+      <p class="witness-text">
+        {#if selection.kind === "minterm"}
+          Конъюнкция равна 1 только на этом наборе: f({selectedTerm.bits.join("")}) = 1.
+        {:else}
+          Дизъюнкция равна 0 только на этом наборе: f({selectedTerm.bits.join("")}) = 0.
+        {/if}
+        {#if neighborSet.size}
+          Соседей по кубу с тем же значением f: {neighborSet.size} из {n}. Соседние наборы можно склеить, но каноническая форма хранит каждый терм отдельно.
+        {:else}
+          Соседей по кубу с тем же значением f: 0 из {n}. Терм изолирован, склеивать его не с чем.
+        {/if}
+      </p>
+    </div>
+  {/if}
+</section>
+
 <section class="card">
   <h2>Куб и карта</h2>
   <div class="split">
@@ -301,10 +465,11 @@
             {#each cube.vertices as vertex (vertex.m)}
               {@const bit = values[vertex.m]}
               <g
-                class="hc-node"
+                class={`hc-node${selection?.row === vertex.m ? " is-witness" : ""}${neighborSet.has(vertex.m) ? " is-neighbor" : ""}`}
                 role="button"
                 tabindex="0"
                 style="cursor:pointer"
+                data-m={vertex.m}
                 data-focus-key={`cube-${vertex.m}`}
                 aria-label={`минтерм ${vertex.bits}, значение ${bit}, переключить`}
                 aria-pressed={bit === 1}
@@ -348,7 +513,7 @@
         <div
           class="map"
           id="map"
-          style={`grid-template-columns: 64px repeat(${map.cols.length}, 64px)`}
+          style={`grid-template-columns: var(--map-cell) repeat(${map.cols.length}, var(--map-cell))`}
         >
           <div class="map-corner"></div>
           {#each map.cols as col (col.c)}
@@ -359,7 +524,7 @@
             {#each row.cells as m (m)}
               {@const bit = values[m]}
               <div
-                class={`map-cell${bit ? " v1" : ""}`}
+                class={`map-cell${bit ? " v1" : ""}${selection?.row === m ? " is-witness" : ""}${neighborSet.has(m) ? " is-neighbor" : ""}`}
                 data-m={m}
                 data-focus-key={`map-${m}`}
                 role="button"

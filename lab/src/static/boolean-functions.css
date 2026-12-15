@@ -28,3 +28,192 @@ padding: 0;
   font-weight: 700;
   line-height: 1;
 }
+.lab-app .canon-note {
+max-width: 82ch;
+  color: var(--muted);
+  font-size: 14px;
+}
+.lab-app .canon-grid {
+display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  margin: 14px 0;
+}
+.lab-app .canon-pane {
+min-width: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--surface-2);
+  padding: 12px;
+}
+.lab-app .canon-head {
+display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 4px;
+}
+.lab-app .canon-head h3 {
+margin: 0;
+}
+.lab-app .canon-count {
+font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.lab-app .canon-terms {
+display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.lab-app .canon-op {
+font-family: var(--mono);
+  font-size: 15px;
+  color: var(--muted);
+}
+.lab-app .canon-term {
+min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 5px 8px;
+  line-height: 1.2;
+  font-size: 14px;
+}
+.lab-app .canon-term:hover {
+border-color: var(--accent);
+}
+.lab-app .canon-term.is-witness {
+border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.lab-app .canon-empty {
+display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 2px;
+  font-family: var(--mono);
+  font-size: 15px;
+}
+.lab-app .canon-empty span {
+color: var(--muted);
+  font-family: var(--sans);
+  font-size: 12px;
+}
+.lab-app .canon-witness {
+margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  padding: 12px;
+}
+html[data-theme="dark"] .lab-app .canon-pane,
+html[data-theme="dark"] .lab-app .canon-witness {
+background: var(--surface-soft);
+  border-color: var(--line-soft);
+}
+.lab-app .witness-head {
+display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.lab-app .witness-head h3 {
+margin: 0;
+  font-size: 15px;
+}
+.lab-app .witness-assignment {
+font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.lab-app .witness-formula {
+margin: 6px 0;
+  font-size: 15px;
+  overflow-x: auto;
+}
+.lab-app .witness-text {
+margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.lab-app .row-pick {
+display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.lab-app .row-pick:hover {
+border-color: var(--line);
+  color: var(--ink);
+}
+.lab-app .row-pick.is-witness {
+border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.lab-app tr.is-witness td {
+background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.lab-app tr.is-neighbor td {
+background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+html[data-theme="dark"] .lab-app tr.is-witness td {
+background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+html[data-theme="dark"] .lab-app tr.is-neighbor td {
+background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.lab-app .hc-node circle {
+transition: stroke 0.12s, stroke-width 0.12s;
+}
+.lab-app .hc-node.is-witness circle {
+stroke: var(--accent);
+  stroke-width: 3.5;
+}
+.lab-app .hc-node.is-neighbor circle {
+stroke-dasharray: 4 3;
+  stroke-width: 2.5;
+}
+.lab-app .map-cell.is-witness {
+border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent) inset;
+}
+.lab-app .map-cell.is-neighbor {
+border-style: dashed;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent) inset;
+}
+@media (max-width: 720px) {
+  .lab-app .canon-grid {
+grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .lab-app .canon-pane,
+  .lab-app .canon-witness {
+padding: 10px;
+  }
+  .lab-app .canon-term {
+padding: 4px 6px;
+  }
+  .lab-app .witness-formula {
+font-size: 14px;
+  }
+}
