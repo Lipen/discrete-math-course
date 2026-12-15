@@ -51,6 +51,41 @@ describe("GF(8) and RS(7,k)", () => {
     expect(bw.t).toBe(2);
   });
 
+  test("all single-symbol errors for k=4 and k=5 are corrected by both decoders", () => {
+    for (const k of [4, 5]) {
+      const message = [1, 2, 4, 3, 6, 7].slice(0, k);
+      const code = encode(message);
+      for (let position = 0; position < 7; position++) {
+        const received = code.slice();
+        received[position] = gfAdd(code[position], 1);
+        for (const result of [berlekampWelch(received, k), bruteDecode(received, k)]) {
+          expect(result.ok).toBe(true);
+          expect(result.message).toEqual(message);
+          expect(result.errorPositions).toEqual([position]);
+        }
+      }
+    }
+  });
+
+  test("all two-symbol error patterns for k=2 and k=3 are corrected by both decoders", () => {
+    for (const k of [2, 3]) {
+      const message = [1, 2, 4].slice(0, k);
+      const code = encode(message);
+      for (let first = 0; first < 7; first++) {
+        for (let second = first + 1; second < 7; second++) {
+          const received = code.slice();
+          received[first] = gfAdd(code[first], 1);
+          received[second] = gfAdd(code[second], 2);
+          for (const result of [berlekampWelch(received, k), bruteDecode(received, k)]) {
+            expect(result.ok).toBe(true);
+            expect(result.message).toEqual(message);
+            expect(result.errorPositions).toEqual([first, second]);
+          }
+        }
+      }
+    }
+  });
+
   test("every error pattern up to t is corrected", () => {
     for (const preset of PRESETS) {
       const t = parameters(preset.k).t;
