@@ -66,6 +66,11 @@ function assertCoverage(ctx: InspectionContext): void {
   }
 }
 
+function nonempty<T>(items: T[] | undefined): T[] {
+  if (!items || items.length === 0) throw new Error("ожидаемый список отсутствует в разборе");
+  return items;
+}
+
 describe("inspection coverage", () => {
   test("every clause and variable of every preset maps to an object part", () => {
     for (const preset of colorPresets) {
@@ -154,8 +159,8 @@ describe("witness links", () => {
     if (!info) throw new Error("клауза ребра не разобрана");
     expect(info.highlights.edges).toHaveLength(1);
     expect(info.highlights.vertices).toHaveLength(2);
-    const [u, v] = info.highlights.edges![0];
-    expect([u, v].sort()).toEqual([...info.highlights.vertices!].sort());
+    const [u, v] = nonempty(info.highlights.edges)[0];
+    expect([u, v].sort()).toEqual([...nonempty(info.highlights.vertices)].sort());
     expect(witness.colors[u]).not.toBe(witness.colors[v]);
     const color = info.highlights.color;
     expect(color).toBeDefined();
@@ -168,7 +173,7 @@ describe("witness links", () => {
     const atLeast = describeClause(ctx, atLeastIndex);
     if (!atLeast) throw new Error("клауза «хотя бы один цвет» не разобрана");
     expect(atLeast.highlights.vertices).toHaveLength(1);
-    const vertex = atLeast.highlights.vertices![0];
+    const vertex = nonempty(atLeast.highlights.vertices)[0];
     expect(atLeast.highlights.color).toBe(witness.colors[vertex]);
     expect(atLeast.semantic).toContain("хотя бы один");
 
@@ -206,10 +211,10 @@ describe("witness links", () => {
     if (!adjacent) throw new Error("клауза смежности не разобрана");
     expect(adjacent.highlights.vertices).toHaveLength(2);
     expect(adjacent.highlights.positions).toHaveLength(2);
-    const [u, v] = adjacent.highlights.vertices!;
+    const [u, v] = nonempty(adjacent.highlights.vertices);
     expect(present.has(edgeKey(u, v))).toBe(false);
     expect(adjacent.semantic).toContain("нет ребра");
-    const [from, to] = adjacent.highlights.positions!;
+    const [from, to] = nonempty(adjacent.highlights.positions);
     expect(present.has(edgeKey(witness.order[from], witness.order[to]))).toBe(true);
 
     const anchorIndex = built.formula.clauses.findIndex((clause) => clause.group === "anchor");
@@ -224,14 +229,14 @@ describe("witness links", () => {
     const place = describeClause(ctx, placeIndex);
     if (!place) throw new Error("клауза места не разобрана");
     expect(place.highlights.vertices).toHaveLength(1);
-    expect(witness.order).toContain(place.highlights.vertices![0]);
+    expect(witness.order).toContain(nonempty(place.highlights.vertices)[0]);
 
     const chosen = built.formula.vars.find((variable) => /^v\d+p\d+$/.test(variable.name) && model[variable.id] === 1);
     if (!chosen) throw new Error("нет выбранной позиции");
     const variableInfo = describeVariable(ctx, chosen.id);
     if (!variableInfo) throw new Error("переменная позиции не разобрана");
-    const position = variableInfo.highlights.positions![0];
-    const vertex = variableInfo.highlights.vertices![0];
+    const position = nonempty(variableInfo.highlights.positions)[0];
+    const vertex = nonempty(variableInfo.highlights.vertices)[0];
     expect(witness.order[position]).toBe(vertex);
     expect(variableInfo.facts.some((fact) => fact.label === "Место в объекте")).toBe(true);
   });
@@ -251,16 +256,16 @@ describe("witness links", () => {
     const step = describeClause(ctx, stepIndex);
     if (!step) throw new Error("шаг не разобран");
     expect(step.highlights.transitions).toHaveLength(1);
-    const transition = step.highlights.transitions![0];
+    const transition = nonempty(step.highlights.transitions)[0];
     expect(step.highlights.states).toEqual([transition.q, transition.p]);
     expect(step.highlights.words).toHaveLength(1);
     expect(step.semantic).toContain("обязано попасть");
-    expect(input.words[step.highlights.words![0]]).toBeDefined();
+    expect(input.words[nonempty(step.highlights.words)[0]]).toBeDefined();
 
     const acceptIndex = built.formula.clauses.findIndex((clause) => clause.group === "accept");
     const accept = describeClause(ctx, acceptIndex);
     if (!accept) throw new Error("финал не разобран");
-    const wordIndex = accept.highlights.words![0];
+    const wordIndex = nonempty(accept.highlights.words)[0];
     const trace = witness.traces[wordIndex];
     expect(trace).toBeDefined();
     expect(accept.highlights.states).toHaveLength(1);
@@ -272,7 +277,7 @@ describe("witness links", () => {
     if (!chosen) throw new Error("нет выбранного перехода");
     const variableInfo = describeVariable(ctx, chosen.id);
     if (!variableInfo) throw new Error("переменная перехода не разобрана");
-    const chosenTransition = variableInfo.highlights.transitions![0];
+    const chosenTransition = nonempty(variableInfo.highlights.transitions)[0];
     expect(witness.next[chosenTransition.q][chosenTransition.c]).toBe(chosenTransition.p);
     expect(variableInfo.facts.some((fact) => fact.label === "Переход в объекте")).toBe(true);
   });
@@ -293,8 +298,8 @@ describe("witness links", () => {
     if (!leafInfo) throw new Error("лист не разобран");
     expect(leafInfo.highlights.rows).toHaveLength(1);
     expect(leafInfo.highlights.treeNodes).toHaveLength(1);
-    const row = leafInfo.highlights.rows![0];
-    const leaf = leafInfo.highlights.treeNodes![0];
+    const row = nonempty(leafInfo.highlights.rows)[0];
+    const leaf = nonempty(leafInfo.highlights.treeNodes)[0];
     let node = 0;
     while (node < witness.leavesFrom) {
       const variable = witness.tests[node];
@@ -313,7 +318,7 @@ describe("witness links", () => {
     if (!step) throw new Error("шаг спуска не разобран");
     expect(step.highlights.treeNodes).toHaveLength(2);
     expect(step.highlights.rows).toHaveLength(1);
-    const [a, b] = step.highlights.treeNodes!;
+    const [a, b] = nonempty(step.highlights.treeNodes);
     expect(a * 2 + 1 === b || a * 2 + 2 === b || b * 2 + 1 === a || b * 2 + 2 === a).toBe(true);
     expect(step.semantic).toContain("обязан перейти");
 
@@ -347,7 +352,7 @@ describe("witness links", () => {
     if (!output) throw new Error("выход не разобран");
     expect(output.highlights.rows).toHaveLength(1);
     expect(output.highlights.gates).toEqual([witness.output - 3]);
-    const outputRow = output.highlights.rows![0];
+    const outputRow = nonempty(output.highlights.rows)[0];
     expect(witness.values[witness.output][outputRow]).toBe(input.f[outputRow] === 1);
     expect(output.semantic).toContain("обязан равняться");
 
@@ -357,7 +362,7 @@ describe("witness links", () => {
     const typeClause = describeClause(ctx, typeIndex);
     if (!typeClause) throw new Error("тип вентиля не разобран");
     expect(typeClause.highlights.gates).toHaveLength(1);
-    const gate = typeClause.highlights.gates![0];
+    const gate = nonempty(typeClause.highlights.gates)[0];
     expect(
       typeClause.facts.some((fact) => fact.label === "Тип в объекте" && fact.value.includes(witness.gates[gate].type)),
     ).toBe(true);
@@ -370,7 +375,7 @@ describe("witness links", () => {
     const selector = describeClause(ctx, selectorIndex);
     if (!selector) throw new Error("выбор входа не разобран");
     expect(selector.highlights.rows).toHaveLength(1);
-    expect(selector.highlights.gates!.length).toBeGreaterThan(0);
+    expect(nonempty(selector.highlights.gates).length).toBeGreaterThan(0);
     expect(selector.semantic).toContain("вход");
     expect(selector.facts.some((fact) => fact.label === "В объекте")).toBe(true);
 
@@ -410,9 +415,9 @@ describe("witness links", () => {
     const atMost = describeClause(ctx, atMostIndex);
     if (!atMost) throw new Error("верхняя оценка степени не разобрана");
     expect(atMost.highlights.vertices).toHaveLength(1);
-    const vertex = atMost.highlights.vertices![0];
+    const vertex = nonempty(atMost.highlights.vertices)[0];
     expect(witness.degrees[vertex]).toBe(input.degrees[vertex]);
-    expect(atMost.highlights.edges!.length).toBeGreaterThan(0);
+    expect(nonempty(atMost.highlights.edges).length).toBeGreaterThan(0);
     expect(atMost.semantic).toContain("не больше");
     expect(atMost.facts.some((fact) => fact.label === "Степени в объекте")).toBe(true);
 
@@ -422,7 +427,9 @@ describe("witness links", () => {
     const atLeast = describeClause(ctx, atLeastIndex);
     if (!atLeast) throw new Error("нижняя оценка степени не разобрана");
     expect(atLeast.highlights.vertices).toHaveLength(1);
-    expect(witness.degrees[atLeast.highlights.vertices![0]]).toBe(input.degrees[atLeast.highlights.vertices![0]]);
+    expect(witness.degrees[nonempty(atLeast.highlights.vertices)[0]]).toBe(
+      input.degrees[nonempty(atLeast.highlights.vertices)[0]],
+    );
     expect(atLeast.semantic).toContain("не меньше");
     expect(atLeast.facts.some((fact) => fact.label === "В подмножестве есть" && fact.kind === "ok")).toBe(true);
 
@@ -431,9 +438,9 @@ describe("witness links", () => {
     if (!triangle) throw new Error("запрет треугольника не разобран");
     expect(triangle.highlights.vertices).toHaveLength(3);
     expect(triangle.highlights.triangles).toHaveLength(1);
-    expect(triangle.highlights.triangles![0]).toEqual(triangle.highlights.vertices!);
+    expect(nonempty(triangle.highlights.triangles)[0]).toEqual(nonempty(triangle.highlights.vertices));
     expect(triangle.semantic).toContain("запрещён");
-    const [a, b, c] = triangle.highlights.vertices!;
+    const [a, b, c] = nonempty(triangle.highlights.vertices);
     const allPresent = witness.adjacency[a][b] && witness.adjacency[a][c] && witness.adjacency[b][c];
     expect(allPresent).toBe(false);
     expect(triangle.facts.some((fact) => fact.label === "Рёбра в объекте" && fact.kind === "ok")).toBe(true);
@@ -444,7 +451,7 @@ describe("witness links", () => {
     if (!presentEdge) throw new Error("нет ребра в модели");
     const edgeInfo = describeVariable(ctx, presentEdge.id);
     if (!edgeInfo) throw new Error("переменная ребра не разобрана");
-    const [u, v] = edgeInfo.highlights.edges![0];
+    const [u, v] = nonempty(edgeInfo.highlights.edges)[0];
     expect(witness.adjacency[u][v]).toBe(true);
     expect(edgeInfo.facts.some((fact) => fact.label === "Ребро в объекте" && fact.kind === "ok")).toBe(true);
 
