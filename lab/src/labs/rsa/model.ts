@@ -7,9 +7,20 @@ export interface ExtendedStep {
   remainder: bigint;
 }
 
+export interface PrimalityResult {
+  prime: boolean;
+  deterministic: boolean;
+  bits: number;
+  witness: bigint | null;
+  witnessKind: "range" | "divisor" | "miller-rabin" | null;
+  rounds: number;
+}
+
 export interface RsaKey {
   ok: boolean;
   error?: string;
+  pPrime: PrimalityResult;
+  qPrime: PrimalityResult;
   n: bigint;
   phi: bigint;
   e: bigint;
@@ -17,6 +28,19 @@ export interface RsaKey {
   bezoutX: bigint | null;
   bezoutY: bigint | null;
   k: bigint | null;
+}
+
+export interface GeneratedKey {
+  ok: boolean;
+  error?: string;
+  p: bigint;
+  q: bigint;
+  e: bigint;
+  n: bigint;
+  phi: bigint;
+  d: bigint | null;
+  attempts: number;
+  bits: number;
 }
 
 export interface PowStep {
@@ -35,6 +59,11 @@ export interface PowTrace {
 export interface Factorization {
   factors: bigint[];
   trialDivisions: number;
+  complete: boolean;
+  skipped: boolean;
+  remaining: bigint;
+  limit: number;
+  reason?: string;
 }
 
 export interface MalleabilityResult {
@@ -120,6 +149,33 @@ export const PRIMES: bigint[] = [
   199n,
 ];
 export const EXPONENTS: bigint[] = [3n, 5n, 7n, 11n, 13n, 17n, 19n, 257n, 65537n];
+
+export const FACTOR_TRIAL_LIMIT = 50_000;
+export const GENERATOR_BITS = [24, 32, 40, 48];
+export const GENERATOR_MIN_BITS = 8;
+export const GENERATOR_MAX_BITS = 64;
+
+const SMALL_PRIME_LIMIT = 1000;
+const DETERMINISTIC_LIMIT = 1n << 64n;
+const DETERMINISTIC_MR_BASES: bigint[] = [2n, 325n, 9375n, 28178n, 450775n, 9780504n, 1795265022n];
+const EXTRA_MR_BASES: bigint[] = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n, 41n, 43n, 47n, 53n];
+
+export type RandomFn = () => number;
+
+function buildSmallPrimes(limit: number): bigint[] {
+  const composite = new Uint8Array(limit + 1);
+  const primes: bigint[] = [];
+  for (let value = 2; value <= limit; value++) {
+    if (composite[value]) continue;
+    primes.push(BigInt(value));
+    if (value * value <= limit) {
+      for (let multiple = value * value; multiple <= limit; multiple += value) composite[multiple] = 1;
+    }
+  }
+  return primes;
+}
+
+const SMALL_TRIAL_PRIMES = buildSmallPrimes(SMALL_PRIME_LIMIT);
 
 export const PRESETS: RsaPreset[] = [
   {
@@ -220,6 +276,64 @@ export function modPow(base: bigint, exponent: bigint, modulus: bigint): bigint 
   return result;
 }
 
+export function bitLength(value: bigint): number {
+  const magnitude = value < 0n ? -value : value;
+  return magnitude === 0n ? 0 : magnitude.toString(2).length;
+}
+
+export function primalityTest(value: bigint): PrimalityResult {
+  const bits = bitLength(value);
+  if (value < 2n) {
+    return { prime: false, deterministic: true, bits, witness: null, witnessKind: "range", rounds: 0 };
+  }
+  for (const divisor of SMALL_TRIAL_PRIMES) {
+    if (value === divisor) {
+      return { prime: true, deterministic: true, bits, witness: null, witnessKind: null, rounds: 0 };
+    }
+    if (value % divisor === 0n) {
+      return { prime: false, deterministic: true, bits, witness: divisor, witnessKind: "divisor", rounds: 0 };
+    }
+    if (divisor * divisor > value) {
+      return { prime: true, deterministic: true, bits, witness: null, witnessKind: null, rounds: 0 };
+    }
+  }
+
+  const deterministic = value < DETERMINISTIC_LIMIT;
+  const bases = deterministic ? DETERMINISTIC_MR_BASES : EXTRA_MR_BASES;
+  let oddPart = value - 1n;
+  let exp = 0;
+  while ((oddPart & 1n) === 0n) {
+    oddPart >>= 1n;
+    exp++;
+  }
+
+  for (let index = 0; index < bases.length; index++) {
+    const base = bases[index];
+    const reduced = base % value;
+    if (reduced === 0n) continue;
+    let x = modPow(reduced, oddPart, value);
+    if (x === 1n || x === value - 1n) continue;
+    let passed = false;
+    for (let round = 1; round < exp; round++) {
+      x = (x * x) % value;
+      if (x === value - 1n) {
+        passed = true;
+        break;
+      }
+      if (x === 1n) break;
+    }
+    if (!passed) {
+      return { prime: false, deterministic, bits, witness: base, witnessKind: "miller-rabin", rounds: index + 1 };
+    }
+  }
+
+  return { prime: true, deterministic, bits, witness: null, witnessKind: null, rounds: bases.length };
+}
+
+export function isPrime(value: bigint): boolean {
+  return primalityTest(value).prime;
+}
+
 export function modPowTrace(base: bigint, exponent: bigint, modulus: bigint): PowTrace {
   const bits = exponent.toString(2);
   const steps: PowStep[] = [];
@@ -239,67 +353,192 @@ export function modPowTrace(base: bigint, exponent: bigint, modulus: bigint): Po
   return { bits, result, steps };
 }
 
-export function factorize(value: bigint): Factorization {
+export function factorize(value: bigint, limit: number = FACTOR_TRIAL_LIMIT): Factorization {
+  const cap = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : FACTOR_TRIAL_LIMIT;
+  if (value < 2n) {
+    return {
+      factors: [],
+      trialDivisions: 0,
+      complete: true,
+      skipped: false,
+      remaining: value > 0n ? value : 1n,
+      limit: cap,
+    };
+  }
+  if (primalityTest(value).prime) {
+    return { factors: [value], trialDivisions: 0, complete: true, skipped: false, remaining: 1n, limit: cap };
+  }
+
   let rest = value;
   let trialDivisions = 0;
   const factors: bigint[] = [];
-  for (let divisor = 2n; divisor * divisor <= rest; divisor++) {
+  let divisor = 2n;
+  let hitLimit = false;
+  while (divisor * divisor <= rest) {
+    if (trialDivisions >= cap) {
+      hitLimit = true;
+      break;
+    }
     trialDivisions++;
     while (rest % divisor === 0n) {
       factors.push(divisor);
       rest /= divisor;
     }
+    divisor += 1n;
   }
-  if (rest > 1n) factors.push(rest);
-  return { factors, trialDivisions };
+
+  if (!hitLimit) {
+    if (rest > 1n) factors.push(rest);
+    return { factors, trialDivisions, complete: true, skipped: false, remaining: 1n, limit: cap };
+  }
+
+  if (primalityTest(rest).prime) {
+    if (rest > 1n) factors.push(rest);
+    return { factors, trialDivisions, complete: true, skipped: false, remaining: 1n, limit: cap };
+  }
+
+  return {
+    factors,
+    trialDivisions,
+    complete: false,
+    skipped: true,
+    remaining: rest,
+    limit: cap,
+    reason: `Перебор делителей остановлен после ${trialDivisions} пробных делений (лимит ${cap}): остаток ${rest} (${bitLength(rest)} бит) не разложен, чтобы интерфейс не зависал.`,
+  };
+}
+
+function randomChunk(random: RandomFn, bits: number): bigint {
+  const span = 2 ** bits;
+  const raw = Math.floor(random() * span);
+  const clamped = raw < 0 ? 0 : raw >= span ? span - 1 : raw;
+  return BigInt(clamped);
+}
+
+function randomBitsBig(bits: number, random: RandomFn): bigint {
+  let result = 0n;
+  let remaining = bits;
+  while (remaining > 0) {
+    const take = Math.min(32, remaining);
+    result = (result << BigInt(take)) | randomChunk(random, take);
+    remaining -= take;
+  }
+  return result;
+}
+
+export function randomBelow(bound: bigint, random: RandomFn = Math.random): bigint {
+  if (bound <= 1n) return 0n;
+  const bits = bitLength(bound - 1n);
+  for (let attempt = 0; attempt < 64; attempt++) {
+    const candidate = randomBitsBig(bits, random);
+    if (candidate < bound) return candidate;
+  }
+  return randomBitsBig(bits, random) % bound;
+}
+
+export function generatePrime(bits: number, random: RandomFn = Math.random): bigint {
+  if (!Number.isInteger(bits) || bits < 4 || bits > GENERATOR_MAX_BITS) {
+    throw new RangeError(`Размер простого должен быть целым от 4 до ${GENERATOR_MAX_BITS} бит.`);
+  }
+  const min = 1n << BigInt(bits - 1);
+  const max = 1n << BigInt(bits);
+  let candidate = min | (randomBitsBig(bits - 1, random) | 1n);
+  const maxAttempts = 8192;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    if (isPrime(candidate)) return candidate;
+    candidate += 2n;
+    if (candidate >= max) candidate = min | 1n;
+  }
+  throw new Error(`Не удалось найти простое ${bits} бит.`);
+}
+
+export function generateKeyPair(bits: number, e: bigint = 65537n, random: RandomFn = Math.random): GeneratedKey {
+  const failure = (error: string, attempts = 0): GeneratedKey => ({
+    ok: false,
+    error,
+    p: 0n,
+    q: 0n,
+    e,
+    n: 0n,
+    phi: 0n,
+    d: null,
+    attempts,
+    bits,
+  });
+  if (!Number.isInteger(bits) || bits < GENERATOR_MIN_BITS || bits > GENERATOR_MAX_BITS) {
+    return failure(`Размер простых p и q должен быть целым от ${GENERATOR_MIN_BITS} до ${GENERATOR_MAX_BITS} бит.`);
+  }
+  if (e < 3n || (e & 1n) === 0n) return failure("Для генерации ключа нужен нечётный e ≥ 3.");
+
+  let attempts = 0;
+  for (let pair = 0; pair < 200; pair++) {
+    let p: bigint;
+    let q: bigint;
+    try {
+      p = generatePrime(bits, random);
+      q = generatePrime(bits, random);
+      attempts += 2;
+    } catch (error) {
+      return failure(error instanceof Error ? error.message : "Не удалось найти простые p и q.", attempts);
+    }
+    let retries = 0;
+    while ((q === p || gcd(e, (p - 1n) * (q - 1n)) !== 1n) && retries < 50) {
+      try {
+        q = generatePrime(bits, random);
+      } catch (error) {
+        return failure(error instanceof Error ? error.message : "Не удалось найти простое q.", attempts);
+      }
+      attempts++;
+      retries++;
+    }
+    if (q === p || gcd(e, (p - 1n) * (q - 1n)) !== 1n) continue;
+    const key = rsaKeys(p, q, e);
+    if (key.ok && key.d !== null) {
+      return { ok: true, p, q, e, n: key.n, phi: key.phi, d: key.d, attempts, bits };
+    }
+  }
+  return failure("Не удалось сгенерировать пару различных простых за отведённое число попыток.", attempts);
+}
+
+function primeFailure(symbol: "p" | "q", value: bigint, result: PrimalityResult): string {
+  if (result.witnessKind === "divisor" && result.witness !== null) {
+    return `${symbol} = ${value} не простое: делится на ${result.witness}.`;
+  }
+  if (result.witnessKind === "miller-rabin" && result.witness !== null) {
+    return `${symbol} = ${value} не простое: свидетель Миллера — Рабина ${result.witness}.`;
+  }
+  return `${symbol} = ${value} не простое.`;
 }
 
 export function rsaKeys(p: bigint, q: bigint, e: bigint): RsaKey {
   const n = p * q;
   const phi = (p - 1n) * (q - 1n);
-  if (p === q) {
-    return {
-      ok: false,
-      error: "p и q должны быть различны.",
-      n,
-      phi,
-      e,
-      d: null,
-      bezoutX: null,
-      bezoutY: null,
-      k: null,
-    };
-  }
-  if (p < 2n || q < 2n) {
-    return {
-      ok: false,
-      error: "p и q должны быть простыми больше 1.",
-      n,
-      phi,
-      e,
-      d: null,
-      bezoutX: null,
-      bezoutY: null,
-      k: null,
-    };
-  }
+  const pPrime = primalityTest(p);
+  const qPrime = primalityTest(q);
+  const failed = (error: string): RsaKey => ({
+    ok: false,
+    error,
+    pPrime,
+    qPrime,
+    n,
+    phi,
+    e,
+    d: null,
+    bezoutX: null,
+    bezoutY: null,
+    k: null,
+  });
+  if (p === q) return failed("p и q должны быть различны.");
+  if (p < 2n || q < 2n) return failed("p и q должны быть простыми больше 1.");
+  if (!pPrime.prime) return failed(primeFailure("p", p, pPrime));
+  if (!qPrime.prime) return failed(primeFailure("q", q, qPrime));
   if (e < 2n || gcd(e, phi) !== 1n) {
-    return {
-      ok: false,
-      error: "e должен быть взаимно прост с φ(n).",
-      n,
-      phi,
-      e,
-      d: null,
-      bezoutX: null,
-      bezoutY: null,
-      k: null,
-    };
+    return failed("e должен быть взаимно прост с φ(n).");
   }
   const bezout = extendedGcd(e, phi);
   const d = normalize(bezout.x, phi);
   const k = (e * d - 1n) / phi;
-  return { ok: true, n, phi, e, d, bezoutX: bezout.x, bezoutY: bezout.y, k };
+  return { ok: true, pPrime, qPrime, n, phi, e, d, bezoutX: bezout.x, bezoutY: bezout.y, k };
 }
 
 export function encrypt(message: bigint, e: bigint, n: bigint): bigint {

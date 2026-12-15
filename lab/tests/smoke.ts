@@ -343,6 +343,20 @@ for (const page of pages) {
       if (!toyN.includes("55")) failures.push(`${page}: пресет toy не дал n = 55`);
       const toyCipher = (await tab.locator(".rsa-cipher-value").textContent()) ?? "";
       if (!toyCipher.includes("13")) failures.push(`${page}: пресет toy не дал c = 13`);
+      await tab.locator(".rsa-generate-button").click();
+      try {
+        await tab.waitForFunction(
+          () => (document.querySelector(".rsa-gen-status")?.textContent ?? "").includes("p, q"),
+          null,
+          { timeout: 8000 },
+        );
+      } catch {
+        failures.push(`${page}: генератор простых не завершился`);
+      }
+      const primeStatus = await tab.locator(".rsa-p-status").textContent();
+      if (!primeStatus?.includes("простое")) failures.push(`${page}: статус простого p не показан`);
+      if ((await tab.locator(".rsa-factor-skipped").count()) !== 1)
+        failures.push(`${page}: факторизация большого n не ограничена`);
     }
 
     if (page === "statements.html") {

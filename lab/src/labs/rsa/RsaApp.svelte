@@ -2,14 +2,18 @@
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import {
+    bitLength,
     clampBig,
     commonModulus,
     crtDecrypt,
     decrypt,
     encrypt,
     EXPONENTS,
+    FACTOR_TRIAL_LIMIT,
     factorize,
     gcd,
+    GENERATOR_BITS,
+    generateKeyPair,
     malleability,
     modPow,
     modPowTrace,
@@ -17,6 +21,7 @@
     PRIMES,
     PRESETS,
     presetById,
+    randomBelow,
     rsaKeys,
     signatureOf,
   } from "./model";
@@ -30,6 +35,18 @@
   let presetId = $state("book");
   let r = $state(7n);
   let commonM = $state(42n);
+
+  let pText = $state(initial.p.toString());
+  let qText = $state(initial.q.toString());
+  let eText = $state(initial.e.toString());
+  let messageText = $state(initial.message.toString());
+  let rText = $state("7");
+  let commonMText = $state("42");
+
+  let primeBits = $state(32);
+  let genBits = $state(0);
+  let genAttempts = $state(0);
+  let genError = $state("");
 
   const n = $derived(p * q);
   const phi = $derived((p - 1n) * (q - 1n));
@@ -46,50 +63,91 @@
   const messageEuler = $derived(keys.ok && keys.d !== null ? modPow(message, e * keys.d, n) : null);
   const pResidue = $derived(cipher !== null && keys.d !== null ? modPow(cipher, keys.d % (p - 1n), p) : null);
   const qResidue = $derived(cipher !== null && keys.d !== null ? modPow(cipher, keys.d % (q - 1n), q) : null);
-
-  const pOptions = $derived(PRIMES.filter((value) => value !== q));
-  const qOptions = $derived(PRIMES.filter((value) => value !== p));
+  const factorRecovered = $derived.by(() => {
+    if (!factor.complete || factor.factors.length !== 2) return null;
+    const [first, second] = factor.factors;
+    if (first === second || first * second !== n) return null;
+    const recovered = rsaKeys(first, second, e);
+    return recovered.ok ? recovered.d : null;
+  });
+  const invalidField = $derived.by(() => {
+    if (parseInput(pText) === null) return "p";
+    if (parseInput(qText) === null) return "q";
+    if (parseInput(eText) === null) return "e";
+    if (parseInput(messageText) === null) return "m";
+    if (parseInput(rText) === null) return "r";
+    if (parseInput(commonMText) === null) return "m для общей атаки";
+    return "";
+  });
 
   function refreshBounds(nextN = n) {
     message = clampBig(message, nextN);
+    messageText = message.toString();
     commonM = clampBig(commonM, nextN);
+    commonMText = commonM.toString();
     r = clampBig(r, nextN);
+    rText = r.toString();
   }
 
-  function setP(next) {
-    p = next;
-    if (p === q) q = PRIMES.find((value) => value !== p) ?? 5n;
+  function setPValue(value) {
+    pText = value;
+    const parsed = parseInput(value);
+    if (parsed === null) return;
+    p = parsed;
     refreshBounds(p * q);
     presetId = "custom";
+    genBits = 0;
+    genAttempts = 0;
+    genError = "";
   }
 
-  function setQ(next) {
-    q = next;
-    if (q === p) p = PRIMES.find((value) => value !== q) ?? 5n;
+  function setQValue(value) {
+    qText = value;
+    const parsed = parseInput(value);
+    if (parsed === null) return;
+    q = parsed;
     refreshBounds(p * q);
     presetId = "custom";
+    genBits = 0;
+    genAttempts = 0;
+    genError = "";
   }
 
-  function setE(next) {
-    e = next;
+  function setEValue(value) {
+    eText = value;
+    const parsed = parseInput(value);
+    if (parsed === null) return;
+    e = parsed;
     presetId = "custom";
+    genError = "";
   }
 
   function setMessageValue(value) {
+    messageText = value;
     const parsed = parseInput(value);
     if (parsed === null) return;
-    message = clampBig(parsed, n);
+    const clamped = clampBig(parsed, n);
+    message = clamped;
+    if (clamped !== parsed) messageText = clamped.toString();
     presetId = "custom";
   }
 
   function setRValue(value) {
+    rText = value;
     const parsed = parseInput(value);
-    if (parsed !== null) r = clampBig(parsed, n);
+    if (parsed === null) return;
+    const clamped = clampBig(parsed, n);
+    r = clamped;
+    if (clamped !== parsed) rText = clamped.toString();
   }
 
   function setCommonMValue(value) {
+    commonMText = value;
     const parsed = parseInput(value);
-    if (parsed !== null) commonM = clampBig(parsed, n);
+    if (parsed === null) return;
+    const clamped = clampBig(parsed, n);
+    commonM = clamped;
+    if (clamped !== parsed) commonMText = clamped.toString();
   }
 
   function choosePreset(id) {
@@ -99,15 +157,62 @@
     p = preset.p;
     q = preset.q;
     e = preset.e;
-    message = clampBig(preset.message, p * q);
-    r = clampBig(7n, p * q);
-    commonM = clampBig(42n, p * q);
+    pText = p.toString();
+    qText = q.toString();
+    eText = e.toString();
+    const presetN = p * q;
+    message = clampBig(preset.message, presetN);
+    messageText = message.toString();
+    r = clampBig(7n, presetN);
+    rText = r.toString();
+    commonM = clampBig(42n, presetN);
+    commonMText = commonM.toString();
+    genBits = 0;
+    genAttempts = 0;
+    genError = "";
   }
 
   function randomMessage() {
-    const size = Number(n);
-    message = BigInt(Math.floor(Math.random() * size));
+    message = randomBelow(n);
+    messageText = message.toString();
     presetId = "custom";
+  }
+
+  function generateKey() {
+    genError = "";
+    const result = generateKeyPair(primeBits, e);
+    if (!result.ok || result.d === null) {
+      genError = result.error ?? "Не удалось сгенерировать ключ.";
+      return;
+    }
+    p = result.p;
+    q = result.q;
+    pText = p.toString();
+    qText = q.toString();
+    eText = e.toString();
+    const nextN = result.n;
+    message = nextN > 4n ? randomBelow(nextN - 2n) + 2n : randomBelow(nextN);
+    messageText = message.toString();
+    refreshBounds(nextN);
+    presetId = "custom";
+    genBits = result.bits;
+    genAttempts = result.attempts;
+  }
+
+  function primalityLabel(result) {
+    if (result.prime) {
+      if (result.rounds === 0) return "простое";
+      return result.deterministic
+        ? `простое (Миллер — Рабин: ${result.rounds} баз)`
+        : `вероятно простое (${result.rounds} баз, > 64 бит)`;
+    }
+    if (result.witnessKind === "divisor" && result.witness !== null) {
+      return `составное: делитель ${result.witness}`;
+    }
+    if (result.witnessKind === "miller-rabin" && result.witness !== null) {
+      return `составное: свидетель Миллера — Рабина ${result.witness}`;
+    }
+    return "не простое";
   }
 </script>
 
@@ -125,41 +230,89 @@
       </label>
       <label class="rsa-field rsa-p-select">
         <span class="control-label">Простое p</span>
-        <select value={p.toString()} onchange={(event) => setP(BigInt(event.currentTarget.value))}>
-          {#each pOptions as value}
-            <option value={value.toString()}>{value}</option>
-          {/each}
-        </select>
+        <input
+          class="rsa-p-input"
+          type="text"
+          inputmode="numeric"
+          list="rsa-prime-options"
+          value={pText}
+          oninput={(event) => setPValue(event.currentTarget.value)}
+          spellcheck="false"
+          autocomplete="off"
+        />
       </label>
       <label class="rsa-field rsa-q-select">
         <span class="control-label">Простое q</span>
-        <select value={q.toString()} onchange={(event) => setQ(BigInt(event.currentTarget.value))}>
-          {#each qOptions as value}
-            <option value={value.toString()}>{value}</option>
-          {/each}
-        </select>
+        <input
+          class="rsa-q-input"
+          type="text"
+          inputmode="numeric"
+          list="rsa-prime-options"
+          value={qText}
+          oninput={(event) => setQValue(event.currentTarget.value)}
+          spellcheck="false"
+          autocomplete="off"
+        />
       </label>
       <label class="rsa-field rsa-e-select">
         <span class="control-label">Открытый e</span>
-        <select value={e.toString()} onchange={(event) => setE(BigInt(event.currentTarget.value))}>
-          {#each EXPONENTS as value}
-            <option value={value.toString()}>{value}</option>
-          {/each}
-        </select>
+        <input
+          class="rsa-e-input"
+          type="text"
+          inputmode="numeric"
+          list="rsa-exponent-options"
+          value={eText}
+          oninput={(event) => setEValue(event.currentTarget.value)}
+          spellcheck="false"
+          autocomplete="off"
+        />
       </label>
       <label class="rsa-field rsa-message">
         <span class="control-label">Сообщение m</span>
         <input
-          type="number"
-          min="0"
-          max={Number(n) - 1}
-          value={message.toString()}
+          type="text"
+          inputmode="numeric"
+          value={messageText}
           oninput={(event) => setMessageValue(event.currentTarget.value)}
+          spellcheck="false"
+          autocomplete="off"
         />
       </label>
       <button type="button" onclick={randomMessage}>случайное m</button>
     </div>
-    {#if !keys.ok}
+    <div class="rsa-generator">
+      <label class="rsa-field rsa-bits-select">
+        <span class="control-label">Размер простых p, q</span>
+        <select value={primeBits.toString()} onchange={(event) => (primeBits = Number(event.currentTarget.value))}>
+          {#each GENERATOR_BITS as bits}
+            <option value={bits.toString()}>{bits} бит</option>
+          {/each}
+        </select>
+      </label>
+      <button type="button" class="rsa-generate-button" onclick={generateKey}>Сгенерировать p и q</button>
+      <span class={`rsa-gen-status${genError ? " is-error" : ""}`} role={genError ? "alert" : undefined}>
+        {#if genError}
+          {genError}
+        {:else if genBits > 0}
+          p, q по {genBits} бит, n = {bitLength(n)} бит, попыток: {genAttempts}.
+        {:else}
+          Случайные простые по {primeBits} бит; n ≈ {primeBits * 2} бит. p, q, e и m можно вводить вручную как BigInt.
+        {/if}
+      </span>
+    </div>
+    <datalist id="rsa-prime-options">
+      {#each PRIMES as value}
+        <option value={value.toString()}></option>
+      {/each}
+    </datalist>
+    <datalist id="rsa-exponent-options">
+      {#each EXPONENTS as value}
+        <option value={value.toString()}></option>
+      {/each}
+    </datalist>
+    {#if invalidField}
+      <div class="rsa-error" role="alert">Поле {invalidField}: нужно целое неотрицательное число.</div>
+    {:else if !keys.ok}
       <div class="rsa-error" role="alert">{keys.error}</div>
     {/if}
   </Panel>
@@ -169,6 +322,8 @@
       <span class="rsa-key-label">Открытый ключ</span>
       <b>(<span class="rsa-key-n">{keys.n}</span>, {e})</b>
       <span class="rsa-key-note">n = p·q = {p}·{q}; φ(n) = (p−1)(q−1) = {phi}</span>
+      <span class="rsa-prime-note rsa-p-status">p: {bitLength(p)} бит · {primalityLabel(keys.pPrime)}</span>
+      <span class="rsa-prime-note rsa-q-status">q: {bitLength(q)} бит · {primalityLabel(keys.qPrime)}</span>
     </div>
     <div class="rsa-key-card">
       <span class="rsa-key-label">Закрытый ключ</span>
@@ -181,7 +336,8 @@
         <span><i>n</i><b>{keys.n}</b></span>
         <span><i>φ</i><b>{keys.phi}</b></span>
         <span><i>gcd(e, φ)</i><b>{gcd(e, phi)}</b></span>
-        <span><i>bits</i><b>{keys.n.toString(2).length}</b></span>
+        <span><i>bits</i><b>{bitLength(keys.n)}</b></span>
+        <span><i>p/q bits</i><b>{bitLength(p)}/{bitLength(q)}</b></span>
       </div>
     </div>
   </div>
@@ -290,7 +446,14 @@
       <p class="rsa-note">Если умножить шифротекст на r<sup>e</sup> mod n, расшифровка вернёт m·r mod n - без знания ключа.</p>
       <label class="rsa-field rsa-r-input">
         <span class="control-label">Множитель r</span>
-        <input type="number" min="1" max={Number(n) - 1} value={r.toString()} oninput={(event) => setRValue(event.currentTarget.value)} />
+        <input
+          type="text"
+          inputmode="numeric"
+          value={rText}
+          oninput={(event) => setRValue(event.currentTarget.value)}
+          spellcheck="false"
+          autocomplete="off"
+        />
       </label>
       {#if mal}
         {#if mal.ok}
@@ -320,7 +483,14 @@
       <p class="rsa-note">Один n, два взаимно простых показателя e₁ = 17, e₂ = 7. Если u·17 + v·7 = 1, то c₁<sup>u</sup>·c₂<sup>v</sup> = m.</p>
       <label class="rsa-field rsa-common-m-input">
         <span class="control-label">Сообщение m для атаки</span>
-        <input type="number" min="0" max={Number(n) - 1} value={commonM.toString()} oninput={(event) => setCommonMValue(event.currentTarget.value)} />
+        <input
+          type="text"
+          inputmode="numeric"
+          value={commonMText}
+          oninput={(event) => setCommonMValue(event.currentTarget.value)}
+          spellcheck="false"
+          autocomplete="off"
+        />
       </label>
       {#if common.ok}
         <div class="rsa-attack-grid">
@@ -344,7 +514,7 @@
           <h2>Факторизация n</h2>
         </div>
       </div>
-      <p class="rsa-note">Для маленького n перебор делителей находит p и q; после этого φ и d восстанавливаются. Для больших n это вычислительно недоступно.</p>
+      <p class="rsa-note">Для маленького n перебор делителей находит p и q; после этого φ и d восстанавливаются. Для больших n перебор ограничен {FACTOR_TRIAL_LIMIT} пробными делениями, чтобы интерфейс не зависал.</p>
       <div class="rsa-result-lines">
         <div class="rsa-result-line">
           <span class="rsa-result-label">n</span>
@@ -352,13 +522,32 @@
         </div>
         <div class="rsa-result-line">
           <span class="rsa-result-label">разложение</span>
-          <b class="rsa-factor-row">{factor.factors.join(" · ") || "—"}</b>
+          <b class="rsa-factor-row">{factor.complete ? factor.factors.join(" · ") || "—" : "не разложено"}</b>
         </div>
         <div class="rsa-result-line">
           <span class="rsa-result-label">пробных делений</span>
-          <b>{factor.trialDivisions}</b>
+          <b>{factor.trialDivisions}{factor.skipped ? ` / ${factor.limit}` : ""}</b>
         </div>
+        {#if factor.factors.length > 0 && !factor.complete}
+          <div class="rsa-result-line">
+            <span class="rsa-result-label">найдено</span>
+            <b>{factor.factors.join(" · ")}</b>
+          </div>
+        {/if}
+        {#if factor.skipped}
+          <div class="rsa-result-line">
+            <span class="rsa-result-label">остаток</span>
+            <b class="rsa-factor-remaining">{factor.remaining}</b>
+          </div>
+        {/if}
       </div>
+      {#if factor.skipped}
+        <div class="rsa-verdict is-warn rsa-factor-skipped">{factor.reason}</div>
+      {:else if factorRecovered !== null}
+        <div class="rsa-verdict is-ok rsa-factor-verdict">
+          По разложению p = {factor.factors[0]}, q = {factor.factors[1]} восстанавливается d = {factorRecovered}{#if keys.ok && keys.d === factorRecovered} (совпадает с ключом){/if}.
+        </div>
+      {/if}
     </Panel>
 
     <Panel class="rsa-euler-panel">

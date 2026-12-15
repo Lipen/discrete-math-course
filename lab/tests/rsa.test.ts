@@ -1,21 +1,42 @@
 import { describe, expect, test } from "bun:test";
 import {
+  bitLength,
   commonModulus,
   crtDecrypt,
   decrypt,
   encrypt,
   extendedGcd,
+  FACTOR_TRIAL_LIMIT,
   factorize,
   gcd,
+  generateKeyPair,
+  generatePrime,
+  isPrime,
   malleability,
   modInverse,
   modPow,
   modPowTrace,
   PRESETS,
+  parseInput,
   presetById,
+  primalityTest,
+  randomBelow,
   rsaKeys,
   signatureOf,
 } from "../src/labs/rsa/model";
+
+function seededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 0x1_0000_0000;
+  };
+}
+
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("ожидаемое значение отсутствует");
+  return value;
+}
 
 describe("RSA", () => {
   test("toy example 55, 3, 27 and message 7", () => {
@@ -54,11 +75,11 @@ describe("RSA", () => {
   });
 
   test("signature and malleability", () => {
-    const keys = rsaKeys(61n, 53n, 17n)!;
-    const sig = signatureOf(65n, keys.e, keys.d!, keys.n);
+    const keys = required(rsaKeys(61n, 53n, 17n));
+    const sig = signatureOf(65n, keys.e, required(keys.d), keys.n);
     expect(sig.ok).toBe(true);
-    expect(sig.signature).toBe(decrypt(65n, keys.d!, keys.n));
-    const attack = malleability(keys.n, keys.e, keys.d!, 65n, 7n);
+    expect(sig.signature).toBe(decrypt(65n, required(keys.d), keys.n));
+    const attack = malleability(keys.n, keys.e, required(keys.d), 65n, 7n);
     expect(attack.ok).toBe(true);
     expect(attack.decrypted).toBe(attack.expected);
     expect(attack.decrypted).toBe((65n * 7n) % 3233n);
@@ -72,13 +93,175 @@ describe("RSA", () => {
   });
 
   test("factorization and presets", () => {
-    expect(factorize(3233n).factors).toEqual([53n, 61n]);
+    const factored = factorize(3233n);
+    expect(factored.factors).toEqual([53n, 61n]);
+    expect(factored.complete).toBe(true);
+    expect(factored.skipped).toBe(false);
     for (const preset of PRESETS) {
       const keys = rsaKeys(preset.p, preset.q, preset.e);
       expect(keys.ok).toBe(true);
       const cipher = encrypt(preset.message, preset.e, keys.n);
-      expect(decrypt(cipher, keys.d!, keys.n)).toBe(preset.message);
+      expect(decrypt(cipher, required(keys.d), keys.n)).toBe(preset.message);
     }
     expect(presetById("book")?.message).toBe(65n);
+  });
+
+  test("primality: trial witnesses, deterministic Miller-Rabin and 64-bit range", () => {
+    expect(isPrime(2n)).toBe(true);
+    expect(isPrime(97n)).toBe(true);
+    expect(isPrime(1009n)).toBe(true);
+    expect(isPrime(1n)).toBe(false);
+    expect(isPrime(-7n)).toBe(false);
+
+    const divided = primalityTest(561n);
+    expect(divided.prime).toBe(false);
+    expect(divided.witnessKind).toBe("divisor");
+    expect(divided.witness).toBe(3n);
+
+    const even = primalityTest(1_000_000_000_000_000_000_000n);
+    expect(even.prime).toBe(false);
+    expect(even.witness).toBe(2n);
+
+    const mrComposite = primalityTest(1000003n * 1000033n);
+    expect(mrComposite.prime).toBe(false);
+    expect(mrComposite.deterministic).toBe(true);
+    expect(mrComposite.witnessKind).toBe("miller-rabin");
+    expect(mrComposite.witness).not.toBeNull();
+    expect(isPrime(1000003n * 1000033n)).toBe(false);
+
+    const pseudoprime = primalityTest(341550071728321n);
+    expect(pseudoprime.prime).toBe(false);
+    expect(pseudoprime.deterministic).toBe(true);
+    expect(pseudoprime.witnessKind).toBe("miller-rabin");
+
+    const prime64 = primalityTest(18446744073709551557n);
+    expect(prime64.prime).toBe(true);
+    expect(prime64.deterministic).toBe(true);
+    expect(prime64.bits).toBe(64);
+    expect(prime64.rounds).toBe(7);
+
+    const prime89 = primalityTest((1n << 89n) - 1n);
+    expect(prime89.bits).toBe(89);
+    expect(prime89.prime).toBe(true);
+    expect(prime89.deterministic).toBe(false);
+    expect(prime89.rounds).toBe(16);
+  });
+
+  test("key validation rejects composite p and q with witnesses", () => {
+    const badP = rsaKeys(15n, 7n, 5n);
+    expect(badP.ok).toBe(false);
+    expect(badP.d).toBeNull();
+    expect(badP.pPrime.prime).toBe(false);
+    expect(badP.pPrime.witness).toBe(3n);
+    expect(badP.error).toBe("p = 15 не простое: делится на 3.");
+
+    const badQ = rsaKeys(7n, 25n, 5n);
+    expect(badQ.ok).toBe(false);
+    expect(badQ.qPrime.prime).toBe(false);
+    expect(badQ.qPrime.witness).toBe(5n);
+    expect(badQ.error).toBe("q = 25 не простое: делится на 5.");
+
+    const bigComposite = rsaKeys(1000003n * 1000033n, 61n, 17n);
+    expect(bigComposite.ok).toBe(false);
+    expect(bigComposite.pPrime.witnessKind).toBe("miller-rabin");
+    expect(bigComposite.error).toContain("свидетель Миллера — Рабина");
+
+    expect(rsaKeys(7n, 7n, 5n).error).toBe("p и q должны быть различны.");
+    expect(rsaKeys(7n, 13n, 8n).error).toBe("e должен быть взаимно прост с φ(n).");
+  });
+
+  test("generated larger primes give valid distinct keys and BigInt roundtrips", () => {
+    const rng = seededRandom(0xc0ffee);
+    const prime = generatePrime(24, rng);
+    expect(bitLength(prime)).toBe(24);
+    expect(isPrime(prime)).toBe(true);
+
+    const generated = generateKeyPair(32, 65537n, seededRandom(0x51a7e5));
+    expect(generated.ok).toBe(true);
+    expect(generated.p).not.toBe(generated.q);
+    expect(bitLength(generated.p)).toBe(32);
+    expect(bitLength(generated.q)).toBe(32);
+    expect(isPrime(generated.p)).toBe(true);
+    expect(isPrime(generated.q)).toBe(true);
+    expect(generated.attempts).toBeGreaterThanOrEqual(2);
+    expect(generated.d).not.toBeNull();
+
+    const keys = rsaKeys(generated.p, generated.q, generated.e);
+    expect(keys.ok).toBe(true);
+    expect(keys.n).toBe(generated.n);
+    expect(keys.phi).toBe(generated.phi);
+    expect(keys.d).toBe(required(generated.d));
+
+    const bigMessage = generated.n - 123456789n;
+    const cipher = encrypt(bigMessage, generated.e, generated.n);
+    expect(decrypt(cipher, required(generated.d), generated.n)).toBe(bigMessage);
+    expect(crtDecrypt(cipher, required(generated.d), generated.p, generated.q)).toBe(bigMessage);
+    expect(signatureOf(bigMessage, generated.e, required(generated.d), generated.n).ok).toBe(true);
+
+    const mal = malleability(generated.n, generated.e, required(generated.d), bigMessage, 7n);
+    expect(mal.ok).toBe(true);
+    expect(mal.decrypted).toBe(mal.expected);
+
+    const common = commonModulus(generated.n, 17n, 7n, 42n);
+    expect(common.ok).toBe(true);
+    expect(common.recovered).toBe(42n);
+
+    const big = generateKeyPair(40, 65537n, seededRandom(42));
+    expect(big.ok).toBe(true);
+    expect(bitLength(big.p)).toBe(40);
+    expect(bitLength(big.q)).toBe(40);
+    expect(bitLength(big.n)).toBeGreaterThanOrEqual(79);
+    expect(bitLength(big.n)).toBeLessThanOrEqual(80);
+    expect(primalityTest(big.p).deterministic).toBe(true);
+    const hugeMessage = big.n / 3n;
+    expect(decrypt(encrypt(hugeMessage, big.e, big.n), required(big.d), big.n)).toBe(hugeMessage);
+
+    expect(generateKeyPair(24, 8n, seededRandom(1)).ok).toBe(false);
+    expect(generateKeyPair(7, 65537n, seededRandom(1)).ok).toBe(false);
+  });
+
+  test("factorization guard reports skipped large n instead of hanging", () => {
+    const limited = factorize(3233n, 5);
+    expect(limited.complete).toBe(false);
+    expect(limited.skipped).toBe(true);
+    expect(limited.trialDivisions).toBe(5);
+    expect(limited.remaining).toBe(3233n);
+    expect(limited.reason).toContain("5");
+
+    const rng = seededRandom(0x1234);
+    const generated = generateKeyPair(32, 65537n, rng);
+    expect(generated.ok).toBe(true);
+    const guarded = factorize(generated.n);
+    expect(guarded.complete).toBe(false);
+    expect(guarded.skipped).toBe(true);
+    expect(guarded.trialDivisions).toBe(FACTOR_TRIAL_LIMIT);
+    expect(guarded.remaining).toBe(generated.n);
+    expect(guarded.reason).toContain(String(FACTOR_TRIAL_LIMIT));
+    expect(guarded.reason).toContain("остаток");
+
+    const leftoverPrime = generatePrime(24, seededRandom(99));
+    const smallFactor = factorize(2n * leftoverPrime, 100);
+    expect(smallFactor.complete).toBe(true);
+    expect(smallFactor.skipped).toBe(false);
+    expect(smallFactor.factors).toEqual([2n, leftoverPrime]);
+  });
+
+  test("BigInt text parsing and random bounds work beyond Number.MAX_SAFE_INTEGER", () => {
+    expect(parseInput("18446744073709551557")).toBe(18446744073709551557n);
+    expect(parseInput(" 42 ")).toBe(42n);
+    expect(parseInput("12.5")).toBeNull();
+    expect(parseInput("-3")).toBeNull();
+    expect(parseInput("")).toBeNull();
+
+    const bound = (1n << 90n) + 12345n;
+    const rng = seededRandom(777);
+    for (let index = 0; index < 8; index++) {
+      const value = randomBelow(bound, rng);
+      expect(value).toBeGreaterThanOrEqual(0n);
+      expect(value).toBeLessThan(bound);
+    }
+    expect(bitLength(0n)).toBe(0);
+    expect(bitLength(1n)).toBe(1);
+    expect(bitLength(1n << 90n)).toBe(91);
   });
 });

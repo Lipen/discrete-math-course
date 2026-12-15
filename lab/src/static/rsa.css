@@ -21,11 +21,47 @@
   min-width: min(320px, 100%);
   max-width: 100%;
 }
-.lab-app .rsa-field input[type="number"] {
+.lab-app .rsa-field input {
   width: 120px;
+}
+.lab-app .rsa-p-select input,
+.lab-app .rsa-q-select input {
+  width: 140px;
+}
+.lab-app .rsa-e-select input {
+  width: 110px;
 }
 .lab-app .rsa-message input {
   width: 150px;
+}
+.lab-app .rsa-generator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.lab-app .rsa-bits-select select {
+  min-width: 110px;
+}
+.lab-app .rsa-gen-status {
+  align-self: center;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.lab-app .rsa-gen-status.is-error {
+  color: var(--red);
+}
+.lab-app .rsa-prime-note {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  overflow-wrap: anywhere;
 }
 .lab-app .rsa-r-input,
 .lab-app .rsa-common-m-input {
@@ -261,9 +297,24 @@
   .lab-app .rsa-field,
   .lab-app .rsa-preset-control select,
   .lab-app .rsa-message input,
-  .lab-app .rsa-field input[type="number"] {
+  .lab-app .rsa-field input {
     width: 100%;
     max-width: 100%;
+  }
+  .lab-app .rsa-p-select input,
+  .lab-app .rsa-q-select input,
+  .lab-app .rsa-e-select input,
+  .lab-app .rsa-bits-select select {
+    width: 100%;
+  }
+  .lab-app .rsa-generator {
+    align-items: stretch;
+  }
+  .lab-app .rsa-generate-button {
+    width: 100%;
+  }
+  .lab-app .rsa-gen-status {
+    align-self: flex-start;
   }
   .lab-app .rsa-key-grid {
     gap: 8px;
