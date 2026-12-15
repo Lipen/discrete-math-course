@@ -1,0 +1,157 @@
+.lab-app .graph-editor {
+  display: grid;
+  gap: 8px;
+}
+.lab-app .graph-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.lab-app .graph-mode {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+}
+.lab-app .graph-mode button {
+  min-height: 26px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.lab-app .graph-mode button + button {
+  border-left: 1px solid var(--line);
+}
+.lab-app .graph-mode button.active {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.lab-app .graph-relayout {
+  min-height: 26px;
+  padding: 4px 9px;
+  font-size: 11px;
+}
+.lab-app .graph-hint {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.lab-app .graph-canvas {
+  padding: 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.lab-app .graph-editor-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+}
+.lab-app .graph-arrow-head {
+  fill: var(--ink);
+}
+.lab-app .graph-start-arrow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.lab-app .graph-start-label {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.lab-app .graph-edge {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.8;
+}
+.lab-app .graph-edge.is-active {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.lab-app .graph-edge-label {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.lab-app .graph-edge-label.is-active {
+  fill: var(--accent);
+}
+.lab-app .graph-draft-edge {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.lab-app .graph-node {
+  cursor: grab;
+  outline: none;
+}
+.lab-app .graph-node:active {
+  cursor: grabbing;
+}
+.lab-app .graph-node:focus-visible .graph-node-circle {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.lab-app .graph-node-circle {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.8;
+}
+.lab-app .graph-node.is-current .graph-node-circle {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.lab-app .graph-accept-ring {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 1.5;
+}
+.lab-app .graph-node-label {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.lab-app .graph-modal-endpoints {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+.lab-app .graph-modal-endpoints b {
+  font-family: var(--mono);
+}
+.lab-app .graph-edge-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lab-app .graph-edge-option {
+  min-width: 52px;
+  min-height: 36px;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+@media (max-width: 620px) {
+  .lab-app .graph-hint {
+    width: 100%;
+    margin-left: 0;
+  }
+}

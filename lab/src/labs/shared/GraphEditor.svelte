@@ -1,0 +1,329 @@
+<script>
+  import { onDestroy } from "svelte";
+  import Modal from "./Modal.svelte";
+  import { forceLayout } from "./graph-layout";
+
+  let {
+    nodes = [],
+    edges = [],
+    width = 600,
+    height = 300,
+    nodeRadius = 27,
+    nodeClass = "",
+    edgeClass = "",
+    labelClass = "",
+    startArrowClass = "",
+    startLabelClass = "",
+    startNodeId = null,
+    currentNodeId = null,
+    activeEdgeId = null,
+    edgeOptions = [{ id: "edge", label: "ребро" }],
+    edgeModalTitle = "Новое ребро",
+    edgeModalDescription = "Выберите параметр ребра.",
+    allowAddNodes = true,
+    allowConnect = true,
+    layoutEnabled = true,
+    svgAriaLabel = "Редактор графа",
+    onNodesChange = () => {},
+    onAddNode = () => {},
+    onCreateEdge = () => {},
+  } = $props();
+
+  const markerId = "graph-arrow-" + Math.random().toString(36).slice(2, 8);
+  let svgEl = $state(null);
+  let layoutMode = $state("manual");
+  let dragging = $state(null);
+  let edgeDraft = $state(null);
+  let dragCleanup = null;
+
+  const nodeById = $derived(new Map(nodes.map((node) => [node.id, node])));
+  const draftFrom = $derived(dragging?.kind === "connect" ? (nodeById.get(dragging.from) ?? null) : null);
+  const startNode = $derived(startNodeId === null ? null : (nodeById.get(startNodeId) ?? null));
+
+  const edgeCurves = $derived.by(() => {
+    const result = new Map();
+    const groups = new Map();
+    for (const edge of edges) {
+      if (typeof edge.curve === "number") {
+        result.set(edge.id, edge.curve);
+        continue;
+      }
+      const key = edge.from < edge.to ? `${edge.from}\u0000${edge.to}` : `${edge.to}\u0000${edge.from}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(edge);
+    }
+    for (const group of groups.values()) {
+      group.forEach((edge, index) => {
+        if (group.length === 1) result.set(edge.id, 0.7);
+        else result.set(edge.id, (index - (group.length - 1) / 2) * 1.4);
+      });
+    }
+    return result;
+  });
+
+  function edgeGeometry(edge, curve) {
+    const from = nodeById.get(edge.from);
+    const to = nodeById.get(edge.to);
+    if (!from || !to) return null;
+    if (edge.from === edge.to) {
+      const yBase = from.y - nodeRadius + 1;
+      return {
+        d: `M ${from.x - 10} ${yBase} C ${from.x - 48} ${yBase - 50}, ${from.x + 48} ${yBase - 50}, ${from.x + 10} ${yBase}`,
+        labelX: from.x,
+        labelY: from.y - nodeRadius - 39,
+      };
+    }
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const ux = dx / length;
+    const uy = dy / length;
+    const sx = from.x + ux * nodeRadius;
+    const sy = from.y + uy * nodeRadius;
+    const ex = to.x - ux * nodeRadius;
+    const ey = to.y - uy * nodeRadius;
+    const bend = curve ?? 0.7;
+    const cx = (from.x + to.x) / 2 + (-dy / length) * 15 * bend;
+    const cy = (from.y + to.y) / 2 + (dx / length) * 15 * bend;
+    return {
+      d: `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`,
+      labelX: (from.x + to.x) / 2 + (-dy / length) * 13 * bend,
+      labelY: (from.y + to.y) / 2 + (dx / length) * 13 * bend,
+    };
+  }
+
+  const edgeViews = $derived.by(() =>
+    edges
+      .map((edge) => {
+        const geometry = edgeGeometry(edge, edgeCurves.get(edge.id));
+        return geometry ? { edge, ...geometry } : null;
+      })
+      .filter(Boolean),
+  );
+
+  function toPoint(event) {
+    if (!svgEl) return { x: 0, y: 0 };
+    const rect = svgEl.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / Math.max(1, rect.width)) * width;
+    const y = ((event.clientY - rect.top) / Math.max(1, rect.height)) * height;
+    return { x, y };
+  }
+
+  function clampPoint(x, y) {
+    return {
+      x: Math.max(nodeRadius + 8, Math.min(width - nodeRadius - 8, x)),
+      y: Math.max(nodeRadius + 8, Math.min(height - nodeRadius - 8, y)),
+    };
+  }
+
+  function finishDrag() {
+    if (dragCleanup) dragCleanup();
+  }
+
+  function beginNodeDrag(event, node) {
+    if (event.button !== undefined && event.button !== 0) return;
+    if (event.ctrlKey || event.metaKey) {
+      beginConnect(event, node);
+      return;
+    }
+    if (!onNodesChange) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const start = toPoint(event);
+    const baseNodes = nodes.map((item) => ({ ...item }));
+    let active = true;
+    const move = (moveEvent) => {
+      if (!active) return;
+      const point = toPoint(moveEvent);
+      const dx = point.x - start.x;
+      const dy = point.y - start.y;
+      const next = baseNodes.map((item) => {
+        if (item.id !== node.id) return item;
+        const position = clampPoint(item.x + dx, item.y + dy);
+        return { ...item, ...position };
+      });
+      onNodesChange(next);
+    };
+    const up = () => {
+      active = false;
+      finishDrag();
+    };
+    dragCleanup = () => {
+      active = false;
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      dragCleanup = null;
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  }
+
+  function beginConnect(event, node) {
+    if (!onCreateEdge) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const start = toPoint(event);
+    dragging = { kind: "connect", from: node.id, x: start.x, y: start.y };
+    let active = true;
+    let last = start;
+    const move = (moveEvent) => {
+      if (!active) return;
+      last = toPoint(moveEvent);
+      dragging = { ...dragging, x: last.x, y: last.y };
+    };
+    const up = () => {
+      active = false;
+      const target = nodes.find((item) => Math.hypot(item.x - last.x, item.y - last.y) <= nodeRadius * 1.35);
+      const from = dragging?.from ?? node.id;
+      finishDrag();
+      dragging = null;
+      if (target && onCreateEdge) {
+        edgeDraft = { from, to: target.id };
+      }
+    };
+    dragCleanup = () => {
+      active = false;
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      dragCleanup = null;
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  }
+
+  function onCanvasDblClick(event) {
+    if (!allowAddNodes || !onAddNode) return;
+    if (event.target instanceof Element && event.target.closest(".graph-node, .graph-edge, .graph-edge-label")) return;
+    const point = clampPoint(toPoint(event).x, toPoint(event).y);
+    onAddNode(point);
+  }
+
+  function chooseEdge(option) {
+    if (!edgeDraft) return;
+    const draft = edgeDraft;
+    edgeDraft = null;
+    if (onCreateEdge) onCreateEdge(draft.from, draft.to, option.id);
+  }
+
+  function setLayoutMode(mode) {
+    layoutMode = mode;
+    if (mode === "force") applyForceLayout();
+  }
+
+  function applyForceLayout() {
+    if (!onNodesChange) return;
+    onNodesChange(forceLayout(nodes, edges, { width, height, padding: nodeRadius + 12, iterations: 90, minDistance: nodeRadius * 2 + 14 }));
+  }
+
+  onDestroy(() => finishDrag());
+</script>
+
+<div class="graph-editor">
+  {#if layoutEnabled}
+    <div class="graph-toolbar">
+      <div class="graph-mode" role="group" aria-label="Режим раскладки графа">
+        <button type="button" class={layoutMode === "manual" ? "active" : ""} aria-pressed={layoutMode === "manual"} onclick={() => setLayoutMode("manual")}>вручную</button>
+        <button type="button" class={layoutMode === "force" ? "active" : ""} aria-pressed={layoutMode === "force"} onclick={() => setLayoutMode("force")}>пружины</button>
+      </div>
+      {#if layoutMode === "force"}
+        <button type="button" class="graph-relayout" onclick={applyForceLayout}>разложить</button>
+      {/if}
+      <span class="graph-hint">
+        {#if allowAddNodes}двойной клик — вершина{/if}
+        {#if allowAddNodes && allowConnect} · {/if}
+        {#if allowConnect}Ctrl-протяжка — ребро{/if}
+      </span>
+    </div>
+  {/if}
+  <div class="graph-canvas">
+    <svg
+      bind:this={svgEl}
+      class="graph-editor-svg"
+      viewBox={`0 0 ${width} ${height}`}
+      role="img"
+      aria-label={svgAriaLabel}
+      ondblclick={onCanvasDblClick}
+    >
+      <defs>
+        <marker id={markerId} viewBox="0 0 9 7" refX="8" refY="3.5" markerWidth="8" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L9,3.5 L0,7 z" class="graph-arrow-head" />
+        </marker>
+      </defs>
+      {#if startNode}
+        <line
+          class={`graph-start-arrow ${startArrowClass}`}
+          x1={startNode.x - nodeRadius - 52}
+          y1={startNode.y}
+          x2={startNode.x - nodeRadius - 8}
+          y2={startNode.y}
+          marker-end={`url(#${markerId})`}
+        />
+        <text class={`graph-start-label ${startLabelClass}`} x={startNode.x - nodeRadius - 72} y={startNode.y - 9}>старт</text>
+      {/if}
+      {#each edgeViews as view (view.edge.id)}
+        <path
+          class={`graph-edge ${edgeClass}${activeEdgeId === view.edge.id ? " is-active" : ""}`}
+          d={view.d}
+          marker-end={`url(#${markerId})`}
+        />
+        {#if view.edge.label !== undefined && view.edge.label !== ""}
+          <text
+            class={`graph-edge-label ${labelClass}${activeEdgeId === view.edge.id ? " is-active" : ""}`}
+            x={view.labelX}
+            y={view.labelY}
+            text-anchor="middle"
+          >{view.edge.label}</text>
+        {/if}
+      {/each}
+      {#if dragging?.kind === "connect" && draftFrom}
+        <line
+          class="graph-draft-edge"
+          x1={draftFrom.x}
+          y1={draftFrom.y}
+          x2={dragging.x}
+          y2={dragging.y}
+          stroke-dasharray="5 4"
+          marker-end={`url(#${markerId})`}
+        />
+      {/if}
+      {#each nodes as node (node.id)}
+        <g
+          class={`graph-node ${nodeClass}${currentNodeId === node.id ? " is-current" : ""}${node.accepting ? " is-accepting" : ""}`}
+          transform={`translate(${node.x} ${node.y})`}
+          role="button"
+          tabindex="0"
+          aria-label={`Вершина ${node.label ?? node.id}`}
+          onpointerdown={(event) => beginNodeDrag(event, node)}
+        >
+          {#if node.accepting}
+            <circle class="graph-accept-ring" r={nodeRadius + 6} />
+          {/if}
+          <circle class="graph-node-circle" r={nodeRadius} />
+          <text class="graph-node-label" x="0" y="1" text-anchor="middle" dominant-baseline="middle">{node.label ?? node.id}</text>
+        </g>
+      {/each}
+    </svg>
+  </div>
+  {#if edgeDraft}
+    <Modal
+      eyebrow="Новое ребро"
+      title={edgeModalTitle}
+      description={edgeModalDescription}
+      onClose={() => (edgeDraft = null)}
+    >
+      <p class="graph-modal-endpoints">
+        Из <b>{nodeById.get(edgeDraft.from)?.label ?? edgeDraft.from}</b> в
+        <b>{nodeById.get(edgeDraft.to)?.label ?? edgeDraft.to}</b>
+      </p>
+      <div class="graph-edge-options" role="group" aria-label="Параметр ребра">
+        {#each edgeOptions as option (option.id)}
+          <button type="button" class="graph-edge-option" onclick={() => chooseEdge(option)}>{option.label}</button>
+        {/each}
+      </div>
+    </Modal>
+  {/if}
+</div>

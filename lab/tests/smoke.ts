@@ -220,9 +220,38 @@ for (const page of pages) {
       if (!tmStatus.includes("принято")) failures.push(`${page}: TM не приняла 101`);
       const tape = (await tab.locator(".tm-tape").textContent()) ?? "";
       if (!tape.includes("110")) failures.push(`${page}: TM не выдала 110`);
-      await tab.getByRole("button", { name: "Неразрешимость" }).click();
-      await tab.waitForSelector(".lang-card");
-      if ((await tab.locator(".lang-card").count()) !== 8) failures.push(`${page}: карточек классификации не 8`);
+      await tab.getByRole("button", { name: "Автоматы", exact: true }).click();
+      await tab.waitForSelector(".graph-editor-svg");
+      await tab.locator(".dfa-graph-panel").scrollIntoViewIfNeeded();
+      const dfaBefore = await tab.locator(".dfa-node").count();
+      await tab.locator(".graph-editor-svg").dblclick({ position: { x: 540, y: 250 } });
+      await tab.waitForTimeout(120);
+      if ((await tab.locator(".dfa-node").count()) !== dfaBefore + 1)
+        failures.push(`${page}: двойной клик не добавил состояние`);
+      if ((await tab.locator(".dfa-table tbody tr").count()) !== dfaBefore + 1)
+        failures.push(`${page}: новая вершина не попала в таблицу`);
+      const centers = await tab.locator(".dfa-node").evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const rect = node.getBoundingClientRect();
+          return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+        }),
+      );
+      await tab.keyboard.down("Control");
+      await tab.mouse.move(centers[0].x, centers[0].y);
+      await tab.mouse.down();
+      await tab.mouse.move(centers[2].x, centers[2].y, { steps: 6 });
+      await tab.mouse.up();
+      await tab.keyboard.up("Control");
+      await tab.waitForSelector(".modal-panel");
+      await tab.locator(".graph-edge-option").filter({ hasText: "0" }).click();
+      await tab.waitForTimeout(100);
+      const firstTransition = await tab.locator(".dfa-transition").first().inputValue();
+      if (firstTransition !== "2") failures.push(`${page}: Ctrl-протяжка не обновила переход`);
+      if ((await tab.locator(".modal-panel").count()) !== 0) failures.push(`${page}: модалка ребра не закрылась`);
+      await tab.getByRole("button", { name: "пружины", exact: true }).click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".graph-relayout").count()) !== 1)
+        failures.push(`${page}: режим пружин не показал кнопку пересчёта`);
     }
 
     if (page === "flow.html") {

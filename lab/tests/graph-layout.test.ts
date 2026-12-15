@@ -1,0 +1,59 @@
+import { describe, expect, test } from "bun:test";
+import { forceLayout, type GraphEdge, type GraphNode } from "../src/labs/shared/graph-layout";
+
+const nodes: GraphNode[] = [
+  { id: "a", x: 20, y: 20, label: "A" },
+  { id: "b", x: 20, y: 20, label: "B" },
+  { id: "c", x: 100, y: 100, label: "C" },
+];
+const edges: GraphEdge[] = [
+  { id: "ab", from: "a", to: "b", label: "0" },
+  { id: "bc", from: "b", to: "c", label: "1" },
+];
+
+describe("force layout", () => {
+  test("preserves node ids, labels and bounds", () => {
+    const laid = forceLayout(nodes, edges, { width: 600, height: 300 });
+    expect(laid.map((node) => node.id)).toEqual(["a", "b", "c"]);
+    expect(laid.map((node) => node.label)).toEqual(["A", "B", "C"]);
+    for (const node of laid) {
+      expect(Number.isFinite(node.x)).toBe(true);
+      expect(Number.isFinite(node.y)).toBe(true);
+      expect(node.x).toBeGreaterThanOrEqual(8);
+      expect(node.y).toBeGreaterThanOrEqual(8);
+      expect(node.x).toBeLessThanOrEqual(592);
+      expect(node.y).toBeLessThanOrEqual(292);
+    }
+  });
+
+  test("separates overlapping nodes and is deterministic", () => {
+    const first = forceLayout(nodes, edges, { width: 600, height: 300 });
+    const second = forceLayout(nodes, edges, { width: 600, height: 300 });
+    expect(first).toEqual(second);
+    const a = first[0];
+    const b = first[1];
+    expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(25);
+  });
+
+  test("handles empty, single and disconnected graphs", () => {
+    expect(forceLayout([], [], { width: 600, height: 300 })).toEqual([]);
+    const one = forceLayout([{ id: "solo", x: 10, y: 10 }], [], { width: 600, height: 300 });
+    expect(one[0].x).toBe(300);
+    expect(one[0].y).toBe(150);
+    const spaced = forceLayout(nodes, edges, { width: 600, height: 300, minDistance: 70 });
+    for (let i = 0; i < spaced.length; i++) {
+      for (let j = i + 1; j < spaced.length; j++) {
+        expect(Math.hypot(spaced[i].x - spaced[j].x, spaced[i].y - spaced[j].y)).toBeGreaterThanOrEqual(69);
+      }
+    }
+    const disconnected = forceLayout(
+      [
+        { id: "p", x: 20, y: 20 },
+        { id: "q", x: 20, y: 20 },
+      ],
+      [],
+      { width: 600, height: 300 },
+    );
+    expect(disconnected.every((node) => Number.isFinite(node.x) && Number.isFinite(node.y))).toBe(true);
+  });
+});

@@ -1,17 +1,49 @@
 <script>
   import Panel from "../shared/Panel.svelte";
+  import GraphEditor from "../shared/GraphEditor.svelte";
   import { DFA_PRESETS, dfaPresetById, normalizeWord, runDfa } from "./model";
 
   const initial = dfaPresetById("ends01") ?? DFA_PRESETS[0];
 
+  const INITIAL_POSITIONS = [
+    [115, 185],
+    [305, 70],
+    [495, 185],
+  ];
   let presetId = $state("ends01");
   let transitions = $state(initial.transitions.map((row) => row.slice()));
   let accepting = $state(initial.accepting.slice());
+  let positions = $state(INITIAL_POSITIONS.map(([x, y]) => ({ x, y })));
   let word = $state("101");
   let step = $state(0);
 
   const definition = $derived({ id: presetId, label: "", description: "", transitions, accepting });
   const run = $derived(runDfa(definition, word));
+  const nodes = $derived(
+    transitions.map((_, index) => ({
+      id: String(index),
+      label: `q${index}`,
+      x: positions[index]?.x ?? 115 + index * 70,
+      y: positions[index]?.y ?? 185,
+      accepting: accepting[index] ?? false,
+    })),
+  );
+  const edges = $derived.by(() => {
+    const list = [];
+    transitions.forEach((row, state) => {
+      row.forEach((target, symbol) => {
+        list.push({
+          id: `${state}-${symbol}-${target}`,
+          from: String(state),
+          to: String(target),
+          label: String(symbol),
+          curve: symbol === 0 ? -1 : 1,
+        });
+      });
+    });
+    return list;
+  });
+  const stateOptions = $derived(transitions.map((_, index) => index));
   const normalized = $derived(run.normalized);
   const path = $derived(run.path);
   const maxStep = $derived(normalized.length);
@@ -31,64 +63,39 @@
   );
   const remaining = $derived(normalized.slice(currentIndex));
 
-  const POS = [
-    [115, 185],
-    [305, 70],
-    [495, 185],
-  ];
-
-  function edgePath(from, to, symbol) {
-    const [x1, y1] = POS[from];
-    const [x2, y2] = POS[to];
-    if (from === to) {
-      const lift = -1;
-      return `M ${x1 - 10} ${y1 + lift * 26} C ${x1 - 48} ${y1 + lift * 76}, ${x1 + 48} ${y1 + lift * 76}, ${x1 + 10} ${y1 + lift * 26}`;
-    }
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const length = Math.hypot(dx, dy) || 1;
-    const ux = dx / length;
-    const uy = dy / length;
-    const pad = 27;
-    const sx = x1 + ux * pad;
-    const sy = y1 + uy * pad;
-    const ex = x2 - ux * pad;
-    const ey = y2 - uy * pad;
-    const sign = symbol === 0 ? -1 : 1;
-    const cx = (x1 + x2) / 2 + (-dy / length) * 15 * sign;
-    const cy = (y1 + y2) / 2 + (dx / length) * 15 * sign;
-    return `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`;
-  }
-
-  function edgeLabel(from, to, symbol) {
-    const [x1, y1] = POS[from];
-    const [x2, y2] = POS[to];
-    if (from === to) {
-      const lift = -1;
-      return { x: x1, y: y1 + lift * 66 };
-    }
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const length = Math.hypot(dx, dy) || 1;
-    const sign = symbol === 0 ? -1 : 1;
-    return {
-      x: (x1 + x2) / 2 + (-dy / length) * 13 * sign,
-      y: (y1 + y2) / 2 + (dx / length) * 13 * sign,
-    };
-  }
-
-  function isActiveEdge(from, to, symbol) {
-    return activeEdge === `${from}-${symbol}-${to}`;
-  }
-
   function choosePreset(id) {
     presetId = id;
     const preset = dfaPresetById(id);
     if (!preset) return;
     transitions = preset.transitions.map((row) => row.slice());
     accepting = preset.accepting.slice();
+    positions = INITIAL_POSITIONS.map(([x, y]) => ({ x, y }));
     word = "101";
     step = 0;
+  }
+
+  function setPositions(nextNodes) {
+    positions = nextNodes.map((node) => ({ x: node.x, y: node.y }));
+  }
+
+  function addNode(position) {
+    const index = transitions.length;
+    transitions = [...transitions.map((row) => row.slice()), [index, index]];
+    accepting = [...accepting, false];
+    positions = [...positions, { x: position.x, y: position.y }];
+    step = 0;
+    presetId = "custom";
+  }
+
+  function createEdge(from, to, label) {
+    const state = Number(from);
+    const symbol = Number(label);
+    const target = Number(to);
+    transitions = transitions.map((row, rowIndex) =>
+      rowIndex === state ? row.map((value, colIndex) => (colIndex === symbol ? target : value)) : row,
+    );
+    step = 0;
+    presetId = "custom";
   }
 
   function setWord(value) {
@@ -162,37 +169,24 @@
         </div>
         <span class="theory-formula">δ: Q × {"{0,1}"} → Q</span>
       </div>
-      <div class="dfa-canvas">
-        <svg class="dfa-svg" viewBox="0 0 600 300" role="img" aria-label="Диаграмма автомата с тремя состояниями">
-          <defs>
-            <marker id="dfa-arrow" viewBox="0 0 9 7" refX="8" refY="3.5" markerWidth="8" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L9,3.5 L0,7 z" />
-            </marker>
-          </defs>
-          <line class="dfa-start-arrow" x1="42" y1="185" x2="80" y2="185" marker-end="url(#dfa-arrow)" />
-          <text class="dfa-start-label" x="24" y="176">старт</text>
-          {#each transitions as row, state (state)}
-            {#each row as target, symbol (symbol)}
-              {@const label = edgeLabel(state, target, symbol)}
-              <path
-                class={`dfa-transition-edge${isActiveEdge(state, target, symbol) ? " is-active" : ""}`}
-                d={edgePath(state, target, symbol)}
-                marker-end="url(#dfa-arrow)"
-              />
-              <text class={`dfa-edge-label${isActiveEdge(state, target, symbol) ? " is-active" : ""}`} x={label.x} y={label.y} text-anchor="middle">{symbol}</text>
-            {/each}
-          {/each}
-          {#each POS as [x, y], state}
-            <g class={`dfa-node${currentState === state ? " is-current" : ""}${accepting[state] ? " is-accepting" : ""}`}>
-              {#if accepting[state]}
-                <circle class="dfa-accept-ring" cx={x} cy={y} r="33" />
-              {/if}
-              <circle class="dfa-node-circle" cx={x} cy={y} r="27" />
-              <text class="dfa-node-label" x={x} y={y + 1} text-anchor="middle" dominant-baseline="middle">q{state}</text>
-            </g>
-          {/each}
-        </svg>
-      </div>
+      <GraphEditor
+        nodes={nodes}
+        edges={edges}
+        width={600}
+        height={300}
+        nodeRadius={27}
+        nodeClass="dfa-node"
+        startNodeId="0"
+        currentNodeId={String(currentState)}
+        activeEdgeId={activeEdge}
+        edgeOptions={[{ id: "0", label: "0" }, { id: "1", label: "1" }]}
+        edgeModalTitle="Новый переход"
+        edgeModalDescription="Выберите символ, по которому автомат переходит из одной вершины в другую."
+        svgAriaLabel="Диаграмма автомата"
+        onNodesChange={setPositions}
+        onAddNode={addNode}
+        onCreateEdge={createEdge}
+      />
       <div class="theory-legend">
         <span><i class="theory-swatch theory-swatch-start"></i>стартовое q0</span>
         <span><i class="theory-swatch theory-swatch-accept"></i>двойной круг - принимающее</span>
@@ -223,7 +217,7 @@
                 {#each row as target, symbol (symbol)}
                   <td>
                     <select class="dfa-transition" aria-label={`q${state} по ${symbol}`} value={target.toString()} onchange={(event) => setTransition(state, symbol, event.currentTarget.value)}>
-                      {#each [0, 1, 2] as value}
+                      {#each stateOptions as value}
                         <option value={value.toString()}>q{value}</option>
                       {/each}
                     </select>
@@ -236,7 +230,7 @@
             {/each}
           </tbody>
         </table>
-        <p class="theory-note">Меняйте переходы и принимающие состояния - текущая трасса немедленно пересчитается.</p>
+        <p class="theory-note">Тащите вершины мышкой, двойной клик по полю добавляет состояние, Ctrl-протяжка между вершинами задаёт переход. Таблица и трасса пересчитываются сразу.</p>
       </Panel>
     </div>
   </div>
