@@ -331,6 +331,37 @@
   mark((-0.95, sy * 0.5), $C$)
 })
 
+// ── Систематическая форма: блоки порождающей и проверочной матриц ──
+#let systematic-blocks = canvas({
+  let wk = 2.05
+  let wp = 3.35
+  let h = 1.0
+  let yG = 1.85
+  let yH = 0.3
+  let x0 = 0.0
+  let block(l, r, y, label, tone, fill) = {
+    draw.rect(
+      (l, y),
+      (r, y + h),
+      radius: 4pt,
+      fill: fill,
+      stroke: 1.2pt + tone,
+    )
+    mark(((l + r) / 2, y + h / 2), label, size: 17pt)
+  }
+
+  mark((x0 - 0.35, yG + h / 2), [$G =$], size: 17pt)
+  block(x0, x0 + wk, yG, [$I_k$], cool, panel-cool)
+  block(x0 + wk, x0 + wk + wp, yG, [$P$], warm, panel-warm)
+
+  mark((x0 - 0.35, yH + h / 2), [$H =$], size: 17pt)
+  block(x0, x0 + wk, yH, [$P^T$], warm, panel-warm)
+  block(x0 + wk, x0 + wk + wp, yH, [$I_(n-k)$], cool, panel-cool)
+
+  mark((x0 + wk / 2, yG + h + 0.3), [$k$], tone: ink-soft, size: 12pt)
+  mark((x0 + wk + wp / 2, yG + h + 0.3), [$n-k$], tone: ink-soft, size: 12pt)
+})
+
 // ── Перемежение: пакет ошибок из четырёх подряд символов попадает в четыре слова ──
 #let interleave-grid = canvas({
   let rows = 4

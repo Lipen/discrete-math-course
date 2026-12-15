@@ -528,6 +528,49 @@
   diagram(spacing: 2.4em, ..elems)
 }
 
+// ── Систематическая форма: блоки порождающей и проверочной матриц ──
+#let systematic-blocks = canvas({
+  let wk = 1.75
+  let wp = 2.9
+  let h = 0.95
+  let yG = 1.8
+  let yH = 0.25
+  let x0 = 0.0
+  let block(l, r, y, label, tone, fill) = {
+    draw.rect(
+      (l, y),
+      (r, y + h),
+      radius: 2pt,
+      fill: fill,
+      stroke: tone + t-bd,
+    )
+    draw.content(((l + r) / 2, y + h / 2), text(size: s-node, fill: c-ink)[#label])
+  }
+
+  draw.content(
+    (x0 - 0.3, yG + h / 2),
+    text(size: s-node, fill: c-ink)[$G =$],
+  )
+  block(x0, x0 + wk, yG, [$I_k$], c-bd, c-fl)
+  block(x0 + wk, x0 + wk + wp, yG, [$P$], c-hot, c-conn)
+
+  draw.content(
+    (x0 - 0.3, yH + h / 2),
+    text(size: s-node, fill: c-ink)[$H =$],
+  )
+  block(x0, x0 + wk, yH, [$P^T$], c-hot, c-conn)
+  block(x0 + wk, x0 + wk + wp, yH, [$I_(n-k)$], c-bd, c-fl)
+
+  draw.content(
+    (x0 + wk / 2, yG + h + 0.28),
+    text(size: s-cap, fill: c-muted)[$k$],
+  )
+  draw.content(
+    (x0 + wk + wp / 2, yG + h + 0.28),
+    text(size: s-cap, fill: c-muted)[$n-k$],
+  )
+})
+
 // ── Перемежение: пакет ошибок из четырёх подряд символов попадает в четыре слова ──
 #let interleave-grid = canvas({
   let rows = 4
