@@ -55,5 +55,9 @@ describe("force layout", () => {
       { width: 600, height: 300 },
     );
     expect(disconnected.every((node) => Number.isFinite(node.x) && Number.isFinite(node.y))).toBe(true);
+    const meanCenter =
+      Math.hypot(disconnected[0].x - 300, disconnected[0].y - 150) +
+      Math.hypot(disconnected[1].x - 300, disconnected[1].y - 150);
+    expect(meanCenter).toBeLessThan(500);
   });
 });

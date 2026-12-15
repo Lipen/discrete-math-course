@@ -224,6 +224,19 @@ for (const page of pages) {
       await tab.waitForSelector(".graph-editor-svg");
       await tab.locator(".dfa-graph-panel").scrollIntoViewIfNeeded();
       const dfaBefore = await tab.locator(".dfa-node").count();
+      const nodeBeforeDrag = await tab.locator(".dfa-node").first().boundingBox();
+      if (nodeBeforeDrag) {
+        const sx = nodeBeforeDrag.x + nodeBeforeDrag.width / 2;
+        const sy = nodeBeforeDrag.y + nodeBeforeDrag.height / 2;
+        await tab.mouse.move(sx, sy);
+        await tab.mouse.down();
+        await tab.mouse.move(sx + 24, sy + 18, { steps: 5 });
+        await tab.mouse.up();
+        await tab.waitForTimeout(80);
+        const nodeAfterDrag = await tab.locator(".dfa-node").first().boundingBox();
+        if (!nodeAfterDrag || Math.hypot(nodeAfterDrag.x - nodeBeforeDrag.x, nodeAfterDrag.y - nodeBeforeDrag.y) < 8)
+          failures.push(`${page}: перетаскивание вершины не сработало`);
+      }
       await tab.locator(".graph-editor-svg").dblclick({ position: { x: 540, y: 250 } });
       await tab.waitForTimeout(120);
       if ((await tab.locator(".dfa-node").count()) !== dfaBefore + 1)
@@ -245,8 +258,8 @@ for (const page of pages) {
       await tab.waitForSelector(".modal-panel");
       await tab.locator(".graph-edge-option").filter({ hasText: "0" }).click();
       await tab.waitForTimeout(100);
-      const firstTransition = await tab.locator(".dfa-transition").first().inputValue();
-      if (firstTransition !== "2") failures.push(`${page}: Ctrl-протяжка не обновила переход`);
+      const firstTransition = await tab.locator('.dfa-transition[aria-label="q0 по 0"]').inputValue();
+      if (firstTransition !== "2") failures.push(`${page}: Ctrl-протяжка не обновила переход q0 по 0`);
       if ((await tab.locator(".modal-panel").count()) !== 0) failures.push(`${page}: модалка ребра не закрылась`);
       await tab.getByRole("button", { name: "пружины", exact: true }).click();
       await tab.waitForTimeout(100);

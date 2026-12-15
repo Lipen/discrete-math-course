@@ -92,8 +92,8 @@ export function forceLayout(nodes: GraphNode[], edges: GraphEdge[], options: Lay
         result[i].y += (dy / length) * step;
       }
       // Mild gravity keeps disconnected components on the canvas.
-      result[i].x += (width / 2 - result[i].x) * 0.006;
-      result[i].y += (height / 2 - result[i].y) * 0.006;
+      result[i].x += (width / 2 - result[i].x) * 0.025;
+      result[i].y += (height / 2 - result[i].y) * 0.025;
       result[i].x = Math.max(padding, Math.min(width - padding, result[i].x));
       result[i].y = Math.max(padding, Math.min(height - padding, result[i].y));
     }
