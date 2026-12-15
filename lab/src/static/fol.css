@@ -1,0 +1,200 @@
+/* FOL lab: restore legacy fol widget styles under labs-base inside the Svelte root. */
+
+.lab-app .fol-scenarios h2 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+}
+
+.lab-app .fol-scenarios-head p {
+  margin: 0;
+}
+
+.lab-app .fol-panel-head h2 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+}
+
+.lab-app .fol-panel-note {
+  margin: 3px 0 0;
+}
+
+.lab-app .fol-r-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.lab-app .fol-order-head h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+}
+
+.lab-app .fol-order-head p {
+  margin: 4px 0 0;
+}
+
+.lab-app .fol-order-why {
+  margin: 6px 0 0;
+}
+
+.lab-app .fol-order-map-note {
+  margin: 9px 0 0;
+}
+
+.lab-app .fol-why {
+  margin: 7px 0 0;
+}
+
+.lab-app .fol-trace-empty p {
+  margin: 2px 0 0;
+}
+
+.lab-app .segmented button {
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 1px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .05em;
+  text-transform: none;
+}
+
+.lab-app .segmented button.active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+
+.lab-app .fol-scenario {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 76px;
+  padding: 10px 12px;
+  border: 1px solid rgba(239, 233, 221, .26);
+  border-radius: 9px;
+  background: transparent;
+  color: #efe9dd;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-align: left;
+  text-transform: none;
+}
+
+.lab-app .fol-scenario:hover,
+.lab-app .fol-scenario.is-active {
+  border-color: var(--acid);
+  background: rgba(216, 255, 62, .08);
+  color: #efe9dd;
+}
+
+.lab-app .fol-pred {
+  min-width: 30px;
+  min-height: 25px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: none;
+}
+
+.lab-app .fol-pred.on {
+  color: #fff;
+}
+
+.lab-app .fol-pred.p.on {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+.lab-app .fol-pred.q.on {
+  border-color: var(--violet);
+  background: var(--violet);
+}
+
+.lab-app .fol-r-cell {
+  width: 38px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: none;
+}
+
+.lab-app .fol-r-cell.diag {
+  border-color: var(--accent);
+}
+
+.lab-app .fol-r-cell.on {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+.lab-app button.fol-check {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.lab-app .fol-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-align: left;
+  text-transform: none;
+}
+
+.lab-app .fol-preset:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+html[data-theme="dark"] .lab-app .fol-pred.p.on,
+html[data-theme="dark"] .lab-app button.fol-check,
+html[data-theme="dark"] .lab-app .fol-r-cell.on {
+  color: var(--on-accent);
+}
+
+@media (max-width: 520px) {
+  .lab-app .fol-r-cell {
+    width: 34px;
+    height: 31px;
+  }
+}
