@@ -87,6 +87,332 @@ export interface PremiseCoreResult {
   witnesses: PremiseCoreWitness[];
 }
 
+export interface CnfLiteral {
+  name: string;
+  negated: boolean;
+}
+
+export type CnfClause = CnfLiteral[];
+
+export type DualRole = "premise" | "negated-conclusion";
+
+export interface DualFormula {
+  id: string;
+  label: string;
+  role: DualRole;
+  premiseIndex: number | null;
+  ast: Logic.PropAst;
+  tex: string;
+  clauses: CnfClause[];
+  cnfText: string;
+  cnfTex: string;
+}
+
+export interface DualCnfClause {
+  formulaId: string;
+  label: string;
+  clause: CnfClause;
+  text: string;
+}
+
+export interface DualWitnessRow {
+  row: Logic.EntailmentRow;
+  bits: number[];
+  weight: number;
+  values: boolean[];
+}
+
+export interface DualCoreWitness {
+  formulaId: string;
+  label: string;
+  row: Logic.EntailmentRow;
+  bits: number[];
+  weight: number;
+  values: boolean[];
+}
+
+export type DualCoreKind = "tautology" | "inconsistent-premises" | "deduction";
+
+export interface DualUnsatCore {
+  indices: number[];
+  formulaIds: string[];
+  labels: string[];
+  kind: DualCoreKind;
+  witnesses: DualCoreWitness[];
+}
+
+export interface DualAnalysis {
+  formulas: DualFormula[];
+  cnfClauses: DualCnfClause[];
+  emptyPremises: boolean;
+  satisfiable: boolean;
+  valid: boolean;
+  tautology: boolean;
+  minimalCountermodel: DualWitnessRow | null;
+  minimalCountermodelGroup: DualWitnessRow[];
+  unsatCore: DualUnsatCore | null;
+}
+
+type Nnf =
+  | { kind: "const"; value: boolean }
+  | { kind: "lit"; name: string; negated: boolean }
+  | { kind: "and"; a: Nnf; b: Nnf }
+  | { kind: "or"; a: Nnf; b: Nnf };
+
+function toNnf(ast: Logic.PropAst, negated: boolean): Nnf {
+  switch (ast.type) {
+    case "const":
+      return { kind: "const", value: ast.value !== negated };
+    case "var":
+      return { kind: "lit", name: ast.name, negated };
+    case "not":
+      return toNnf(ast.a, !negated);
+    case "and":
+      if (negated) return { kind: "or", a: toNnf(ast.a, true), b: toNnf(ast.b, true) };
+      return { kind: "and", a: toNnf(ast.a, false), b: toNnf(ast.b, false) };
+    case "or":
+      if (negated) return { kind: "and", a: toNnf(ast.a, true), b: toNnf(ast.b, true) };
+      return { kind: "or", a: toNnf(ast.a, false), b: toNnf(ast.b, false) };
+    case "impl":
+      if (negated) return { kind: "and", a: toNnf(ast.a, false), b: toNnf(ast.b, true) };
+      return { kind: "or", a: toNnf(ast.a, true), b: toNnf(ast.b, false) };
+    case "iff": {
+      const left = toNnf(ast.a, false);
+      const right = toNnf(ast.b, false);
+      const notLeft = toNnf(ast.a, true);
+      const notRight = toNnf(ast.b, true);
+      if (negated) {
+        return {
+          kind: "or",
+          a: { kind: "and", a: left, b: notRight },
+          b: { kind: "and", a: notLeft, b: right },
+        };
+      }
+      return {
+        kind: "or",
+        a: { kind: "and", a: left, b: right },
+        b: { kind: "and", a: notLeft, b: notRight },
+      };
+    }
+  }
+}
+
+function compareLiterals(a: CnfLiteral, b: CnfLiteral): number {
+  if (a.name !== b.name) return a.name < b.name ? -1 : 1;
+  return Number(a.negated) - Number(b.negated);
+}
+
+function normalizeClause(literals: CnfClause): CnfClause | null {
+  const seen = new Map<string, boolean>();
+  for (const literal of literals) {
+    const previous = seen.get(literal.name);
+    if (previous !== undefined && previous !== literal.negated) return null;
+    seen.set(literal.name, literal.negated);
+  }
+  return Array.from(seen, ([name, negated]) => ({ name, negated })).sort(compareLiterals);
+}
+
+function clauseKey(clause: CnfClause): string {
+  return clause.map((literal) => (literal.negated ? "¬" : "") + literal.name).join("\u0000");
+}
+
+function normalizeClauses(clauses: CnfClause[]): CnfClause[] {
+  const unique = new Map<string, CnfClause>();
+  for (const raw of clauses) {
+    const clause = normalizeClause(raw);
+    if (clause === null) continue;
+    if (clause.length === 0) return [[]];
+    unique.set(clauseKey(clause), clause);
+  }
+  return Array.from(unique.values()).sort((a, b) => {
+    const shared = Math.min(a.length, b.length);
+    for (let index = 0; index < shared; index++) {
+      const diff = compareLiterals(a[index], b[index]);
+      if (diff !== 0) return diff;
+    }
+    return a.length - b.length;
+  });
+}
+
+function cnfOfNnf(nnf: Nnf): CnfClause[] {
+  switch (nnf.kind) {
+    case "const":
+      return nnf.value ? [] : [[]];
+    case "lit":
+      return [[{ name: nnf.name, negated: nnf.negated }]];
+    case "and":
+      return normalizeClauses([...cnfOfNnf(nnf.a), ...cnfOfNnf(nnf.b)]);
+    case "or": {
+      const left = cnfOfNnf(nnf.a);
+      const right = cnfOfNnf(nnf.b);
+      const out: CnfClause[] = [];
+      for (const leftClause of left) {
+        for (const rightClause of right) {
+          out.push([...leftClause, ...rightClause]);
+        }
+      }
+      return normalizeClauses(out);
+    }
+  }
+}
+
+export function toCnf(ast: Logic.PropAst): CnfClause[] {
+  return cnfOfNnf(toNnf(ast, false));
+}
+
+export function formatLiteral(literal: CnfLiteral): string {
+  return (literal.negated ? "¬" : "") + literal.name;
+}
+
+export function formatClause(clause: CnfClause): string {
+  if (clause.length === 0) return "⊥";
+  return clause.map(formatLiteral).join(" ∨ ");
+}
+
+export function formatCnf(clauses: CnfClause[]): string {
+  if (clauses.length === 0) return "⊤";
+  return clauses
+    .map((clause) => {
+      if (clause.length === 0) return "⊥";
+      const text = formatClause(clause);
+      return clause.length === 1 ? text : "(" + text + ")";
+    })
+    .join(" ∧ ");
+}
+
+function literalTex(literal: CnfLiteral): string {
+  return (literal.negated ? "\\neg " : "") + Logic.toTex({ type: "var", name: literal.name });
+}
+
+export function cnfToTex(clauses: CnfClause[]): string {
+  if (clauses.length === 0) return "\\top";
+  if (clauses.some((clause) => clause.length === 0)) return "\\bot";
+  return clauses
+    .map((clause) => {
+      const body = clause.map(literalTex).join(" \\lor ");
+      return clause.length === 1 ? body : "\\left(" + body + "\\right)";
+    })
+    .join(" \\land ");
+}
+
+export function evaluateCnf(clauses: CnfClause[], env: Logic.PropEnv): boolean {
+  return clauses.every((clause) => clause.some((literal) => Boolean(env[literal.name]) !== literal.negated));
+}
+
+export function analyzeDual(
+  premiseAsts: Logic.PropAst[],
+  conclusionAst: Logic.PropAst,
+  analysis?: EntailmentAnalysis,
+): DualAnalysis {
+  const entailment = analysis ?? analyzeEntailment(premiseAsts, conclusionAst);
+  const negatedConclusion: Logic.PropAst = { type: "not", a: conclusionAst };
+  const formulas: DualFormula[] = premiseAsts.map((ast, index) => {
+    const clauses = toCnf(ast);
+    return {
+      id: "premise-" + index,
+      label: "P" + (index + 1),
+      role: "premise",
+      premiseIndex: index,
+      ast,
+      tex: Logic.toTex(ast),
+      clauses,
+      cnfText: formatCnf(clauses),
+      cnfTex: cnfToTex(clauses),
+    };
+  });
+  const negatedClauses = toCnf(negatedConclusion);
+  formulas.push({
+    id: "negated-conclusion",
+    label: "¬φ",
+    role: "negated-conclusion",
+    premiseIndex: null,
+    ast: negatedConclusion,
+    tex: Logic.toTex(negatedConclusion),
+    clauses: negatedClauses,
+    cnfText: formatCnf(negatedClauses),
+    cnfTex: cnfToTex(negatedClauses),
+  });
+  const cnfClauses: DualCnfClause[] = formulas.flatMap((formula) =>
+    formula.clauses.map((clause) => ({
+      formulaId: formula.id,
+      label: formula.label,
+      clause,
+      text: formatClause(clause),
+    })),
+  );
+  const evaluations = entailment.rows.map((row) => {
+    const values = [...row.premises, !row.conclusion];
+    return { row, bits: row.bits, weight: bitWeight(row.bits), values };
+  });
+  const satRows = evaluations.filter((item) => item.values.every(Boolean));
+  const satisfiable = satRows.length > 0;
+  const tautology = entailment.rows.every((row) => row.conclusion);
+
+  let minimalCountermodel: DualWitnessRow | null = null;
+  let minimalCountermodelGroup: DualWitnessRow[] = [];
+  let unsatCore: DualUnsatCore | null = null;
+
+  if (satisfiable) {
+    const bestWeight = Math.min(...satRows.map((item) => item.weight));
+    minimalCountermodelGroup = satRows
+      .filter((item) => item.weight === bestWeight)
+      .map((item) => ({
+        row: item.row,
+        bits: item.bits,
+        weight: item.weight,
+        values: item.values,
+      }))
+      .sort((a, b) => bitsKey(a.bits).localeCompare(bitsKey(b.bits)));
+    minimalCountermodel = minimalCountermodelGroup[0];
+  } else {
+    const isUnsat = (indices: number[]): boolean =>
+      !evaluations.some((item) => indices.every((index) => item.values[index]));
+    let keep = formulas.map((_, index) => index);
+    for (let index = 0; index < formulas.length; index++) {
+      if (!keep.includes(index)) continue;
+      const next = keep.filter((item) => item !== index);
+      if (isUnsat(next)) keep = next;
+    }
+    const indices = keep.slice();
+    const hasNegatedConclusion = indices.some((index) => formulas[index].role === "negated-conclusion");
+    const hasPremise = indices.some((index) => formulas[index].role === "premise");
+    const kind: DualCoreKind =
+      hasNegatedConclusion && !hasPremise ? "tautology" : !hasNegatedConclusion ? "inconsistent-premises" : "deduction";
+    const witnesses: DualCoreWitness[] = indices.map((index) => {
+      const rest = indices.filter((item) => item !== index);
+      const witness = evaluations.find((item) => rest.every((itemIndex) => item.values[itemIndex]));
+      if (!witness) throw new Error("Нарушена минимальность невыполнимого ядра.");
+      return {
+        formulaId: formulas[index].id,
+        label: formulas[index].label,
+        row: witness.row,
+        bits: witness.bits,
+        weight: witness.weight,
+        values: witness.values,
+      };
+    });
+    unsatCore = {
+      indices,
+      formulaIds: indices.map((index) => formulas[index].id),
+      labels: indices.map((index) => formulas[index].label),
+      kind,
+      witnesses,
+    };
+  }
+
+  return {
+    formulas,
+    cnfClauses,
+    emptyPremises: premiseAsts.length === 0,
+    satisfiable,
+    valid: !satisfiable,
+    tautology,
+    minimalCountermodel,
+    minimalCountermodelGroup,
+    unsatCore,
+  };
+}
+
 export function bitWeight(bits: number[]): number {
   let count = 0;
   for (const bit of bits) {

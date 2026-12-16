@@ -2,9 +2,11 @@
   import * as Logic from "../../domain/logic";
   import Formula from "../shared/Formula.svelte";
   import {
+    analyzeDual,
     analyzeEntailment,
     bitsEqual,
     defaultProbeBits,
+    type DualAnalysis,
     inspectProbe,
     PRESETS,
     type EntailmentAnalysis,
@@ -21,6 +23,8 @@
     conclusionTex: string;
     vars: string[];
     analysis: EntailmentAnalysis;
+    dual: DualAnalysis;
+    emptyPremises: boolean;
     modelsCount: number;
     trueModelsCount: number;
     totalRows: number;
@@ -72,6 +76,10 @@
     if (item.kind === "premise-failure") return "нарушает " + premiseList(item.failingPremises);
     if (item.kind === "conclusion-holds") return "φ = 1";
     return "контрпример";
+  }
+
+  function dualValuesText(formulas: Array<{ label: string }>, values: boolean[]): string {
+    return formulas.map((formula, index) => formula.label + "=" + (values[index] ? 1 : 0)).join(", ");
   }
 
   function probeMessage(
@@ -151,19 +159,28 @@
         .split(/\r?\n/)
         .map((line) => line.trim())
         .filter(Boolean);
-      if (!lines.length) throw new Error("Нужна хотя бы одна посылка.");
       const premiseAsts = lines.map((line) => Logic.parse(line));
       const conclusionAst = Logic.parse(conclusion);
       const analysis = analyzeEntailment(premiseAsts, conclusionAst);
+      const dual = analyzeDual(premiseAsts, conclusionAst, analysis);
       const premiseTexs = premiseAsts.map((ast) => Logic.toTex(ast));
       const conclusionTex = Logic.toTex(conclusionAst);
-      const sequentTex = premiseTexs.join(",\\; ") + " \\models " + conclusionTex;
+      const sequentTex = premiseTexs.length
+        ? premiseTexs.join(",\\; ") + " \\models " + conclusionTex
+        : "\\models " + conclusionTex;
+      const emptyPremises = premiseAsts.length === 0;
 
       let statusKind: "ok" | "bad";
       let statusText: string;
       if (analysis.holds) {
         statusKind = "ok";
-        statusText = "Следствие есть: на каждом наборе, где посылки истинны, заключение истинно.";
+        if (emptyPremises) {
+          statusText = "Посылок нет: формула общезначима (тавтология) — истинна на всех наборах.";
+        } else if (analysis.conclusionTautology) {
+          statusText = "Следствие есть: заключение общезначимо (тавтология), оно истинно на всех наборах.";
+        } else {
+          statusText = "Следствие есть: на каждом наборе, где посылки истинны, заключение истинно.";
+        }
       } else {
         const minimal = analysis.minimal;
         if (!minimal) throw new Error("Не удалось выделить контрпример.");
@@ -182,6 +199,8 @@
         conclusionTex,
         vars: analysis.vars,
         analysis,
+        dual,
+        emptyPremises,
         modelsCount: analysis.modelCount,
         trueModelsCount: analysis.trueModelCount,
         totalRows: analysis.rows.length,
@@ -208,6 +227,11 @@
   const probe = $derived.by((): ProbeReport | null => {
     if (!view.ok) return null;
     return inspectProbe(view.analysis, probeBits);
+  });
+
+  const probeDualValues = $derived.by((): boolean[] => {
+    if (!view.ok || !probe) return [];
+    return [...probe.row.premises, !probe.row.conclusion];
   });
 
   const probeVerdict = $derived.by((): { kind: "ok" | "warn" | "bad"; text: string } | null => {
@@ -257,7 +281,7 @@
 
 <section class="card">
   <div class="controls" style="display:block">
-    <label class="field" style="margin-bottom:8px">Посылки, одна формула на строку
+    <label class="field" style="margin-bottom:8px">Посылки, одна формула на строку (можно оставить пустыми для проверки общезначимости)
       <textarea
         id="premises"
         rows="3"
@@ -380,13 +404,16 @@
               {/if}
             </div>
             {#if view.analysis.coreWitnesses.length}
+              <p class="hint">
+                Эти же строки служат свидетелями удаления в двойственном наборе Γ ∪ &#123;¬φ&#125;: нажмите на строку, чтобы подсветить её в таблице.
+              </p>
               <div class="sem-witnesses">
                 {#each view.analysis.coreWitnesses as witness (witness.premiseIndex)}
                   {@const active = bitsEqual(probeBits, witness.bits)}
                   <div class="sem-witness" class:is-active={active}>
                     <div>
                       <b>Без P{witness.premiseIndex + 1}:</b>
-                      {assignmentText(view.vars, witness.bits)} — остальные посылки ядра истинны, а φ ложно. Значит, P{witness.premiseIndex + 1} нельзя выбросить.
+                      {assignmentText(view.vars, witness.bits)} — остальные посылки ядра истинны, а φ ложно (¬φ = 1). Значит, P{witness.premiseIndex + 1} нельзя выбросить.
                     </div>
                     <button
                       type="button"
@@ -474,6 +501,9 @@
             <span class={`sem-eval-item ${probe.row.conclusion ? "is-true" : "is-false"}`}>
               φ = {probe.row.conclusion ? 1 : 0}
             </span>
+            <span class={`sem-eval-item ${probe.row.conclusion ? "is-false" : "is-true"}`}>
+              ¬φ = {probe.row.conclusion ? 0 : 1}
+            </span>
           </div>
           <div class={`callout ${probeVerdict.kind}`} id="probe-verdict" role="status" aria-live="polite">
             {probeVerdict.text}
@@ -494,6 +524,113 @@
   {/if}
 </section>
 
+<section class="card" id="dual-panel">
+  <h2>Двойственный взгляд: Γ ∪ &#123;¬φ&#125;</h2>
+  {#if !view.ok}
+    <p class="hint">Двойственный набор появится после исправления формулы.</p>
+  {:else}
+    <p class="hint">
+      Γ ⊨ φ равносильно невыполнимости набора Γ ∪ &#123;¬φ&#125;: его модель — ровно контрпример. Каждая формула набора показана в КНФ.
+    </p>
+    {#if view.dual.emptyPremises}
+      <p class="hint" id="dual-empty">Посылок нет: проверяется общезначимость φ, то есть невыполнимость одного &#123;¬φ&#125;.</p>
+    {/if}
+    <div class="sem-dual-set" id="dual-formula-set">
+      {#each view.dual.formulas as formula (formula.id)}
+        <div class={`sem-dual-entry ${formula.role === "negated-conclusion" ? "is-negated" : ""}`}>
+          <span class="sem-dual-label">{formula.label}</span>
+          <span class="sem-dual-tex"><Formula tex={formula.tex} /></span>
+          <span class="sem-dual-equiv" aria-hidden="true">≡</span>
+          <span class="sem-dual-tex sem-dual-cnf"><Formula tex={formula.cnfTex} /></span>
+        </div>
+      {/each}
+    </div>
+    <div class={`callout ${view.dual.satisfiable ? "warn" : "ok"}`} id="dual-status" role="status" aria-live="polite">
+      {#if view.dual.satisfiable && view.dual.minimalCountermodel}
+        <b>Набор выполним.</b>
+        Минимальная модель Γ ∪ &#123;¬φ&#125;: {assignmentText(view.vars, view.dual.minimalCountermodel.bits)} (вес {view.dual.minimalCountermodel.weight}).
+        На этой строке все посылки истинны, а φ ложно, — это минимальный контрпример.
+      {:else if view.dual.unsatCore}
+        <b>Набор невыполним.</b> Значит, Γ ⊨ φ.
+        {#if view.dual.unsatCore.kind === "tautology"}
+          Формула φ — тавтология: уже одно ¬φ невыполнимо без посылок.
+        {:else if view.dual.unsatCore.kind === "inconsistent-premises"}
+          Посылки несовместны: ядро {view.dual.unsatCore.labels.join(", ")} невыполнимо без ¬φ.
+        {:else}
+          Минимальное невыполнимое ядро: {view.dual.unsatCore.labels.join(", ")}.
+        {/if}
+      {/if}
+    </div>
+    {#if view.dual.unsatCore}
+      <div class="sem-dual-core" id="dual-core">
+        <h3>Минимальное невыполнимое ядро</h3>
+        <p class="hint">
+          Ядро минимально по включению: удаление любой его формулы делает набор выполнимым. Строки-свидетели ниже выбирают набор в таблице и компараторе.
+        </p>
+        <div class="sem-core-chips" aria-label="Формулы ядра">
+          {#each view.dual.unsatCore.indices as index (view.dual.formulas[index].id)}
+            <span class="sem-core-chip">
+              <span class="sem-core-chip-label">{view.dual.formulas[index].label}</span>
+              <Formula tex={view.dual.formulas[index].tex} />
+            </span>
+          {/each}
+        </div>
+        <div class="sem-witnesses">
+          {#each view.dual.unsatCore.witnesses as witness (witness.formulaId)}
+            {@const active = bitsEqual(probeBits, witness.bits)}
+            <div class="sem-witness" class:is-active={active}>
+              <div>
+                <b>Без {witness.label}:</b>
+                {assignmentText(view.vars, witness.bits)} — значения формул: {dualValuesText(view.dual.formulas, witness.values)}. Остальные формулы ядра истинны, поэтому без {witness.label} набор выполним.
+              </div>
+              <button
+                type="button"
+                class="sem-pick"
+                aria-pressed={active}
+                onclick={() => selectProbe(witness.bits)}
+              >{active ? "выбран" : "проверить"}</button>
+            </div>
+          {/each}
+        </div>
+      </div>
+    {/if}
+    {#if view.dual.minimalCountermodel}
+      <div class="sem-dual-model" id="dual-countermodel">
+        <h3>Минимальная модель набора — контрпример</h3>
+        <p class="hint">
+          Модель Γ ∪ &#123;¬φ&#125; делает истинными все посылки и ¬φ; выбирается строка с наименьшим числом истинных переменных.
+        </p>
+        <div class="callout warn">
+          <b>Вес {view.dual.minimalCountermodel.weight}:</b>
+          {assignmentText(view.vars, view.dual.minimalCountermodel.bits)} — значения формул: {dualValuesText(view.dual.formulas, view.dual.minimalCountermodel.values)}.
+        </div>
+        <div class="sem-alt-row">
+          {#each view.dual.minimalCountermodelGroup as item (item.bits.join(""))}
+            {@const active = bitsEqual(probeBits, item.bits)}
+            <button
+              type="button"
+              class="sem-alt"
+              aria-pressed={active}
+              onclick={() => selectProbe(item.bits)}
+            >{assignmentText(view.vars, item.bits)}</button>
+          {/each}
+        </div>
+      </div>
+    {/if}
+    {#if probe}
+      <div class="sem-dual-probe" id="dual-probe" aria-live="polite">
+        <b>Выбранная строка:</b>
+        {assignmentText(view.vars, probe.bits)} → {dualValuesText(view.dual.formulas, probeDualValues)}.
+        {#if probeDualValues.every(Boolean)}
+          Набор Γ ∪ &#123;¬φ&#125; выполнен: это контрпример.
+        {:else}
+          Набор Γ ∪ &#123;¬φ&#125; не выполнен.
+        {/if}
+      </div>
+    {/if}
+  {/if}
+</section>
+
 <section class="card">
   <details class="models-details">
     <summary>Показать все модели и таблицу истинности ({view.ok ? view.totalRows : 0})</summary>
@@ -509,6 +646,7 @@
                 <th>{label}</th>
               {/each}
               <th>φ</th>
+              <th>¬φ</th>
               <th>набор</th>
             </tr>
           </thead>
@@ -525,6 +663,7 @@
                   <td class="mono"><Formula tex={value ? "1" : "0"} /></td>
                 {/each}
                 <td class="mono"><Formula tex={row.conclusion ? "1" : "0"} /></td>
+                <td class="mono"><Formula tex={row.conclusion ? "0" : "1"} /></td>
                 <td>
                   <button
                     type="button"

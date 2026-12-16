@@ -93,9 +93,9 @@
 }
 
 .lab-app button.sem-evidence.is-active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: inset 2px 0 0 var(--accent);
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 10%, var(--card));
+  box-shadow: inset 2px 0 0 var(--ink);
 }
 
 .lab-app .sem-evidence-reason {
@@ -130,8 +130,8 @@
 }
 
 .lab-app .sem-witness.is-active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 10%, var(--card));
 }
 
 .lab-app .sem-witness > div {
@@ -183,9 +183,9 @@
 
 .lab-app button.sem-toggle.on,
 .lab-app button.sem-toggle.on:hover {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .lab-app .sem-eval {
@@ -244,9 +244,9 @@
 
 .lab-app button.sem-pick[aria-pressed="true"],
 .lab-app button.sem-alt[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .lab-app .sem-alt-row {
@@ -259,6 +259,140 @@
 
 .lab-app .sem-alt-row .hint {
   margin: 0;
+}
+
+.lab-app .sem-dual-set {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 10px 0;
+}
+
+.lab-app .sem-dual-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.lab-app .sem-dual-entry.is-negated {
+  border-color: var(--line);
+  background: var(--paper-deep);
+}
+
+.lab-app .sem-dual-label {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.lab-app .sem-dual-entry.is-negated .sem-dual-label {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.lab-app .sem-dual-tex {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.lab-app .sem-dual-cnf {
+  flex: 1 1 140px;
+}
+
+.lab-app .sem-dual-equiv {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.lab-app .sem-dual-core,
+.lab-app .sem-dual-model {
+  min-width: 0;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lab-app .sem-dual-core h3,
+.lab-app .sem-dual-model h3 {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.lab-app .sem-core-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.lab-app .sem-core-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+  font-size: 12px;
+}
+
+.lab-app .sem-core-chip-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.lab-app .sem-core-chip > .formula {
+  display: inline-block;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+
+.lab-app .sem-dual-probe {
+  min-width: 0;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--paper-deep);
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .sem-dual-probe b {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .lab-app .models-details > summary {
@@ -297,5 +431,17 @@ html[data-theme="dark"] .lab-app table.data tr.selected.bad-row td {
   .lab-app .sem-layer-head {
     flex-direction: column;
     gap: 2px;
+  }
+
+  .lab-app .sem-dual-entry {
+    padding: 7px 8px;
+  }
+
+  .lab-app .sem-dual-cnf {
+    flex-basis: 100%;
+  }
+
+  .lab-app .sem-dual-equiv {
+    display: none;
   }
 }
