@@ -387,3 +387,455 @@ export function layoutTree(tree: TreeNode | null, codes: Map<TreeNode, string>):
 
   return { width, height, edges, nodes };
 }
+
+export interface PrefixConflict {
+  symbolA: string;
+  codeA: string;
+  symbolB: string;
+  codeB: string;
+}
+
+export interface PrefixCheck {
+  ok: boolean;
+  conflicts: PrefixConflict[];
+}
+
+export function prefixConflicts(rows: CodeRow[]): PrefixConflict[] {
+  const conflicts: PrefixConflict[] = [];
+  for (let i = 0; i < rows.length; i++) {
+    for (let j = i + 1; j < rows.length; j++) {
+      const a = rows[i];
+      const b = rows[j];
+      if (a.code.startsWith(b.code) || b.code.startsWith(a.code)) {
+        conflicts.push({ symbolA: a.symbol, codeA: a.code, symbolB: b.symbol, codeB: b.code });
+      }
+    }
+  }
+  return conflicts;
+}
+
+export function checkPrefixFree(rows: CodeRow[]): PrefixCheck {
+  const conflicts = prefixConflicts(rows);
+  return { ok: conflicts.length === 0, conflicts };
+}
+
+export interface CodeInterval {
+  symbol: string;
+  code: string;
+  length: number;
+  term: number;
+  start: number;
+  end: number;
+  center: number;
+}
+
+export interface KraftAnalysis {
+  intervals: CodeInterval[];
+  kraftSum: number;
+  kraftHolds: boolean;
+  kraftComplete: boolean;
+  prefixFree: boolean;
+  conflicts: PrefixConflict[];
+  overlapFree: boolean;
+  lowerBoundHolds: boolean;
+  upperBoundHolds: boolean;
+  boundsHold: boolean;
+  singleSymbol: boolean;
+}
+
+const KRAFT_EPS = 1e-9;
+
+function binaryPoint(code: string): number {
+  let value = 0;
+  for (let i = 0; i < code.length; i++) {
+    if (code[i] === "1") value += 2 ** -(i + 1);
+  }
+  return value;
+}
+
+export function kraftForRows(rows: CodeRow[], H: number, L: number): KraftAnalysis {
+  const intervals: CodeInterval[] = rows
+    .map((row) => {
+      const length = row.code.length;
+      const term = 2 ** -length;
+      const start = binaryPoint(row.code);
+      const end = start + term;
+      return {
+        symbol: row.symbol,
+        code: row.code,
+        length,
+        term,
+        start,
+        end,
+        center: (start + end) / 2,
+      };
+    })
+    .sort((a, b) => a.start - b.start || a.length - b.length || a.symbol.localeCompare(b.symbol));
+  const kraftSum = intervals.reduce((sum, item) => sum + item.term, 0);
+  const prefix = checkPrefixFree(rows);
+  let overlapFree = true;
+  let cursor = 0;
+  for (const item of intervals) {
+    if (item.start < cursor - KRAFT_EPS) {
+      overlapFree = false;
+      break;
+    }
+    cursor = Math.max(cursor, item.end);
+  }
+  const lowerBoundHolds = H <= L + KRAFT_EPS;
+  const upperBoundHolds = L < H + 1 - KRAFT_EPS;
+  return {
+    intervals,
+    kraftSum,
+    kraftHolds: kraftSum <= 1 + KRAFT_EPS,
+    kraftComplete: Math.abs(kraftSum - 1) <= KRAFT_EPS,
+    prefixFree: prefix.ok,
+    conflicts: prefix.conflicts,
+    overlapFree,
+    lowerBoundHolds,
+    upperBoundHolds,
+    boundsHold: lowerBoundHolds && upperBoundHolds,
+    singleSymbol: rows.length <= 1,
+  };
+}
+
+export interface LengthInterval {
+  index: number;
+  length: number;
+  term: number;
+  start: number;
+  end: number;
+  center: number;
+}
+
+export interface KraftLengthCheck {
+  lengths: number[];
+  intervals: LengthInterval[];
+  kraftSum: number;
+  kraftHolds: boolean;
+  kraftComplete: boolean;
+  error: string | null;
+}
+
+export function parseLengthList(text: string): number[] {
+  const parts = text.split(/[\s,;]+/).filter(Boolean);
+  if (!parts.length) throw new Error("Введите длины кодовых слов через запятую.");
+  const lengths: number[] = [];
+  for (let i = 0; i < parts.length; i++) {
+    const token = parts[i];
+    const value = Number(token);
+    if (!Number.isInteger(value) || value <= 0)
+      throw new Error("Длина " + (i + 1) + ": «" + token + "» не положительное целое число.");
+    lengths.push(value);
+  }
+  return lengths;
+}
+
+export function kraftForLengths(lengths: number[]): KraftLengthCheck {
+  if (!lengths.length) {
+    return {
+      lengths: lengths.slice(),
+      intervals: [],
+      kraftSum: 0,
+      kraftHolds: false,
+      kraftComplete: false,
+      error: "Нужна хотя бы одна длина.",
+    };
+  }
+  for (let i = 0; i < lengths.length; i++) {
+    if (!Number.isInteger(lengths[i]) || lengths[i] <= 0) {
+      return {
+        lengths: lengths.slice(),
+        intervals: [],
+        kraftSum: 0,
+        kraftHolds: false,
+        kraftComplete: false,
+        error: "Длина " + (i + 1) + " должна быть положительным целым числом.",
+      };
+    }
+  }
+  const ordered = lengths
+    .map((length, index) => ({ length, index }))
+    .sort((a, b) => a.length - b.length || a.index - b.index);
+  let cursor = 0;
+  const intervals: LengthInterval[] = ordered.map((item) => {
+    const term = 2 ** -item.length;
+    const start = cursor;
+    const end = start + term;
+    cursor = end;
+    return { index: item.index, length: item.length, term, start, end, center: (start + end) / 2 };
+  });
+  const kraftSum = intervals.reduce((sum, item) => sum + item.term, 0);
+  return {
+    lengths: lengths.slice(),
+    intervals,
+    kraftSum,
+    kraftHolds: kraftSum <= 1 + KRAFT_EPS,
+    kraftComplete: Math.abs(kraftSum - 1) <= KRAFT_EPS,
+    error: null,
+  };
+}
+
+export interface ShannonFanoSplit {
+  step: number;
+  symbols: string[];
+  left: string[];
+  right: string[];
+  leftWeight: number;
+  rightWeight: number;
+  difference: number;
+}
+
+export interface ShannonFanoModel {
+  rows: CodeRow[];
+  L: number;
+  splits: ShannonFanoSplit[];
+}
+
+interface ShannonFanoItem {
+  symbol: string;
+  weight: number;
+  order: number;
+}
+
+export function shannonFano(entries: Entry[]): ShannonFanoModel {
+  if (entries.length === 0) return { rows: [], L: 0, splits: [] };
+  if (entries.length === 1) {
+    return {
+      rows: [{ symbol: entries[0].symbol, weight: entries[0].weight, code: "0" }],
+      L: 1,
+      splits: [],
+    };
+  }
+  const items: ShannonFanoItem[] = entries
+    .map((entry, index) => ({ symbol: entry.symbol, weight: entry.weight, order: index }))
+    .sort((a, b) => b.weight - a.weight || a.order - b.order);
+  const codes = new Map<number, string>();
+  const splits: ShannonFanoSplit[] = [];
+
+  function divide(group: ShannonFanoItem[], prefix: string): void {
+    if (group.length === 1) {
+      codes.set(group[0].order, prefix || "0");
+      return;
+    }
+    const total = group.reduce((sum, item) => sum + item.weight, 0);
+    let leftSum = 0;
+    let bestK = 1;
+    let bestDiff = Number.POSITIVE_INFINITY;
+    let bestLeft = 0;
+    let bestRight = total;
+    for (let k = 1; k < group.length; k++) {
+      leftSum += group[k - 1].weight;
+      const rightSum = total - leftSum;
+      const diff = Math.abs(leftSum - rightSum);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestK = k;
+        bestLeft = leftSum;
+        bestRight = rightSum;
+      }
+    }
+    const left = group.slice(0, bestK);
+    const right = group.slice(bestK);
+    splits.push({
+      step: splits.length + 1,
+      symbols: group.map((item) => item.symbol),
+      left: left.map((item) => item.symbol),
+      right: right.map((item) => item.symbol),
+      leftWeight: bestLeft,
+      rightWeight: bestRight,
+      difference: bestDiff,
+    });
+    divide(left, prefix + "0");
+    divide(right, prefix + "1");
+  }
+
+  divide(items, "");
+  const total = entries.reduce((sum, entry) => sum + entry.weight, 0);
+  const rows: CodeRow[] = entries.map((entry, index) => ({
+    symbol: entry.symbol,
+    weight: entry.weight,
+    code: codes.get(index) || "",
+  }));
+  rows.sort((a, b) => a.code.length - b.code.length || a.symbol.localeCompare(b.symbol));
+  let L = 0;
+  if (total > 0) {
+    for (const row of rows) L += (row.weight / total) * row.code.length;
+  }
+  return { rows, L, splits };
+}
+
+export interface CodingComparisonRow {
+  symbol: string;
+  weight: number;
+  huffmanCode: string;
+  huffmanLength: number;
+  shannonFanoCode: string;
+  shannonFanoLength: number;
+}
+
+export interface ShannonFanoComparison {
+  rows: CodingComparisonRow[];
+  huffmanL: number;
+  shannonFanoL: number;
+  difference: number;
+  splits: ShannonFanoSplit[];
+}
+
+export function compareWithShannonFano(entries: Entry[], model: HuffmanModel): ShannonFanoComparison {
+  const sf = shannonFano(entries);
+  const huffmanBySymbol = new Map<string, CodeRow>();
+  for (const row of codeRows(model.codes)) {
+    if (!huffmanBySymbol.has(row.symbol)) huffmanBySymbol.set(row.symbol, row);
+  }
+  const sfBySymbol = new Map<string, CodeRow>();
+  for (const row of sf.rows) {
+    if (!sfBySymbol.has(row.symbol)) sfBySymbol.set(row.symbol, row);
+  }
+  const rows: CodingComparisonRow[] = entries.map((entry) => {
+    const huffman = huffmanBySymbol.get(entry.symbol);
+    const shannon = sfBySymbol.get(entry.symbol);
+    const huffmanCode = huffman ? huffman.code : "";
+    const shannonFanoCode = shannon ? shannon.code : "";
+    return {
+      symbol: entry.symbol,
+      weight: entry.weight,
+      huffmanCode,
+      huffmanLength: huffmanCode.length,
+      shannonFanoCode,
+      shannonFanoLength: shannonFanoCode.length,
+    };
+  });
+  rows.sort((a, b) => b.weight - a.weight || a.symbol.localeCompare(b.symbol));
+  return {
+    rows,
+    huffmanL: model.stats.L,
+    shannonFanoL: sf.L,
+    difference: sf.L - model.stats.L,
+    splits: sf.splits,
+  };
+}
+
+export interface EncodedStream {
+  symbols: string[];
+  bits: string;
+  ok: boolean;
+  missing: string[];
+}
+
+export function encodeStream(symbols: string[], rows: CodeRow[]): EncodedStream {
+  const bySymbol = new Map<string, string>();
+  for (const row of rows) {
+    if (!bySymbol.has(row.symbol)) bySymbol.set(row.symbol, row.code);
+  }
+  let bits = "";
+  const missing: string[] = [];
+  for (const symbol of symbols) {
+    const code = bySymbol.get(symbol);
+    if (code === undefined) {
+      if (!missing.includes(symbol)) missing.push(symbol);
+      continue;
+    }
+    bits += code;
+  }
+  return { symbols: symbols.slice(), bits, ok: missing.length === 0, missing };
+}
+
+export interface DecodeStep {
+  symbol: string;
+  code: string;
+  startBit: number;
+  endBit: number;
+}
+
+export interface DecodedStream {
+  symbols: string[];
+  steps: DecodeStep[];
+  consumed: number;
+  leftover: string;
+  ok: boolean;
+  error: string | null;
+}
+
+interface DecodeTrieNode {
+  symbol: string | null;
+  children: Map<string, DecodeTrieNode>;
+}
+
+function trieNode(): DecodeTrieNode {
+  return { symbol: null, children: new Map() };
+}
+
+export function decodeStream(bits: string, rows: CodeRow[]): DecodedStream {
+  const root = trieNode();
+  for (const row of rows) {
+    if (row.code.length === 0) continue;
+    let node = root;
+    let valid = true;
+    for (const bit of row.code) {
+      if (bit !== "0" && bit !== "1") {
+        valid = false;
+        break;
+      }
+      let next = node.children.get(bit);
+      if (!next) {
+        next = trieNode();
+        node.children.set(bit, next);
+      }
+      node = next;
+    }
+    if (valid && node.symbol === null) node.symbol = row.symbol;
+  }
+  const steps: DecodeStep[] = [];
+  const symbols: string[] = [];
+  let node = root;
+  let chunkStart = 0;
+  for (let i = 0; i < bits.length; i++) {
+    const bit = bits[i];
+    if (bit !== "0" && bit !== "1") {
+      return {
+        symbols,
+        steps,
+        consumed: i,
+        leftover: bits.slice(chunkStart),
+        ok: false,
+        error: "Позиция " + (i + 1) + ": «" + bit + "» не является битом.",
+      };
+    }
+    const next = node.children.get(bit);
+    if (!next) {
+      return {
+        symbols,
+        steps,
+        consumed: chunkStart,
+        leftover: bits.slice(chunkStart),
+        ok: false,
+        error: "Позиция " + (i + 1) + ": после «" + bits.slice(chunkStart, i + 1) + "» нет кодового слова.",
+      };
+    }
+    node = next;
+    if (node.symbol !== null) {
+      steps.push({
+        symbol: node.symbol,
+        code: bits.slice(chunkStart, i + 1),
+        startBit: chunkStart,
+        endBit: i + 1,
+      });
+      symbols.push(node.symbol);
+      chunkStart = i + 1;
+      node = root;
+    }
+  }
+  if (node !== root) {
+    const leftover = bits.slice(chunkStart);
+    return {
+      symbols,
+      steps,
+      consumed: chunkStart,
+      leftover,
+      ok: false,
+      error: "Хвост «" + leftover + "» обрывается на незавершённом коде.",
+    };
+  }
+  return { symbols, steps, consumed: bits.length, leftover: "", ok: true, error: null };
+}
