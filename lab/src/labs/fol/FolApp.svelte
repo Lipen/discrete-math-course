@@ -75,6 +75,7 @@
   let inputText = $state(INITIAL_FORMULA);
   let committedText = $state(INITIAL_FORMULA);
   let selectedQuantifier = $state<number | null>(0);
+  let selectedPrenexStep = $state<number | null>(null);
 
   const domain = $derived(Array.from({ length: n }, (_, i) => i + 1));
   const model = $derived({
@@ -139,6 +140,30 @@
     selectedQuantifier = index;
   }
 
+  function prenexStepLabel(kind: "input" | FOL.PrenexStepKind): string {
+    switch (kind) {
+      case "input":
+        return "старт";
+      case "eliminate":
+        return "связки";
+      case "negate":
+        return "отрицание";
+      case "rename":
+        return "имена";
+      case "pull":
+        return "вынос";
+    }
+  }
+
+  function skolemSymbolText(symbol: FOL.SkolemSymbol): string {
+    return symbol.kind === "const" ? symbol.name : symbol.name + "(" + symbol.args.join(", ") + ")";
+  }
+
+  function skolemSymbolNote(symbol: FOL.SkolemSymbol): string {
+    if (symbol.kind === "const") return "константа: левее нет ∀";
+    return "функция от " + symbol.args.map((variable) => "∀" + variable).join(", ");
+  }
+
   const verdict = $derived.by(() => {
     if (parsed.error !== null) return { text: parsed.error, kind: "bad" };
     const ast = parsed.ast;
@@ -176,6 +201,49 @@
     }
     return { kind: "quantifier", variable: formula.variable, rows, picked, why };
   });
+
+  const preprocessing = $derived.by(() => {
+    const ast = parsed.ast;
+    if (!ast) return null;
+    const prenex = FOL.prenexNormalForm(ast);
+    const skolem = FOL.skolemizePrenex(prenex.formula);
+    const states: Array<{
+      kind: "input" | FOL.PrenexStepKind;
+      title: string;
+      detail: string;
+      formula: FOL.Formula;
+    }> = [
+      {
+        kind: "input",
+        title: "Исходная формула",
+        detail: "Текущая формула из поля ввода; следующие шаги равносильны ей.",
+        formula: ast,
+      },
+      ...prenex.steps.map((step) => ({
+        kind: step.kind,
+        title: step.title,
+        detail: step.detail,
+        formula: step.formula,
+      })),
+    ];
+    const prefixText = prenex.prefix.length
+      ? prenex.prefix.map((item) => quantifierSymbol(item.type) + item.variable).join(" ")
+      : "нет кванторов";
+    const skolemPrefixText = skolem.prefix.length
+      ? skolem.prefix.map((variable) => "∀" + variable).join(" ")
+      : "нет ∀-кванторов";
+    return { prenex, skolem, states, prefixText, skolemPrefixText };
+  });
+
+  const activePreprocessIndex = $derived.by(() => {
+    if (!preprocessing) return 0;
+    if (selectedPrenexStep === null) return preprocessing.states.length - 1;
+    return Math.min(Math.max(selectedPrenexStep, 0), preprocessing.states.length - 1);
+  });
+
+  const activePreprocessStep = $derived(
+    preprocessing ? (preprocessing.states[activePreprocessIndex] ?? preprocessing.states[0]) : null,
+  );
 
   const rCaption = $derived.by(() => {
     const pairs: string[] = [];
@@ -361,6 +429,7 @@
     committedText = text;
     scenario = null;
     selectedQuantifier = 0;
+    selectedPrenexStep = null;
   }
 
   function applyScenario(name: ScenarioName): void {
@@ -442,8 +511,8 @@
   }
 </script>
 
-{#snippet termNode(term: FOL.Term)}{#if term.type === "const"}<span class="fol-f-num">{term.value}</span>{:else}<span class="fol-f-var">{term.name}</span>{/if}{/snippet}
-{#snippet formulaNode(node: FOL.Formula, parentPrec: number)}{@const prec = FOL.formulaPrecedence(node)}{@const wrap = prec < parentPrec}{#if wrap}<span class="fol-f-paren">(</span>{/if}{#if node.type === "const"}<span class="fol-f-const">{node.value ? "⊤" : "⊥"}</span>{:else if node.type === "atom"}<span class="fol-f-atom"><span class="fol-f-pred">{node.pred}</span><span class="fol-f-paren">(</span>{#each node.args as arg, index (index)}{#if index > 0}<span class="fol-f-sep">,</span>{" "}{/if}{@render termNode(arg)}{/each}<span class="fol-f-paren">)</span></span>{:else if node.type === "eq"}<span class="fol-f-atom">{@render termNode(node.a)}{" "}<span class="fol-f-op">=</span>{" "}{@render termNode(node.b)}</span>{:else if node.type === "not"}<span class="fol-f-op">¬</span>{@render formulaNode(node.a, FOL.precedenceOfType("not"))}{:else if node.type === "and" || node.type === "or" || node.type === "impl" || node.type === "iff"}{@const leftPrec = node.type === "impl" || node.type === "iff" ? prec + 1 : prec}{@render formulaNode(node.a, leftPrec)}{" "}<span class="fol-f-op">{node.type === "and" ? "∧" : node.type === "or" ? "∨" : node.type === "impl" ? "→" : "↔"}</span>{" "}{@render formulaNode(node.b, prec)}{:else}{@const qIndex = scopeModel.byNode.get(node) ?? -1}{@const selected = qIndex >= 0 && activeQuantifier === qIndex}<button type="button" class={`fol-q-token${selected ? " is-selected" : ""}`} aria-pressed={selected ? "true" : "false"} aria-label={quantifierLabel(node.type, node.variable, node.body)} onclick={() => selectQuantifier(qIndex >= 0 ? qIndex : null)}>{quantifierSymbol(node.type)}{node.variable}</button><span class={`fol-f-body${selected ? " is-active" : ""}`}>{#if FOL.quantifierBodyNeedsParens(node.body)}<span class="fol-f-paren">(</span>{@render formulaNode(node.body, 0)}<span class="fol-f-paren">)</span>{:else}{@render formulaNode(node.body, 0)}{/if}</span>{/if}{#if wrap}<span class="fol-f-paren">)</span>{/if}{/snippet}
+{#snippet termNode(term: FOL.Term)}{#if term.type === "const"}<span class="fol-f-num">{term.value}</span>{:else if term.type === "var"}<span class="fol-f-var">{term.name}</span>{:else}<span class="fol-f-fn">{term.name}</span>{#if term.args.length > 0}<span class="fol-f-paren">(</span>{#each term.args as arg, index (index)}{#if index > 0}<span class="fol-f-sep">,</span>{" "}{/if}{@render termNode(arg)}{/each}<span class="fol-f-paren">)</span>{/if}{/if}{/snippet}
+{#snippet formulaNode(node: FOL.Formula, parentPrec: number, interactive: boolean)}{@const prec = FOL.formulaPrecedence(node)}{@const wrap = prec < parentPrec}{#if wrap}<span class="fol-f-paren">(</span>{/if}{#if node.type === "const"}<span class="fol-f-const">{node.value ? "⊤" : "⊥"}</span>{:else if node.type === "atom"}<span class="fol-f-atom"><span class="fol-f-pred">{node.pred}</span><span class="fol-f-paren">(</span>{#each node.args as arg, index (index)}{#if index > 0}<span class="fol-f-sep">,</span>{" "}{/if}{@render termNode(arg)}{/each}<span class="fol-f-paren">)</span></span>{:else if node.type === "eq"}<span class="fol-f-atom">{@render termNode(node.a)}{" "}<span class="fol-f-op">=</span>{" "}{@render termNode(node.b)}</span>{:else if node.type === "not"}<span class="fol-f-op">¬</span>{@render formulaNode(node.a, FOL.precedenceOfType("not"), interactive)}{:else if node.type === "and" || node.type === "or" || node.type === "impl" || node.type === "iff"}{@const leftPrec = node.type === "impl" || node.type === "iff" ? prec + 1 : prec}{@render formulaNode(node.a, leftPrec, interactive)}{" "}<span class="fol-f-op">{node.type === "and" ? "∧" : node.type === "or" ? "∨" : node.type === "impl" ? "→" : "↔"}</span>{" "}{@render formulaNode(node.b, prec, interactive)}{:else}{@const qIndex = interactive ? (scopeModel.byNode.get(node) ?? -1) : -1}{@const selected = interactive && qIndex >= 0 && activeQuantifier === qIndex}{#if interactive}<button type="button" class={`fol-q-token${selected ? " is-selected" : ""}`} aria-pressed={selected ? "true" : "false"} aria-label={quantifierLabel(node.type, node.variable, node.body)} onclick={() => selectQuantifier(qIndex >= 0 ? qIndex : null)}>{quantifierSymbol(node.type)}{node.variable}</button>{:else}<span class="fol-f-quant">{quantifierSymbol(node.type)}{node.variable}</span>{/if}<span class={`fol-f-body${selected ? " is-active" : ""}${interactive ? "" : " is-static"}`}>{#if FOL.quantifierBodyNeedsParens(node.body)}<span class="fol-f-paren">(</span>{@render formulaNode(node.body, 0, interactive)}<span class="fol-f-paren">)</span>{:else}{@render formulaNode(node.body, 0, interactive)}{/if}</span>{/if}{#if wrap}<span class="fol-f-paren">)</span>{/if}{/snippet}
 
 <section class="fol-scenarios" id="scenarios" aria-labelledby="scenarios-title">
   <div class="fol-scenarios-head">
@@ -692,7 +761,7 @@
         {:else if parsed.ast}
           <div class="fol-scope-canvas">
             <div class={`fol-f-formula${activeQuantifier === null ? " is-whole" : ""}`}>
-              {@render formulaNode(parsed.ast, 0)}
+              {@render formulaNode(parsed.ast, 0, true)}
             </div>
           </div>
         {/if}
@@ -734,6 +803,158 @@
       </div>
     </section>
   </div>
+</section>
+
+<section class="card fol-preprocess-card" id="preprocess" aria-labelledby="preprocess-title">
+  <div class="fol-preprocess-head">
+    <div>
+      <h2 id="preprocess-title">Предварённая форма и сколемизация</h2>
+      <p class="fol-preprocess-lead">
+        Текущая формула из AST приводится к ПНФ равносильными шагами, затем каждый ∃ заменяется сколемовским символом. Модель, граф и проверка выше по-прежнему считаются по исходной формуле.
+      </p>
+    </div>
+    <div class="fol-preprocess-pipeline" aria-hidden="true">
+      <span>AST</span><i>→</i><span>ПНФ</span><i>→</i><span>∀-форма</span>
+    </div>
+  </div>
+
+  {#if parsed.error !== null}
+    <div class="status bad fol-preprocess-empty" id="preprocess-status" role="status">
+      Сначала исправьте формулу: {parsed.error}
+    </div>
+  {:else if preprocessing && activePreprocessStep}
+    <div class="fol-preprocess-grid">
+      <section class="fol-prenex-panel" aria-labelledby="prenex-title">
+        <div class="fol-preprocess-block-head">
+          <div>
+            <h3 id="prenex-title">1. Предварённая нормальная форма</h3>
+            <p class="fol-panel-note">Каждый шаг равносилен предыдущему: связки, отрицания, свежие имена, вынос кванторов.</p>
+          </div>
+          <span class="pill info">
+            {preprocessing.prenex.steps.length > 0 ? "Шагов: " + preprocessing.prenex.steps.length : "Уже ПНФ"}
+          </span>
+        </div>
+
+        {#if preprocessing.prenex.steps.length > 0}
+          <div class="fol-prenex-steps" role="group" aria-label="Шаги приведения к ПНФ">
+            {#each preprocessing.states as step, index (index)}
+              <button
+                type="button"
+                class={`fol-prenex-step${index === activePreprocessIndex ? " is-active" : ""}`}
+                aria-pressed={index === activePreprocessIndex ? "true" : "false"}
+                onclick={() => {
+                  selectedPrenexStep = index;
+                }}
+              >
+                <span class="fol-step-index">{index}</span>
+                <span class="fol-step-body">
+                  <span class="fol-step-title">{step.title}</span>
+                  <span class="fol-step-detail">{step.detail}</span>
+                </span>
+                <span class="fol-step-kind">{prenexStepLabel(step.kind)}</span>
+              </button>
+            {/each}
+          </div>
+        {:else}
+          <p class="fol-preprocess-note">
+            Формула уже в ПНФ: все кванторы стоят в начале, у каждого своя переменная, а отрицания — только на атомах.
+          </p>
+        {/if}
+
+        <div class="formula-box fol-preprocess-view" id="prenex-view" aria-live="polite">
+          <div class="fol-f-formula">
+            {@render formulaNode(activePreprocessStep.formula, 0, false)}
+          </div>
+        </div>
+
+        {#if preprocessing.prenex.steps.length > 0}
+          <p class="fol-preprocess-active-note">
+            <b>{activePreprocessStep.title}.</b> {activePreprocessStep.detail}
+          </p>
+        {/if}
+
+        <div class="fol-preprocess-summary" id="prenex-summary">
+          <div class="fol-summary-row">
+            <span class="fol-summary-label">Префикс ПНФ</span>
+            <span class="fol-summary-value">{preprocessing.prefixText}</span>
+          </div>
+          <div class="fol-summary-row">
+            <span class="fol-summary-label">Матрица</span>
+            <span class="fol-summary-value">{FOL.toPlain(preprocessing.prenex.matrix)}</span>
+          </div>
+          <div class="fol-summary-row">
+            <span class="fol-summary-label">Равносильность</span>
+            <span class="fol-summary-value">ПНФ равносильна исходной формуле</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="fol-skolem-panel" aria-labelledby="skolem-title">
+        <div class="fol-preprocess-block-head">
+          <div>
+            <h3 id="skolem-title">2. Сколемизация</h3>
+            <p class="fol-panel-note">Каждый ∃ заменяется свежей константой или функцией от всех кванторов ∀ левее него.</p>
+          </div>
+          <span class={preprocessing.skolem.symbols.length > 0 ? "pill warn" : "pill info"}>
+            {preprocessing.skolem.symbols.length > 0
+              ? "∃ заменено: " + preprocessing.skolem.symbols.length
+              : "∃ нет"}
+          </span>
+        </div>
+
+        {#if preprocessing.skolem.symbols.length > 0}
+          <div class="fol-skolem-symbols" aria-label="Сколемовские символы">
+            {#each preprocessing.skolem.symbols as symbol, index (index)}
+              <div class="fol-skolem-symbol">
+                <span class="fol-skolem-from">∃{symbol.variable}</span>
+                <span class="fol-skolem-arrow">→</span>
+                <span class="fol-skolem-term">{skolemSymbolText(symbol)}</span>
+                <span class="fol-skolem-note">{skolemSymbolNote(symbol)}</span>
+              </div>
+            {/each}
+          </div>
+        {:else}
+          <p class="fol-preprocess-note">В формуле нет кванторов существования — заменять нечего.</p>
+        {/if}
+
+        <div class="formula-box fol-preprocess-view" id="skolem-view" aria-live="polite">
+          <div class="fol-f-formula">
+            {@render formulaNode(preprocessing.skolem.formula, 0, false)}
+          </div>
+        </div>
+
+        <div class="fol-preprocess-summary" id="skolem-summary">
+          <div class="fol-summary-row">
+            <span class="fol-summary-label">Универсальный префикс</span>
+            <span class="fol-summary-value">{preprocessing.skolemPrefixText}</span>
+          </div>
+          <div class="fol-summary-row fol-clause-row">
+            <span class="fol-summary-label">Дизъюнкты</span>
+            {#if preprocessing.skolem.clauses.length > 0}
+              <div class="fol-clause-list" aria-label="Дизъюнкты матрицы">
+                {#each preprocessing.skolem.clauses as clause, index (index)}
+                  <div class="fol-clause">
+                    <span class="fol-clause-index">{index + 1}</span>
+                    <span class="fol-clause-formula">{FOL.toPlain(clause)}</span>
+                  </div>
+                {/each}
+              </div>
+            {:else}
+              <span class="fol-summary-value">нет дизъюнктов (матрица тождественно истинна)</span>
+            {/if}
+          </div>
+        </div>
+
+        <div class="status info fol-caveat" id="skolem-caveat" role="note">
+          {#if preprocessing.skolem.symbols.length > 0}
+            <b>Оговорка.</b> Сколемизация сохраняет только выполнимость, но не равносильность: формула и её сколемовская форма имеют разные модели. Например, ∃y P(y) и P(c) выполнимы на одних и тех же интерпретациях с точностью до значения c, но не равносильны.
+          {:else}
+            <b>Оговорка.</b> Кванторов ∃ нет, поэтому сколемизация ничего не меняет и формула остаётся равносильной исходной.
+          {/if}
+        </div>
+      </section>
+    </div>
+  {/if}
 </section>
 
 <section class="card fol-order-card" aria-labelledby="order-title">

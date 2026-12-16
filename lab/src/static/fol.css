@@ -382,3 +382,436 @@ html[data-theme="dark"] .lab-app .fol-scope-all[aria-pressed="true"] {
     font-size: 14px;
   }
 }
+
+/* ---------- Prenex normal form and Skolemization panel ---------- */
+
+.lab-app .fol-preprocess-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.lab-app .fol-preprocess-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.lab-app .fol-preprocess-head h2 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.lab-app .fol-preprocess-lead {
+  max-width: 760px;
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.lab-app .fol-preprocess-pipeline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lab-app .fol-preprocess-pipeline span {
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+}
+
+.lab-app .fol-preprocess-pipeline i {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.lab-app .fol-preprocess-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.lab-app .fol-prenex-panel {
+  min-width: 0;
+  padding: 18px 20px 20px;
+  border-right: 1px solid var(--line-soft);
+}
+
+.lab-app .fol-skolem-panel {
+  min-width: 0;
+  padding: 18px 20px 20px;
+}
+
+.lab-app .fol-preprocess-block-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 10px;
+}
+
+.lab-app .fol-preprocess-block-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.lab-app .fol-preprocess-block-head .pill {
+  flex: 0 0 auto;
+}
+
+.lab-app .fol-panel-note {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.lab-app .fol-prenex-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 290px;
+  margin: 10px 0 12px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.lab-app .fol-prenex-step {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-align: left;
+  text-transform: none;
+}
+
+.lab-app .fol-prenex-step:hover {
+  border-color: var(--ink);
+  background: var(--acid);
+  color: #101216;
+}
+
+.lab-app .fol-prenex-step.is-active,
+.lab-app .fol-prenex-step[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lab-app .fol-step-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.78;
+}
+
+.lab-app .fol-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lab-app .fol-step-title {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .fol-step-detail {
+  color: inherit;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.4;
+  opacity: 0.72;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .fol-step-kind {
+  margin-top: 1px;
+  padding: 2px 5px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  opacity: 0.68;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lab-app .fol-preprocess-view {
+  display: flex;
+  align-items: center;
+  min-height: 76px;
+  padding: 12px 10px;
+  border: 1px solid #101216;
+  border-radius: 2px;
+  background: #101216;
+  color: #efe9dd;
+  overflow-x: auto;
+}
+
+.lab-app .fol-preprocess-view .fol-f-formula {
+  width: 100%;
+  padding: 4px 7px;
+  line-height: 2.1;
+}
+
+.lab-app .fol-preprocess-note {
+  margin: 8px 0 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--paper-deep);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.lab-app .fol-preprocess-active-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .fol-preprocess-active-note b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.lab-app .fol-preprocess-summary {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+}
+
+.lab-app .fol-summary-row {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.lab-app .fol-summary-row:last-child {
+  border-bottom: 0;
+}
+
+.lab-app .fol-summary-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.lab-app .fol-summary-value {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .fol-clause-row {
+  align-items: start;
+}
+
+.lab-app .fol-clause-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lab-app .fol-clause {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.lab-app .fol-clause-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 18px;
+  height: 18px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.lab-app .fol-clause-formula {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .fol-skolem-symbols {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+
+.lab-app .fol-skolem-symbol {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--paper-deep);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.lab-app .fol-skolem-from {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.lab-app .fol-skolem-arrow {
+  color: var(--muted);
+}
+
+.lab-app .fol-skolem-term {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.lab-app .fol-skolem-note {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.lab-app .fol-f-quant {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  padding: 1px 5px;
+  border: 1px solid rgba(239, 233, 221, 0.34);
+  border-radius: 2px;
+  background: rgba(239, 233, 221, 0.07);
+  color: #efe9dd;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.lab-app .fol-f-fn {
+  color: #f3d49a;
+  font-weight: 700;
+}
+
+.lab-app .fol-f-body.is-static {
+  padding: 1px 3px;
+}
+
+.lab-app .fol-caveat {
+  margin-top: 12px;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.lab-app .fol-caveat b {
+  font-weight: 650;
+}
+
+.lab-app .fol-preprocess-empty {
+  margin: 16px 20px 20px;
+}
+
+@media (max-width: 900px) {
+  .lab-app .fol-preprocess-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-app .fol-prenex-panel {
+    border-right: 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+}
+
+@media (max-width: 520px) {
+  .lab-app .fol-preprocess-head,
+  .lab-app .fol-prenex-panel,
+  .lab-app .fol-skolem-panel {
+    padding: 14px 12px;
+  }
+
+  .lab-app .fol-preprocess-pipeline {
+    display: none;
+  }
+
+  .lab-app .fol-summary-row {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+
+  .lab-app .fol-prenex-step {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+
+  .lab-app .fol-step-kind {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .lab-app .fol-skolem-note {
+    margin-left: 0;
+  }
+
+  .lab-app .fol-preprocess-empty {
+    margin: 12px;
+  }
+}

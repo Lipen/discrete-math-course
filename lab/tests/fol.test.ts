@@ -3,12 +3,15 @@
 import { describe, expect, test } from "bun:test";
 import type { Model } from "../src/domain/fol";
 import {
+  clausesOf,
   evalFormula,
   freeVars,
   initialModel,
   parse,
+  prenexNormalForm,
   quantifierRows,
   quantifierScopes,
+  skolemize,
   toPlain,
   toTex,
 } from "../src/domain/fol";
@@ -125,5 +128,142 @@ describe("rendering", () => {
     expect(toPlain(parse("forall x P(x) & Q(1)"))).toBe("(∀x P(x)) ∧ Q(1)");
     expect(toPlain(parse("forall x (P(x) -> Q(x))"))).toBe("∀x (P(x) → Q(x))");
     expect(toPlain(parse("exists x P(x)"))).toBe("∃x P(x)");
+  });
+});
+
+describe("prenex normal form", () => {
+  test("already prenex formula stays unchanged without steps", () => {
+    const result = prenexNormalForm(parse("∀x ∃y R(x, y)"));
+    expect(result.steps).toEqual([]);
+    expect(result.prefix).toEqual([
+      { type: "forall", variable: "x" },
+      { type: "exists", variable: "y" },
+    ]);
+    expect(toPlain(result.matrix)).toBe("R(x, y)");
+    expect(toPlain(result.formula)).toBe("∀x ∃y R(x, y)");
+    expect(result.renamed).toBe(false);
+  });
+
+  test("negates quantifiers and pulls them with explicit steps", () => {
+    const result = prenexNormalForm(parse("¬∀x (P(x) → ∃y R(x, y))"));
+    expect(result.steps.map((step) => step.kind)).toEqual(["eliminate", "negate", "pull"]);
+    expect(result.steps[1].detail).toContain("¬∀x → ∃x¬");
+    expect(result.prefix).toEqual([
+      { type: "exists", variable: "x" },
+      { type: "forall", variable: "y" },
+    ]);
+    expect(toPlain(result.matrix)).toBe("P(x) ∧ ¬R(x, y)");
+    expect(toPlain(result.formula)).toBe("∃x ∀y (P(x) ∧ ¬R(x, y))");
+  });
+
+  test("renames duplicate binders before pulling", () => {
+    const result = prenexNormalForm(parse("(∀x P(x)) ∨ (∀x Q(x))"));
+    expect(result.renamed).toBe(true);
+    expect(result.steps.map((step) => step.kind)).toEqual(["rename", "pull", "pull"]);
+    expect(result.prefix).toEqual([
+      { type: "forall", variable: "x" },
+      { type: "forall", variable: "x1" },
+    ]);
+    expect(toPlain(result.matrix)).toBe("P(x) ∨ Q(x1)");
+    expect(toPlain(result.formula)).toBe("∀x ∀x1 (P(x) ∨ Q(x1))");
+  });
+
+  test("renaming avoids capturing free variables", () => {
+    const original = parse("(∀x P(x)) ∧ Q(x)");
+    const result = prenexNormalForm(original);
+    expect(result.renamed).toBe(true);
+    expect(result.prefix).toEqual([{ type: "forall", variable: "x1" }]);
+    expect(toPlain(result.matrix)).toBe("P(x1) ∧ Q(x)");
+    const m: Model = {
+      domain: [1, 2],
+      preds: { P: new Set([2]), Q: new Set([1]), R: new Set() },
+    };
+    for (const x of m.domain) {
+      expect(evalFormula(result.formula, { x }, m)).toBe(evalFormula(original, { x }, m));
+    }
+  });
+
+  test("preserves truth on finite models", () => {
+    const formulas = [
+      "¬∀x (P(x) → ∃y R(x, y))",
+      "(∀x P(x)) ∨ (∀x Q(x))",
+      "(∀x P(x)) → (∃y Q(y))",
+      "¬∀x P(x) ↔ ∃x ¬P(x)",
+      "∀x (P(x) ∧ ∃x Q(x))",
+    ];
+    const models: Model[] = [
+      model(),
+      { domain: [1, 2], preds: { P: new Set([1, 2]), Q: new Set([2]), R: new Set(["1,2"]) } },
+      { domain: [1, 2], preds: { P: new Set([2]), Q: new Set([1]), R: new Set(["2,2"]) } },
+    ];
+    for (const text of formulas) {
+      const original = parse(text);
+      const pnf = prenexNormalForm(original).formula;
+      for (const m of models) {
+        expect(evalFormula(pnf, {}, m)).toBe(evalFormula(original, {}, m));
+      }
+    }
+  });
+});
+
+describe("Skolemization", () => {
+  test("universal-existential witness becomes a function", () => {
+    const result = skolemize(parse("∀x ∃y R(x, y)"));
+    expect(result.symbols).toEqual([{ variable: "y", kind: "function", name: "f", args: ["x"] }]);
+    expect(result.prefix).toEqual(["x"]);
+    expect(toPlain(result.formula)).toBe("∀x R(x, f(x))");
+    expect(result.clauses.map(toPlain)).toEqual(["R(x, f(x))"]);
+    expect(freeVars(result.formula).size).toBe(0);
+    expect(toTex(result.formula)).toBe("\\forall x\\,R(x, f(x))");
+  });
+
+  test("top-level existential witness becomes a constant", () => {
+    const result = skolemize(parse("∃y ∀x R(x, y)"));
+    expect(result.symbols).toEqual([{ variable: "y", kind: "const", name: "c", args: [] }]);
+    expect(result.prefix).toEqual(["x"]);
+    expect(toPlain(result.formula)).toBe("∀x R(x, c)");
+  });
+
+  test("nested quantifiers collect universal dependencies in order", () => {
+    const result = skolemize(parse("∀x ∃y ∀z ∃w R(y, w)"));
+    expect(result.symbols).toEqual([
+      { variable: "y", kind: "function", name: "f", args: ["x"] },
+      { variable: "w", kind: "function", name: "g", args: ["x", "z"] },
+    ]);
+    expect(result.prefix).toEqual(["x", "z"]);
+    expect(toPlain(result.formula)).toBe("∀x ∀z R(f(x), g(x, z))");
+    expect(result.clauses.map(toPlain)).toEqual(["R(f(x), g(x, z))"]);
+  });
+
+  test("lecture example: prenex then Skolemize", () => {
+    const result = skolemize(parse("¬∀x (P(x) → ∃y R(x, y))"));
+    expect(result.symbols).toEqual([{ variable: "x", kind: "const", name: "c", args: [] }]);
+    expect(result.prefix).toEqual(["y"]);
+    expect(toPlain(result.formula)).toBe("∀y (P(c) ∧ ¬R(c, y))");
+    expect(result.clauses.map(toPlain)).toEqual(["P(c)", "¬R(c, y)"]);
+  });
+
+  test("clauses distribute conjunction over disjunction", () => {
+    const result = skolemize(parse("∀x (P(x) ∨ (Q(x) ∧ R(x, x)))"));
+    expect(result.clauses.map(toPlain)).toEqual(["P(x) ∨ Q(x)", "P(x) ∨ R(x, x)"]);
+  });
+
+  test("clause form handles constants, tautologies and true", () => {
+    expect(clausesOf(parse("P(1) & Q(1)")).map(toPlain)).toEqual(["P(1)", "Q(1)"]);
+    expect(clausesOf(parse("P(1) | true")).map(toPlain)).toEqual([]);
+    expect(clausesOf(parse("false")).map(toPlain)).toEqual(["⊥"]);
+  });
+
+  test("fresh Skolem symbols avoid existing variable names", () => {
+    const result = skolemize(parse("∃f ∀c R(c, f)"));
+    expect(result.symbols).toEqual([{ variable: "f", kind: "const", name: "c1", args: [] }]);
+    expect(toPlain(result.formula)).toBe("∀c R(c, c1)");
+  });
+
+  test("fresh Skolem symbols avoid names introduced by renaming", () => {
+    const result = skolemize(parse("∃c (P(c) ∧ ∀c R(c, c))"));
+    expect(result.symbols).toEqual([{ variable: "c", kind: "const", name: "c2", args: [] }]);
+    expect(result.prefix).toEqual(["c1"]);
+    expect(toPlain(result.formula)).toBe("∀c1 (P(c2) ∧ R(c1, c1))");
   });
 });
