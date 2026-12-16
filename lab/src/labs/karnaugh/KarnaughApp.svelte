@@ -1,5 +1,5 @@
 <script>
-  import { createInitialState, defaultPreset, minimize, PRESETS, selectSolution } from "./domain";
+  import { createInitialState, defaultPreset, minimize, PRESETS, quineMcCluskey, selectSolution } from "./domain";
   import SamplePicker from "./SamplePicker.svelte";
   import Workbench from "./Workbench.svelte";
 
@@ -7,6 +7,7 @@
   let state = $state(createInitialState());
   let base = $derived(minimize(state.n, state.cells, state.form));
   let result = $derived(selectSolution(base, state.solution));
+  let qm = $derived(state.view === "qm" ? quineMcCluskey(state.n, state.cells, state.form) : null);
 
   const actions = {
     setN(n) {
@@ -100,7 +101,7 @@
 </script>
 
 <div class="karnaugh-app">
-  <Workbench {state} {result} {actions} />
+  <Workbench {state} {result} {qm} {actions} />
 
   {#if pickerOpen}
     <SamplePicker

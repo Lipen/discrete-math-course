@@ -1003,3 +1003,464 @@ background: #3a2a19; border-color: #7a5a30; color: #f6d2a8;
 html[data-theme="dark"] .lab-app .truth-bit.vx {
 background: var(--x-soft); border-color: #4c3a6d; color: var(--x);
 }
+
+/* Quine–McCluskey view: rounds, coverage chart, greedy comparison, Petrick note. */
+.lab-app .qm-view {
+display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.lab-app .qm-section {
+display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.lab-app .qm-section + .qm-section {
+padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+.lab-app .qm-section-head {
+display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+.lab-app .qm-section-head h3 {
+margin: 0;
+}
+.lab-app .qm-hint,
+.lab-app .qm-round-meta,
+.lab-app .qm-metric {
+color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+.lab-app .qm-subhead {
+color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.lab-app .qm-round {
+display: grid;
+  gap: 8px;
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--line-soft);
+}
+.lab-app .qm-section-head + .qm-round {
+border-top: 0;
+  padding-top: 0;
+}
+.lab-app .qm-round-head {
+display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.lab-app .qm-round-title {
+color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lab-app .qm-groups {
+display: grid;
+  gap: 4px;
+}
+.lab-app .qm-group {
+display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 5px 10px;
+  padding: 5px 0;
+}
+.lab-app .qm-group + .qm-group {
+border-top: 1px dashed var(--line-soft);
+}
+.lab-app .qm-weight {
+flex: none;
+  min-width: 48px;
+  padding-top: 3px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lab-app .qm-terms {
+display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.lab-app .qm-term {
+display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.lab-app .qm-term code,
+.lab-app .qm-glue code,
+.lab-app .qm-row-bits,
+.lab-app .qm-survivor code {
+font-family: var(--mono);
+  font-size: 11px;
+}
+.lab-app .qm-term.is-used {
+color: var(--muted);
+  border-style: dashed;
+  background: transparent;
+}
+.lab-app .qm-term.is-used code {
+text-decoration: line-through;
+}
+.lab-app .qm-term.is-prime {
+border-color: var(--ink);
+  background: var(--paper-deep);
+  color: var(--ink);
+}
+.lab-app .qm-term.is-xonly {
+border-style: dotted;
+  color: var(--muted);
+}
+.lab-app .qm-term-mark {
+color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+}
+.lab-app .qm-term.is-prime .qm-term-mark {
+color: var(--ink);
+}
+.lab-app .qm-glues-box {
+border-top: 1px solid var(--line-soft);
+  padding-top: 6px;
+}
+.lab-app .qm-glues-box summary {
+cursor: pointer;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+.lab-app .qm-glues-box summary:hover,
+.lab-app .qm-glues-box summary:focus-visible {
+color: var(--ink);
+}
+.lab-app .qm-glues {
+display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 6px;
+}
+.lab-app .qm-glue {
+display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.lab-app .qm-glue-op {
+color: var(--muted);
+}
+.lab-app .qm-survivors {
+display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+.lab-app .qm-survivor-list {
+display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.lab-app .qm-survivor {
+display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  font-size: 12px;
+}
+.lab-app .qm-survivor-label {
+color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+.lab-app .qm-survivor.is-active {
+border-color: var(--term-color);
+  background: var(--term-soft);
+  color: var(--term-ink);
+}
+.lab-app .qm-survivor.is-active .qm-survivor-label {
+color: var(--term-ink);
+}
+.lab-app .qm-table-wrap {
+  position: relative;
+max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+}
+.lab-app .qm-coverage {
+width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11px;
+}
+.lab-app .qm-coverage th,
+.lab-app .qm-coverage td {
+padding: 0;
+  text-align: center;
+  border-right: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+}
+.lab-app .qm-coverage th:last-child,
+.lab-app .qm-coverage td:last-child {
+border-right: 0;
+}
+.lab-app .qm-coverage tbody tr:last-child th,
+.lab-app .qm-coverage tbody tr:last-child td {
+border-bottom: 0;
+}
+.lab-app .qm-coverage thead th {
+padding: 5px 6px;
+  background: var(--paper-deep);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.lab-app .qm-coverage thead th:first-child {
+position: sticky;
+  left: 0;
+  z-index: 2;
+  padding: 5px 8px;
+  text-align: left;
+  background: var(--paper-deep);
+  border-right: 1px solid var(--line);
+}
+.lab-app .qm-coverage thead th.is-essential {
+background: var(--surface-2);
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+.lab-app .qm-essential-mark {
+margin-left: 2px;
+  color: var(--ink);
+  font-weight: 700;
+}
+.lab-app .qm-coverage tbody th {
+position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: left;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+.lab-app .qm-row-head {
+display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.lab-app .qm-row-head.is-active {
+background: var(--term-soft);
+  color: var(--term-ink);
+}
+.lab-app .qm-row-head.is-active .qm-row-label,
+.lab-app .qm-row-head.is-active .qm-row-bits,
+.lab-app .qm-row-head.is-active .qm-row-term {
+color: var(--term-ink);
+}
+.lab-app .qm-row-label {
+color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+.lab-app .qm-row-bits {
+color: var(--muted);
+}
+.lab-app .qm-row-term {
+display: inline-flex;
+  align-items: center;
+}
+.lab-app .qm-coverage tbody tr.is-active td {
+background: var(--surface-2);
+}
+.lab-app .qm-coverage td {
+min-width: 28px;
+  height: 28px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.lab-app .qm-coverage td.is-linked {
+background: var(--accent-soft);
+}
+.lab-app .qm-coverage td.is-essential {
+box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.lab-app .qm-dot {
+display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+  vertical-align: middle;
+}
+.lab-app .qm-compare-grid {
+display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.lab-app .qm-choice {
+display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--surface) 72%, var(--paper));
+}
+.lab-app .qm-choice-head {
+display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.lab-app .qm-choice-head .eyebrow {
+margin-bottom: 0;
+}
+.lab-app .qm-formula-box {
+padding: 6px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+  overflow-x: auto;
+  font-size: 1.02em;
+}
+.lab-app .qm-steps {
+display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-app .qm-step {
+display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.lab-app .qm-step-no {
+display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+.lab-app .qm-step-body {
+display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.lab-app .qm-step-term {
+display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.lab-app .qm-step-meta {
+color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  overflow-wrap: anywhere;
+}
+.lab-app .qm-step-empty {
+margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.lab-app .qm-expression-line {
+display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+  margin: 0;
+}
+.lab-app .qm-expression {
+display: block;
+  max-width: 100%;
+  padding: 5px 7px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.lab-app .qm-explain {
+margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+@media (max-width: 720px) {
+.lab-app .qm-compare-grid {
+grid-template-columns: minmax(0, 1fr);
+}
+}
+@media (max-width: 620px) {
+.lab-app .qm-weight {
+min-width: 100%;
+    padding-top: 0;
+}
+.lab-app .qm-choice {
+padding: 9px 10px;
+}
+.lab-app .qm-row-term .formula {
+font-size: 0.95em;
+}
+}

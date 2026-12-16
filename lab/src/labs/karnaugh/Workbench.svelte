@@ -1,14 +1,15 @@
 <script>
-  import Controls from "./Controls.svelte";
   import Panel from "../shared/Panel.svelte";
- import CubeView from "./CubeView.svelte";
+  import Controls from "./Controls.svelte";
+  import CubeView from "./CubeView.svelte";
   import KMap from "./KMap.svelte";
   import PrimeList from "./PrimeList.svelte";
+  import QuineMcCluskeyView from "./QuineMcCluskeyView.svelte";
   import SolutionSwitch from "./SolutionSwitch.svelte";
   import TermFormula from "./TermFormula.svelte";
   import TruthTable from "./TruthTable.svelte";
 
-  let { state, result, actions } = $props();
+  let { state, result, qm, actions } = $props();
   const activePrime = $derived(result.primes[state.activePrime] ?? null);
   const highlight = $derived(activePrime?.covers ?? []);
 </script>
@@ -22,7 +23,7 @@
       <div class="panel-head">
         <div>
           <div class="eyebrow">Рабочий стол</div>
-          <h2>Карта функции</h2>
+          <h2>{state.view === "qm" ? "Квайн — МакКласки" : "Карта функции"}</h2>
         </div>
         <div class="seg" role="group" aria-label="Представление функции">
           <button
@@ -43,6 +44,14 @@
             aria-pressed={state.view === "cube"}
             onclick={() => actions.setView("cube")}
           >Куб</button>
+          <button
+            type="button"
+            class:active={state.view === "qm"}
+            aria-pressed={state.view === "qm"}
+            aria-label="Квайн — МакКласки"
+            title="Квайн — МакКласки: склейки, таблица покрытия, Петрик"
+            onclick={() => actions.setView("qm")}
+          >QM</button>
         </div>
       </div>
       {#if state.view === "map"}
@@ -57,13 +66,21 @@
         />
       {:else if state.view === "truth"}
         <TruthTable model={state} onCell={(minterm, shift) => actions.toggleCell(minterm, shift)} />
-      {:else}
+      {:else if state.view === "cube"}
         <CubeView
           model={state}
           primes={result.primes}
           selected={result.selected}
           activePrime={state.activePrime}
           onLayer={actions.setLayer}
+        />
+      {:else if qm}
+        <QuineMcCluskeyView
+          analysis={qm}
+          {result}
+          activePrime={state.activePrime}
+          onSelect={actions.selectPrime}
+          onClear={actions.clearPrime}
         />
       {/if}
     </Panel>

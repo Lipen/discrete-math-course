@@ -51,9 +51,106 @@ export interface MinimizeResult {
   target: number;
   greedyFormula: string;
   greedyLiterals: number;
+  greedySelected: number[];
+  greedySteps: MinimizeStep[];
   steps: MinimizeStep[];
   solutions: Solution[];
   solutionIndex: number;
+}
+
+export interface QmTerm {
+  bits: string;
+  mask: number;
+  value: number;
+  weight: number;
+  used: boolean;
+  ones: number[];
+  primeIndex: number | null;
+}
+
+export interface QmGlue {
+  a: string;
+  b: string;
+  result: string;
+}
+
+export interface QmGroup {
+  weight: number;
+  terms: QmTerm[];
+}
+
+export interface QmRound {
+  index: number;
+  groups: QmGroup[];
+  glues: QmGlue[];
+}
+
+export interface QmCoverageRow {
+  index: number;
+  label: string;
+  bits: string;
+  mask: number;
+  value: number;
+  term: string;
+  clause: string;
+  literals: number;
+  ones: number[];
+  essential: boolean;
+}
+
+export interface QmCoverageColumn {
+  minterm: number;
+  coverers: number[];
+  essential: boolean;
+}
+
+export interface QmDominanceEntry {
+  keep: number;
+  remove: number;
+}
+
+export interface QmDominance {
+  rows: QmDominanceEntry[];
+  columns: QmDominanceEntry[];
+}
+
+export interface QmPetrick {
+  expression: string;
+  forced: number[];
+  truncated: boolean;
+  coverCount: number;
+  minimal: number[][];
+  bestTerms: number | null;
+  bestLiterals: number | null;
+}
+
+export interface QmGreedy {
+  selected: number[];
+  steps: MinimizeStep[];
+  formula: string;
+  literals: number;
+  terms: number;
+  exactTerms: number;
+  exactLiterals: number;
+  worse: boolean;
+  excessTerms: number;
+  excessLiterals: number;
+}
+
+export interface QmAnalysis {
+  n: Vars;
+  form: Form;
+  target: number;
+  ones: number[];
+  included: number[];
+  rounds: QmRound[];
+  primes: QmCoverageRow[];
+  columns: QmCoverageColumn[];
+  essentialPrimes: number[];
+  essentialColumns: number[];
+  dominance: QmDominance;
+  petrick: QmPetrick;
+  greedy: QmGreedy;
 }
 
 export interface ProtoState {
@@ -63,7 +160,7 @@ export interface ProtoState {
   preset: string;
   form: Form;
   solution: number;
-  view: "map" | "truth" | "cube";
+  view: "map" | "truth" | "cube" | "qm";
   activePrime: number;
   step: number;
   layer: number;
@@ -145,6 +242,13 @@ export const PRESETS: Preset[] = [
     description: "Медиана четырёх: 1 при трёх и более единицах.",
     n: 4,
     cells: fromBits("0000000100010111"),
+  },
+  {
+    id: "greedy-trap",
+    label: "ловушка жадности",
+    description: "Единицы 0, 1, 3, 4: жадный выбор берёт 3 терма, точный минимум — 2.",
+    n: 4,
+    cells: fromBits("1101100000000000"),
   },
   {
     id: "segA",
@@ -316,9 +420,22 @@ function formulaOf(terms: Prime[], form: Form): string {
   return terms.map((term) => (form === "dnf" ? term.term : term.clause)).join(form === "dnf" ? " \\lor " : " \\land ");
 }
 
+function workCells(cells: CellValue[], form: Form): CellValue[] {
+  return form === "dnf" ? cells : cells.map((cell) => (cell === 1 ? 0 : cell === 0 ? 1 : "X"));
+}
+
+function bitsOf(mask: number, value: number, n: Vars): string {
+  let bits = "";
+  for (let bit = n - 1; bit >= 0; bit--) {
+    if ((mask & (1 << bit)) === 0) bits += "-";
+    else bits += value & (1 << bit) ? "1" : "0";
+  }
+  return bits;
+}
+
 export function minimize(n: Vars, cells: CellValue[], form: Form = "dnf"): MinimizeResult {
   const target = form === "dnf" ? 1 : 0;
-  const work: CellValue[] = form === "dnf" ? cells : cells.map((cell) => (cell === 1 ? 0 : cell === 0 ? 1 : "X"));
+  const work = workCells(cells, form);
   const ones = Array.from({ length: 1 << n }, (_, minterm) => minterm).filter((minterm) => work[minterm] === 1);
 
   if (ones.length === 0) {
@@ -337,6 +454,8 @@ export function minimize(n: Vars, cells: CellValue[], form: Form = "dnf"): Minim
       target,
       greedyFormula: formula,
       greedyLiterals: 0,
+      greedySelected: [],
+      greedySteps: steps,
       steps,
       solutions: [{ selected: [], terms: [], formula, literals: 0, steps }],
       solutionIndex: 0,
@@ -548,6 +667,36 @@ export function minimize(n: Vars, cells: CellValue[], form: Form = "dnf"): Minim
     };
   };
 
+  const makeGreedySteps = (): MinimizeStep[] => {
+    const covered = new Set<number>();
+    const built: Prime[] = [];
+    const trace: MinimizeStep[] = [];
+    for (const index of greedyIndices) {
+      const prime = primes[index];
+      const coveredBefore = [...covered];
+      const newOnes = prime.ones.filter((minterm) => !covered.has(minterm));
+      for (const minterm of prime.ones) covered.add(minterm);
+      built.push(prime);
+      trace.push({
+        kind: "choice",
+        term: prime,
+        coveredBefore,
+        newOnes,
+        remaining: ones.filter((minterm) => !covered.has(minterm)),
+        formula: formulaOf(built, form),
+      });
+    }
+    trace.push({
+      kind: "done",
+      term: null,
+      coveredBefore: [...covered],
+      newOnes: [],
+      remaining: [],
+      formula: formulaOf(built, form),
+    });
+    return trace;
+  };
+
   const solutions = Array.from(bestMap.values()).map(makeSolution);
   const first = solutions[0];
   const greedyTerms = greedyIndices.map((index) => primes[index]);
@@ -563,6 +712,8 @@ export function minimize(n: Vars, cells: CellValue[], form: Form = "dnf"): Minim
     target,
     greedyFormula: formulaOf(greedyTerms, form),
     greedyLiterals: literalsOf(greedyIndices),
+    greedySelected: [...greedyIndices],
+    greedySteps: makeGreedySteps(),
     steps: first.steps,
     solutions,
     solutionIndex: 0,
@@ -581,6 +732,275 @@ export function selectSolution(result: MinimizeResult, index: number): MinimizeR
     literals: solution.literals,
     steps: solution.steps,
     solutionIndex: safe,
+  };
+}
+
+export function quineMcCluskey(n: Vars, cells: CellValue[], form: Form = "dnf"): QmAnalysis {
+  const target = form === "dnf" ? 1 : 0;
+  const work = workCells(cells, form);
+  const ones: number[] = [];
+  const included: number[] = [];
+  for (let minterm = 0; minterm < 1 << n; minterm++) {
+    if (work[minterm] === 1) ones.push(minterm);
+    if (work[minterm] !== 0) included.push(minterm);
+  }
+
+  const result = minimize(n, cells, form);
+  const primeIndexByKey = new Map<string, number>();
+  result.primes.forEach((prime, index) => {
+    primeIndexByKey.set(`${prime.mask}:${prime.value & prime.mask}`, index);
+  });
+
+  interface RawTerm {
+    bits: string;
+    mask: number;
+    value: number;
+    weight: number;
+    used: boolean;
+  }
+
+  const allMask = (1 << n) - 1;
+  const initial: RawTerm[] = included.map((minterm) => ({
+    bits: bitsOf(allMask, minterm, n),
+    mask: allMask,
+    value: minterm,
+    weight: popcount(minterm),
+    used: false,
+  }));
+
+  const groupByWeight = (terms: RawTerm[]): Array<{ weight: number; terms: RawTerm[] }> => {
+    const buckets = new Map<number, RawTerm[]>();
+    for (const term of terms) {
+      const bucket = buckets.get(term.weight);
+      if (bucket) bucket.push(term);
+      else buckets.set(term.weight, [term]);
+    }
+    return Array.from(buckets.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([weight, list]) => ({
+        weight,
+        terms: list.sort((a, b) => a.bits.localeCompare(b.bits) || a.mask - b.mask || a.value - b.value),
+      }));
+  };
+
+  const rawRounds: Array<{ groups: Array<{ weight: number; terms: RawTerm[] }>; glues: QmGlue[] }> = [];
+  let current = initial;
+  while (current.length) {
+    const groups = groupByWeight(current);
+    const glues: QmGlue[] = [];
+    const next = new Map<string, RawTerm>();
+    for (const low of groups) {
+      for (const high of groups) {
+        if (high.weight !== low.weight + 1) continue;
+        for (const a of low.terms) {
+          for (const b of high.terms) {
+            if (a.mask !== b.mask) continue;
+            const diff = a.value ^ b.value;
+            if ((diff & a.mask) !== diff || popcount(diff) !== 1) continue;
+            a.used = true;
+            b.used = true;
+            const newMask = a.mask & ~diff;
+            const newValue = a.value & newMask;
+            const bits = bitsOf(newMask, newValue, n);
+            glues.push({ a: a.bits, b: b.bits, result: bits });
+            const key = `${newMask}:${newValue}`;
+            if (!next.has(key)) {
+              next.set(key, {
+                bits,
+                mask: newMask,
+                value: newValue,
+                weight: popcount(newValue),
+                used: false,
+              });
+            }
+          }
+        }
+      }
+    }
+    rawRounds.push({ groups, glues });
+    if (!next.size) break;
+    current = Array.from(next.values());
+  }
+
+  const rounds: QmRound[] = rawRounds.map((round, index) => ({
+    index,
+    groups: round.groups.map((group) => ({
+      weight: group.weight,
+      terms: group.terms.map((term) => {
+        const covers = cubeCovers(term.mask, term.value, n);
+        const termOnes = covers.filter((minterm) => work[minterm] === 1);
+        return {
+          bits: term.bits,
+          mask: term.mask,
+          value: term.value,
+          weight: term.weight,
+          used: term.used,
+          ones: termOnes,
+          primeIndex:
+            term.used || !termOnes.length ? null : (primeIndexByKey.get(`${term.mask}:${term.value}`) ?? null),
+        };
+      }),
+    })),
+    glues: round.glues,
+  }));
+
+  const rows: QmCoverageRow[] = result.primes.map((prime, index) => ({
+    index,
+    label: `P${index + 1}`,
+    bits: bitsOf(prime.mask, prime.value & prime.mask, n),
+    mask: prime.mask,
+    value: prime.value & prime.mask,
+    term: prime.term,
+    clause: prime.clause,
+    literals: prime.literals,
+    ones: [...prime.ones],
+    essential: prime.essential,
+  }));
+
+  const columns: QmCoverageColumn[] = ones.map((minterm) => {
+    const coverers = rows.filter((row) => row.ones.includes(minterm)).map((row) => row.index);
+    return { minterm, coverers, essential: coverers.length === 1 };
+  });
+  const essentialPrimes = rows.filter((row) => row.essential).map((row) => row.index);
+  const essentialColumns = columns.filter((column) => column.essential).map((column) => column.minterm);
+
+  const rowDominance: QmDominanceEntry[] = [];
+  for (let i = 0; i < rows.length; i++) {
+    const keeper = rows[i];
+    for (let j = 0; j < rows.length; j++) {
+      if (i === j) continue;
+      const removed = rows[j];
+      if (!removed.ones.every((minterm) => keeper.ones.includes(minterm))) continue;
+      if (keeper.literals > removed.literals) continue;
+      const equal = keeper.ones.length === removed.ones.length && keeper.literals === removed.literals;
+      if (equal && i > j) continue;
+      rowDominance.push({ keep: keeper.index, remove: removed.index });
+    }
+  }
+
+  const columnDominance: QmDominanceEntry[] = [];
+  for (let i = 0; i < columns.length; i++) {
+    const removed = columns[i];
+    const removedSet = new Set(removed.coverers);
+    for (let j = 0; j < columns.length; j++) {
+      if (i === j) continue;
+      const keeper = columns[j];
+      if (!keeper.coverers.every((index) => removedSet.has(index))) continue;
+      const equal = keeper.coverers.length === removed.coverers.length;
+      if (equal && keeper.minterm > removed.minterm) continue;
+      columnDominance.push({ keep: keeper.minterm, remove: removed.minterm });
+    }
+  }
+
+  const factors = columns.map((column) => {
+    const labels = column.coverers.map((index) => `P${index + 1}`);
+    return labels.length === 1 ? labels[0] : `(${labels.join(" ∨ ")})`;
+  });
+  const expression = factors.length ? factors.join("") : "1";
+
+  const forcedSet = new Set<number>();
+  for (const column of columns) {
+    if (column.coverers.length === 1) forcedSet.add(column.coverers[0]);
+  }
+  const forced = Array.from(forcedSet).sort((a, b) => a - b);
+  const remainingColumns = columns.filter((column) => !column.coverers.some((index) => forcedSet.has(index)));
+
+  const MAX_RAW_COVERS = 32_768;
+  const MAX_PETRICK_COVERS = 4096;
+  let truncated = false;
+  let covers: number[][] = [forced];
+  for (const column of remainingColumns) {
+    const next = new Map<string, number[]>();
+    outer: for (const cover of covers) {
+      if (column.coverers.some((index) => cover.includes(index))) {
+        next.set(cover.join(","), cover);
+        continue;
+      }
+      for (const index of column.coverers) {
+        const candidate = [...cover, index].sort((a, b) => a - b);
+        const key = candidate.join(",");
+        if (!next.has(key)) next.set(key, candidate);
+        if (next.size > MAX_RAW_COVERS) {
+          truncated = true;
+          break outer;
+        }
+      }
+    }
+    if (truncated) break;
+    const candidates = Array.from(next.values()).sort(
+      (a, b) => a.length - b.length || a.join(",").localeCompare(b.join(",")),
+    );
+    const absorbed: number[][] = [];
+    for (const candidate of candidates) {
+      if (absorbed.some((kept) => kept.every((index) => candidate.includes(index)))) continue;
+      absorbed.push(candidate);
+      if (absorbed.length > MAX_PETRICK_COVERS) {
+        truncated = true;
+        break;
+      }
+    }
+    if (truncated) break;
+    covers = absorbed;
+    if (!covers.length) break;
+  }
+
+  let bestTerms: number | null = null;
+  let bestLiterals: number | null = null;
+  let minimal: number[][] = [];
+  if (!truncated) {
+    for (const cover of covers) {
+      const literals = cover.reduce((sum, index) => sum + (rows[index]?.literals ?? 0), 0);
+      if (
+        bestTerms === null ||
+        cover.length < bestTerms ||
+        (cover.length === bestTerms && (bestLiterals === null || literals < bestLiterals))
+      ) {
+        bestTerms = cover.length;
+        bestLiterals = literals;
+        minimal = [[...cover]];
+      } else if (cover.length === bestTerms && literals === bestLiterals) {
+        minimal.push([...cover]);
+      }
+    }
+  }
+
+  const greedyTerms = result.greedySelected.length;
+  const exactTerms = result.terms.length;
+  const worse = greedyTerms > exactTerms || (greedyTerms === exactTerms && result.greedyLiterals > result.literals);
+
+  return {
+    n,
+    form,
+    target,
+    ones,
+    included,
+    rounds,
+    primes: rows,
+    columns,
+    essentialPrimes,
+    essentialColumns,
+    dominance: { rows: rowDominance, columns: columnDominance },
+    petrick: {
+      expression,
+      forced,
+      truncated,
+      coverCount: truncated ? -1 : covers.length,
+      minimal,
+      bestTerms,
+      bestLiterals,
+    },
+    greedy: {
+      selected: [...result.greedySelected],
+      steps: result.greedySteps,
+      formula: result.greedyFormula,
+      literals: result.greedyLiterals,
+      terms: greedyTerms,
+      exactTerms,
+      exactLiterals: result.literals,
+      worse,
+      excessTerms: Math.max(0, greedyTerms - exactTerms),
+      excessLiterals: Math.max(0, result.greedyLiterals - result.literals),
+    },
   };
 }
 
