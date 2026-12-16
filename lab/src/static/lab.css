@@ -2663,10 +2663,21 @@ html[data-theme="dark"] button:hover, html[data-theme="dark"] .btn:hover {
 background: var(--surface-raised);
   border-color: var(--accent);
 }
-html[data-theme="dark"] button.active, html[data-theme="dark"] .btn.active, html[data-theme="dark"] .btn-primary, html[data-theme="dark"] .btn-primary:hover, html[data-theme="dark"] .filter.active, html[data-theme="dark"] .hotel-step.active, html[data-theme="dark"] .solution-dot.active {
+html[data-theme="dark"] button.active, html[data-theme="dark"] .btn.active, html[data-theme="dark"] .btn-primary, html[data-theme="dark"] .btn-primary:hover, html[data-theme="dark"] .filter.active, html[data-theme="dark"] .solution-dot.active {
 background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
+}
+html[data-theme="dark"] .hotel-step.active {
+background: color-mix(in srgb, var(--accent) 16%, var(--card));
+  border-color: var(--accent);
+  color: var(--ink);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+html[data-theme="dark"] .hotel-step.active b {
+border-color: var(--accent);
+  background: var(--accent);
+  color: var(--card);
 }
 html[data-theme="dark"] .btn-primary:hover {
 background: color-mix(in srgb, var(--accent) 86%, #ffffff);
