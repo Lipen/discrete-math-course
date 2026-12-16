@@ -1267,3 +1267,633 @@
     transition: none;
   }
 }
+
+/* 2-SAT mode: implication graph, SCC and condensation. */
+.lab-app .sat-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 14px;
+}
+.lab-app .sat-mode-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+.lab-app .sat-two-intro {
+  padding-top: 16px;
+}
+.lab-app .twosat-intro-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+.lab-app .twosat-intro-head h2 {
+  margin-bottom: 8px;
+}
+.lab-app .twosat-lead {
+  max-width: 780px;
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.lab-app .twosat-lead code,
+.lab-app .twosat-contrast-card code {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+.lab-app .twosat-verdict-pill {
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.lab-app .twosat-contrast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.lab-app .twosat-contrast-card {
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 2px;
+  background: var(--surface-soft);
+}
+.lab-app .twosat-contrast-card.is-np {
+  border-left-color: var(--amber);
+}
+.lab-app .twosat-contrast-kicker {
+  display: block;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+.lab-app .twosat-contrast-card h3 {
+  margin: 4px 0;
+  font-size: 17px;
+}
+.lab-app .twosat-contrast-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.lab-app .sat-two-controls {
+  padding-top: 14px;
+}
+.lab-app .twosat-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.lab-app button.twosat-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  line-height: 1.35;
+}
+.lab-app button.twosat-preset b {
+  font-size: 14px;
+}
+.lab-app button.twosat-preset span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.lab-app button.twosat-preset.active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.lab-app button.twosat-preset.active b {
+  color: var(--paper);
+}
+.lab-app button.twosat-preset.active span {
+  color: color-mix(in srgb, var(--paper) 76%, transparent);
+}
+.lab-app .twosat-input-label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+.lab-app textarea.twosat-input {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  resize: vertical;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.lab-app .twosat-syntax-hint {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+}
+.lab-app .twosat-syntax-hint code {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .twosat-parse-error {
+  margin: 10px 0 0;
+}
+.lab-app .twosat-parsed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.lab-app .twosat-formula-text {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.lab-app .twosat-work {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 16px;
+  margin: 16px 0;
+  align-items: start;
+}
+.lab-app .twosat-clauses-panel,
+.lab-app .twosat-graph-panel {
+  min-width: 0;
+}
+.lab-app .twosat-clauses-panel h3 {
+  margin: 14px 0 8px;
+}
+.lab-app .twosat-clauses-panel .callout {
+  font-size: 13px;
+}
+.lab-app .twosat-assignment {
+  margin-top: 10px;
+}
+.lab-app .twosat-bits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0;
+}
+.lab-app .twosat-bit {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  padding: 4px 7px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface-soft);
+  font-family: var(--mono);
+}
+.lab-app .twosat-bit.is-on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.lab-app .twosat-bit-name {
+  font-size: 11px;
+  opacity: 0.78;
+}
+.lab-app .twosat-bit-value {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.lab-app .twosat-assignment-line {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.lab-app .twosat-witness {
+  margin-top: 10px;
+}
+.lab-app .twosat-witness h3 {
+  margin: 0 0 4px;
+}
+.lab-app .twosat-witness p {
+  margin: 4px 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.lab-app .twosat-witness-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 5px 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--red);
+  border-radius: 2px;
+  background: var(--red-soft);
+}
+.lab-app .twosat-witness-tag {
+  color: var(--red);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lab-app .twosat-witness-path code {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.lab-app .twosat-witness-clauses {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+.lab-app .twosat-clause-list {
+  display: grid;
+  gap: 6px;
+}
+.lab-app button.twosat-clause {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  line-height: 1.35;
+}
+.lab-app button.twosat-clause:hover {
+  border-color: var(--ink);
+}
+.lab-app .twosat-clause-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+.lab-app .twosat-clause-index {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+.lab-app .twosat-clause-text {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.lab-app .twosat-clause-imps {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+.lab-app button.twosat-clause.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.lab-app button.twosat-clause.is-active .twosat-clause-index {
+  color: color-mix(in srgb, var(--paper) 70%, transparent);
+}
+.lab-app button.twosat-clause.is-active .twosat-clause-text {
+  color: var(--paper);
+}
+.lab-app button.twosat-clause.is-active .twosat-clause-imps {
+  color: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+.lab-app .twosat-graph-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+.lab-app .twosat-graph-head h2 {
+  margin: 0;
+}
+.lab-app .twosat-graph {
+  min-width: 0;
+}
+.lab-app .twosat-graph-wrap {
+  padding: 4px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+}
+.lab-app .twosat-svg {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+.lab-app .twosat-arrow-head {
+  fill: var(--muted);
+}
+.lab-app .twosat-arrow-head.is-active {
+  fill: var(--accent);
+}
+.lab-app .twosat-arrow-head.is-conflict {
+  fill: var(--red);
+}
+.lab-app .twosat-edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  opacity: 0.72;
+  pointer-events: none;
+}
+.lab-app .twosat-edge-group.is-conflict .twosat-edge {
+  stroke: var(--red);
+  stroke-width: 2.4;
+  opacity: 1;
+}
+.lab-app .twosat-edge-group.is-active .twosat-edge {
+  stroke: var(--accent);
+  stroke-width: 3;
+  opacity: 1;
+}
+.lab-app .twosat-edge-group:hover .twosat-edge {
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  opacity: 1;
+}
+.lab-app .twosat-edge-group.is-active:hover .twosat-edge {
+  stroke: var(--accent);
+}
+.lab-app .twosat-edge-group.is-conflict:hover .twosat-edge {
+  stroke: var(--red);
+}
+.lab-app .twosat-edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  stroke-linecap: round;
+  pointer-events: stroke;
+  cursor: pointer;
+  outline: none;
+}
+.lab-app .twosat-edge-group:focus-within .twosat-edge {
+  stroke: var(--ink);
+  stroke-width: 2.8;
+  opacity: 1;
+}
+.lab-app .twosat-node-circle {
+  fill: var(--surface-soft);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  transition: fill 0.15s, stroke 0.15s;
+}
+.lab-app .twosat-node.is-unsafe .twosat-node-circle {
+  fill: var(--red-soft);
+  stroke: var(--red);
+}
+.lab-app .twosat-node.is-conflict .twosat-node-circle {
+  stroke-width: 2.8;
+}
+.lab-app .twosat-node-label {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-weight: 700;
+  pointer-events: none;
+}
+.lab-app .twosat-node.is-unsafe .twosat-node-label {
+  fill: var(--red);
+}
+.lab-app .twosat-node-comp {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.lab-app .twosat-node.is-unsafe .twosat-node-comp {
+  fill: var(--red);
+}
+.lab-app .twosat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 8px 0 6px;
+}
+.lab-app .twosat-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.lab-app .twosat-swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface-soft);
+}
+.lab-app .twosat-swatch.is-unsafe {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+.lab-app .twosat-swatch.is-edge,
+.lab-app .twosat-swatch.is-conflict {
+  width: 15px;
+  height: 0;
+  border: 0;
+  border-top: 2px solid var(--muted);
+  border-radius: 0;
+}
+.lab-app .twosat-swatch.is-conflict {
+  border-top: 2.5px solid var(--red);
+}
+.lab-app .twosat-selection {
+  margin: 8px 0 0;
+  padding: 7px 9px;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 2px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.lab-app .twosat-components-card {
+  padding-top: 16px;
+}
+.lab-app .twosat-components-card > h2 {
+  margin-bottom: 10px;
+}
+.lab-app .twosat-components-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 16px 22px;
+  align-items: start;
+}
+.lab-app .twosat-components-grid > * {
+  min-width: 0;
+}
+.lab-app .twosat-components-grid h3 {
+  margin: 0 0 8px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.lab-app .twosat-component-list {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-app .twosat-component {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 2px;
+  background: var(--surface-soft);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.lab-app .twosat-component.is-unsafe {
+  border-left-color: var(--red);
+  background: var(--red-soft);
+}
+.lab-app .twosat-component-rank {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.lab-app .twosat-component.is-unsafe .twosat-component-rank {
+  color: var(--red);
+}
+.lab-app .twosat-component-lits {
+  color: var(--ink);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.lab-app .twosat-cond-edges {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.lab-app .twosat-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+}
+.lab-app .twosat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.lab-app .twosat-table th,
+.lab-app .twosat-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  white-space: nowrap;
+}
+.lab-app .twosat-table thead th {
+  color: var(--muted);
+  background: var(--surface-soft);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.lab-app .twosat-table tbody tr:last-child td,
+.lab-app .twosat-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+.lab-app .twosat-table tbody th {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.lab-app .twosat-table tr.is-unsafe td,
+.lab-app .twosat-table tr.is-unsafe th {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.lab-app .twosat-error-card {
+  padding-top: 16px;
+}
+.sat-page .sat-twosat-theory code {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+@media (max-width: 860px) {
+  .lab-app .twosat-work,
+  .lab-app .twosat-contrast,
+  .lab-app .twosat-components-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 460px) {
+  .lab-app .twosat-presets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-app .sat-mode-bar {
+    padding: 10px 12px;
+  }
+  .lab-app .sat-mode-note {
+    font-size: 12px;
+  }
+  .lab-app .twosat-clause-text {
+    font-size: 12.5px;
+  }
+  .lab-app .twosat-table {
+    font-size: 12px;
+  }
+  .lab-app .twosat-bits .twosat-bit {
+    min-width: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-app .twosat-node-circle {
+    transition: none;
+  }
+}

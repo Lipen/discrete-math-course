@@ -9,7 +9,9 @@
   import ScenariosCard from "./ScenariosCard.svelte";
   import SolverPanel from "./SolverPanel.svelte";
   import TraceSection from "./TraceSection.svelte";
+  import TwoSatPanel from "./TwoSatPanel.svelte";
 
+  let mode = $state("sat");
   let state = $state({
     scenario: "constraint",
     constraint: { n: 5, kind: "at-most-k", k: 2 },
@@ -190,6 +192,13 @@
     rerun();
   }
 
+  function selectMode(next) {
+    if (!next || next === mode) return;
+    keepFocus(() => {
+      mode = next;
+    });
+  }
+
   onMount(() => {
     const token = ++runToken;
     timer = window.setTimeout(() => runSolvers(token), 16);
@@ -207,37 +216,67 @@
   });
 </script>
 
-<ScenariosCard
-  scenario={state.scenario}
-  {current}
-  {dpll}
-  {walksat}
-  {solving}
-  onScenario={selectScenario}
-/>
+<section class="card sat-mode-bar">
+  <div id="sat-modes" class="segmented" role="group" aria-label="Режим лаборатории">
+    <button
+      type="button"
+      class={mode === "sat" ? "active" : ""}
+      data-mode="sat"
+      data-focus-key="mode-sat"
+      aria-pressed={mode === "sat" ? "true" : "false"}
+      onclick={() => selectMode("sat")}
+    >SAT: решатели</button>
+    <button
+      type="button"
+      class={mode === "2sat" ? "active" : ""}
+      data-mode="2sat"
+      data-focus-key="mode-2sat"
+      aria-pressed={mode === "2sat" ? "true" : "false"}
+      onclick={() => selectMode("2sat")}
+    >2-SAT: граф импликаций</button>
+  </div>
+  <span class="sat-mode-note">
+    {mode === "sat"
+      ? "Кардинальность, CNF-кодировки, DPLL и WalkSAT."
+      : "Разбор 2-КНФ, граф импликаций, КСС и модель за O(n + m)."}
+  </span>
+</section>
 
-<ControlsCard state={state} onFieldChange={updateField} onRandomSeed={newRandomSeed} />
-
-<div class="sat-work">
-  <InstancePanel
+{#if mode === "sat"}
+  <ScenariosCard
+    scenario={state.scenario}
     {current}
     {dpll}
     {walksat}
-    {candidate}
-    {state}
-    onBit={toggleBit}
-    onTakeModel={takeModel}
+    {solving}
+    onScenario={selectScenario}
   />
-  <EncodingPanel {current} encoding={state.encoding} onEncoding={selectEncoding} />
-  <SolverPanel {current} {dpll} {walksat} {solving} onRun={rerun} onWalkSeed={newWalkSeed} />
-</div>
 
-<CostPanel
-  {current}
-  {strategyRows}
-  strategy={state.strategy}
-  {solving}
-  onStrategy={selectStrategy}
-/>
+  <ControlsCard state={state} onFieldChange={updateField} onRandomSeed={newRandomSeed} />
 
-<TraceSection {current} {dpll} {walksat} />
+  <div class="sat-work">
+    <InstancePanel
+      {current}
+      {dpll}
+      {walksat}
+      {candidate}
+      {state}
+      onBit={toggleBit}
+      onTakeModel={takeModel}
+    />
+    <EncodingPanel {current} encoding={state.encoding} onEncoding={selectEncoding} />
+    <SolverPanel {current} {dpll} {walksat} {solving} onRun={rerun} onWalkSeed={newWalkSeed} />
+  </div>
+
+  <CostPanel
+    {current}
+    {strategyRows}
+    strategy={state.strategy}
+    {solving}
+    onStrategy={selectStrategy}
+  />
+
+  <TraceSection {current} {dpll} {walksat} />
+{:else}
+  <TwoSatPanel />
+{/if}
