@@ -71,6 +71,428 @@ export function runDfa(definition: DfaDefinition, word: string): DfaRun {
   return { normalized, path, accepted: Boolean(definition.accepting[state]) };
 }
 
+export type NfaSymbol = "0" | "1" | "ε";
+export const NFA_SYMBOLS: readonly NfaSymbol[] = ["0", "1", "ε"];
+export const NFA_EPSILON_INDEX = 2;
+
+/**
+ * NFA over {0, 1} with epsilon transitions.
+ * transitions[state][symbol] lists targets, where symbol 0 is "0", 1 is "1",
+ * and NFA_EPSILON_INDEX is "ε".
+ */
+export interface NfaDefinition {
+  id: string;
+  label: string;
+  description: string;
+  states: string[];
+  start: number;
+  accepting: boolean[];
+  transitions: number[][][];
+}
+
+export interface NfaStep {
+  symbol: 0 | 1;
+  before: number[];
+  moved: number[];
+  after: number[];
+}
+
+export interface NfaRun {
+  normalized: string;
+  start: number[];
+  steps: NfaStep[];
+  finalSet: number[];
+  accepted: boolean;
+}
+
+export interface SubsetDfaState {
+  id: string;
+  subset: number[];
+  accepting: boolean;
+  transitions: [number, number];
+}
+
+export interface SubsetDfa {
+  states: SubsetDfaState[];
+  start: number;
+  totalSubsets: number;
+}
+
+export interface SubsetDfaRun {
+  normalized: string;
+  path: number[];
+  subsets: number[][];
+  accepted: boolean;
+}
+
+export interface NfaDfaCheck {
+  maxLength: number;
+  checked: number;
+  equivalent: boolean;
+  counterexample: string | null;
+}
+
+export interface NfaDiagnostics {
+  closures: number[][];
+  startClosure: number[];
+  nullable: boolean;
+  acceptingInStartClosure: number[];
+  epsilonEdges: number;
+  unreachable: number[];
+}
+
+export interface NfaTargetsParse {
+  targets: number[];
+  error: string | null;
+}
+
+export const NFA_PRESETS: NfaDefinition[] = [
+  {
+    id: "ends01",
+    label: "Заканчивается на 01",
+    description:
+      "Три состояния: s ждёт подходящую пару, q1 проверяет ноль, q2 принимает 01. На нуле s раздваивается: остаётся в s или начинает проверку.",
+    states: ["s", "q1", "q2"],
+    start: 0,
+    accepting: [false, false, true],
+    transitions: [
+      [[0, 1], [0], []],
+      [[], [2], []],
+      [[], [], []],
+    ],
+  },
+  {
+    id: "third-one",
+    label: "Третий с конца равен 1",
+    description:
+      "Четыре состояния угадывают единицу и отсчитывают два символа. ДКА по подмножествам требует восемь состояний: язык различает все суффиксы длины три.",
+    states: ["s", "q1", "q2", "q3"],
+    start: 0,
+    accepting: [false, false, false, true],
+    transitions: [
+      [[0], [0, 1], []],
+      [[2], [2], []],
+      [[3], [3], []],
+      [[], [], []],
+    ],
+  },
+  {
+    id: "astar-b",
+    label: "0*1* с ε-переходами",
+    description:
+      "Замыкание старта сразу даёт {q0, q1, q2}. Петля по 0 в q1 сменяется ε-переходом в q2 и петлёй по 1; пустое слово принимается, ∅ — ловушка.",
+    states: ["q0", "q1", "q2"],
+    start: 0,
+    accepting: [false, false, true],
+    transitions: [
+      [[], [], [1]],
+      [[1], [], [2]],
+      [[], [2], []],
+    ],
+  },
+  {
+    id: "eps-trap",
+    label: "Ловушка ε (Σ*)",
+    description:
+      "ε-ребро из s в принимающее q2 с петлями по 0 и 1 разрешает дочитать после него что угодно. Пустое слово тоже принято, язык вырастает до Σ*.",
+    states: ["s", "q0", "q1", "q2"],
+    start: 0,
+    accepting: [false, false, false, true],
+    transitions: [
+      [[], [], [1, 3]],
+      [[1, 2], [1], []],
+      [[], [3], []],
+      [[3], [3], []],
+    ],
+  },
+];
+
+export function nfaPresetById(id: string): NfaDefinition | undefined {
+  return NFA_PRESETS.find((preset) => preset.id === id);
+}
+
+export function cloneNfa(nfa: NfaDefinition): NfaDefinition {
+  return {
+    ...nfa,
+    states: [...nfa.states],
+    accepting: [...nfa.accepting],
+    transitions: nfa.transitions.map((row) => row.map((targets) => [...targets])),
+  };
+}
+
+function uniqueSortedStates(values: Iterable<number>, stateCount: number): number[] {
+  const unique = new Set<number>();
+  for (const value of values) {
+    if (Number.isInteger(value) && value >= 0 && value < stateCount) unique.add(value);
+  }
+  return [...unique].sort((a, b) => a - b);
+}
+
+export function nfaEpsilonClosure(nfa: NfaDefinition, seeds: Iterable<number>): number[] {
+  const seen = new Set<number>();
+  const stack: number[] = [];
+  for (const seed of seeds) {
+    if (Number.isInteger(seed) && seed >= 0 && seed < nfa.states.length && !seen.has(seed)) {
+      seen.add(seed);
+      stack.push(seed);
+    }
+  }
+  while (stack.length > 0) {
+    const state = stack.pop() as number;
+    const transitions = nfa.transitions[state]?.[NFA_EPSILON_INDEX] ?? [];
+    for (const target of transitions) {
+      if (target >= 0 && target < nfa.states.length && !seen.has(target)) {
+        seen.add(target);
+        stack.push(target);
+      }
+    }
+  }
+  return [...seen].sort((a, b) => a - b);
+}
+
+export function nfaClosures(nfa: NfaDefinition): number[][] {
+  return nfa.states.map((_, index) => nfaEpsilonClosure(nfa, [index]));
+}
+
+export function nfaMove(nfa: NfaDefinition, states: readonly number[], symbol: 0 | 1): number[] {
+  const targets: number[] = [];
+  for (const state of states) {
+    const row = nfa.transitions[state];
+    if (!row) continue;
+    for (const target of row[symbol] ?? []) targets.push(target);
+  }
+  return uniqueSortedStates(targets, nfa.states.length);
+}
+
+export function nfaAdvance(nfa: NfaDefinition, current: readonly number[], symbol: 0 | 1): NfaStep {
+  const before = uniqueSortedStates(current, nfa.states.length);
+  const moved = nfaMove(nfa, before, symbol);
+  const after = nfaEpsilonClosure(nfa, moved);
+  return { symbol, before, moved, after };
+}
+
+export function runNfa(nfa: NfaDefinition, word: string): NfaRun {
+  const normalized = normalizeWord(word);
+  const start = nfaEpsilonClosure(nfa, [nfa.start]);
+  let current = start;
+  const steps: NfaStep[] = [];
+  for (const char of normalized) {
+    const step = nfaAdvance(nfa, current, char === "1" ? 1 : 0);
+    steps.push(step);
+    current = step.after;
+  }
+  return {
+    normalized,
+    start,
+    steps,
+    finalSet: current,
+    accepted: current.some((state) => Boolean(nfa.accepting[state])),
+  };
+}
+
+function subsetKey(subset: readonly number[]): string {
+  return subset.join(",");
+}
+
+export function subsetConstruction(nfa: NfaDefinition): SubsetDfa {
+  const startSubset = nfaEpsilonClosure(nfa, [nfa.start]);
+  const keys: string[] = [subsetKey(startSubset)];
+  const indexByKey = new Map<string, number>([[keys[0], 0]]);
+  const states: SubsetDfaState[] = [];
+  for (let cursor = 0; cursor < keys.length; cursor++) {
+    const key = keys[cursor];
+    const subset = key === "" ? [] : key.split(",").map(Number);
+    const transitions: [number, number] = [0, 0];
+    for (const symbol of [0, 1] as const) {
+      const moved = nfaMove(nfa, subset, symbol);
+      const next = nfaEpsilonClosure(nfa, moved);
+      const nextKey = subsetKey(next);
+      let id = indexByKey.get(nextKey);
+      if (id === undefined) {
+        id = keys.length;
+        keys.push(nextKey);
+        indexByKey.set(nextKey, id);
+      }
+      transitions[symbol] = id;
+    }
+    states.push({
+      id: `S${cursor}`,
+      subset,
+      accepting: subset.some((state) => Boolean(nfa.accepting[state])),
+      transitions,
+    });
+  }
+  return { states, start: 0, totalSubsets: 2 ** nfa.states.length };
+}
+
+export function runSubsetDfa(dfa: SubsetDfa, word: string): SubsetDfaRun {
+  const normalized = normalizeWord(word);
+  let state = dfa.start;
+  const path = [state];
+  for (const char of normalized) {
+    const symbol = char === "1" ? 1 : 0;
+    const next = dfa.states[state]?.transitions[symbol];
+    state = typeof next === "number" ? next : state;
+    path.push(state);
+  }
+  const subsets = path.map((id) => dfa.states[id]?.subset.slice() ?? []);
+  return {
+    normalized,
+    path,
+    subsets,
+    accepted: Boolean(dfa.states[state]?.accepting),
+  };
+}
+
+export function checkNfaDfaEquivalence(nfa: NfaDefinition, dfa: SubsetDfa, maxLength = 5): NfaDfaCheck {
+  const limit = Math.max(0, Math.floor(maxLength));
+  let checked = 0;
+  let counterexample: string | null = null;
+  for (let length = 0; length <= limit && counterexample === null; length++) {
+    const count = 1 << length;
+    for (let bits = 0; bits < count; bits++) {
+      let word = "";
+      for (let position = length - 1; position >= 0; position--) {
+        word += (bits >> position) & 1 ? "1" : "0";
+      }
+      checked++;
+      if (runNfa(nfa, word).accepted !== runSubsetDfa(dfa, word).accepted) {
+        counterexample = word;
+        break;
+      }
+    }
+  }
+  return { maxLength: limit, checked, equivalent: counterexample === null, counterexample };
+}
+
+export function nfaDiagnostics(nfa: NfaDefinition): NfaDiagnostics {
+  const closures = nfaClosures(nfa);
+  const startClosure = nfaEpsilonClosure(nfa, [nfa.start]);
+  const acceptingInStartClosure = startClosure.filter((state) => Boolean(nfa.accepting[state]));
+  const epsilonEdges = nfa.transitions.reduce((sum, row) => sum + (row[NFA_EPSILON_INDEX]?.length ?? 0), 0);
+  const reachable = new Set<number>();
+  const stack: number[] = [];
+  for (const state of startClosure) {
+    if (!reachable.has(state)) {
+      reachable.add(state);
+      stack.push(state);
+    }
+  }
+  while (stack.length > 0) {
+    const state = stack.pop() as number;
+    const row = nfa.transitions[state];
+    if (!row) continue;
+    for (const bucket of row) {
+      for (const target of bucket) {
+        if (target >= 0 && target < nfa.states.length && !reachable.has(target)) {
+          reachable.add(target);
+          stack.push(target);
+        }
+      }
+    }
+  }
+  const unreachable = nfa.states.map((_, index) => index).filter((index) => !reachable.has(index));
+  return {
+    closures,
+    startClosure,
+    nullable: acceptingInStartClosure.length > 0,
+    acceptingInStartClosure,
+    epsilonEdges,
+    unreachable,
+  };
+}
+
+export function formatNfaTargets(targets: readonly number[], states: readonly string[]): string {
+  return targets.map((target) => states[target] ?? `?${target}`).join(", ");
+}
+
+export function parseNfaTargets(text: string, states: readonly string[]): NfaTargetsParse {
+  const trimmed = text.trim();
+  if (
+    trimmed === "" ||
+    trimmed === "—" ||
+    trimmed === "–" ||
+    trimmed === "-" ||
+    trimmed === "∅" ||
+    trimmed === "emptyset" ||
+    trimmed.toLowerCase() === "нет"
+  ) {
+    return { targets: [], error: null };
+  }
+  const tokens = trimmed
+    .split(/[\s,;]+/)
+    .map((token) => token.trim())
+    .filter((token) => token.length > 0);
+  const targets: number[] = [];
+  for (const rawToken of tokens) {
+    const token = rawToken.replace(/^[{([]+/, "").replace(/[})\]]+$/, "");
+    const index = states.indexOf(token);
+    if (index < 0) return { targets: [], error: `Неизвестное состояние «${token}».` };
+    if (!targets.includes(index)) targets.push(index);
+  }
+  targets.sort((a, b) => a - b);
+  return { targets, error: null };
+}
+
+export function setNfaTransition(
+  nfa: NfaDefinition,
+  state: number,
+  symbol: number,
+  targets: readonly number[],
+): NfaDefinition {
+  if (state < 0 || state >= nfa.states.length || symbol < 0 || symbol > NFA_EPSILON_INDEX) {
+    return cloneNfa(nfa);
+  }
+  const next = cloneNfa(nfa);
+  next.transitions[state][symbol] = uniqueSortedStates(targets, nfa.states.length);
+  return next;
+}
+
+export function setNfaStart(nfa: NfaDefinition, index: number): NfaDefinition {
+  if (!Number.isInteger(index) || index < 0 || index >= nfa.states.length) return cloneNfa(nfa);
+  return { ...cloneNfa(nfa), start: index };
+}
+
+export function setNfaAccepting(nfa: NfaDefinition, index: number, accepting: boolean): NfaDefinition {
+  if (!Number.isInteger(index) || index < 0 || index >= nfa.states.length) return cloneNfa(nfa);
+  const next = cloneNfa(nfa);
+  next.accepting[index] = Boolean(accepting);
+  return next;
+}
+
+export function addNfaState(nfa: NfaDefinition, rawName: string): { nfa: NfaDefinition; error: string | null } {
+  const name = rawName.trim();
+  if (name.length === 0) return { nfa, error: "Имя состояния не может быть пустым." };
+  if (/[\s,;{}]/.test(name)) {
+    return { nfa, error: "Имя состояния не должно содержать пробелы, запятые и скобки." };
+  }
+  if (nfa.states.includes(name)) return { nfa, error: `Состояние ${name} уже есть.` };
+  const next = cloneNfa(nfa);
+  next.states.push(name);
+  next.accepting.push(false);
+  next.transitions.push([[], [], []]);
+  return { nfa: next, error: null };
+}
+
+export function removeNfaState(nfa: NfaDefinition, index: number): { nfa: NfaDefinition; error: string | null } {
+  if (nfa.states.length <= 1) {
+    return { nfa, error: "В автомате должно остаться хотя бы одно состояние." };
+  }
+  if (!Number.isInteger(index) || index < 0 || index >= nfa.states.length) {
+    return { nfa, error: "Такого состояния нет." };
+  }
+  const next = cloneNfa(nfa);
+  next.states.splice(index, 1);
+  next.accepting.splice(index, 1);
+  next.transitions.splice(index, 1);
+  const remap = (target: number) => (target === index ? -1 : target > index ? target - 1 : target);
+  next.transitions = next.transitions.map((row) =>
+    row.map((bucket) => uniqueSortedStates(bucket.map(remap), next.states.length)),
+  );
+  next.start = next.start === index ? 0 : next.start > index ? next.start - 1 : next.start;
+  return { nfa: next, error: null };
+}
+
 export type TmMove = "L" | "R" | "N";
 export type TmStatus = "running" | "accept" | "reject" | "limit";
 

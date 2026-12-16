@@ -1,11 +1,13 @@
 <script>
   import Segmented from "../shared/Segmented.svelte";
   import DfaTab from "./DfaTab.svelte";
+  import NfaTab from "./NfaTab.svelte";
   import TmTab from "./TmTab.svelte";
   import DecidableTab from "./DecidableTab.svelte";
 
   const tabs = [
     { id: "dfa", label: "Автоматы" },
+    { id: "nfa", label: "НКА и ε" },
     { id: "tm", label: "Машина Тьюринга" },
     { id: "decidable", label: "Неразрешимость" },
   ];
@@ -19,6 +21,8 @@
   </div>
   {#if tab === "dfa"}
     <DfaTab />
+  {:else if tab === "nfa"}
+    <NfaTab />
   {:else if tab === "tm"}
     <TmTab />
   {:else}

@@ -1,19 +1,37 @@
 import { describe, expect, test } from "bun:test";
 import {
+  addNfaState,
   addTmState,
   buildTmFromDraft,
+  checkNfaDfaEquivalence,
   clampTmStepLimit,
   DFA_PRESETS,
   dfaPresetById,
   emptyTmDraft,
+  formatNfaTargets,
   LANGUAGE_CARDS,
   LANGUAGE_KIND_LABELS,
+  NFA_EPSILON_INDEX,
+  NFA_PRESETS,
+  nfaAdvance,
+  nfaClosures,
+  nfaDiagnostics,
+  nfaEpsilonClosure,
+  nfaPresetById,
+  parseNfaTargets,
   parseTmTransitionCell,
+  removeNfaState,
   removeTmState,
   runDfa,
+  runNfa,
+  runSubsetDfa,
   runTm,
+  setNfaAccepting,
+  setNfaStart,
+  setNfaTransition,
   setTmCell,
   setTmStateRole,
+  subsetConstruction,
   TM_DEFAULT_MAX_STEPS,
   TM_MAX_STEPS,
   TM_PRESETS,
@@ -70,6 +88,140 @@ describe("automata", () => {
     expect(runDfa(one1, "00100").accepted).toBe(true);
     expect(runDfa(one1, "00101").accepted).toBe(false);
     expect(DFA_PRESETS.length).toBe(3);
+  });
+});
+
+describe("nondeterministic automata", () => {
+  test("NFA simulation follows sets after each symbol", () => {
+    const nfa = required(nfaPresetById("ends01"));
+    const run = runNfa(nfa, "1001");
+    expect(run.start).toEqual([0]);
+    expect(run.steps[0]).toEqual({ symbol: 1, before: [0], moved: [0], after: [0] });
+    expect(run.steps[1]).toEqual({ symbol: 0, before: [0], moved: [0, 1], after: [0, 1] });
+    expect(run.steps[2]).toEqual({ symbol: 0, before: [0, 1], moved: [0, 1], after: [0, 1] });
+    expect(run.steps[3]).toEqual({ symbol: 1, before: [0, 1], moved: [0, 2], after: [0, 2] });
+    expect(run.finalSet).toEqual([0, 2]);
+    expect(run.accepted).toBe(true);
+    expect(runNfa(nfa, "110").accepted).toBe(false);
+    expect(runNfa(nfa, "x1y0z1").normalized).toBe("101");
+  });
+
+  test("epsilon closure, nullable and trap presets", () => {
+    const star = required(nfaPresetById("astar-b"));
+    expect(nfaClosures(star)).toEqual([[0, 1, 2], [1, 2], [2]]);
+    expect(nfaEpsilonClosure(star, [0])).toEqual([0, 1, 2]);
+    const starRun = runNfa(star, "001");
+    expect(starRun.steps[0]).toEqual({ symbol: 0, before: [0, 1, 2], moved: [1], after: [1, 2] });
+    expect(starRun.steps[2]).toEqual({ symbol: 1, before: [1, 2], moved: [2], after: [2] });
+    expect(starRun.accepted).toBe(true);
+    expect(runNfa(star, "").accepted).toBe(true);
+    expect(runNfa(star, "010").accepted).toBe(false);
+
+    const trap = required(nfaPresetById("eps-trap"));
+    expect(runNfa(trap, "").accepted).toBe(true);
+    expect(runNfa(trap, "101").accepted).toBe(true);
+    const trapDiagnostics = nfaDiagnostics(trap);
+    expect(trapDiagnostics.nullable).toBe(true);
+    expect(trapDiagnostics.epsilonEdges).toBe(2);
+    expect(trapDiagnostics.acceptingInStartClosure).toEqual([3]);
+
+    const ends01 = required(nfaPresetById("ends01"));
+    const endsDiagnostics = nfaDiagnostics(ends01);
+    expect(endsDiagnostics.nullable).toBe(false);
+    expect(endsDiagnostics.epsilonEdges).toBe(0);
+    expect(endsDiagnostics.closures).toEqual([[0], [1], [2]]);
+    expect(endsDiagnostics.unreachable).toEqual([]);
+    expect(NFA_PRESETS.length).toBe(4);
+    expect(nfaAdvance(ends01, [0], 1).moved).toEqual([0]);
+  });
+
+  test("subset construction builds reachable subset DFA and matches NFA", () => {
+    const ends01 = required(nfaPresetById("ends01"));
+    const dfa = subsetConstruction(ends01);
+    expect(dfa.states.map((state) => state.subset)).toEqual([[0], [0, 1], [0, 2]]);
+    expect(dfa.states.map((state) => state.transitions)).toEqual([
+      [1, 0],
+      [1, 2],
+      [1, 0],
+    ]);
+    expect(dfa.states.map((state) => state.accepting)).toEqual([false, false, true]);
+    expect(dfa.totalSubsets).toBe(8);
+    const dfaRun = runSubsetDfa(dfa, "101");
+    expect(dfaRun.path).toEqual([0, 0, 1, 2]);
+    expect(dfaRun.accepted).toBe(true);
+    expect(checkNfaDfaEquivalence(ends01, dfa, 4)).toEqual({
+      maxLength: 4,
+      checked: 31,
+      equivalent: true,
+      counterexample: null,
+    });
+
+    const star = required(nfaPresetById("astar-b"));
+    const starDfa = subsetConstruction(star);
+    expect(starDfa.states.map((state) => state.subset)).toEqual([[0, 1, 2], [1, 2], [2], []]);
+    expect(starDfa.states.map((state) => state.accepting)).toEqual([true, true, true, false]);
+    expect(starDfa.states[2].transitions).toEqual([3, 2]);
+    expect(starDfa.states[3].transitions).toEqual([3, 3]);
+    expect(runSubsetDfa(starDfa, "001").accepted).toBe(true);
+    expect(runSubsetDfa(starDfa, "010").accepted).toBe(false);
+    expect(checkNfaDfaEquivalence(star, starDfa, 4).equivalent).toBe(true);
+
+    const third = required(nfaPresetById("third-one"));
+    const thirdDfa = subsetConstruction(third);
+    expect(thirdDfa.states.length).toBe(8);
+    expect(thirdDfa.totalSubsets).toBe(16);
+    expect(thirdDfa.states.filter((state) => state.accepting).length).toBe(4);
+    expect(runSubsetDfa(thirdDfa, "1101").accepted).toBe(true);
+    expect(runSubsetDfa(thirdDfa, "1001").accepted).toBe(false);
+    expect(checkNfaDfaEquivalence(third, thirdDfa, 4).equivalent).toBe(true);
+
+    const broken = {
+      ...dfa,
+      states: dfa.states.map((state) => ({ ...state, accepting: false })),
+    };
+    const mismatch = checkNfaDfaEquivalence(ends01, broken, 4);
+    expect(mismatch.equivalent).toBe(false);
+    expect(mismatch.counterexample).toBe("01");
+  });
+
+  test("editing helpers validate targets, remap states and change metadata", () => {
+    const base = required(nfaPresetById("ends01"));
+    expect(formatNfaTargets(base.transitions[0][0], base.states)).toBe("s, q1");
+    expect(parseNfaTargets("q1, q2; q1", base.states)).toEqual({ targets: [1, 2], error: null });
+    expect(parseNfaTargets("—", base.states)).toEqual({ targets: [], error: null });
+    expect(parseNfaTargets("{s, q1}", base.states)).toEqual({ targets: [0, 1], error: null });
+    const bad = parseNfaTargets("s, ghost", base.states);
+    expect(bad.targets).toEqual([]);
+    expect(bad.error).toContain("ghost");
+
+    const edited = setNfaTransition(base, 0, 0, [2, 1, 2, 99, -1]);
+    expect(edited.transitions[0][0]).toEqual([1, 2]);
+    expect(base.transitions[0][0]).toEqual([0, 1]);
+    expect(setNfaTransition(edited, 0, NFA_EPSILON_INDEX, [2]).transitions[0][2]).toEqual([2]);
+    expect(setNfaAccepting(edited, 0, true).accepting[0]).toBe(true);
+    expect(setNfaStart(edited, 2).start).toBe(2);
+
+    const added = addNfaState(base, "q3");
+    expect(added.error).toBeNull();
+    expect(added.nfa.states).toEqual(["s", "q1", "q2", "q3"]);
+    expect(added.nfa.transitions[3]).toEqual([[], [], []]);
+    expect(addNfaState(added.nfa, "q3").error).not.toBeNull();
+    expect(addNfaState(base, "bad name").error).not.toBeNull();
+    expect(nfaDiagnostics(added.nfa).unreachable).toEqual([3]);
+
+    const removed = removeNfaState(added.nfa, 1);
+    expect(removed.error).toBeNull();
+    expect(removed.nfa.states).toEqual(["s", "q2", "q3"]);
+    expect(removed.nfa.transitions[0][0]).toEqual([0]);
+    expect(removed.nfa.accepting).toEqual([false, true, false]);
+    const removedStart = removeNfaState(base, 0);
+    expect(removedStart.error).toBeNull();
+    expect(removedStart.nfa.start).toBe(0);
+    expect(removedStart.nfa.states).toEqual(["q1", "q2"]);
+    expect(removedStart.nfa.transitions[0][1]).toEqual([1]);
+    expect(
+      removeNfaState({ ...base, states: ["s"], transitions: [[[], [], []]], accepting: [false] }, 0).error,
+    ).not.toBeNull();
   });
 });
 
