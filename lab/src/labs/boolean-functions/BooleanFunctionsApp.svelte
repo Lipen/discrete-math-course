@@ -1,25 +1,41 @@
 <script lang="ts">
   import { bitsOf, fmt, mapLayout, mintermOf } from "../../core/bits";
   import {
+    BINARY_FUNCTIONS,
+    COMMON_FUNCTION_PRESETS,
     PRESETS,
+    SYSTEM_PRESETS,
     VARS,
     anfSummary,
+    analyzePostSystem,
     canonicalForms,
     checkPost,
+    functionById,
     mergeableNeighbors,
     postRows,
     resolveSelection,
+    toggleFunctionSelection,
     type CanonicalSelection,
+    type ConstructedSymbol,
+    type PostClassId,
     vertexCoords,
   } from "./model";
   import Formula from "../shared/Formula.svelte";
 
   const ARITIES = ["2", "3", "4"];
 
+  type LabMode = "single" | "system";
+
+  let mode = $state<LabMode>("single");
   let n = $state(3);
   let values = $state<number[]>(PRESETS.maj3.vals.slice());
   let presetId = $state("maj3");
   let selected = $state<CanonicalSelection | null>(null);
+
+  let selectedSystemIds = $state<string[]>(["not", "f1"]);
+  let systemPresetId = $state("not-and");
+  let activeClassId = $state<PostClassId | null>(null);
+  let activeFunctionId = $state<string | null>(null);
 
   const varNames = $derived(VARS.slice(0, n));
   const minterms = $derived(Array.from({ length: 1 << n }, (_, m) => m));
@@ -103,6 +119,71 @@
       : "Соседние клетки, включая противоположные края, отличаются одной переменной.",
   );
 
+  const SYMBOL_LABELS: Record<ConstructedSymbol, string> = {
+    not: "¬",
+    const0: "0",
+    const1: "1",
+    and: "∧",
+    or: "∨",
+  };
+
+  const systemAnalysis = $derived(analyzePostSystem(selectedSystemIds));
+  const systemFunctions = $derived(systemAnalysis.functions);
+  const activeClass = $derived(
+    activeClassId
+      ? (systemAnalysis.classes.find((cls) => cls.id === activeClassId) ?? null)
+      : null,
+  );
+  const activeClassOutside = $derived(new Set(activeClass?.outside ?? []));
+  const activeClassMembers = $derived(new Set(activeClass?.members ?? []));
+  const activeFunctionClassIds = $derived(
+    new Set(
+      activeFunctionId && selectedSystemIds.includes(activeFunctionId)
+        ? systemAnalysis.classes
+            .filter((cls) => cls.outside.includes(activeFunctionId))
+            .map((cls) => cls.id)
+        : [],
+    ),
+  );
+  const redundantLabels = $derived(
+    systemFunctions
+      .filter((fn) => systemAnalysis.redundant.includes(fn.id))
+      .map((fn) => fn.label)
+      .join(", "),
+  );
+  const systemVerdict = $derived.by(() => {
+    if (systemFunctions.length === 0) {
+      return {
+        kind: "warn",
+        text: "Пустая система лежит во всех пяти классах Поста и неполна.",
+      };
+    }
+    if (!systemAnalysis.complete) {
+      const names = systemAnalysis.classes
+        .filter((cls) => systemAnalysis.blocking.includes(cls.id))
+        .map((cls) => cls.name)
+        .join(", ");
+      return {
+        kind: "warn",
+        text:
+          systemAnalysis.blocking.length === 1
+            ? `Система неполна: все её функции лежат в классе ${names}. Замыкание остаётся внутри этого класса.`
+            : `Система неполна: все её функции лежат одновременно в классах ${names}. Замыкание остаётся внутри каждого из них.`,
+      };
+    }
+    if (systemAnalysis.minimal) {
+      return {
+        kind: "ok",
+        text: "Система функционально полна и минимальна: удаление любой функции ломает полноту.",
+      };
+    }
+    const noun = systemAnalysis.redundant.length > 1 ? "функции" : "функцию";
+    return {
+      kind: "ok",
+      text: `Система функционально полна, но не минимальна: ${noun} ${redundantLabels} можно убрать без потери полноты.`,
+    };
+  });
+
   function markCustom(): void {
     presetId = "custom";
   }
@@ -182,7 +263,97 @@
       action();
     }
   }
+
+  function chooseMode(next: LabMode): void {
+    mode = next;
+  }
+
+  function matchingSystemPreset(ids: readonly string[]): string {
+    const sorted = [...ids].sort();
+    const match = SYSTEM_PRESETS.find((preset) => {
+      const candidate = [...preset.functionIds].sort();
+      return (
+        candidate.length === sorted.length &&
+        candidate.every((id, index) => id === sorted[index])
+      );
+    });
+    return match?.id ?? "custom";
+  }
+
+  function handleSystemPresetChange(event: Event): void {
+    const select = event.currentTarget as HTMLSelectElement;
+    if (select.value === "custom") return;
+    const preset = SYSTEM_PRESETS.find((item) => item.id === select.value);
+    if (!preset) return;
+    selectedSystemIds = preset.functionIds.slice();
+    systemPresetId = preset.id;
+    activeClassId = null;
+    activeFunctionId = null;
+  }
+
+  function toggleSystemFunction(id: string): void {
+    const wasSelected = selectedSystemIds.includes(id);
+    selectedSystemIds = toggleFunctionSelection(selectedSystemIds, id);
+    systemPresetId = matchingSystemPreset(selectedSystemIds);
+    activeClassId = null;
+    if (wasSelected) {
+      if (activeFunctionId === id) activeFunctionId = null;
+    } else {
+      activeFunctionId = id;
+    }
+  }
+
+  function clearSystem(): void {
+    selectedSystemIds = [];
+    systemPresetId = "custom";
+    activeClassId = null;
+    activeFunctionId = null;
+  }
+
+  function toggleActiveClass(id: PostClassId): void {
+    activeClassId = activeClassId === id ? null : id;
+    activeFunctionId = null;
+  }
+
+  function toggleActiveFunction(id: string): void {
+    activeFunctionId = activeFunctionId === id ? null : id;
+    activeClassId = null;
+  }
+
+  function clearActiveLink(): void {
+    activeClassId = null;
+    activeFunctionId = null;
+  }
+
+  function classLabel(id: PostClassId): string {
+    return systemAnalysis.classes.find((cls) => cls.id === id)?.name ?? id;
+  }
+
+  function labelsOf(ids: readonly string[]): string {
+    return ids.map((id) => functionById(id)?.label ?? id).join(", ");
+  }
 </script>
+
+<div class="mode-bar">
+  <div class="segmented" id="mode-switch" role="group" aria-label="Режим лаборатории">
+    <button
+      type="button"
+      class:active={mode === "single"}
+      aria-pressed={mode === "single"}
+      data-mode="single"
+      onclick={() => chooseMode("single")}
+    >Одна функция</button>
+    <button
+      type="button"
+      class:active={mode === "system"}
+      aria-pressed={mode === "system"}
+      data-mode="system"
+      onclick={() => chooseMode("system")}
+    >Система функций</button>
+  </div>
+</div>
+
+{#if mode === "single"}
 
 <section class="card">
   <div class="controls">
@@ -546,3 +717,305 @@
     </div>
   </div>
 </section>
+{:else}
+  <section class="card" id="system">
+    <div class="controls">
+      <div class="field">
+        <span class="field-label">Готовая система</span>
+        <select id="system-preset" value={systemPresetId} onchange={handleSystemPresetChange}>
+          <option value="custom">своя</option>
+          {#each SYSTEM_PRESETS as preset (preset.id)}
+            <option value={preset.id}>{preset.label}</option>
+          {/each}
+        </select>
+      </div>
+      <div class="btn-row">
+        <button id="system-clear" type="button" onclick={clearSystem}>Очистить</button>
+        {#if activeClassId || activeFunctionId}
+          <button type="button" onclick={clearActiveLink}>Снять подсветку</button>
+        {/if}
+      </div>
+    </div>
+
+    <div class="sys-palette-grid">
+      <div class="sys-palette-col">
+        <h3>Общие пресеты</h3>
+        <p class="hint">
+          NOT — унарное отрицание; AND, OR, NAND, NOR, XOR и IMP — те же функции
+          f<sub>1</sub>, f<sub>7</sub>, f<sub>14</sub>, f<sub>8</sub>, f<sub>6</sub> и
+          f<sub>13</sub> из палитры.
+        </p>
+        <div class="sys-common" role="group" aria-label="Общие пресеты функций">
+          {#each COMMON_FUNCTION_PRESETS as preset (preset.label)}
+            {@const fn = functionById(preset.functionId)}
+            {#if fn}
+              {@const selectedFn = selectedSystemIds.includes(fn.id)}
+              <button
+                type="button"
+                class={`sys-common-btn${selectedFn ? " is-selected" : ""}${selectedFn && activeClassOutside.has(fn.id) ? " is-witness" : ""}`}
+                aria-pressed={selectedFn}
+                title={`${fn.name}: ${fn.plain}`}
+                onclick={() => toggleSystemFunction(fn.id)}
+              >
+                <span class="sys-common-name">{preset.label}</span>
+                <span class="sys-common-plain">{fn.plain}</span>
+              </button>
+            {/if}
+          {/each}
+        </div>
+      </div>
+
+      <div class="sys-palette-col">
+        <h3>Все 16 бинарных функций</h3>
+        <p class="hint">
+          Вектор значений записан по наборам 00, 01, 10, 11; номер f<sub>k</sub> —
+          двоичное число из вектора.
+        </p>
+        <div
+          class="sys-palette"
+          id="system-palette"
+          role="group"
+          aria-label="Палитра бинарных функций f0–f15"
+        >
+          {#each BINARY_FUNCTIONS as fn (fn.id)}
+            {@const selectedFn = selectedSystemIds.includes(fn.id)}
+            <button
+              type="button"
+              class={`sys-fn${selectedFn ? " is-selected" : ""}${selectedFn && activeClassOutside.has(fn.id) ? " is-witness" : ""}`}
+              aria-pressed={selectedFn}
+              aria-label={`${fn.label}, вектор ${fn.vector}, ${fn.name}, ${fn.plain}`}
+              title={`${fn.name}: ${fn.plain}`}
+              onclick={() => toggleSystemFunction(fn.id)}
+            >
+              <span class="sys-fn-id">{fn.label}</span>
+              <span class="sys-fn-vec">{fn.vector}</span>
+              <span class="sys-fn-plain">{fn.plain}</span>
+            </button>
+          {/each}
+        </div>
+      </div>
+    </div>
+
+    <div class="sys-selected-head">
+      <h3>Выбранная система</h3>
+      <span class="sys-count">{systemFunctions.length} из 17 функций</span>
+    </div>
+    <div class="sys-selected" id="system-selected" role="group" aria-label="Выбранные функции">
+      {#if systemFunctions.length}
+        {#each systemFunctions as fn (fn.id)}
+          <button
+            type="button"
+            class={`sys-chip${activeFunctionId === fn.id ? " is-active-fn" : ""}${activeClass && activeClassMembers.has(fn.id) ? " is-member" : ""}${activeClass && activeClassOutside.has(fn.id) ? " is-witness" : ""}`}
+            aria-pressed={activeFunctionId === fn.id}
+            aria-label={`${fn.label}, ${fn.plain}: показать классы Поста`}
+            title="Подсветить классы этой функции"
+            onclick={() => toggleActiveFunction(fn.id)}
+          >
+            <span class="sys-chip-id">{fn.label}</span>
+            <span class="sys-chip-vec">{fn.vector}</span>
+            <span class="sys-chip-plain">{fn.plain}</span>
+          </button>
+        {/each}
+      {:else}
+        <span class="muted small">Ни одна функция не выбрана. Нажмите на функцию в палитре выше.</span>
+      {/if}
+    </div>
+    <p class="hint">
+      Нажатие на функцию в палитре включает или исключает её. Нажатие на выбранную
+      функцию подсвечивает классы, из которых она выходит; нажатие на класс — его
+      свидетелей в палитре.
+    </p>
+
+    <div class="metric-row" id="system-metrics">
+      <div class="metric">
+        <span class="k">функций</span>
+        <span class="v">{systemFunctions.length}</span>
+      </div>
+      <div class="metric">
+        <span class="k">блокирующих классов</span>
+        <span class="v">{systemAnalysis.blocking.length} / 5</span>
+      </div>
+      <div class="metric">
+        <span class="k">полнота</span>
+        <span class="v">{systemAnalysis.complete ? "да" : "нет"}</span>
+      </div>
+      <div class="metric">
+        <span class="k">минимальность</span>
+        <span class="v">
+          {systemAnalysis.complete ? (systemAnalysis.minimal ? "да" : "нет") : "—"}
+        </span>
+      </div>
+    </div>
+    <div
+      class={`status ${systemVerdict.kind}`}
+      id="system-verdict"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >{systemVerdict.text}</div>
+  </section>
+
+  <section class="card" id="system-post">
+    <h2>Классы Поста для системы</h2>
+    <p class="canon-note">
+      Система лежит в классе, только если в нём лежат все её функции. Критерий Поста:
+      система полна тогда и только тогда, когда вне каждого из пяти классов найдётся
+      хотя бы один её свидетель.
+    </p>
+    <div class="sys-classes" id="system-classes">
+      {#each systemAnalysis.classes as cls (cls.id)}
+        {@const linkedByFunction = activeFunctionId !== null && cls.outside.includes(activeFunctionId)}
+        <div
+          class={`sys-class${cls.contained ? " is-blocking" : " has-witness"}${activeClassId === cls.id || linkedByFunction ? " is-linked" : ""}`}
+          data-class={cls.id}
+        >
+          <button
+            type="button"
+            class="sys-class-head"
+            aria-pressed={activeClassId === cls.id}
+            title="Подсветить свидетелей класса"
+            onclick={() => toggleActiveClass(cls.id)}
+          >
+            <span class="sys-class-name"><Formula tex={cls.tex} /></span>
+            <span class="sys-class-state">
+              {cls.contained ? `F ⊆ ${cls.name}` : `F ⊄ ${cls.name}`}
+            </span>
+          </button>
+          <div class="sys-class-title">{cls.title}</div>
+          <div class="sys-class-property">{cls.property}</div>
+          {#if cls.contained}
+            <p class="sys-invariant">{cls.invariant}</p>
+            <div class="sys-class-members">
+              внутри: {cls.members.length ? labelsOf(cls.members) : "никого"}
+            </div>
+          {:else if cls.witness}
+            {@const witness = cls.witness}
+            <p class="sys-witness">
+              Свидетель:
+              <button
+                type="button"
+                class="sys-fn-link"
+                aria-pressed={activeFunctionId === witness.functionId}
+                onclick={() => toggleActiveFunction(witness.functionId)}
+              >{witness.label}</button>
+              — {witness.reason}
+            </p>
+            {#if cls.outside.length > 1}
+              <div class="sys-class-members">
+                вне класса также: {labelsOf(cls.outside.filter((id) => id !== witness.functionId))}
+              </div>
+            {/if}
+          {/if}
+        </div>
+      {/each}
+    </div>
+  </section>
+
+  <section class="card" id="system-result">
+    <h2>Минимальность и сборка</h2>
+    {#if systemAnalysis.complete}
+      {#if systemAnalysis.minimal}
+        <div class="status ok" id="minimal-verdict" role="status">
+          Каждая функция необходима: удаление любой из {systemFunctions.length} функций
+          делает систему неполной.
+        </div>
+      {:else}
+        <div class="status warn" id="minimal-verdict" role="status">
+          Система полна, но не минимальна: без {redundantLabels} она остаётся полной.
+        </div>
+      {/if}
+      <div
+        class="sys-removals"
+        id="system-removals"
+        role="group"
+        aria-label="Проверка удаления функций"
+      >
+        {#each systemAnalysis.removals as removal (removal.functionId)}
+          <button
+            type="button"
+            class={`sys-removal${removal.remainsComplete ? " is-redundant" : ""}${activeFunctionId === removal.functionId ? " is-active-fn" : ""}`}
+            aria-pressed={activeFunctionId === removal.functionId}
+            title="Подсветить функцию и её классы"
+            onclick={() => toggleActiveFunction(removal.functionId)}
+          >
+            <span class="sys-removal-head">
+              <span class="sys-fn-id">{removal.label}</span>
+              <span class="sys-removal-state">
+                {removal.remainsComplete ? "можно убрать" : "неполна"}
+              </span>
+            </span>
+            <span class="sys-removal-classes">
+              {#if removal.remainsComplete}
+                после удаления всё ещё полна
+              {:else}
+                блокируют: {removal.blockingClasses.map((id) => classLabel(id)).join(", ") || "—"}
+              {/if}
+            </span>
+          </button>
+        {/each}
+      </div>
+      {#if systemAnalysis.construction}
+        <div class="sys-construction" id="system-construction">
+          <h2>Как свидетели собирают полный базис</h2>
+          <p class="hint">
+            Свидетели вне пяти классов дают константы, отрицание и конъюнкцию.
+            Ниже — конкретные подстановки для выбранных функций.
+          </p>
+          <div class="sys-symbols" id="system-symbols">
+            {#each systemAnalysis.construction.symbols as symbol (symbol)}
+              <span class="pill ok">{SYMBOL_LABELS[symbol]}</span>
+            {/each}
+          </div>
+          <ol class="sys-steps">
+            {#each systemAnalysis.construction.steps as step (step.id)}
+              <li class="sys-step" data-step={step.id}>
+                <div class="sys-step-head">
+                  <span class="sys-step-title">{step.title}</span>
+                  {#if step.witnessId}
+                    {@const stepFunction = functionById(step.witnessId)}
+                    <button
+                      type="button"
+                      class="sys-fn-link"
+                      aria-pressed={activeFunctionId === step.witnessId}
+                      onclick={() => toggleActiveFunction(step.witnessId ?? "")}
+                    >{stepFunction?.label ?? step.witnessId}</button>
+                  {/if}
+                </div>
+                <p class="sys-step-text">{step.text}</p>
+                {#if step.tex}
+                  <div class="sys-step-tex"><Formula tex={step.tex} /></div>
+                {/if}
+              </li>
+            {/each}
+          </ol>
+        </div>
+      {/if}
+    {:else}
+      <div class="status warn" id="minimal-verdict" role="status">
+        Минимальность определяют только для полных систем. Сейчас система неполна:
+        сначала нужен свидетель вне каждого из пяти классов.
+      </div>
+      <div class="sys-blocking" id="system-blocking">
+        <h3>Где застревает замыкание</h3>
+        <p class="hint">
+          Неполнота всегда объясняется одним классом Поста: если все функции лежат
+          в классе, любая их суперпозиция остаётся в нём.
+        </p>
+        <ul class="sys-blocking-list">
+          {#each systemAnalysis.classes.filter((cls) => cls.contained) as cls (cls.id)}
+            <li class="sys-blocking-item">
+              <button
+                type="button"
+                class="sys-fn-link"
+                aria-pressed={activeClassId === cls.id}
+                onclick={() => toggleActiveClass(cls.id)}
+              ><Formula tex={cls.tex} /> {cls.name}</button>
+              <span class="sys-blocking-prop">— {cls.title}: {cls.property}</span>
+              <p>{cls.invariant}</p>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
+  </section>
+{/if}
