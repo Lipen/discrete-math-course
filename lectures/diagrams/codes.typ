@@ -141,11 +141,9 @@
   let stroke-ball = (paint: cool.lighten(32%), thickness: 0.9pt)
   let stroke-dash = (paint: ink-soft, thickness: 0.8pt, dash: "dashed")
 
-  // Линия d между центрами; внутри шаров она скрыта заливкой.
-  draw.line(c1, c2, stroke: stroke-dash)
-
   draw.circle(c1, radius: r, fill: panel-cool)
   draw.circle(c2, radius: r, fill: panel-cool)
+  draw.line(c1, c2, stroke: stroke-dash)
 
   // Несколько слов внутри каждого шара.
   for center in (c1, c2) {
@@ -166,11 +164,7 @@
   draw.circle(c1, radius: r, stroke: stroke-ball)
   draw.circle(c2, radius: r, stroke: stroke-ball)
 
-  // Видимый в зазоре отрезок d и подпись.
-  let gap-left = (c1.at(0) + r, c1.at(1))
-  let gap-right = (c2.at(0) - r, c1.at(1))
-  draw.line(gap-left, gap-right, stroke: stroke-dash)
-  mark(((gap-left.at(0) + gap-right.at(0)) / 2, c1.at(1) + 0.22), $d$)
+  mark(((c1.at(0) + c2.at(0)) / 2, c1.at(1) + 0.22), $d$)
 
   // Центры — кодовые слова.
   for (center, label) in ((c1, $c_1$), (c2, $c_2$)) {
