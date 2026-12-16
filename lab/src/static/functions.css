@@ -1,0 +1,477 @@
+/* Functions lab: subset image/preimage algebra, kernel classes and diagram highlights. */
+
+.lab-app .ip-card > .hint,
+.lab-app .ip-kernel-card > .hint {
+  max-width: 80ch;
+}
+
+.lab-app .ip-selectors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.lab-app .ip-selector {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface-2);
+}
+
+html[data-theme="dark"] .lab-app .ip-selector {
+  border-color: var(--line-soft);
+  background: var(--surface-soft);
+}
+
+.lab-app .ip-selector-head,
+.lab-app .ip-kernel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+}
+
+.lab-app .ip-selector-head h3,
+.lab-app .ip-kernel-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.lab-app .ip-selector-note {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.lab-app .ip-subset-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.lab-app .ip-subset-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lab-app .ip-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lab-app button.ip-toggle {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lab-app button.ip-toggle.is-in {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lab-app .ip-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+
+.lab-app .ip-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lab-app .ip-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  background: transparent;
+}
+
+.lab-app .ip-dot-x1 {
+  color: var(--accent);
+  border-style: dashed;
+}
+
+.lab-app .ip-dot-x2 {
+  color: var(--green);
+  border-style: dotted;
+}
+
+.lab-app .ip-dot-y1 {
+  color: var(--amber);
+  border-style: dashed;
+}
+
+.lab-app .ip-dot-y2 {
+  color: var(--violet);
+  border-style: dotted;
+}
+
+.lab-app .ip-outputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.lab-app .ip-output-group {
+  min-width: 0;
+}
+
+.lab-app .ip-output-group h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.lab-app .ip-set-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lab-app button.ip-set-chip {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 2px 10px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.lab-app .ip-set-expr {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lab-app .ip-set-value {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.lab-app button.ip-set-chip:hover .ip-set-expr,
+.lab-app button.ip-set-chip:hover .ip-set-value {
+  color: #101216;
+}
+
+.lab-app button.ip-set-chip.is-active,
+.lab-app button.ip-set-chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lab-app button.ip-set-chip.is-active .ip-set-expr,
+.lab-app button.ip-set-chip.is-active .ip-set-value,
+.lab-app button.ip-set-chip[aria-pressed="true"] .ip-set-expr,
+.lab-app button.ip-set-chip[aria-pressed="true"] .ip-set-value {
+  color: var(--paper);
+}
+
+.lab-app .ip-checks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lab-app .ip-check-column {
+  min-width: 0;
+}
+
+.lab-app .ip-check-column > h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.lab-app .ip-check {
+  padding: 10px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lab-app .ip-check-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.lab-app .ip-check-head .formula {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  font-size: 13px;
+}
+
+.lab-app .ip-check-head .pill {
+  flex-shrink: 0;
+}
+
+.lab-app .ip-check-detail {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.lab-app .ip-check-detail b {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-weight: 700;
+}
+
+.lab-app .ip-check-note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.lab-app button.ip-witness {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--amber);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.lab-app button.ip-witness b {
+  font-weight: 700;
+}
+
+.lab-app button.ip-witness:hover:not(:disabled):not([aria-pressed="true"]) {
+  border-color: var(--ink);
+  border-left-color: var(--amber);
+  background: var(--acid);
+  color: #101216;
+}
+
+.lab-app button.ip-witness.is-active,
+.lab-app button.ip-witness[aria-pressed="true"] {
+  border-color: var(--ink);
+  border-left-color: var(--amber);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lab-app button.ip-witness.ip-focus-link {
+  border-left-color: var(--accent);
+}
+
+.lab-app button.ip-focus-link:hover:not(:disabled):not([aria-pressed="true"]) {
+  border-color: var(--ink);
+  border-left-color: var(--accent);
+  background: var(--acid);
+  color: #101216;
+}
+
+.lab-app button.ip-focus-link.is-active,
+.lab-app button.ip-focus-link[aria-pressed="true"] {
+  border-color: var(--ink);
+  border-left-color: var(--accent);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lab-app .ip-kernel-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.lab-app .ip-kernel-block {
+  min-width: 0;
+}
+
+.lab-app .ip-kernel-block > h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.lab-app .ip-kernel-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lab-app .ip-kernel-classes .ip-kernel-class {
+  grid-template-columns: auto auto;
+}
+
+.lab-app .ip-kernel-class .ip-set-value {
+  color: var(--muted);
+}
+
+.lab-app button.ip-kernel-class[aria-pressed="true"] .ip-set-value {
+  color: var(--paper);
+}
+
+.lab-app .ip-pairs {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.lab-app .ip-kernel-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.lab-app .ip-kernel-block .status {
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+
+.lab-app .ip-kernel-block > .hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+/* Subset rings and focused algebra highlight on the main diagram. */
+
+.lab-app .fun-node .ip-ring {
+  fill: none;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+
+.lab-app .fun-node .ip-ring.ip-ring-x1 {
+  stroke: var(--accent);
+  stroke-dasharray: 4 3;
+}
+
+.lab-app .fun-node .ip-ring.ip-ring-x2 {
+  stroke: var(--green);
+  stroke-dasharray: 1 3;
+  stroke-linecap: round;
+}
+
+.lab-app .fun-node .ip-ring.ip-ring-y1 {
+  stroke: var(--amber);
+  stroke-dasharray: 4 3;
+}
+
+.lab-app .fun-node .ip-ring.ip-ring-y2 {
+  stroke: var(--violet);
+  stroke-dasharray: 1 3;
+  stroke-linecap: round;
+}
+
+.lab-app .fun-node.is-ip-focus .fun-body {
+  stroke-width: 3.2;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 65%, transparent));
+}
+
+.lab-app .fun-node.is-ip-focus .fun-label {
+  font-weight: 800;
+}
+
+.lab-app .fun-arrow.is-ip-focus {
+  opacity: 1;
+  stroke-width: 2.8;
+}
+
+.lab-app .fun-arrow.is-ip-dim {
+  opacity: 0.18;
+}
+
+html[data-theme="dark"] .lab-app .fun-node.is-ip-focus .fun-body {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 75%, transparent));
+}
+
+@media (max-width: 900px) {
+  .lab-app .ip-selectors,
+  .lab-app .ip-outputs,
+  .lab-app .ip-checks,
+  .lab-app .ip-kernel-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .lab-app .ip-selector {
+    padding: 10px;
+  }
+
+  .lab-app .ip-subset-row {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .lab-app .ip-toggles {
+    gap: 5px;
+  }
+
+  .lab-app button.ip-toggle {
+    min-width: 32px;
+    min-height: 36px;
+    padding: 5px 7px;
+  }
+
+  .lab-app button.ip-set-chip {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .lab-app .ip-check-head .formula {
+    font-size: 12px;
+  }
+}

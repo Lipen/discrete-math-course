@@ -208,3 +208,280 @@ function falling(n: number, r: number): number {
 function choose(n: number, r: number): number {
   return falling(n, r) / factorial(r);
 }
+
+/** Elementwise comparison of two sets, with their symmetric difference split by side. */
+export interface SetEqualityCheck {
+  holds: boolean;
+  left: number[];
+  right: number[];
+  onlyLeft: number[];
+  onlyRight: number[];
+}
+
+/** A value in `f(X1) ∩ f(X2)` that has no common preimage in `X1 ∩ X2`. */
+export interface ImageIntersectionWitness {
+  value: number;
+  first: number;
+  second: number;
+}
+
+export interface ImageIntersectionCheck {
+  /** Inclusion `f(X1 ∩ X2) ⊆ f(X1) ∩ f(X2)` (always true for a function). */
+  holds: boolean;
+  /** The inclusion is proper. */
+  strict: boolean;
+  left: number[];
+  right: number[];
+  onlyLeft: number[];
+  onlyRight: number[];
+  witness: ImageIntersectionWitness | null;
+}
+
+/** An element outside `X` that still maps into `f(X)`. */
+export interface ExpansionWitness {
+  element: number;
+  partner: number;
+  value: number;
+}
+
+export interface ExpansionCheck {
+  subset: number[];
+  image: number[];
+  preimageOfImage: number[];
+  holds: boolean;
+  strict: boolean;
+  extra: number[];
+  witness: ExpansionWitness | null;
+}
+
+export interface ImageAlgebra {
+  fX1: number[];
+  fX2: number[];
+  unionSet: number[];
+  union: SetEqualityCheck;
+  intersectionSet: number[];
+  intersection: ImageIntersectionCheck;
+}
+
+export interface PreimageAlgebra {
+  preimage1: number[];
+  preimage2: number[];
+  unionSet: number[];
+  union: SetEqualityCheck;
+  intersectionSet: number[];
+  intersection: SetEqualityCheck;
+  differenceSet: number[];
+  difference: SetEqualityCheck;
+}
+
+export interface AlgebraAnalysis {
+  X1: number[];
+  X2: number[];
+  Y1: number[];
+  Y2: number[];
+  image: ImageAlgebra;
+  preimage: PreimageAlgebra;
+  expansions: [ExpansionCheck, ExpansionCheck];
+}
+
+export interface KernelClass {
+  value: number;
+  elements: number[];
+}
+
+export interface KernelAnalysis {
+  classes: KernelClass[];
+  pairs: Array<[number, number]>;
+  /** True when `ker f` consists only of diagonal pairs `(a, a)`. */
+  isIdentity: boolean;
+  injective: boolean;
+  /** First off-diagonal pair and its shared value; null iff injective. */
+  collision: CollisionWitness | null;
+}
+
+function sortedUnique(values: number[]): number[] {
+  return [...new Set(values)].sort((a, b) => a - b);
+}
+
+function unionOf(a: number[], b: number[]): number[] {
+  return sortedUnique([...a, ...b]);
+}
+
+function intersectionOf(a: number[], b: number[]): number[] {
+  const inB = new Set(b);
+  return sortedUnique(a.filter((value) => inB.has(value)));
+}
+
+function differenceOf(a: number[], b: number[]): number[] {
+  const inB = new Set(b);
+  return sortedUnique(a.filter((value) => !inB.has(value)));
+}
+
+function equalityCheck(left: number[], right: number[]): SetEqualityCheck {
+  const a = sortedUnique(left);
+  const b = sortedUnique(right);
+  const onlyLeft = differenceOf(a, b);
+  const onlyRight = differenceOf(b, a);
+  return {
+    holds: onlyLeft.length === 0 && onlyRight.length === 0,
+    left: a,
+    right: b,
+    onlyLeft,
+    onlyRight,
+  };
+}
+
+/** Direct image of a subset: `{f(x) | x ∈ X}`, without repeats. */
+export function imageOf(mapping: Mapping, subset: number[]): number[] {
+  return sortedUnique(subset.map((x) => mapping[x]));
+}
+
+/** Full preimage of a subset: `{a ∈ A | f(a) ∈ Y}`, in increasing order. */
+export function preimageOf(mapping: Mapping, domain: number[], subset: number[]): number[] {
+  const targets = new Set(subset);
+  return sortedUnique(domain.filter((x) => targets.has(mapping[x])));
+}
+
+function expansionCheck(mapping: Mapping, domain: number[], subset: number[]): ExpansionCheck {
+  const X = sortedUnique(subset);
+  const image = imageOf(mapping, X);
+  const preimageOfImage = preimageOf(mapping, domain, image);
+  const extra = differenceOf(preimageOfImage, X);
+  const missing = differenceOf(X, preimageOfImage);
+  const holds = missing.length === 0;
+  const strict = holds && extra.length > 0;
+  let witness: ExpansionWitness | null = null;
+  if (strict) {
+    const element = extra[0];
+    const value = mapping[element];
+    const partner = X.find((x) => mapping[x] === value);
+    if (partner !== undefined) witness = { element, partner, value };
+  }
+  return { subset: X, image, preimageOfImage, holds, strict, extra, witness };
+}
+
+function imageIntersectionCheck(mapping: Mapping, X1: number[], X2: number[]): ImageIntersectionCheck {
+  const left = imageOf(mapping, intersectionOf(X1, X2));
+  const right = intersectionOf(imageOf(mapping, X1), imageOf(mapping, X2));
+  const onlyLeft = differenceOf(left, right);
+  const onlyRight = differenceOf(right, left);
+  const holds = onlyLeft.length === 0;
+  const strict = holds && onlyRight.length > 0;
+  let witness: ImageIntersectionWitness | null = null;
+  if (strict) {
+    const value = onlyRight[0];
+    const first = X1.find((x) => mapping[x] === value);
+    const second = X2.find((x) => mapping[x] === value);
+    if (first !== undefined && second !== undefined) witness = { value, first, second };
+  }
+  return { holds, strict, left, right, onlyLeft, onlyRight, witness };
+}
+
+/**
+ * Image/preimage algebra on subsets X1, X2 ⊆ A and Y1, Y2 ⊆ B.
+ * Every identity is computed from both sides, and strict inclusions carry a
+ * concrete witness pointing at the elements that produce the gap.
+ */
+export function algebraAnalysis(
+  mapping: Mapping,
+  domain: number[],
+  codomain: number[],
+  X1: number[],
+  X2: number[],
+  Y1: number[],
+  Y2: number[],
+): AlgebraAnalysis {
+  const dom = sortedUnique(domain);
+  const cod = sortedUnique(codomain);
+  const domSet = new Set(dom);
+  const codSet = new Set(cod);
+  const x1 = sortedUnique(X1).filter((x) => domSet.has(x));
+  const x2 = sortedUnique(X2).filter((x) => domSet.has(x));
+  const y1 = sortedUnique(Y1).filter((y) => codSet.has(y));
+  const y2 = sortedUnique(Y2).filter((y) => codSet.has(y));
+
+  const fX1 = imageOf(mapping, x1);
+  const fX2 = imageOf(mapping, x2);
+  const unionSetX = unionOf(x1, x2);
+  const intersectionSetX = intersectionOf(x1, x2);
+
+  const preimage1 = preimageOf(mapping, dom, y1);
+  const preimage2 = preimageOf(mapping, dom, y2);
+  const unionSetY = unionOf(y1, y2);
+  const intersectionSetY = intersectionOf(y1, y2);
+  const differenceSetY = differenceOf(y1, y2);
+
+  return {
+    X1: x1,
+    X2: x2,
+    Y1: y1,
+    Y2: y2,
+    image: {
+      fX1,
+      fX2,
+      unionSet: unionSetX,
+      union: equalityCheck(imageOf(mapping, unionSetX), unionOf(fX1, fX2)),
+      intersectionSet: intersectionSetX,
+      intersection: imageIntersectionCheck(mapping, x1, x2),
+    },
+    preimage: {
+      preimage1,
+      preimage2,
+      unionSet: unionSetY,
+      union: equalityCheck(preimageOf(mapping, dom, unionSetY), unionOf(preimage1, preimage2)),
+      intersectionSet: intersectionSetY,
+      intersection: equalityCheck(preimageOf(mapping, dom, intersectionSetY), intersectionOf(preimage1, preimage2)),
+      differenceSet: differenceSetY,
+      difference: equalityCheck(preimageOf(mapping, dom, differenceSetY), differenceOf(preimage1, preimage2)),
+    },
+    expansions: [expansionCheck(mapping, dom, x1), expansionCheck(mapping, dom, x2)],
+  };
+}
+
+/** All ordered pairs `(a1, a2)` of domain elements with equal values. */
+export function kernelPairs(mapping: Mapping, domain: number[]): Array<[number, number]> {
+  const xs = sortedUnique(domain);
+  const pairs: Array<[number, number]> = [];
+  for (const a of xs) {
+    for (const b of xs) {
+      if (mapping[a] === mapping[b]) pairs.push([a, b]);
+    }
+  }
+  return pairs;
+}
+
+/** Equivalence classes of `ker f`: fibers of the map, ordered by first element. */
+export function kernelClasses(mapping: Mapping, domain: number[]): number[][] {
+  const xs = sortedUnique(domain);
+  const byValue = new Map<number, number[]>();
+  for (const x of xs) {
+    const value = mapping[x];
+    const group = byValue.get(value);
+    if (group) group.push(x);
+    else byValue.set(value, [x]);
+  }
+  return Array.from(byValue.values()).sort((a, b) => a[0] - b[0]);
+}
+
+/**
+ * Kernel pairs, classes and the equivalence
+ * `ker f = id_A` ⇔ `f` is injective, with the first off-diagonal witness.
+ */
+export function kernelAnalysis(mapping: Mapping, domain: number[]): KernelAnalysis {
+  const classes: KernelClass[] = kernelClasses(mapping, domain).map((elements) => ({
+    value: mapping[elements[0]],
+    elements,
+  }));
+  const pairs = kernelPairs(mapping, domain);
+  const isIdentity = pairs.every(([a, b]) => a === b);
+  const nonSingleton = classes.find((cls) => cls.elements.length > 1);
+  const injective = nonSingleton === undefined;
+  const collision: CollisionWitness | null = nonSingleton
+    ? {
+        value: nonSingleton.value,
+        first: nonSingleton.elements[0],
+        second: nonSingleton.elements[1],
+      }
+    : null;
+  return { classes, pairs, isIdentity, injective, collision };
+}

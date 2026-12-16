@@ -10,6 +10,9 @@
     { id: "constant", label: "Константа" },
   ];
 
+  type AlgebraFocus = { label: string; domain: number[]; codomain: number[] };
+  type SubsetKey = "x1" | "x2" | "y1" | "y2";
+
   let m = $state(4);
   let k = $state(4);
   let mapping = $state<F.Mapping>(F.initial());
@@ -17,11 +20,20 @@
   let focused = $state<number | null>(null);
   let squeezed = $state(false);
   let gKind = $state<F.SecondMapKind>("cycle");
+  let x1 = $state<number[]>([1, 3]);
+  let x2 = $state<number[]>([2, 3]);
+  let y1 = $state<number[]>([1, 2]);
+  let y2 = $state<number[]>([2, 3]);
+  let algebraFocus = $state<AlgebraFocus | null>(null);
 
   const base = $derived(F.facts(mapping, F.range(m), F.range(k)));
   const codomain = $derived(squeezed ? base.image : F.range(k));
   const facts = $derived(F.facts(mapping, F.range(m), codomain));
   const domain = $derived(F.range(m));
+  const algebra = $derived(
+    F.algebraAnalysis(mapping, domain, codomain, x1, x2, y1, y2),
+  );
+  const kernel = $derived(F.kernelAnalysis(mapping, domain));
   const inverse = $derived(F.inverseAnalysis(mapping, domain, codomain));
   const kv = $derived(codomain.length);
   const c = $derived(F.counts(m, kv));
@@ -270,6 +282,67 @@
     return "Композиция добавила потери: " + parts.join(", ") + ", чем у f.";
   });
 
+  const preimageChecks = $derived.by(() => {
+    const p = algebra.preimage;
+    return [
+      {
+        id: "pre-union",
+        tex: String.raw`f^{-1}(Y_1 \cup Y_2) = f^{-1}(Y_1) \cup f^{-1}(Y_2)`,
+        check: p.union,
+        leftLabel: "f⁻¹(Y₁∪Y₂)",
+        rightLabel: "f⁻¹(Y₁) ∪ f⁻¹(Y₂)",
+        domain: p.union.left,
+        codomain: p.unionSet,
+      },
+      {
+        id: "pre-inter",
+        tex: String.raw`f^{-1}(Y_1 \cap Y_2) = f^{-1}(Y_1) \cap f^{-1}(Y_2)`,
+        check: p.intersection,
+        leftLabel: "f⁻¹(Y₁∩Y₂)",
+        rightLabel: "f⁻¹(Y₁) ∩ f⁻¹(Y₂)",
+        domain: p.intersection.left,
+        codomain: p.intersectionSet,
+      },
+      {
+        id: "pre-diff",
+        tex: String.raw`f^{-1}(Y_1 \setminus Y_2) = f^{-1}(Y_1) \setminus f^{-1}(Y_2)`,
+        check: p.difference,
+        leftLabel: "f⁻¹(Y₁∖Y₂)",
+        rightLabel: "f⁻¹(Y₁) ∖ f⁻¹(Y₂)",
+        domain: p.difference.left,
+        codomain: p.differenceSet,
+      },
+    ];
+  });
+
+  const kernelPairsText = $derived.by(() => {
+    if (!kernel.pairs.length) return "ker f = ∅";
+    const pairs = kernel.pairs.map(([a, b]) => `(a${SUB[a]}, a${SUB[b]})`).join(", ");
+    return `ker f = { ${pairs} }`;
+  });
+
+  const kernelVerdict = $derived.by(() => {
+    if (kernel.injective) {
+      return {
+        kind: "ok",
+        text: "ker f = id_A и f инъективно: все классы одноэлементны, вне диагонали пар нет.",
+      };
+    }
+    const c = kernel.collision;
+    if (!c) {
+      return {
+        kind: "warn",
+        text: "ker f ≠ id_A и f не инъективно: эквивалентность всё равно выполняется.",
+      };
+    }
+    return {
+      kind: "warn",
+      text:
+        `ker f ≠ id_A и f не инъективно: пара (a${SUB[c.first]}, a${SUB[c.second]}) вне диагонали, ` +
+        `f(a${SUB[c.first]}) = f(a${SUB[c.second]}) = b${SUB[c.value]}.`,
+    };
+  });
+
   const editText = $derived.by(() => {
     if (squeezed) return "Кодомен сужен до образа. Верните его, чтобы менять стрелки.";
     if (selected !== null) return "Выберите значение для a" + selected + ".";
@@ -326,12 +399,82 @@
     return many;
   }
 
+  function fmtDomain(values: number[]): string {
+    if (!values.length) return "∅";
+    return "{" + values.map((x) => `a${SUB[x]}`).join(", ") + "}";
+  }
+
+  function fmtCodomain(values: number[]): string {
+    if (!values.length) return "∅";
+    return "{" + values.map((y) => `b${SUB[y]}`).join(", ") + "}";
+  }
+
+  function fmtKernelClass(cls: F.KernelClass): string {
+    return "{" + cls.elements.map((x) => `a${SUB[x]}`).join(", ") + "}";
+  }
+
+  function isFocused(label: string): boolean {
+    return algebraFocus?.label === label;
+  }
+
+  function focusSet(label: string, domainValues: number[], codomainValues: number[]): void {
+    selected = null;
+    focused = null;
+    algebraFocus =
+      algebraFocus?.label === label
+        ? null
+        : { label, domain: [...domainValues], codomain: [...codomainValues] };
+  }
+
+  function markerClasses(x: number): string {
+    const parts: string[] = [];
+    if (x1.includes(x)) parts.push("ip-x1");
+    if (x2.includes(x)) parts.push("ip-x2");
+    if (algebraFocus?.domain.includes(x)) parts.push("is-ip-focus");
+    return parts.length ? " " + parts.join(" ") : "";
+  }
+
+  function targetClasses(y: number): string {
+    const parts: string[] = [];
+    if (y1.includes(y)) parts.push("ip-y1");
+    if (y2.includes(y)) parts.push("ip-y2");
+    if (algebraFocus?.codomain.includes(y)) parts.push("is-ip-focus");
+    return parts.length ? " " + parts.join(" ") : "";
+  }
+
+  function arrowState(x: number, y: number): string {
+    if (algebraFocus === null) return "";
+    const involved =
+      algebraFocus.domain.includes(x) || algebraFocus.codomain.includes(y);
+    if (involved) return " is-ip-focus";
+    return focused === null ? " is-ip-dim" : "";
+  }
+
+  function toggleSubset(key: SubsetKey, value: number): void {
+    algebraFocus = null;
+    selected = null;
+    focused = null;
+    const current = key === "x1" ? x1 : key === "x2" ? x2 : key === "y1" ? y1 : y2;
+    const next = current.includes(value)
+      ? current.filter((item) => item !== value)
+      : [...current, value].sort((a, b) => a - b);
+    if (key === "x1") x1 = next;
+    else if (key === "x2") x2 = next;
+    else if (key === "y1") y1 = next;
+    else y2 = next;
+  }
+
   function setSizes(nextM: number, nextK: number): void {
     if (nextM === m && nextK === k) return;
     m = nextM;
     k = nextK;
     mapping = F.sample(m, k);
     squeezed = false;
+    x1 = x1.filter((x) => x <= nextM);
+    x2 = x2.filter((x) => x <= nextM);
+    y1 = y1.filter((y) => y <= nextK);
+    y2 = y2.filter((y) => y <= nextK);
+    algebraFocus = null;
     selected = null;
     focused = null;
   }
@@ -339,18 +482,21 @@
   function preset(next: F.Mapping): void {
     mapping = next;
     squeezed = false;
+    algebraFocus = null;
     selected = null;
     focused = null;
   }
 
   function pickSource(x: number): void {
     if (squeezed) return;
+    algebraFocus = null;
     selected = selected === x ? null : x;
     focused = null;
   }
 
   function pickTarget(value: number): void {
     if (squeezed) return;
+    algebraFocus = null;
     if (selected !== null) {
       mapping = { ...mapping, [selected]: value };
       focused = null;
@@ -361,6 +507,7 @@
   }
 
   function toggleFiber(value: number): void {
+    algebraFocus = null;
     focused = focused === value ? null : value;
   }
 
@@ -369,13 +516,24 @@
     k = 4;
     mapping = F.initial();
     squeezed = false;
+    x1 = [1, 3];
+    x2 = [2, 3];
+    y1 = [1, 2];
+    y2 = [2, 3];
+    algebraFocus = null;
     selected = null;
     focused = null;
     gKind = "cycle";
   }
 
   function toggleSqueeze(): void {
-    squeezed = !squeezed;
+    const nextSqueezed = !squeezed;
+    const allowed = nextSqueezed ? base.image : F.range(k);
+    const allowedSet = new Set(allowed);
+    squeezed = nextSqueezed;
+    y1 = y1.filter((y) => allowedSet.has(y));
+    y2 = y2.filter((y) => allowedSet.has(y));
+    algebraFocus = null;
     selected = null;
     focused = null;
   }
@@ -508,7 +666,7 @@
                 y1={diagram.yAt(x - 1, m)}
                 x2={diagram.rightX - 23}
                 y2={diagram.yAt(index, facts.fibers.length)}
-                class={`fun-arrow ${term(y)}${focused !== null ? (focused === y ? " is-hot" : " is-dim") : ""}`}
+                class={`fun-arrow ${term(y)}${focused !== null ? (focused === y ? " is-hot" : " is-dim") : ""}${arrowState(x, y)}`}
                 marker-end={`url(#fun-head-${y})`}
               />
             {/if}
@@ -518,7 +676,7 @@
             {@const y = mapping[x]}
             {@const cy = diagram.yAt(x - 1, m)}
             <g
-              class={`fun-node has-term ${term(y)}${selected === x ? " is-selected" : ""}`}
+              class={`fun-node has-term ${term(y)}${selected === x ? " is-selected" : ""}${markerClasses(x)}`}
               data-focus-key={`a-${x}`}
               role="button"
               tabindex="0"
@@ -526,7 +684,23 @@
               onclick={() => pickSource(x)}
               onkeydown={(event) => activateKey(event, () => pickSource(x))}
             >
-              <circle cx={diagram.leftX} cy={cy} r="21" />
+              {#if x1.includes(x)}
+                <circle
+                  class="ip-ring ip-ring-x1"
+                  cx={diagram.leftX}
+                  cy={cy}
+                  r={x2.includes(x) ? 24 : 25}
+                />
+              {/if}
+              {#if x2.includes(x)}
+                <circle
+                  class="ip-ring ip-ring-x2"
+                  cx={diagram.leftX}
+                  cy={cy}
+                  r={x1.includes(x) ? 29 : 25}
+                />
+              {/if}
+              <circle class="fun-body" cx={diagram.leftX} cy={cy} r="21" />
               <text x={diagram.leftX} y={cy + 4} class="fun-label">a{SUB[x]}</text>
             </g>
           {/each}
@@ -535,7 +709,7 @@
             {@const count = fiber.preimage.length}
             {@const cy = diagram.yAt(index, facts.fibers.length)}
             <g
-              class={`fun-node${count > 0 ? " has-term " + term(fiber.value) : " is-empty"}${focused === fiber.value ? " is-hot" : ""}`}
+              class={`fun-node${count > 0 ? " has-term " + term(fiber.value) : " is-empty"}${focused === fiber.value ? " is-hot" : ""}${targetClasses(fiber.value)}`}
               data-focus-key={`b-${fiber.value}`}
               role="button"
               tabindex="0"
@@ -543,7 +717,23 @@
               onclick={() => pickTarget(fiber.value)}
               onkeydown={(event) => activateKey(event, () => pickTarget(fiber.value))}
             >
-              <circle cx={diagram.rightX} cy={cy} r="21" />
+              {#if y1.includes(fiber.value)}
+                <circle
+                  class="ip-ring ip-ring-y1"
+                  cx={diagram.rightX}
+                  cy={cy}
+                  r={y2.includes(fiber.value) ? 24 : 25}
+                />
+              {/if}
+              {#if y2.includes(fiber.value)}
+                <circle
+                  class="ip-ring ip-ring-y2"
+                  cx={diagram.rightX}
+                  cy={cy}
+                  r={y1.includes(fiber.value) ? 29 : 25}
+                />
+              {/if}
+              <circle class="fun-body" cx={diagram.rightX} cy={cy} r="21" />
               <text x={diagram.rightX} y={cy + 4} class="fun-label">b{SUB[fiber.value]}</text>
             </g>
             <text
@@ -614,6 +804,342 @@
       {/each}
     </div>
     <p class="hint">Нажмите на значение, чтобы подсветить его слой на диаграмме.</p>
+  </div>
+</section>
+
+<section class="card ip-card" id="image-preimage">
+  <h2>Образы и прообразы множеств</h2>
+  <p class="hint">
+    Выберите подмножества X₁, X₂ ⊆ A и Y₁, Y₂ ⊆ B.
+    Образ f(X) собирает значения элементов X, прообраз f⁻¹(Y) — все входы, ведущие в Y.
+    Кольца вокруг элементов на диаграмме показывают выбранные подмножества, а нажатие на набор,
+    класс или свидетеля подсвечивает его элементы.
+  </p>
+
+  <div class="ip-selectors">
+    <div class="ip-selector">
+      <div class="ip-selector-head">
+        <h3>Домен A</h3>
+        <span class="ip-selector-note">X₁, X₂ ⊆ A</span>
+      </div>
+      <div class="ip-subset-row" id="ip-x1" role="group" aria-label="Подмножество X₁ домена">
+        <span class="ip-subset-label">X₁</span>
+        <div class="ip-toggles">
+          {#each domain as x (x)}
+            <button
+              type="button"
+              class={`ip-toggle${x1.includes(x) ? " is-in" : ""}`}
+              aria-pressed={x1.includes(x)}
+              aria-label={`a${x} в X₁`}
+              onclick={() => toggleSubset("x1", x)}
+            >a{SUB[x]}</button>
+          {/each}
+        </div>
+      </div>
+      <div class="ip-subset-row" id="ip-x2" role="group" aria-label="Подмножество X₂ домена">
+        <span class="ip-subset-label">X₂</span>
+        <div class="ip-toggles">
+          {#each domain as x (x)}
+            <button
+              type="button"
+              class={`ip-toggle${x2.includes(x) ? " is-in" : ""}`}
+              aria-pressed={x2.includes(x)}
+              aria-label={`a${x} в X₂`}
+              onclick={() => toggleSubset("x2", x)}
+            >a{SUB[x]}</button>
+          {/each}
+        </div>
+      </div>
+    </div>
+
+    <div class="ip-selector">
+      <div class="ip-selector-head">
+        <h3>Кодомен B</h3>
+        <span class="ip-selector-note">Y₁, Y₂ ⊆ B</span>
+      </div>
+      <div class="ip-subset-row" id="ip-y1" role="group" aria-label="Подмножество Y₁ кодомена">
+        <span class="ip-subset-label">Y₁</span>
+        <div class="ip-toggles">
+          {#each codomain as y (y)}
+            <button
+              type="button"
+              class={`ip-toggle${y1.includes(y) ? " is-in" : ""}`}
+              aria-pressed={y1.includes(y)}
+              aria-label={`b${y} в Y₁`}
+              onclick={() => toggleSubset("y1", y)}
+            >b{SUB[y]}</button>
+          {/each}
+        </div>
+      </div>
+      <div class="ip-subset-row" id="ip-y2" role="group" aria-label="Подмножество Y₂ кодомена">
+        <span class="ip-subset-label">Y₂</span>
+        <div class="ip-toggles">
+          {#each codomain as y (y)}
+            <button
+              type="button"
+              class={`ip-toggle${y2.includes(y) ? " is-in" : ""}`}
+              aria-pressed={y2.includes(y)}
+              aria-label={`b${y} в Y₂`}
+              onclick={() => toggleSubset("y2", y)}
+            >b{SUB[y]}</button>
+          {/each}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ip-legend" aria-hidden="true">
+    <span><i class="ip-dot ip-dot-x1"></i>X₁</span>
+    <span><i class="ip-dot ip-dot-x2"></i>X₂</span>
+    <span><i class="ip-dot ip-dot-y1"></i>Y₁</span>
+    <span><i class="ip-dot ip-dot-y2"></i>Y₂</span>
+  </div>
+
+  <div class="ip-outputs">
+    <div class="ip-output-group">
+      <h3>Образ</h3>
+      <div class="ip-set-list">
+        <button
+          type="button"
+          class={`ip-set-chip${isFocused("f-x1") ? " is-active" : ""}`}
+          aria-pressed={isFocused("f-x1")}
+          onclick={() => focusSet("f-x1", algebra.X1, algebra.image.fX1)}
+        >
+          <span class="ip-set-expr">f(X₁)</span>
+          <span class="ip-set-value">{fmtCodomain(algebra.image.fX1)}</span>
+        </button>
+        <button
+          type="button"
+          class={`ip-set-chip${isFocused("f-x2") ? " is-active" : ""}`}
+          aria-pressed={isFocused("f-x2")}
+          onclick={() => focusSet("f-x2", algebra.X2, algebra.image.fX2)}
+        >
+          <span class="ip-set-expr">f(X₂)</span>
+          <span class="ip-set-value">{fmtCodomain(algebra.image.fX2)}</span>
+        </button>
+        <button
+          type="button"
+          class={`ip-set-chip${isFocused("f-x-union") ? " is-active" : ""}`}
+          aria-pressed={isFocused("f-x-union")}
+          onclick={() =>
+            focusSet("f-x-union", algebra.image.unionSet, algebra.image.union.left)}
+        >
+          <span class="ip-set-expr">f(X₁∪X₂)</span>
+          <span class="ip-set-value">{fmtCodomain(algebra.image.union.left)}</span>
+        </button>
+        <button
+          type="button"
+          class={`ip-set-chip${isFocused("f-x-inter") ? " is-active" : ""}`}
+          aria-pressed={isFocused("f-x-inter")}
+          onclick={() =>
+            focusSet(
+              "f-x-inter",
+              algebra.image.intersectionSet,
+              algebra.image.intersection.left,
+            )}
+        >
+          <span class="ip-set-expr">f(X₁∩X₂)</span>
+          <span class="ip-set-value">{fmtCodomain(algebra.image.intersection.left)}</span>
+        </button>
+      </div>
+    </div>
+    <div class="ip-output-group">
+      <h3>Прообраз</h3>
+      <div class="ip-set-list">
+        <button
+          type="button"
+          class={`ip-set-chip${isFocused("pre-y1") ? " is-active" : ""}`}
+          aria-pressed={isFocused("pre-y1")}
+          onclick={() => focusSet("pre-y1", algebra.preimage.preimage1, algebra.Y1)}
+        >
+          <span class="ip-set-expr">f⁻¹(Y₁)</span>
+          <span class="ip-set-value">{fmtDomain(algebra.preimage.preimage1)}</span>
+        </button>
+        <button
+          type="button"
+          class={`ip-set-chip${isFocused("pre-y2") ? " is-active" : ""}`}
+          aria-pressed={isFocused("pre-y2")}
+          onclick={() => focusSet("pre-y2", algebra.preimage.preimage2, algebra.Y2)}
+        >
+          <span class="ip-set-expr">f⁻¹(Y₂)</span>
+          <span class="ip-set-value">{fmtDomain(algebra.preimage.preimage2)}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ip-checks">
+    <div class="ip-check-column">
+      <h3>Образ и операции</h3>
+      <div class="ip-check">
+        <div class="ip-check-head">
+          <Formula tex={String.raw`f(X_1 \cup X_2) = f(X_1) \cup f(X_2)`} />
+          <span class={`pill ${algebra.image.union.holds ? "ok" : "no"}`}>
+            {algebra.image.union.holds ? "✓ равенство" : "✗"}
+          </span>
+        </div>
+        <p class="ip-check-detail">
+          f(X₁∪X₂) = <b>{fmtCodomain(algebra.image.union.left)}</b><br />
+          f(X₁)∪f(X₂) = <b>{fmtCodomain(algebra.image.union.right)}</b>
+        </p>
+      </div>
+
+      <div class="ip-check">
+        <div class="ip-check-head">
+          <Formula tex={String.raw`f(X_1 \cap X_2) \subseteq f(X_1) \cap f(X_2)`} />
+          <span
+            class={`pill ${algebra.image.intersection.holds ? (algebra.image.intersection.strict ? "warn" : "ok") : "no"}`}
+          >
+            {algebra.image.intersection.holds
+              ? algebra.image.intersection.strict
+                ? "строгое ⊂"
+                : "равенство ="
+              : "✗"}
+          </span>
+        </div>
+        <p class="ip-check-detail">
+          f(X₁∩X₂) = <b>{fmtCodomain(algebra.image.intersection.left)}</b><br />
+          f(X₁)∩f(X₂) = <b>{fmtCodomain(algebra.image.intersection.right)}</b>
+        </p>
+        {#if algebra.image.intersection.witness}
+          {@const w = algebra.image.intersection.witness}
+          {@const focusLabel = `witness-inter-${w.value}-${w.first}-${w.second}`}
+          <button
+            type="button"
+            class={`ip-witness${isFocused(focusLabel) ? " is-active" : ""}`}
+            aria-pressed={isFocused(focusLabel)}
+            onclick={() => focusSet(focusLabel, [w.first, w.second], [w.value])}
+          >
+            <b>Свидетель строгости:</b> b{SUB[w.value]} входит в f(X₁)∩f(X₂), но не в f(X₁∩X₂):
+            a{SUB[w.first]} ∈ X₁ и a{SUB[w.second]} ∈ X₂, причём
+            f(a{SUB[w.first]}) = f(a{SUB[w.second]}) = b{SUB[w.value]}.
+          </button>
+        {:else if algebra.image.intersection.holds}
+          <p class="ip-check-note">Включение не строгое: оба множества совпадают.</p>
+        {/if}
+      </div>
+
+      {#each algebra.expansions as expansion, index (index)}
+        {@const side = index === 0 ? "1" : "2"}
+        {@const focusLabel = `witness-exp-${index}-${expansion.witness?.element ?? "none"}`}
+        <div class="ip-check">
+          <div class="ip-check-head">
+            <Formula tex={`X_{${side}} \\subseteq f^{-1}(f(X_{${side}}))`} />
+            <span class={`pill ${expansion.holds ? (expansion.strict ? "warn" : "ok") : "no"}`}>
+              {expansion.holds ? (expansion.strict ? "строгое ⊂" : "равенство =") : "✗"}
+            </span>
+          </div>
+          <p class="ip-check-detail">
+            X{SUB[index + 1]} = <b>{fmtDomain(expansion.subset)}</b><br />
+            f⁻¹(f(X{SUB[index + 1]})) = <b>{fmtDomain(expansion.preimageOfImage)}</b>
+          </p>
+          {#if expansion.witness}
+            {@const w = expansion.witness}
+            <button
+              type="button"
+              class={`ip-witness${isFocused(focusLabel) ? " is-active" : ""}`}
+              aria-pressed={isFocused(focusLabel)}
+              onclick={() => focusSet(focusLabel, [w.element, w.partner], [w.value])}
+            >
+              <b>Свидетель строгости:</b> a{SUB[w.element]} ∉ X{SUB[index + 1]}, но
+              f(a{SUB[w.element]}) = b{SUB[w.value]} = f(a{SUB[w.partner]})
+              при a{SUB[w.partner]} ∈ X{SUB[index + 1]}.
+            </button>
+          {:else}
+            <p class="ip-check-note">Лишних элементов вне X{SUB[index + 1]} нет: множества равны.</p>
+          {/if}
+        </div>
+      {/each}
+    </div>
+
+    <div class="ip-check-column">
+      <h3>Прообраз и операции</h3>
+      {#each preimageChecks as item (item.id)}
+        <div class="ip-check">
+          <div class="ip-check-head">
+            <Formula tex={item.tex} />
+            <span class={`pill ${item.check.holds ? "ok" : "no"}`}>
+              {item.check.holds ? "✓ равенство" : "✗"}
+            </span>
+          </div>
+          <p class="ip-check-detail">
+            {item.leftLabel} = <b>{fmtDomain(item.check.left)}</b><br />
+            {item.rightLabel} = <b>{fmtDomain(item.check.right)}</b>
+          </p>
+          <button
+            type="button"
+            class={`ip-witness ip-focus-link${isFocused(item.id) ? " is-active" : ""}`}
+            aria-pressed={isFocused(item.id)}
+            onclick={() => focusSet(item.id, item.domain, item.codomain)}
+          >
+            Подсветить на диаграмме: {fmtDomain(item.domain)} и {fmtCodomain(item.codomain)}
+          </button>
+        </div>
+      {/each}
+    </div>
+  </div>
+</section>
+
+<section class="card ip-kernel-card" id="kernel">
+  <h2>Ядро функции</h2>
+  <p class="hint">
+    Ядро ker f = &#123;(a₁, a₂) | f(a₁) = f(a₂)&#125; — отношение эквивалентности на A.
+    Его классы — слои отображения, и ker f = id_A тогда и только тогда, когда f инъективно.
+  </p>
+  <div class="ip-kernel-grid">
+    <div class="ip-kernel-block">
+      <div class="ip-kernel-head">
+        <h3>Классы ядра</h3>
+        <span class="ip-selector-note">классов: {kernel.classes.length}</span>
+      </div>
+      <div class="ip-kernel-classes" id="kernel-classes">
+        {#each kernel.classes as cls (`${cls.value}-${cls.elements.join("-")}`)}
+          {@const focusLabel = `kernel-class-${cls.value}-${cls.elements.join("-")}`}
+          <button
+            type="button"
+            class={`ip-set-chip ip-kernel-class${isFocused(focusLabel) ? " is-active" : ""}`}
+            aria-pressed={isFocused(focusLabel)}
+            onclick={() => focusSet(focusLabel, cls.elements, [cls.value])}
+          >
+            <span class="ip-set-expr">{fmtKernelClass(cls)}</span>
+            <span class="ip-set-value">↦ b{SUB[cls.value]}</span>
+          </button>
+        {/each}
+      </div>
+      <p class="hint">Каждому классу отвечает ровно одно значение; нажмите на класс, чтобы подсветить его слой.</p>
+    </div>
+    <div class="ip-kernel-block">
+      <h3>Пары ядра</h3>
+      <div class="formula-box ip-pairs" id="kernel-pairs">{kernelPairsText}</div>
+      <div class="ip-kernel-pills">
+        <span class={`pill ${kernel.isIdentity ? "ok" : "no"}`}>
+          ker f = id_A: {kernel.isIdentity ? "да" : "нет"}
+        </span>
+        <span class={`pill ${kernel.injective ? "ok" : "no"}`}>
+          f инъективно: {kernel.injective ? "да" : "нет"}
+        </span>
+        <span class={`pill ${kernel.isIdentity === kernel.injective ? "ok" : "no"}`}>
+          ker f = id_A ⇔ f инъективно: {kernel.isIdentity === kernel.injective ? "✓" : "✗"}
+        </span>
+      </div>
+      <div class={`status ${kernelVerdict.kind}`} id="kernel-status" role="status" aria-live="polite">
+        {kernelVerdict.text}
+      </div>
+      {#if kernel.collision}
+        {@const c = kernel.collision}
+        {@const focusLabel = `kernel-collision-${c.value}-${c.first}-${c.second}`}
+        <button
+          type="button"
+          class={`ip-witness${isFocused(focusLabel) ? " is-active" : ""}`}
+          aria-pressed={isFocused(focusLabel)}
+          onclick={() => focusSet(focusLabel, [c.first, c.second], [c.value])}
+        >
+          <b>Пара вне диагонали:</b> (a{SUB[c.first]}, a{SUB[c.second]}),
+          f(a{SUB[c.first]}) = f(a{SUB[c.second]}) = b{SUB[c.value]}.
+          Нажмите, чтобы подсветить склейку.
+        </button>
+      {/if}
+    </div>
   </div>
 </section>
 

@@ -2,14 +2,20 @@
 
 import { describe, expect, test } from "bun:test";
 import {
+  algebraAnalysis,
   compose,
   constant,
   counts,
   facts,
+  imageOf,
   initial,
   inverseAnalysis,
   inversePairs,
+  kernelAnalysis,
+  kernelClasses,
+  kernelPairs,
   mappingPairs,
+  preimageOf,
   randomMapping,
   range,
   sample,
@@ -279,5 +285,263 @@ describe("composition", () => {
     const data = facts(composed, range(2), [2, 4]);
     expect(data.collisions).toBe(1);
     expect(data.gaps).toBe(1);
+  });
+});
+
+describe("image and preimage of subsets", () => {
+  test("lecture example collects values once and preimages in domain order", () => {
+    const f = { 1: 1, 2: 2, 3: 1 };
+    expect(imageOf(f, [1, 3])).toEqual([1]);
+    expect(imageOf(f, [3, 1, 3])).toEqual([1]);
+    expect(imageOf(f, [1, 2, 3])).toEqual([1, 2]);
+    expect(imageOf(f, [])).toEqual([]);
+    expect(preimageOf(f, range(3), [1])).toEqual([1, 3]);
+    expect(preimageOf(f, range(3), [2])).toEqual([2]);
+    expect(preimageOf(f, range(3), [1, 2])).toEqual([1, 2, 3]);
+    expect(preimageOf(f, range(3), [])).toEqual([]);
+  });
+
+  test("table example matches its row-by-row counts", () => {
+    const f = { 1: 1, 2: 2, 3: 1, 4: 3 };
+    expect(imageOf(f, [1, 2, 4])).toEqual([1, 2, 3]);
+    expect(preimageOf(f, range(4), [1])).toEqual([1, 3]);
+    expect(preimageOf(f, range(4), [1, 3])).toEqual([1, 3, 4]);
+    expect(preimageOf(f, range(4), [2, 3])).toEqual([2, 4]);
+  });
+});
+
+describe("image algebra", () => {
+  test("default subsets on the starting example expose strict inclusion and expansion", () => {
+    const a = algebraAnalysis(initial(), range(4), range(4), [1, 3], [2, 3], [1, 2], [2, 3]);
+    expect(a.X1).toEqual([1, 3]);
+    expect(a.X2).toEqual([2, 3]);
+    expect(a.image.fX1).toEqual([1, 2]);
+    expect(a.image.fX2).toEqual([1, 2]);
+    expect(a.image.unionSet).toEqual([1, 2, 3]);
+    expect(a.image.union).toEqual({
+      holds: true,
+      left: [1, 2],
+      right: [1, 2],
+      onlyLeft: [],
+      onlyRight: [],
+    });
+    expect(a.image.intersectionSet).toEqual([3]);
+    expect(a.image.intersection).toEqual({
+      holds: true,
+      strict: true,
+      left: [2],
+      right: [1, 2],
+      onlyLeft: [],
+      onlyRight: [1],
+      witness: { value: 1, first: 1, second: 2 },
+    });
+
+    expect(a.preimage.preimage1).toEqual([1, 2, 3]);
+    expect(a.preimage.preimage2).toEqual([3, 4]);
+    expect(a.preimage.union.holds).toBe(true);
+    expect(a.preimage.union.left).toEqual([1, 2, 3, 4]);
+    expect(a.preimage.union.right).toEqual([1, 2, 3, 4]);
+    expect(a.preimage.intersection.holds).toBe(true);
+    expect(a.preimage.intersection.left).toEqual([3]);
+    expect(a.preimage.intersection.right).toEqual([3]);
+    expect(a.preimage.differenceSet).toEqual([1]);
+    expect(a.preimage.difference.holds).toBe(true);
+    expect(a.preimage.difference.left).toEqual([1, 2]);
+    expect(a.preimage.difference.right).toEqual([1, 2]);
+
+    expect(a.expansions[0]).toEqual({
+      subset: [1, 3],
+      image: [1, 2],
+      preimageOfImage: [1, 2, 3],
+      holds: true,
+      strict: true,
+      extra: [2],
+      witness: { element: 2, partner: 1, value: 1 },
+    });
+    expect(a.expansions[1]).toEqual({
+      subset: [2, 3],
+      image: [1, 2],
+      preimageOfImage: [1, 2, 3],
+      holds: true,
+      strict: true,
+      extra: [1],
+      witness: { element: 1, partner: 2, value: 1 },
+    });
+  });
+
+  test("injectivity turns the image intersection inclusion into equality", () => {
+    const f = sample(3, 5);
+    const a = algebraAnalysis(f, range(3), range(5), [1, 3], [2, 3], [1, 2], [2, 3]);
+    expect(a.image.intersection.holds).toBe(true);
+    expect(a.image.intersection.strict).toBe(false);
+    expect(a.image.intersection.left).toEqual([3]);
+    expect(a.image.intersection.right).toEqual([3]);
+    expect(a.image.intersection.witness).toBeNull();
+    expect(a.image.union.holds).toBe(true);
+    expect(a.expansions[0].strict).toBe(false);
+    expect(a.expansions[0].preimageOfImage).toEqual([1, 3]);
+    expect(a.expansions[0].witness).toBeNull();
+    expect(a.expansions[1].strict).toBe(false);
+    expect(a.expansions[1].preimageOfImage).toEqual([2, 3]);
+    expect(a.expansions[1].witness).toBeNull();
+  });
+
+  test("empty subsets keep every identity valid and produce no witnesses", () => {
+    const a = algebraAnalysis(initial(), range(4), range(4), [], [], [], []);
+    expect(a.image.union.holds).toBe(true);
+    expect(a.image.union.left).toEqual([]);
+    expect(a.image.intersection.holds).toBe(true);
+    expect(a.image.intersection.strict).toBe(false);
+    expect(a.image.intersection.witness).toBeNull();
+    expect(a.preimage.union.holds).toBe(true);
+    expect(a.preimage.intersection.holds).toBe(true);
+    expect(a.preimage.difference.holds).toBe(true);
+    expect(a.expansions[0].holds).toBe(true);
+    expect(a.expansions[0].strict).toBe(false);
+    expect(a.expansions[0].witness).toBeNull();
+    expect(a.expansions[1].witness).toBeNull();
+  });
+
+  test("subsets are clipped to the current domain and codomain", () => {
+    const a = algebraAnalysis(initial(), range(4), [1, 2, 3], [1, 5], [2], [1, 4], [2]);
+    expect(a.X1).toEqual([1]);
+    expect(a.X2).toEqual([2]);
+    expect(a.Y1).toEqual([1]);
+    expect(a.Y2).toEqual([2]);
+  });
+
+  test("identities and witnesses hold for every map 3 to 3", () => {
+    const X1 = [1, 2];
+    const X2 = [2, 3];
+    const Y1 = [1, 2];
+    const Y2 = [2, 3];
+    for (let code = 0; code < 3 ** 3; code++) {
+      let rest = code;
+      const f: Record<number, number> = {};
+      for (const x of range(3)) {
+        f[x] = (rest % 3) + 1;
+        rest = Math.floor(rest / 3);
+      }
+      const a = algebraAnalysis(f, range(3), range(3), X1, X2, Y1, Y2);
+      expect(a.image.union.holds).toBe(true);
+      expect(a.image.intersection.holds).toBe(true);
+      expect(a.image.intersection.onlyLeft).toEqual([]);
+      expect(a.preimage.union.holds).toBe(true);
+      expect(a.preimage.intersection.holds).toBe(true);
+      expect(a.preimage.difference.holds).toBe(true);
+
+      const inter = a.image.intersection;
+      if (inter.strict) {
+        expect(inter.witness).not.toBeNull();
+        if (inter.witness) {
+          expect(X1).toContain(inter.witness.first);
+          expect(X2).toContain(inter.witness.second);
+          expect(f[inter.witness.first]).toBe(inter.witness.value);
+          expect(f[inter.witness.second]).toBe(inter.witness.value);
+          expect(inter.right).toContain(inter.witness.value);
+          expect(inter.left).not.toContain(inter.witness.value);
+        }
+      } else {
+        expect(inter.witness).toBeNull();
+      }
+
+      for (const [index, expansion] of a.expansions.entries()) {
+        const X = index === 0 ? X1 : X2;
+        expect(expansion.holds).toBe(true);
+        if (expansion.strict) {
+          expect(expansion.witness).not.toBeNull();
+          if (expansion.witness) {
+            expect(X).not.toContain(expansion.witness.element);
+            expect(X).toContain(expansion.witness.partner);
+            expect(f[expansion.witness.element]).toBe(expansion.witness.value);
+            expect(f[expansion.witness.partner]).toBe(expansion.witness.value);
+          }
+        } else {
+          expect(expansion.witness).toBeNull();
+        }
+      }
+    }
+  });
+});
+
+describe("kernel of a function", () => {
+  test("lecture example has pairs and classes of the fibers", () => {
+    const f = { 1: 1, 2: 2, 3: 1 };
+    expect(kernelPairs(f, range(3))).toEqual([
+      [1, 1],
+      [1, 3],
+      [2, 2],
+      [3, 1],
+      [3, 3],
+    ]);
+    expect(kernelClasses(f, range(3))).toEqual([[1, 3], [2]]);
+    const k = kernelAnalysis(f, range(3));
+    expect(k.classes).toEqual([
+      { value: 1, elements: [1, 3] },
+      { value: 2, elements: [2] },
+    ]);
+    expect(k.pairs).toEqual(kernelPairs(f, range(3)));
+    expect(k.isIdentity).toBe(false);
+    expect(k.injective).toBe(false);
+    expect(k.collision).toEqual({ value: 1, first: 1, second: 3 });
+  });
+
+  test("an injective map has only diagonal pairs and singleton classes", () => {
+    const f = { 1: 2, 2: 4, 3: 6 };
+    expect(kernelPairs(f, range(3))).toEqual([
+      [1, 1],
+      [2, 2],
+      [3, 3],
+    ]);
+    expect(kernelClasses(f, range(3))).toEqual([[1], [2], [3]]);
+    const k = kernelAnalysis(f, range(3));
+    expect(k.classes).toEqual([
+      { value: 2, elements: [1] },
+      { value: 4, elements: [2] },
+      { value: 6, elements: [3] },
+    ]);
+    expect(k.isIdentity).toBe(true);
+    expect(k.injective).toBe(true);
+    expect(k.collision).toBeNull();
+  });
+
+  test("a constant map collapses the domain into one class", () => {
+    const f = constant(3);
+    const k = kernelAnalysis(f, range(3));
+    expect(k.classes).toEqual([{ value: 1, elements: [1, 2, 3] }]);
+    expect(k.pairs).toHaveLength(9);
+    expect(k.isIdentity).toBe(false);
+    expect(k.injective).toBe(false);
+    expect(k.collision).toEqual({ value: 1, first: 1, second: 2 });
+  });
+
+  test("ker f = id_A iff f is injective for every map 3 to 3", () => {
+    for (let code = 0; code < 3 ** 3; code++) {
+      let rest = code;
+      const f: Record<number, number> = {};
+      for (const x of range(3)) {
+        f[x] = (rest % 3) + 1;
+        rest = Math.floor(rest / 3);
+      }
+      const data = facts(f, range(3), range(3));
+      const k = kernelAnalysis(f, range(3));
+      expect(k.isIdentity).toBe(k.injective);
+      expect(k.isIdentity).toBe(data.injective);
+      expect(k.injective).toBe(k.collision === null);
+      expect(k.pairs.filter(([a, b]) => a !== b)).toHaveLength(data.injective ? 0 : k.pairs.length - 3);
+      for (const [a, b] of k.pairs) expect(f[a]).toBe(f[b]);
+      expect(k.classes.flatMap((cls) => cls.elements).sort((a, b) => a - b)).toEqual(range(3));
+      for (const cls of k.classes) {
+        for (const x of cls.elements) expect(f[x]).toBe(cls.value);
+      }
+      const values = k.classes.map((cls) => cls.value);
+      expect(new Set(values).size).toBe(values.length);
+      if (k.collision) {
+        const { first, second, value } = k.collision;
+        expect(first).not.toBe(second);
+        expect(f[first]).toBe(value);
+        expect(f[second]).toBe(value);
+      }
+    }
   });
 });
