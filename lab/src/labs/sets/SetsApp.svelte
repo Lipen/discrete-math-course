@@ -2,23 +2,32 @@
   import { patternDescription } from "../../domain/setexpr";
   import Formula from "../shared/Formula.svelte";
   import {
+    applyMaskOperation,
+    buildModelPreset,
+    cartesianReport,
     CASES,
+    checkExpressions,
+    comparePairs,
+    encodeSetMask,
+    formatSetTex,
     INITIAL_LEFT,
     INITIAL_RIGHT,
-    MODEL_PRESETS,
-    buildModelPreset,
-    checkExpressions,
-    formatSetTex,
     inspectModel,
+    MODEL_PRESETS,
+    modelSet,
+    pairEqual,
     partitionModel,
     patternOf,
+    powerSetReport,
     toggleModelBit,
     type CheckResult,
     type ConcreteModel,
+    type MaskOperationId,
     type ModelBit,
     type ModelElement,
     type ModelPresetId,
     type ModelRegion,
+    type OrderedPair,
     type Row,
     type SetCase,
   } from "./model";
@@ -66,6 +75,13 @@
     { bit: "c", name: "C" },
   ];
 
+  const MASK_OPERATIONS: Array<{ id: MaskOperationId; label: string; title: string }> = [
+    { id: "union", label: "A ∪ B", title: "Объединение: побитовое OR" },
+    { id: "inter", label: "A ∩ B", title: "Пересечение: побитовое AND" },
+    { id: "symdiff", label: "A △ B", title: "Симметрическая разность: побитовое XOR" },
+    { id: "complement", label: "Aᶜ", title: "Дополнение относительно U: NOT в разрядности U" },
+  ];
+
   const initial = checkExpressions(INITIAL_LEFT, INITIAL_RIGHT);
 
   let left = $state(INITIAL_LEFT);
@@ -74,6 +90,10 @@
   let selectedPattern = $state(initial.ok ? initial.selectedPattern : 0);
   let model = $state<ConcreteModel>(buildModelPreset("all"));
   let selectedElement = $state(2);
+  let chosenLayer = $state(2);
+  let selectedSubsetKey = $state("");
+  let selectedPair = $state<OrderedPair | null>(null);
+  let maskOperation = $state<MaskOperationId>("union");
 
   const rows = $derived(result.ok ? result.rows : []);
   const leftTex = $derived(result.ok ? result.leftTex : "");
@@ -96,6 +116,98 @@
   );
   const modelRegions = $derived(modelReport ? modelReport.regions : partitionModel(model));
   const selectedRegion = $derived(modelRegions[selectedPattern] ?? null);
+
+  const modelA = $derived(modelSet(model, "a"));
+  const modelB = $derived(modelSet(model, "b"));
+  const universe = $derived(model.map((element) => element.label));
+
+  const powerset = $derived(powerSetReport(modelA));
+  const activeLayerSize = $derived(Math.min(chosenLayer, powerset.n));
+  const activeLayer = $derived(powerset.layers[activeLayerSize]);
+  const activeSubsets = $derived(activeLayer ? activeLayer.subsets : []);
+  const effectiveSubset = $derived.by(() => {
+    const subsets = activeLayer ? activeLayer.subsets : [];
+    const match = subsets.find((subset) => subsetKey(subset) === selectedSubsetKey);
+    return match ?? subsets[0] ?? [];
+  });
+  const effectiveSubsetKey = $derived(subsetKey(effectiveSubset));
+  const selectedSubsetMask = $derived(encodeSetMask(effectiveSubset, powerset.base));
+  const selectedSubsetRest = $derived(
+    powerset.base.filter((label) => !effectiveSubset.includes(label)),
+  );
+  const binomialTerms = $derived(
+    powerset.layers.map((layer) => String(layer.binomial)).join(" + "),
+  );
+  const powersetFormulaTex = $derived(
+    `|\\mathcal{P}(A)| = \\sum_{k=0}^{${powerset.n}} \\binom{${powerset.n}}{k} = ${binomialTerms} = ${powerset.binomialSum} = 2^{${powerset.n}}`,
+  );
+
+  const product = $derived(cartesianReport(modelA, modelB));
+  const effectivePair = $derived.by(() => {
+    if (!product.pairs.length) return null;
+    return (
+      product.pairs.find((pair) => selectedPair !== null && pairEqual(pair, selectedPair)) ??
+      product.pairs[0]
+    );
+  });
+  const swappedPair = $derived(
+    effectivePair ? { first: effectivePair.second, second: effectivePair.first } : null,
+  );
+  const pairComparison = $derived(
+    effectivePair && swappedPair ? comparePairs(effectivePair, swappedPair) : null,
+  );
+  const swappedInProduct = $derived(
+    swappedPair ? product.pairs.some((pair) => pairEqual(pair, swappedPair)) : false,
+  );
+  const productFormulaTex = $derived(
+    `|A \\times B| = |A| \\cdot |B| = ${product.a.length} \\cdot ${product.b.length} = ${product.product}`,
+  );
+
+  const maskA = $derived(encodeSetMask(modelA, universe));
+  const maskB = $derived(encodeSetMask(modelB, universe));
+  const maskResult = $derived(applyMaskOperation(maskOperation, maskA, maskB, universe));
+  const maskOperationMeta = $derived(
+    MASK_OPERATIONS.find((item) => item.id === maskOperation) ?? MASK_OPERATIONS[0],
+  );
+  const maskRows = $derived([
+    { bit: "a" as ModelBit, name: "A", encoding: maskA },
+    { bit: "b" as ModelBit, name: "B", encoding: maskB },
+  ]);
+  const maskResultTex = $derived.by(() => {
+    if (maskOperation === "union") return "A \\cup B";
+    if (maskOperation === "inter") return "A \\cap B";
+    if (maskOperation === "symdiff") return "A \\triangle B";
+    return "U \\setminus A = A^{c}";
+  });
+  const maskCode = $derived.by(() => {
+    if (maskOperation === "union") return `${maskA.bits} OR ${maskB.bits} = ${maskResult.bits}`;
+    if (maskOperation === "inter") return `${maskA.bits} AND ${maskB.bits} = ${maskResult.bits}`;
+    if (maskOperation === "symdiff") return `${maskA.bits} XOR ${maskB.bits} = ${maskResult.bits}`;
+    return `NOT ${maskA.bits} в ${universe.length} битах = ${maskResult.bits}`;
+  });
+  const maskWitness = $derived.by(() => {
+    const index = universe.indexOf(selectedElement);
+    if (index < 0) return null;
+    const aBit = maskA.vector[index] ?? false;
+    const bBit = maskB.vector[index] ?? false;
+    const resultBit = maskResult.vector[index] ?? false;
+    let operation = "";
+    let rule = "";
+    if (maskOperation === "union") {
+      operation = `${Number(aBit)} OR ${Number(bBit)} = ${Number(resultBit)}`;
+      rule = "объединение содержит элемент, если хотя бы один бит равен 1";
+    } else if (maskOperation === "inter") {
+      operation = `${Number(aBit)} AND ${Number(bBit)} = ${Number(resultBit)}`;
+      rule = "пересечение содержит элемент, если оба бита равны 1";
+    } else if (maskOperation === "symdiff") {
+      operation = `${Number(aBit)} XOR ${Number(bBit)} = ${Number(resultBit)}`;
+      rule = "симметрическая разность содержит элемент, если биты различны";
+    } else {
+      operation = `NOT ${Number(aBit)} = ${Number(resultBit)}`;
+      rule = "дополнение относительно U переворачивает бит A в пределах разрядности U";
+    }
+    return { label: universe[index], aBit, bBit, resultBit, operation, rule };
+  });
 
   function check(): void {
     const next = checkExpressions(left, right);
@@ -137,12 +249,33 @@
     if (element) selectPattern(patternOf(element.membership).index);
   }
 
+  function subsetKey(elements: number[]): string {
+    return elements.join(",");
+  }
+
+  function selectLayer(size: number): void {
+    chosenLayer = size;
+  }
+
+  function selectSubset(subset: number[]): void {
+    selectedSubsetKey = subsetKey(subset);
+  }
+
+  function selectPair(pair: OrderedPair): void {
+    selectedPair = pair;
+  }
+
+  function toggleElementBit(label: number, bit: ModelBit): void {
+    model = toggleModelBit(model, label, bit);
+    selectedElement = label;
+    const updated = model.find((item) => item.label === label);
+    if (updated) selectPattern(patternOf(updated.membership).index);
+  }
+
   function toggleBit(bit: ModelBit): void {
     const element = selectedModelElement;
     if (!element) return;
-    model = toggleModelBit(model, element.label, bit);
-    const updated = model.find((item) => item.label === element.label);
-    if (updated) selectPattern(patternOf(updated.membership).index);
+    toggleElementBit(element.label, bit);
   }
 
   function applyModelPreset(id: ModelPresetId): void {
@@ -485,6 +618,265 @@
         </p>
       {/if}
     </div>
+  </div>
+</section>
+
+<section class="card sets-powerset" aria-labelledby="powerset-title">
+  <div class="sets-ext-head">
+    <div>
+      <h2 id="powerset-title">Булеан P(A)</h2>
+      <p>
+        Основание — множество A из конкретной модели:
+        <Formula tex={formatSetTex(modelA)} />, размер n = {powerset.n}.
+        Булеан состоит из всех подмножеств, разбитых на слои по размеру; переключите биты A в модели, и слои пересчитаются.
+      </p>
+    </div>
+    <div class="sets-ext-formula" id="powerset-formula">
+      <Formula tex={powersetFormulaTex} />
+    </div>
+  </div>
+
+  <div class="sets-powerset-layers" role="group" aria-label="Слои булеана по размеру">
+    {#each powerset.layers as layer (layer.size)}
+      <button
+        type="button"
+        class={`sets-layer${layer.size === activeLayerSize ? " is-active" : ""}`}
+        data-power-layer={layer.size}
+        aria-pressed={layer.size === activeLayerSize}
+        onclick={() => selectLayer(layer.size)}
+      >
+        <b>k = {layer.size}</b>
+        <span>C({powerset.n}, {layer.size}) = {layer.binomial}</span>
+        <small>{layer.count} подмн.</small>
+      </button>
+    {/each}
+  </div>
+
+  <div class="sets-powerset-stage">
+    <div
+      class="sets-powerset-subsets"
+      id="powerset-subsets"
+      role="group"
+      aria-label={`Подмножества размера ${activeLayerSize}`}
+    >
+      {#if activeSubsets.length}
+        {#each activeSubsets as subset (subsetKey(subset))}
+          <button
+            type="button"
+            class={`sets-subset${subsetKey(subset) === effectiveSubsetKey ? " is-active" : ""}`}
+            data-subset={subsetKey(subset)}
+            aria-pressed={subsetKey(subset) === effectiveSubsetKey}
+            onclick={() => selectSubset(subset)}
+          >
+            <Formula tex={formatSetTex(subset)} />
+          </button>
+        {/each}
+      {:else}
+        <p class="hint">В этом слое нет подмножеств.</p>
+      {/if}
+    </div>
+
+    <div class="sets-powerset-readout" id="powerset-witness" aria-live="polite">
+      <h3>Подмножество слоя k = {activeLayerSize}</h3>
+      <p class="sets-subset-line">
+        <Formula tex={`S = ${formatSetTex(effectiveSubset)}, \\quad S \\subseteq A`} />
+      </p>
+      <p class="sets-ext-copy">
+        Код подмножества в <Formula tex="A" />:
+        <span class="mono">{selectedSubsetMask.bits || "ε"}</span>.
+        Единица на месте элемента значит, что он входит в S; разные подмножества дают разные строки.
+      </p>
+      <p class="sets-ext-copy">
+        Дополнение до A:
+        <Formula tex={`A \\setminus S = ${formatSetTex(selectedSubsetRest)}`} />.
+        Слой даёт
+        <Formula tex={`\\binom{${powerset.n}}{${activeLayerSize}} = ${activeLayer.binomial}`} />
+        подмножеств.
+      </p>
+      <p class="sets-ext-copy">
+        Всего в P(A): <span class="mono">{powerset.total}</span> = 2<sup>{powerset.n}</sup> = {powerset.power};
+        сумма слоёв: <span class="mono">{powerset.binomialSum}</span>.
+        {#if powerset.consistent}Слои покрывают все подмножества без повторов.{:else}Слои не сходятся с 2ⁿ.{/if}
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="card sets-product" aria-labelledby="product-title">
+  <div class="sets-ext-head">
+    <div>
+      <h2 id="product-title">Декартово произведение A×B</h2>
+      <p>
+        Пары <Formula tex="(a, b)" /> с <Formula tex="a \in A" /> и <Formula tex="b \in B" />.
+        Множества A и B берутся из конкретной модели:
+        <Formula tex={`A = ${formatSetTex(modelA)},\\ B = ${formatSetTex(modelB)}`} />.
+      </p>
+    </div>
+    <div class="sets-ext-formula" id="product-formula">
+      <Formula tex={productFormulaTex} />
+    </div>
+  </div>
+
+  {#if product.pairs.length && effectivePair && swappedPair && pairComparison}
+    <div class="sets-product-grid-wrap">
+      <div class="sets-product-grid" style={`--product-cols: ${product.b.length}`}>
+        <div class="sets-product-corner"><Formula tex="A \times B" /></div>
+        {#each product.b as second (second)}
+          <div class="sets-product-col">{second}</div>
+        {/each}
+        {#each product.a as first (first)}
+          <div class="sets-product-row">{first}</div>
+          {#each product.b as second (second)}
+            {@const pair = { first, second }}
+            {@const active = pairEqual(pair, effectivePair)}
+            <button
+              type="button"
+              class={`sets-pair${active ? " is-active" : ""}`}
+              data-pair={`${first},${second}`}
+              aria-pressed={active}
+              aria-label={`Пара (${first}, ${second})${active ? ", выбрана" : ""}`}
+              onclick={() => selectPair(pair)}
+            >({first}, {second})</button>
+          {/each}
+        {/each}
+      </div>
+    </div>
+
+    <div class="sets-product-witness" id="product-witness" aria-live="polite">
+      <div class="sets-product-selected">
+        <span class="sets-ext-label">Выбрана пара</span>
+        <div class="sets-pair-value">
+          <Formula tex={`(${effectivePair.first}, ${effectivePair.second})`} />
+        </div>
+        <p class="sets-ext-copy">
+          Первая компонента <span class="mono">{effectivePair.first}</span> ∈ A,
+          вторая <span class="mono">{effectivePair.second}</span> ∈ B.
+        </p>
+      </div>
+      <div class="sets-pair-check">
+        <h3>Равенство пар</h3>
+        <p class="sets-ext-copy">
+          Сравним с переставленной парой
+          <Formula tex={`(${swappedPair.first}, ${swappedPair.second})`} />:
+          первая компонента {effectivePair.first} {pairComparison.firstMatches ? "=" : "≠"} {swappedPair.first},
+          вторая {effectivePair.second} {pairComparison.secondMatches ? "=" : "≠"} {swappedPair.second}.
+          <strong>{pairComparison.equal ? " Пары равны." : " Пары не равны."}</strong>
+        </p>
+        <p class="sets-ext-copy">
+          <Formula tex="(x, y) = (u, v) \iff x = u \land y = v" />.
+          Переставленная пара {swappedInProduct ? "тоже лежит" : "не лежит"} в A×B;
+          порядок компонент существенен.
+        </p>
+      </div>
+    </div>
+  {:else}
+    <div class="sets-product-empty" id="product-witness">
+      <p class="hint">
+        A или B пусто, поэтому <Formula tex="A \times B = \varnothing" /> и
+        <Formula tex="|A \times B| = 0 = |A| \cdot |B|" />.
+        Добавьте элементы в A или B в конкретной модели.
+      </p>
+    </div>
+  {/if}
+
+  <p class="sets-ext-copy sets-product-proof">
+    Каждый элемент <Formula tex="a \in A" /> даёт ровно <Formula tex={`|B| = ${product.b.length}`} /> пар,
+    блоков <Formula tex={`|A| = ${product.a.length}`} />; пары с разными первыми компонентами различны,
+    поэтому
+    <Formula tex={`|A \\times B| = ${product.a.length} \\cdot ${product.b.length} = ${product.product}`} />.
+    {#if product.consistent}Перебор даёт {product.pairs.length} пар.{/if}
+  </p>
+</section>
+
+<section class="card sets-masks" aria-labelledby="masks-title">
+  <div class="sets-ext-head">
+    <div>
+      <h2 id="masks-title">Характеристические маски</h2>
+      <p>
+        Универсум <Formula tex={`U = \\{${universe.join(", ")}\\}`} />.
+        Бит 1 значит, что элемент входит в множество; первый элемент U — старший разряд.
+        Нажмите на бит, чтобы переключить принадлежность в конкретной модели.
+      </p>
+    </div>
+    <div class="sets-ext-formula" id="mask-summary">
+      <Formula tex={`A = ${maskA.mask} = ${maskA.bits}_2,\\quad B = ${maskB.mask} = ${maskB.bits}_2`} />
+    </div>
+  </div>
+
+  <div class="sets-mask-table-wrap">
+    <table class="data sets-mask-table" id="mask-vectors">
+      <caption class="sr-only">Векторы принадлежности множеств A и B по элементам универсума</caption>
+      <thead>
+        <tr>
+          <th scope="col">множество</th>
+          {#each universe as label (label)}
+            <th scope="col" class={label === selectedElement ? "is-selected" : ""}>{label}</th>
+          {/each}
+          <th scope="col">маска</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each maskRows as row (row.bit)}
+          <tr>
+            <th scope="row">{row.name}</th>
+            {#each universe as label, index (label)}
+              {@const included = row.encoding.vector[index] ?? false}
+              <td class={label === selectedElement ? "is-selected" : ""}>
+                <button
+                  type="button"
+                  class={`sets-mask-bit${included ? " is-one" : ""}`}
+                  data-mask-bit={`${row.bit}-${label}`}
+                  aria-pressed={included}
+                  aria-label={`Элемент ${label}: ${included ? "входит в" : "не входит в"} ${row.name}; нажмите, чтобы переключить`}
+                  onclick={() => toggleElementBit(label, row.bit)}
+                >{included ? "1" : "0"}</button>
+              </td>
+            {/each}
+            <td class="sets-mask-value mono">{row.encoding.mask} · {row.encoding.bits}<sub>2</sub></td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sets-mask-ops" role="group" aria-label="Побитовая операция">
+    {#each MASK_OPERATIONS as item (item.id)}
+      <button
+        type="button"
+        class={`sets-mask-op${item.id === maskOperation ? " is-active" : ""}`}
+        data-mask-op={item.id}
+        title={item.title}
+        aria-pressed={item.id === maskOperation}
+        onclick={() => {
+          maskOperation = item.id;
+        }}
+      >{item.label}</button>
+    {/each}
+  </div>
+
+  <div class="sets-mask-result" id="mask-witness" aria-live="polite">
+    <div class="sets-mask-result-head">
+      <h3>Результат: <Formula tex={maskResultTex} /></h3>
+      <span class="pill">{maskResult.mask} = {maskResult.bits}<sub>2</sub></span>
+    </div>
+    <p class="sets-mask-code mono">{maskCode}</p>
+    <p class="sets-ext-copy">
+      Результат как множество: <Formula tex={formatSetTex(maskResult.elements)} />.
+      {maskOperationMeta.title}.
+    </p>
+    {#if maskWitness}
+      <p class="sets-ext-copy">
+        Свидетель для элемента <span class="mono">{maskWitness.label}</span>:
+        биты A = <span class="mono">{maskWitness.aBit ? 1 : 0}</span>,
+        B = <span class="mono">{maskWitness.bBit ? 1 : 0}</span>,
+        результат = <span class="mono">{maskWitness.resultBit ? 1 : 0}</span>
+        (<span class="mono">{maskWitness.operation}</span>): {maskWitness.rule}.
+      </p>
+    {/if}
+    <p class="sets-ext-copy">
+      Проверка включения в масках: <Formula tex="X \subseteq Y" /> равносильно
+      <span class="mono">x &amp; y == x</span>; для множеств из модели это согласуется с включением.
+    </p>
   </div>
 </section>
 

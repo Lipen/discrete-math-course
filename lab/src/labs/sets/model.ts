@@ -232,3 +232,221 @@ export function inspectModel(
 export function formatSetTex(elements: number[]): string {
   return elements.length ? `\\{${elements.join(", ")}\\}` : "\\varnothing";
 }
+
+/** Elements of A, B or C in the concrete model, sorted by label. */
+export function modelSet(model: ConcreteModel, bit: ModelBit): number[] {
+  return model
+    .filter((element) => element.membership[bit])
+    .map((element) => element.label)
+    .sort((x, y) => x - y);
+}
+
+function uniqueSorted(values: Iterable<number>): number[] {
+  return [...new Set(values)].sort((x, y) => x - y);
+}
+
+function compareNumberLists(left: number[], right: number[]): number {
+  if (left.length !== right.length) return left.length - right.length;
+  for (let index = 0; index < left.length; index++) {
+    if (left[index] !== right[index]) return left[index] - right[index];
+  }
+  return 0;
+}
+
+export function binomial(n: number, k: number): number {
+  if (!Number.isInteger(n) || !Number.isInteger(k) || n < 0 || k < 0 || k > n) return 0;
+  const width = Math.min(k, n - k);
+  let result = 1;
+  for (let step = 1; step <= width; step++) {
+    result = (result * (n - step + 1)) / step;
+  }
+  return result;
+}
+
+export interface PowerLayer {
+  size: number;
+  binomial: number;
+  count: number;
+  subsets: number[][];
+}
+
+export interface PowerSetReport {
+  base: number[];
+  n: number;
+  layers: PowerLayer[];
+  total: number;
+  power: number;
+  binomialSum: number;
+  consistent: boolean;
+}
+
+/** Enumerate P(A) grouped by subset size, with C(n, k) counts and the 2^n sum. */
+export function powerSetReport(baseInput: Iterable<number>): PowerSetReport {
+  const base = uniqueSorted(baseInput);
+  const n = base.length;
+
+  let subsets: number[][] = [[]];
+  for (const element of base) {
+    const withElement = subsets.map((subset) => [...subset, element]);
+    subsets = [...subsets, ...withElement];
+  }
+
+  const buckets: number[][][] = Array.from({ length: n + 1 }, () => []);
+  for (const subset of subsets) buckets[subset.length].push(subset);
+
+  const layers: PowerLayer[] = buckets.map((items, size) => {
+    const sorted = items.slice().sort(compareNumberLists);
+    return {
+      size,
+      binomial: binomial(n, size),
+      count: sorted.length,
+      subsets: sorted,
+    };
+  });
+
+  const total = subsets.length;
+  const power = 2 ** n;
+  const binomialSum = layers.reduce((sum, layer) => sum + layer.binomial, 0);
+
+  return {
+    base,
+    n,
+    layers,
+    total,
+    power,
+    binomialSum,
+    consistent: total === power && binomialSum === power && layers.every((layer) => layer.count === layer.binomial),
+  };
+}
+
+export interface OrderedPair {
+  first: number;
+  second: number;
+}
+
+export interface PairComparison {
+  equal: boolean;
+  firstMatches: boolean;
+  secondMatches: boolean;
+}
+
+export function pairEqual(left: OrderedPair, right: OrderedPair): boolean {
+  return left.first === right.first && left.second === right.second;
+}
+
+export function comparePairs(left: OrderedPair, right: OrderedPair): PairComparison {
+  const firstMatches = left.first === right.first;
+  const secondMatches = left.second === right.second;
+  return {
+    equal: firstMatches && secondMatches,
+    firstMatches,
+    secondMatches,
+  };
+}
+
+function productOfSorted(a: number[], b: number[]): OrderedPair[] {
+  const pairs: OrderedPair[] = [];
+  for (const first of a) {
+    for (const second of b) pairs.push({ first, second });
+  }
+  return pairs;
+}
+
+export function cartesianProduct(aInput: Iterable<number>, bInput: Iterable<number>): OrderedPair[] {
+  return productOfSorted(uniqueSorted(aInput), uniqueSorted(bInput));
+}
+
+export interface CartesianReport {
+  a: number[];
+  b: number[];
+  pairs: OrderedPair[];
+  product: number;
+  consistent: boolean;
+}
+
+/** A x B with its pairs and the |A| * |B| count. */
+export function cartesianReport(aInput: Iterable<number>, bInput: Iterable<number>): CartesianReport {
+  const a = uniqueSorted(aInput);
+  const b = uniqueSorted(bInput);
+  const pairs = productOfSorted(a, b);
+  const product = a.length * b.length;
+  return {
+    a,
+    b,
+    pairs,
+    product,
+    consistent: pairs.length === product,
+  };
+}
+
+export type MaskOperationId = "union" | "inter" | "symdiff" | "complement";
+
+export interface BitmaskEncoding {
+  universe: number[];
+  elements: number[];
+  vector: boolean[];
+  mask: number;
+  bits: string;
+}
+
+export function fullMask(universeSize: number): number {
+  return universeSize <= 0 ? 0 : (1 << universeSize) - 1;
+}
+
+/** Encode S subset of U as an n-bit mask; the first element of U is the most significant bit. */
+export function encodeMask(elements: Iterable<number>, universe: number[]): number {
+  const present = new Set(elements);
+  let mask = 0;
+  for (const label of universe) {
+    mask = (mask << 1) | (present.has(label) ? 1 : 0);
+  }
+  return mask;
+}
+
+export function maskBits(mask: number, universe: number[]): string {
+  const size = universe.length;
+  if (size === 0) return "";
+  return (mask & fullMask(size)).toString(2).padStart(size, "0");
+}
+
+export function decodeSetMask(mask: number, universe: number[]): BitmaskEncoding {
+  const normalized = mask & fullMask(universe.length);
+  const bits = maskBits(normalized, universe);
+  const vector = Array.from(bits, (bit) => bit === "1");
+  const elements = universe.filter((_, index) => vector[index] ?? false);
+  return {
+    universe: universe.slice(),
+    elements,
+    vector,
+    mask: normalized,
+    bits,
+  };
+}
+
+export function encodeSetMask(elements: Iterable<number>, universe: number[]): BitmaskEncoding {
+  return decodeSetMask(encodeMask(elements, universe), universe);
+}
+
+export function applyMaskOperation(
+  operation: MaskOperationId,
+  left: BitmaskEncoding,
+  right: BitmaskEncoding,
+  universe: number[],
+): BitmaskEncoding {
+  let mask: number;
+  switch (operation) {
+    case "union":
+      mask = left.mask | right.mask;
+      break;
+    case "inter":
+      mask = left.mask & right.mask;
+      break;
+    case "symdiff":
+      mask = left.mask ^ right.mask;
+      break;
+    case "complement":
+      mask = ~left.mask & fullMask(universe.length);
+      break;
+  }
+  return decodeSetMask(mask, universe);
+}
