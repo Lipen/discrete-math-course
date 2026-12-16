@@ -2,15 +2,30 @@ import { describe, expect, test } from "bun:test";
 import {
   affineCoeffsFromRm,
   basisRows,
+  binaryInnerProduct,
+  binomialCoefficient,
   codeword,
   correctable,
   decode,
   distance,
+  EXTENDED_HAMMING_LABELS,
+  EXTENDED_HAMMING_POSITION_ORDER,
+  encodeRmMessage,
+  extendedHammingChecks,
+  extendedHammingLinkTable,
+  generatorLayers,
+  generatorMatrix,
+  isSelfDualRm,
+  isSelfOrthogonalRm,
   monomials,
   PRESETS,
+  rm13ToExtendedHamming,
   rmCodeword,
+  rmDuality,
   rmExpressionTex,
+  rmGenerator,
   rmParameters,
+  weightDistributionRm,
   wordWeight,
 } from "../src/labs/reed-muller/model";
 
@@ -154,5 +169,204 @@ describe("Reed-Muller RM(1,m)", () => {
     expect(repeated).toEqual([1, 0, 0, 0]);
     expect(codeword(3, repeated ?? [])).toEqual(rmCodeword(3, 0, [1]));
     expect(affineCoeffsFromRm(3, 2, [1, 0, 0, 0, 0, 0, 0])).toBeNull();
+  });
+});
+
+describe("Reed-Muller generator matrix, spectrum and duality", () => {
+  test("layered generator G has monomial rows and binomial layer sizes", () => {
+    const generator = rmGenerator(4, 2);
+    expect(generator).toMatchObject({ m: 4, r: 2, n: 16, k: 11 });
+    expect(generator.layers.map((layer) => layer.degree)).toEqual([0, 1, 2]);
+    expect(generator.layers.map((layer) => layer.count)).toEqual([1, 4, 6]);
+    expect(generator.layers.map((layer) => layer.offset)).toEqual([0, 1, 5]);
+    expect(generator.layers.map((layer) => layer.count)).toEqual([
+      binomialCoefficient(4, 0),
+      binomialCoefficient(4, 1),
+      binomialCoefficient(4, 2),
+    ]);
+    expect(generator.layers.flatMap((layer) => layer.rows)).toEqual(generator.rows);
+    expect(generator.rows).toHaveLength(11);
+    expect(generator.rows.every((row) => row.bits.length === 16)).toBe(true);
+    expect(generator.layers.map((layer) => layer.rows[0].weight)).toEqual([16, 8, 4]);
+    expect(generator.rows.every((row) => row.weight >= 4)).toBe(true);
+    expect(generatorMatrix(4, 2)).toEqual(generator.rows.map((row) => row.bits));
+    expect(generatorMatrix(4, 2)).toEqual(basisRows(4, 2).map((row) => row.bits));
+
+    for (let m = 2; m <= 5; m++) {
+      for (let r = 0; r <= m; r++) {
+        const matrix = rmGenerator(m, r);
+        const expectedK = Array.from({ length: r + 1 }, (_, i) => binomialCoefficient(m, i)).reduce(
+          (sum, value) => sum + value,
+          0,
+        );
+        expect(matrix.k).toBe(expectedK);
+        expect(matrix.n).toBe(1 << m);
+        expect(matrix.layers).toHaveLength(r + 1);
+        expect(matrix.layers.map((layer) => layer.count).reduce((sum, value) => sum + value, 0)).toBe(expectedK);
+        expect(rmParameters(m, r)).toMatchObject({
+          n: 1 << m,
+          k: expectedK,
+          d: 1 << (m - r),
+        });
+        expect(generatorLayers(m, r).every((layer) => layer.rows.every((row) => row.degree === layer.degree))).toBe(
+          true,
+        );
+        expect(matrix.rows.some((row) => row.weight === 1 << (m - r))).toBe(true);
+      }
+    }
+  });
+
+  test("a message is encoded by XORing selected rows of G", () => {
+    const message = [1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1];
+    const rows = generatorMatrix(4, 2);
+    const expected = rows.reduce(
+      (word, row, index) => (message[index] ? word.map((bit, position) => bit ^ row[position]) : word),
+      new Array(16).fill(0) as number[],
+    );
+    expect(encodeRmMessage(4, 2, message)).toEqual(expected);
+    expect(encodeRmMessage(4, 2, message)).toEqual(rmCodeword(4, 2, message));
+
+    const single = encodeRmMessage(4, 2, [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
+    expect(single).toEqual(rows[4]);
+    const flipped = message.map((bit, index) => (index === 4 ? bit ^ 1 : bit));
+    expect(encodeRmMessage(4, 2, flipped)).toEqual(expected.map((bit, position) => bit ^ rows[4][position]));
+  });
+
+  test("weight distributions match known RM spectra and MacWilliams for RM(3,5)", () => {
+    const rm13 = weightDistributionRm(3, 1);
+    expect(rm13).toMatchObject({ exact: true, method: "formula", total: 16, minWeight: 4, minCount: 14 });
+    expect(rm13.buckets).toEqual([
+      { weight: 0, count: 1 },
+      { weight: 4, count: 14 },
+      { weight: 8, count: 1 },
+    ]);
+
+    const rm24 = weightDistributionRm(4, 2);
+    expect(rm24).toMatchObject({ exact: true, method: "enumerated", total: 2048, minWeight: 4, minCount: 140 });
+    expect(rm24.buckets).toEqual([
+      { weight: 0, count: 1 },
+      { weight: 4, count: 140 },
+      { weight: 6, count: 448 },
+      { weight: 8, count: 870 },
+      { weight: 10, count: 448 },
+      { weight: 12, count: 140 },
+      { weight: 16, count: 1 },
+    ]);
+
+    const rm15 = weightDistributionRm(5, 1);
+    expect(rm15.buckets).toEqual([
+      { weight: 0, count: 1 },
+      { weight: 16, count: 62 },
+      { weight: 32, count: 1 },
+    ]);
+
+    const rm35 = weightDistributionRm(5, 3);
+    expect(rm35).toMatchObject({ exact: true, method: "macwilliams", total: 2 ** 26, minWeight: 4, minCount: 1240 });
+    expect(rm35.buckets).toEqual([
+      { weight: 0, count: 1 },
+      { weight: 4, count: 1240 },
+      { weight: 6, count: 27776 },
+      { weight: 8, count: 330460 },
+      { weight: 10, count: 2011776 },
+      { weight: 12, count: 7063784 },
+      { weight: 14, count: 14721280 },
+      { weight: 16, count: 18796230 },
+      { weight: 18, count: 14721280 },
+      { weight: 20, count: 7063784 },
+      { weight: 22, count: 2011776 },
+      { weight: 24, count: 330460 },
+      { weight: 26, count: 27776 },
+      { weight: 28, count: 1240 },
+      { weight: 32, count: 1 },
+    ]);
+
+    const rm45 = weightDistributionRm(5, 4);
+    expect(rm45).toMatchObject({ exact: true, method: "formula", total: 2 ** 31, minWeight: 2, minCount: 496 });
+    expect(rm45.buckets.every((bucket) => bucket.weight % 2 === 0)).toBe(true);
+    expect(rm45.buckets.find((bucket) => bucket.weight === 30)?.count).toBe(496);
+    expect(rm45.buckets.reduce((sum, bucket) => sum + bucket.count, 0)).toBe(2 ** 31);
+  });
+
+  test("duality, self-orthogonality and self-duality follow r and m", () => {
+    expect(rmDuality(3, 1)).toEqual({
+      dualOrder: 1,
+      dualK: 4,
+      selfOrthogonal: true,
+      selfDual: true,
+      allEven: true,
+    });
+    expect(rmDuality(4, 2)).toEqual({
+      dualOrder: 1,
+      dualK: 5,
+      selfOrthogonal: false,
+      selfDual: false,
+      allEven: true,
+    });
+    expect(rmDuality(5, 1)).toEqual({
+      dualOrder: 3,
+      dualK: 26,
+      selfOrthogonal: true,
+      selfDual: false,
+      allEven: true,
+    });
+    expect(rmDuality(5, 2)).toEqual({
+      dualOrder: 2,
+      dualK: 16,
+      selfOrthogonal: true,
+      selfDual: true,
+      allEven: true,
+    });
+    expect(rmDuality(5, 5)).toEqual({
+      dualOrder: null,
+      dualK: 0,
+      selfOrthogonal: false,
+      selfDual: false,
+      allEven: false,
+    });
+    expect(isSelfOrthogonalRm(3, 1)).toBe(true);
+    expect(isSelfDualRm(3, 1)).toBe(true);
+    expect(isSelfOrthogonalRm(5, 1)).toBe(true);
+    expect(isSelfDualRm(5, 1)).toBe(false);
+    expect(isSelfDualRm(5, 2)).toBe(true);
+    expect(isSelfDualRm(4, 2)).toBe(false);
+
+    const rm13Rows = rmGenerator(3, 1).rows;
+    for (const row of rm13Rows) {
+      expect(row.weight % 2).toBe(0);
+      for (const other of rm13Rows) expect(binaryInnerProduct(row.bits, other.bits)).toBe(0);
+    }
+    const rm25Rows = rmGenerator(5, 2).rows;
+    for (let i = 0; i < rm25Rows.length; i++) {
+      for (let j = i; j < rm25Rows.length; j++) {
+        expect(binaryInnerProduct(rm25Rows[i].bits, rm25Rows[j].bits)).toBe(0);
+      }
+    }
+    const rm24Rows = rmGenerator(4, 2).rows;
+    const x1x2 = rm24Rows.find((row) => row.tex === "x_1 x_2");
+    const x3x4 = rm24Rows.find((row) => row.tex === "x_3 x_4");
+    expect(x1x2 && x3x4).toBeTruthy();
+    expect(binaryInnerProduct(x1x2?.bits ?? [], x3x4?.bits ?? [])).toBe(1);
+  });
+
+  test("RM(1,3) codewords are the extended Hamming code (8,4,4)", () => {
+    expect([...EXTENDED_HAMMING_POSITION_ORDER].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(EXTENDED_HAMMING_LABELS).toHaveLength(8);
+    expect(rm13ToExtendedHamming(codeword(3, [0, 1, 0, 0])).join("")).toBe("10101010");
+
+    const rows = extendedHammingLinkTable();
+    expect(rows).toHaveLength(16);
+    expect(new Set(rows.map((row) => row.hammingWord.join(""))).size).toBe(16);
+    const weights = new Map<number, number>();
+    for (const row of rows) {
+      expect(row.hammingWord).toEqual(rm13ToExtendedHamming(row.rmWord));
+      expect(extendedHammingChecks(row.hammingWord)).toEqual([0, 0, 0, 0]);
+      expect(wordWeight(row.hammingWord)).toBe(row.weight);
+      weights.set(row.weight, (weights.get(row.weight) ?? 0) + 1);
+    }
+    expect([...weights.entries()].sort((a, b) => a[0] - b[0])).toEqual([
+      [0, 1],
+      [4, 14],
+      [8, 1],
+    ]);
   });
 });

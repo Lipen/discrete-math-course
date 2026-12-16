@@ -5,19 +5,28 @@
   import {
     affineCoeffsFromRm,
     basisRows,
+    binaryInnerProduct,
     codeword,
     correctable,
     decode,
+    encodeRmMessage,
     expressionTex,
+    EXTENDED_HAMMING_LABELS,
+    EXTENDED_HAMMING_POSITION_ORDER,
+    extendedHammingChecks,
+    extendedHammingLinkTable,
     formulaTex,
     inputLabel,
     monomials,
     PRESETS,
     presetById,
-    rmCodeword,
+    rm13ToExtendedHamming,
+    rmDuality,
     rmExpressionTex,
+    rmGenerator,
     rmParameters,
     sameCoefficients,
+    weightDistributionRm,
     wordWeight,
   } from "./model";
 
@@ -46,14 +55,83 @@
   const generatorRows = $derived(basisRows(m, 1));
   const familyMonomials = $derived(monomials(explorerM, explorerR));
   const familyParams = $derived(rmParameters(explorerM, explorerR));
-  const familyBasis = $derived(basisRows(explorerM, explorerR));
-  const generalCodeword = $derived(rmCodeword(explorerM, explorerR, explorerCoeffs));
+  const generator = $derived(rmGenerator(explorerM, explorerR));
+  const familyDuality = $derived(rmDuality(explorerM, explorerR));
+  const familySpectrum = $derived(weightDistributionRm(explorerM, explorerR));
+  const generalCodeword = $derived(encodeRmMessage(explorerM, explorerR, explorerCoeffs));
   const generalWeight = $derived(wordWeight(generalCodeword));
   const generalFormula = $derived(`f(x) = ${rmExpressionTex(explorerM, explorerR, explorerCoeffs)}`);
   const denseWord = $derived(m >= 6);
   const presetDescription = $derived(
     presetById(presetId)?.description ?? "Своя аффинная функция; ошибки включаются кликом по принятому слову.",
   );
+  const familyOrder = $derived(generator.r);
+  const familyLayerSumTex = $derived(
+    generator.layers.length === 1
+      ? `${familyParams.k}`
+      : `${generator.layers.map((layer) => layer.count).join(" + ")} = ${familyParams.k}`,
+  );
+  const familyParamsTex = $derived(
+    `n = 2^{${explorerM}} = ${familyParams.n},\\quad k = \\sum_{i=0}^{${familyOrder}}\\binom{${explorerM}}{i} = ${familyLayerSumTex},\\quad d = 2^{${explorerM}-${familyOrder}} = ${familyParams.d}`,
+  );
+  const familyWitness = $derived(
+    generator.rows.find((row) => row.weight === familyParams.d) ?? generator.rows[0],
+  );
+  const maxBucketCount = $derived(
+    Math.max(...familySpectrum.buckets.map((bucket) => bucket.count), 1),
+  );
+  const familyWeightTex = $derived.by(() => {
+    if (!familySpectrum.exact || familySpectrum.buckets.length === 0) return "";
+    const terms = familySpectrum.buckets.map((bucket) => {
+      if (bucket.weight === 0) return bucket.count === 1 ? "1" : `${bucket.count}`;
+      return `${bucket.count === 1 ? "" : `${bucket.count}`}z^{${bucket.weight}}`;
+    });
+    return `W_C(z) = ${terms.join(" + ")}`;
+  });
+  const familyRowsOrthogonal = $derived.by(() => {
+    const rows = generator.rows;
+    for (let i = 0; i < rows.length; i++) {
+      for (let j = i; j < rows.length; j++) {
+        if (binaryInnerProduct(rows[i].bits, rows[j].bits) !== 0) return false;
+      }
+    }
+    return true;
+  });
+  const familyRowsEven = $derived(generator.rows.every((row) => row.weight % 2 === 0));
+  const dualTex = $derived(
+    familyDuality.dualOrder === null
+      ? `RM(${familyOrder},${explorerM})^{\\perp} = \\{0\\},\\quad k^{\\perp} = 0`
+      : `RM(${familyOrder},${explorerM})^{\\perp} = RM(${familyDuality.dualOrder},${explorerM}),\\quad k^{\\perp} = ${familyDuality.dualK}`,
+  );
+  const hammingRows = $derived(extendedHammingLinkTable());
+  const hammingPreviewCoeffs = $derived(m === 3 ? coeffs : [1, 1, 0, 0]);
+  const hammingPreviewWord = $derived(
+    m === 3 ? sent : codeword(3, [1, 1, 0, 0]),
+  );
+  const hammingMappedWord = $derived(rm13ToExtendedHamming(hammingPreviewWord));
+  const hammingChecks = $derived(extendedHammingChecks(hammingMappedWord));
+  const hammingCheckItems = $derived(
+    hammingChecks.map((bit, index) => ({
+      tex: `${["s_1", "s_2", "s_4", "p_0"][index]} = ${bit}`,
+      ok: bit === 0,
+    })),
+  );
+  const hammingMappingText = $derived(
+    EXTENDED_HAMMING_POSITION_ORDER.map(
+      (position, cube) => `${inputLabel(3, cube)}→${EXTENDED_HAMMING_LABELS[position]}`,
+    ).join(", "),
+  );
+
+  function bucketWidth(count) {
+    return Math.max(2, Math.round((count / maxBucketCount) * 100));
+  }
+
+  function loadHammingRow(row) {
+    m = 3;
+    coeffs = row.coeffs.slice();
+    errors = [];
+    presetId = "custom";
+  }
 
   function setM(value) {
     const next = Number(value);
@@ -337,6 +415,10 @@
       <div class="rm-metric"><span>t</span><b>{familyParams.t}</b><small>исправление</small></div>
       <div class="rm-metric"><span>R</span><b>{familyParams.rate.toFixed(2)}</b><small>скорость</small></div>
     </div>
+    <div class="rm-formula rm-param-formula">
+      <span>Параметры</span>
+      <Formula tex={familyParamsTex} />
+    </div>
     <p class="rm-note">
       {#if explorerR === 0}
         RM(0, {explorerM}) состоит из двух слов: нулевого и единичного; это код повторения с расстоянием {familyParams.n}.
@@ -378,6 +460,68 @@
         Декодер выше работает только для r = 1; для r = {explorerR} доступны кодер, таблица слова и проверка веса.
       {/if}
     </p>
+
+    <div class="rm-g-panel">
+      <div class="rm-g-head">
+        <h3>Порождающая матрица G</h3>
+        <span class="rm-g-dims">{generator.k} × {generator.n} · слои G<sub>0</sub>…G<sub>{familyOrder}</sub></span>
+      </div>
+      <div class="rm-msg-strip">
+        <span class="rm-msg-label"><Formula tex="m" /> =</span>
+        <div class="rm-msg-bits" role="group" aria-label="Биты сообщения m">
+          {#each generator.rows as row, index}
+            <button
+              type="button"
+              class="rm-msg-bit"
+              class:active={explorerCoeffs[index] === 1}
+              aria-pressed={explorerCoeffs[index] === 1}
+              aria-label={`Бит сообщения ${index + 1} при ${row.tex}: ${explorerCoeffs[index] ?? 0}, переключить`}
+              title={`m_${index + 1} · ${row.tex}`}
+              onclick={() => toggleExplorerCoeff(index)}
+            >{explorerCoeffs[index] ?? 0}</button>
+          {/each}
+        </div>
+        <span class="rm-msg-arrow" aria-hidden="true">× G → c</span>
+      </div>
+      <div class="rm-g-scroll">
+        <table class="rm-g-matrix" class:is-dense={explorerM >= 5}>
+          <tbody>
+            {#each generator.layers as layer}
+              <tr class="rm-g-layer">
+                <th colspan="4">
+                  <span class="rm-g-layer-name"><Formula tex={`G_{${layer.degree}}`} /></span>
+                  <span class="rm-g-layer-meta">строк: {layer.count} · C({explorerM},{layer.degree}) · вес каждой строки {1 << (explorerM - layer.degree)}</span>
+                </th>
+              </tr>
+              {#each layer.rows as row, rowIndex}
+                {@const index = layer.offset + rowIndex}
+                <tr class="rm-g-row" class:is-on={explorerCoeffs[index] === 1}>
+                  <td class="rm-g-coef">
+                    <button
+                      type="button"
+                      class="rm-g-bit-btn"
+                      class:active={explorerCoeffs[index] === 1}
+                      aria-pressed={explorerCoeffs[index] === 1}
+                      aria-label={`Коэффициент при ${row.tex}: ${explorerCoeffs[index] ?? 0}, переключить`}
+                      onclick={() => toggleExplorerCoeff(index)}
+                    >{explorerCoeffs[index] ?? 0}</button>
+                  </td>
+                  <td class="rm-g-monomial"><Formula tex={row.tex} /></td>
+                  <td class="rm-g-bits">
+                    {#each row.bits as bit}
+                      <span class="rm-g-bit" class:is-one={bit === 1}>{bit}</span>
+                    {/each}
+                  </td>
+                  <td class="rm-g-weight">w={row.weight}</td>
+                </tr>
+              {/each}
+            {/each}
+          </tbody>
+        </table>
+      </div>
+      <p class="rm-note">Строки G — таблицы истинности мономов, разложенные по степеням: слой G<sub>i</sub> собирает все C(m, i) мономов степени i. Кодирование сообщения: c = mG, то есть XOR строк с m<sub>j</sub> = 1. Биты m<sub>j</sub> переключаются в матрице, в базисе мономов выше или прямо в строке G.</p>
+    </div>
+
     <div class="rm-gen-panel">
       <div class="rm-formula"><span>Кодовое слово</span><Formula tex={generalFormula} /></div>
       <div class="rm-gen-meta">
@@ -400,20 +544,168 @@
           {/each}
         </div>
       </div>
-      <p class="rm-note">Коэффициенты выбираются кликом по мономальному базису; единичные строки базиса ниже складываются по XOR в это слово, а вес слова всегда не меньше d = {familyParams.d}.</p>
+      <p class="rm-note">Коэффициенты выбираются кликом по мономальному базису; единичные строки G складываются по XOR в это слово, а вес слова всегда не меньше d = {familyParams.d}.</p>
     </div>
-    <details class="rm-basis-details">
-      <summary>Базисные кодовые слова ({familyBasis.length}) и их веса</summary>
-      <div class="rm-basis-list">
-        {#each familyBasis as row, index}
-          <div class="rm-basis-row" class:is-on={explorerCoeffs[index] === 1}>
-            <span class="rm-basis-coef">{explorerCoeffs[index] ?? 0}</span>
-            <span class="rm-basis-label"><Formula tex={row.tex} /></span>
-            <span class="rm-basis-word">{row.bits.join("")}</span>
-            <span class="rm-basis-weight">w={row.weight}</span>
-          </div>
-        {/each}
+  </Panel>
+
+  <Panel class="rm-spectrum-panel">
+    <div class="panel-head">
+      <div>
+        <div class="eyebrow">Расстояние и спектр</div>
+        <h2>Вес и двойственность RM({familyOrder}, {explorerM})</h2>
       </div>
-    </details>
+      <span class="rm-legend">{familySpectrum.exact ? "точный спектр" : "оценка"}</span>
+    </div>
+    <div class="rm-spec-grid">
+      <section class="rm-spec-col">
+        <h3>Вес и минимальное расстояние</h3>
+        <div class="rm-formula">
+          <span>Граница</span>
+          <Formula tex={`d = 2^{${explorerM}-${familyOrder}} = ${familyParams.d}`} />
+        </div>
+        <p class="rm-note rm-proof-note">
+          Почему меньше нельзя: разложение f = h ⊕ x_m g с deg h ≤ {familyOrder} и deg g ≤ {familyOrder} − 1 сводит оценку к индукции по m и r; ненулевая функция даёт не меньше 2<sup>m−r</sup> единиц. Моном <Formula tex={familyWitness.tex} /> имеет вес {familyWitness.weight} = d, поэтому минимум достигается.
+        </p>
+        <div class="rm-witness">
+          <span>Свидетель веса d:</span>
+          <Formula tex={familyWitness.tex} />
+          <span class="rm-witness-word">{familyWitness.bits.join("")}</span>
+          <span>w={familyWitness.weight}</span>
+        </div>
+        {#if familySpectrum.exact && familyWeightTex && familySpectrum.buckets.length <= 12}
+          <div class="rm-formula rm-spectrum-formula"><span>Весовая функция</span><Formula tex={familyWeightTex} display /></div>
+        {/if}
+        {#if familySpectrum.exact}
+          <div class="rm-weight-buckets" aria-label="Распределение весов кодовых слов">
+            {#each familySpectrum.buckets as bucket}
+              <div class="rm-weight-bucket" class:is-current={generalWeight === bucket.weight}>
+                <span class="rm-weight-label">wt {bucket.weight}</span>
+                <b class="rm-weight-count">{bucket.count}</b>
+                <span class="rm-weight-bar" aria-hidden="true"><i style={`width: ${bucketWidth(bucket.count)}%`}></i></span>
+              </div>
+            {/each}
+          </div>
+          <p class="rm-note">Выбранное слово имеет вес <b>{generalWeight}</b>; ячейка с этим весом выделена. Всего слов {familySpectrum.total}; минимальный ненулевой вес {familySpectrum.minWeight} достигается {familySpectrum.minCount} раз.</p>
+          {#if familySpectrum.method === "macwilliams"}
+            <p class="rm-note">Перебор 2<sup>{familyParams.k}</sup> слов не нужен: спектр получен преобразованием Мак-Вильямса из двойственного кода RM({familyDuality.dualOrder}, {explorerM}).</p>
+          {:else if familySpectrum.method === "enumerated"}
+            <p class="rm-note">Спектр получен перебором всех 2<sup>{familyParams.k}</sup> кодовых слов.</p>
+          {/if}
+        {:else}
+          <div class="rm-verdict warn">Для RM({familyOrder}, {explorerM}) полный спектр не перечисляется: k = {familyParams.k}, но минимальный вес всё равно d = {familyParams.d}.</div>
+        {/if}
+      </section>
+      <section class="rm-spec-col">
+        <h3>Ортогональность и двойственность</h3>
+        <div class="rm-formula"><span>Двойственный код</span><Formula tex={dualTex} display /></div>
+        <div class="rm-dual-badges">
+          <span class="rm-badge" class:is-on={familyRowsOrthogonal}>G Gᵀ ≡ 0: {familyRowsOrthogonal ? "да" : "нет"}</span>
+          <span class="rm-badge" class:is-on={familyDuality.selfOrthogonal}>C ⊆ C⊥: {familyDuality.selfOrthogonal ? "да" : "нет"}</span>
+          <span class="rm-badge" class:is-on={familyDuality.selfDual}>C = C⊥: {familyDuality.selfDual ? "да" : "нет"}</span>
+          <span class="rm-badge" class:is-on={familyRowsEven}>все веса чётны: {familyRowsEven ? "да" : "нет"}</span>
+        </div>
+        {#if familyDuality.dualOrder === null}
+          <p class="rm-note rm-proof-note">
+            RM({explorerM}, {explorerM}) — всё пространство {"{0,1}"}<sup>n</sup>; его ортогональное дополнение — нулевой код, поэтому k + k<sup>⊥</sup> = {familyParams.k} + 0 = {familyParams.n}.
+          </p>
+        {:else}
+          <p class="rm-note rm-proof-note">
+            Произведение мономов степеней ≤ {familyOrder} и ≤ {familyDuality.dualOrder} имеет степень ≤ {explorerM - 1}, поэтому таблица произведения имеет чётный вес и скалярное произведение строк по GF(2) равно нулю. Размерности складываются: k + k<sup>⊥</sup> = {familyParams.k} + {familyDuality.dualK} = {familyParams.n}. Отсюда C ⊆ C⊥ при 2r ≤ m − 1 и C = C⊥ при m = 2r + 1.
+          </p>
+        {/if}
+        {#if familyDuality.selfDual}
+          <p class="rm-verdict ok">RM({familyOrder}, {explorerM}) самодвойственен: C = C⊥ и k = n/2 = {familyParams.k}.</p>
+        {:else if familyDuality.selfOrthogonal}
+          <p class="rm-verdict">RM({familyOrder}, {explorerM}) самоортогонален: C ⊆ C⊥, но двойственный код RM({familyDuality.dualOrder}, {explorerM}) шире.</p>
+        {:else}
+          <p class="rm-note">Здесь 2r &gt; m − 1: строки G уже не ортогональны, и C не лежит в C⊥.</p>
+        {/if}
+      </section>
+    </div>
+  </Panel>
+
+  <Panel class="rm-hamming-panel">
+    <div class="panel-head">
+      <div>
+        <div class="eyebrow">Совпадение с Хэммингом</div>
+        <h2>RM(1, 3) — расширенный код Хэмминга (8, 4, 4)</h2>
+      </div>
+      <a class="rm-inline-link" href="hamming.html">Открыть лабораторию Хэмминга →</a>
+    </div>
+    <div class="rm-hm-summary">
+      <div class="rm-hm-chain" aria-label="Связь кодов">
+        <span class="rm-hm-pill">Хэмминг (7, 4, 3)</span>
+        <span class="rm-hm-arrow" aria-hidden="true">+ p₀ →</span>
+        <span class="rm-hm-pill is-accent">Расширенный (8, 4, 4)</span>
+        <span class="rm-hm-eq">=</span>
+        <span class="rm-hm-pill is-accent">RM(1, 3)</span>
+      </div>
+      <p class="rm-note">
+        Оба кода линейны, имеют длину 8, размерность 4 и расстояние 4; перестановка координат переводит таблицы истинности аффинных функций в кодовые слова расширенного Хэмминга.
+      </p>
+    </div>
+    <div class="rm-hm-preview">
+      <div class="rm-hm-preview-head">
+        <span class="rm-hm-preview-label">{m === 3 ? "Слово c из декодера" : `Пример RM(1,3), в декодере m = ${m}`}</span>
+        <Formula tex={`f(x) = ${expressionTex(hammingPreviewCoeffs, 3)}`} />
+      </div>
+      <div class="rm-hm-word-wrap">
+        <span class="rm-hm-word-label">RM(1,3)</span>
+        <div class="rm-hm-word">
+          {#each hammingPreviewWord as bit, index}
+            <div class="rm-hm-cell" class:is-one={bit === 1}>
+              <span class="rm-hm-coord">{inputLabel(3, index)}</span>
+              <span class="rm-hm-bit">{bit}</span>
+            </div>
+          {/each}
+        </div>
+      </div>
+      <div class="rm-hm-word-wrap">
+        <span class="rm-hm-word-label">Хэмминг</span>
+        <div class="rm-hm-word">
+          {#each hammingMappedWord as bit, index}
+            <div class="rm-hm-cell" class:is-one={bit === 1}>
+              <span class="rm-hm-coord">{EXTENDED_HAMMING_LABELS[index]}</span>
+              <span class="rm-hm-bit">{bit}</span>
+            </div>
+          {/each}
+        </div>
+      </div>
+      <div class="rm-hm-checks">
+        {#each hammingCheckItems as item}
+          <span class="rm-check-chip" class:is-ok={item.ok}><Formula tex={item.tex} /></span>
+        {/each}
+        <span class="rm-hm-check-note">H hᵀ = 0: общая чётность и три проверки сходятся.</span>
+      </div>
+      <p class="rm-note">Порядок координат: {hammingMappingText}.</p>
+    </div>
+    <div class="rm-hm-table-scroll">
+      <table class="rm-hm-table">
+        <thead>
+          <tr><th>Функция</th><th>RM(1,3)</th><th>Хэмминг</th><th>wt</th></tr>
+        </thead>
+        <tbody>
+          {#each hammingRows as row}
+            {@const selected = m === 3 && sameCoefficients(row.coeffs, coeffs)}
+            <tr class:is-selected={selected}>
+              <td>
+                <button
+                  type="button"
+                  class="rm-hm-pick"
+                  class:active={selected}
+                  aria-pressed={selected}
+                  title="Загрузить слово в декодер"
+                  onclick={() => loadHammingRow(row)}
+                ><Formula tex={row.tex} /></button>
+              </td>
+              <td class="rm-hm-bits">{row.rmWord.join("")}</td>
+              <td class="rm-hm-bits">{row.hammingWord.join("")}</td>
+              <td class="rm-hm-wt">{row.weight}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+    <p class="rm-note">Все 16 слов имеют веса 0, 4 и 8; клик по функции загружает её коэффициенты в декодер выше и сбрасывает ошибки. Самодвойственность RM(1,3): строки G веса 8 и 4 попарно ортогональны по GF(2), а размерности 4 + 4 = 8.</p>
   </Panel>
 </div>
