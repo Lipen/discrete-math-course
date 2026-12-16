@@ -2,16 +2,27 @@
 
 import { describe, expect, test } from "bun:test";
 import {
+  allPairBounds,
   blockers,
   decompose,
   dilworthCertificate,
+  extremals,
+  inspectLattice,
   isAntichain,
   isChain,
+  isLattice,
+  isLinearOrder,
   longestChain,
   maximumMatching,
   minChainPartition,
   minimalRemaining,
   mirskyLevels,
+  orderDiagnostics,
+  pairBounds,
+  presetM3,
+  presetN5,
+  strictDerivative,
+  strictPairs,
   widestAntichain,
 } from "../src/domain/order";
 import { type Matrix, transitiveClosure } from "../src/domain/sets";
@@ -357,5 +368,212 @@ describe("Dilworth certificate", () => {
     ]);
     expect(dilworthCertificate(cyclic).optimal).toBe(false);
     expect(dilworthCertificate(nontransitive).optimal).toBe(false);
+  });
+});
+
+describe("strict derivative and order kind", () => {
+  test("R_< = R \\ id clears the diagonal and keeps off-diagonal pairs", () => {
+    const matrix = divisibility(4);
+    const strict = strictDerivative(matrix);
+    expect(strict.map((row) => row.map((value) => Number(value)))).toEqual([
+      [0, 1, 1, 1],
+      [0, 0, 0, 1],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ]);
+    expect(strictPairs(matrix)).toEqual([
+      [1, 2],
+      [1, 3],
+      [1, 4],
+      [2, 4],
+    ]);
+    for (let i = 0; i < strict.length; i++) expect(strict[i][i]).toBe(false);
+  });
+
+  test("linearity detects whether every pair is comparable", () => {
+    expect(isLinearOrder(chain(4))).toBe(true);
+    expect(isLinearOrder(divisibility(4))).toBe(false);
+    expect(isLinearOrder(antichain(4))).toBe(false);
+    expect(isLinearOrder(chain(1))).toBe(true);
+  });
+
+  test("diagnostics separate linear, partial and non-order relations", () => {
+    const linear = orderDiagnostics(chain(3));
+    expect(linear.kind).toBe("linear");
+    expect(linear.linear).toBe(true);
+    expect(linear.strictPairs).toEqual([
+      [1, 2],
+      [1, 3],
+      [2, 3],
+    ]);
+
+    const partial = orderDiagnostics(divisibility(4));
+    expect(partial.kind).toBe("partial");
+    expect(partial.linear).toBe(false);
+    expect(partial.strict).toEqual(strictDerivative(divisibility(4)));
+
+    const broken = orderDiagnostics(
+      poset(3, [
+        [1, 2],
+        [2, 3],
+      ]),
+    );
+    expect(broken.kind).toBe("not-order");
+    expect(broken.linear).toBe(false);
+  });
+});
+
+describe("four-way extremals", () => {
+  test("D4 has least 1 but two maximal elements and no greatest", () => {
+    const ext = extremals(divisibility(4));
+    expect(ext.minimal).toEqual([1]);
+    expect(ext.maximal).toEqual([3, 4]);
+    expect(ext.least).toEqual([1]);
+    expect(ext.greatest).toEqual([]);
+    expect(ext.rows).toEqual([
+      { role: "minimal", elements: [1], exists: true, unique: true },
+      { role: "maximal", elements: [3, 4], exists: true, unique: false },
+      { role: "least", elements: [1], exists: true, unique: true },
+      { role: "greatest", elements: [], exists: false, unique: false },
+    ]);
+  });
+
+  test("branch with an isolated element has two minimal and three maximal elements", () => {
+    const ext = extremals(branchAndIsolate());
+    expect(ext.minimal).toEqual([1, 4]);
+    expect(ext.maximal).toEqual([2, 3, 4]);
+    expect(ext.least).toEqual([]);
+    expect(ext.greatest).toEqual([]);
+    expect(ext.rows.find((row) => row.role === "least")).toEqual({
+      role: "least",
+      elements: [],
+      exists: false,
+      unique: false,
+    });
+  });
+
+  test("a chain has unique least and greatest, also minimal and maximal", () => {
+    const ext = extremals(chain(4));
+    expect(ext.minimal).toEqual([1]);
+    expect(ext.maximal).toEqual([4]);
+    expect(ext.least).toEqual([1]);
+    expect(ext.greatest).toEqual([4]);
+    expect(ext.rows.every((row) => row.exists && row.unique)).toBe(true);
+  });
+
+  test("an empty order has no extremals", () => {
+    const ext = extremals([]);
+    expect(ext.rows.map((row) => [row.exists, row.unique])).toEqual([
+      [false, false],
+      [false, false],
+      [false, false],
+      [false, false],
+    ]);
+  });
+});
+
+function divisors12(): Matrix {
+  const values = [1, 2, 3, 4, 6, 12];
+  return values.map((a) => values.map((b) => b % a === 0));
+}
+
+describe("lattice inspector", () => {
+  test("bounds and meet/join in the divisor lattice D12", () => {
+    const matrix = divisors12();
+    const pair = pairBounds(matrix, 2, 3);
+    expect(pair.lower).toEqual([1]);
+    expect(pair.upper).toEqual([5, 6]);
+    expect(pair.meet).toBe(1);
+    expect(pair.join).toBe(5);
+    expect(pairBounds(matrix, 4, 5)).toMatchObject({
+      lower: [1, 2],
+      upper: [6],
+      meet: 2,
+      join: 6,
+    });
+    expect(pairBounds(matrix, 2, 2)).toMatchObject({ meet: 2, join: 2 });
+    const pairs = allPairBounds(matrix);
+    expect(pairs.length).toBe(21);
+    expect(pairs.filter((item) => item.meet === null || item.join === null)).toEqual([]);
+    expect(isLattice(matrix)).toBe(true);
+  });
+
+  test("D12 is a distributive lattice without witnesses", () => {
+    const report = inspectLattice(divisors12());
+    expect(report.isLattice).toBe(true);
+    expect(report.classification).toBe("distributive");
+    expect(report.distributive).toBe(true);
+    expect(report.modular).toBe(true);
+    expect(report.missing).toEqual([]);
+    expect(report.distributiveWitness).toBeNull();
+    expect(report.modularWitness).toBeNull();
+  });
+
+  test("a non-lattice reports the missing join and meet witnesses", () => {
+    const matrix = branchAndIsolate();
+    expect(isLattice(matrix)).toBe(false);
+    const report = inspectLattice(matrix);
+    expect(report.isLattice).toBe(false);
+    expect(report.classification).toBe("not-lattice");
+    expect(report.distributive).toBe(false);
+    expect(report.modular).toBe(false);
+    const missing23 = report.missing.find((pair) => pair.a === 2 && pair.b === 3);
+    expect(missing23?.meet).toBe(1);
+    expect(missing23?.join).toBeNull();
+    const missing14 = report.missing.find((pair) => pair.a === 1 && pair.b === 4);
+    expect(missing14?.meet).toBeNull();
+    expect(missing14?.join).toBeNull();
+    expect(report.missing.length).toBe(4);
+
+    const invertedV = poset(3, [
+      [2, 1],
+      [3, 1],
+    ]);
+    const pair23 = inspectLattice(invertedV).missing.find((pair) => pair.a === 2 && pair.b === 3);
+    expect(pair23?.meet).toBeNull();
+    expect(pair23?.join).toBe(1);
+  });
+});
+
+describe("M3 and N5 presets", () => {
+  test("M3 is a modular non-distributive lattice with a triple witness", () => {
+    const matrix = presetM3();
+    expect(matrix.length).toBe(5);
+    expect(orderDiagnostics(matrix).kind).toBe("partial");
+    const report = inspectLattice(matrix);
+    expect(report.isLattice).toBe(true);
+    expect(report.classification).toBe("modular-not-distributive");
+    expect(report.modular).toBe(true);
+    expect(report.modularWitness).toBeNull();
+    expect(report.distributive).toBe(false);
+    expect(report.distributiveWitness).toEqual({
+      a: 2,
+      b: 3,
+      c: 4,
+      form: "meet-over-join",
+      lhs: 2,
+      rhs: 1,
+    });
+    expect(pairBounds(matrix, 3, 4)).toMatchObject({ meet: 1, join: 5 });
+  });
+
+  test("N5 is a non-modular lattice with distributive and modular witnesses", () => {
+    const matrix = presetN5();
+    expect(matrix.length).toBe(5);
+    expect(orderDiagnostics(matrix).kind).toBe("partial");
+    const report = inspectLattice(matrix);
+    expect(report.isLattice).toBe(true);
+    expect(report.classification).toBe("non-modular");
+    expect(report.modular).toBe(false);
+    expect(report.distributive).toBe(false);
+    expect(report.distributiveWitness).toEqual({
+      a: 2,
+      b: 3,
+      c: 4,
+      form: "join-over-meet",
+      lhs: 2,
+      rhs: 3,
+    });
+    expect(report.modularWitness).toEqual({ a: 2, b: 4, c: 3, lhs: 2, rhs: 3 });
   });
 });

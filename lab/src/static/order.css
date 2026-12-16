@@ -102,3 +102,216 @@
     font-size: 11px;
   }
 }
+
+.lab-app .ord-kind {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.lab-app .ord-kind .formula-box {
+  margin: 0;
+}
+
+.lab-app .ord-extrema-table {
+  width: 100%;
+  margin: 10px 0 12px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-app .ord-extrema-table th,
+.lab-app .ord-extrema-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+}
+
+.lab-app .ord-extrema-table thead th {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lab-app .ord-extrema-table tbody th {
+  font-weight: 600;
+}
+
+.lab-app .ord-extrema-table td:nth-child(n + 3) {
+  text-align: center;
+}
+
+.lab-app .ord-lattice {
+  margin-top: 12px;
+}
+
+.lab-app .ord-lattice-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.lab-app .ord-lattice-pairs-wrap {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+}
+
+.lab-app .ord-lattice-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-app .ord-lattice-table th,
+.lab-app .ord-lattice-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.lab-app .ord-lattice-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper-deep);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lab-app .ord-lattice-table tbody th {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.lab-app .ord-lattice-table tbody tr.is-missing {
+  background: color-mix(in srgb, var(--red-soft) 65%, transparent);
+  box-shadow: inset 3px 0 0 var(--red);
+}
+
+.lab-app .ord-lattice-table tbody tr.is-missing th {
+  color: var(--red);
+}
+
+.lab-app .ord-missing {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.lab-app .ord-lattice-side {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+
+.lab-app .ord-lattice-side .ord-props {
+  margin: 0;
+}
+
+.lab-app .ord-lattice-summary {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent);
+  background: var(--paper-deep);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.lab-app .ord-preset-note {
+  margin: 0 0 12px;
+  padding: 7px 10px;
+  border: 1px dashed var(--line);
+  background: var(--paper-deep);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.lab-app .ord-law {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lab-app .ord-law-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lab-app .ord-law-head b {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lab-app .ord-law .hint {
+  margin: 0;
+}
+
+.lab-app .ord-lattice-missing {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.lab-app .ord-lattice-missing b {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lab-app .ord-lattice-missing ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.lab-app .ord-lattice-missing li + li {
+  margin-top: 4px;
+}
+
+.lab-app .ord-theory-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 1000px) {
+  .lab-app .ord-theory-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .lab-app .ord-lattice-body {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-app .ord-lattice-pairs-wrap {
+    max-height: 320px;
+  }
+}
+
+@media (max-width: 760px) {
+  .lab-app .ord-theory-grid {
+    grid-template-columns: 1fr;
+  }
+}

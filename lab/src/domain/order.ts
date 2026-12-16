@@ -1,6 +1,6 @@
-/* Height and width of a finite partial order: Mirsky levels and Dilworth chains. */
+/* Height and width of a finite partial order: Mirsky levels, Dilworth chains, extrema and lattices. */
 
-import type { Matrix } from "./sets";
+import { isPartialOrder, type Matrix } from "./sets";
 
 /** Elements that must precede `x` and have not been placed yet. */
 export function blockers(matrix: Matrix, taken: number[], x: number): number[] {
@@ -332,4 +332,320 @@ export function decompose(matrix: Matrix): Decomposition {
     widestAntichain: antichain,
     certificate,
   };
+}
+
+/* ---------- Strict derivative, linearity and extremals ---------- */
+
+/** Strict derivative R_< = R \ id: the same relation with the diagonal removed. */
+export function strictDerivative(matrix: Matrix): Matrix {
+  return matrix.map((row, i) => row.map((value, j) => i !== j && value));
+}
+
+/** Strict pairs (a, b) in row-major order with a R b and a != b. */
+export function strictPairs(matrix: Matrix): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  for (let i = 0; i < matrix.length; i++) {
+    for (let j = 0; j < matrix.length; j++) {
+      if (i !== j && matrix[i][j]) out.push([i + 1, j + 1]);
+    }
+  }
+  return out;
+}
+
+/** True when every two elements are comparable (a linear/total order). */
+export function isLinearOrder(matrix: Matrix): boolean {
+  const n = matrix.length;
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if (!matrix[i][j] && !matrix[j][i]) return false;
+    }
+  }
+  return true;
+}
+
+export type OrderKind = "not-order" | "partial" | "linear";
+
+export interface ExtremalRow {
+  role: "minimal" | "maximal" | "least" | "greatest";
+  elements: number[];
+  exists: boolean;
+  unique: boolean;
+}
+
+export interface ExtremalDiagnostics {
+  minimal: number[];
+  maximal: number[];
+  least: number[];
+  greatest: number[];
+  rows: ExtremalRow[];
+}
+
+/** Four-way extremals: local minimal/maximal and global least/greatest. */
+export function extremals(matrix: Matrix): ExtremalDiagnostics {
+  const n = matrix.length;
+  const elements = Array.from({ length: n }, (_, i) => i + 1);
+  const minimal: number[] = [];
+  const maximal: number[] = [];
+  const least: number[] = [];
+  const greatest: number[] = [];
+  for (const x of elements) {
+    const row = x - 1;
+    if (!elements.some((y) => y !== x && matrix[y - 1][row])) minimal.push(x);
+    if (!elements.some((y) => y !== x && matrix[row][y - 1])) maximal.push(x);
+    if (elements.every((y) => matrix[row][y - 1])) least.push(x);
+    if (elements.every((y) => matrix[y - 1][row])) greatest.push(x);
+  }
+  const rowFor = (role: ExtremalRow["role"], list: number[]): ExtremalRow => ({
+    role,
+    elements: list,
+    exists: list.length > 0,
+    unique: list.length === 1,
+  });
+  return {
+    minimal,
+    maximal,
+    least,
+    greatest,
+    rows: [
+      rowFor("minimal", minimal),
+      rowFor("maximal", maximal),
+      rowFor("least", least),
+      rowFor("greatest", greatest),
+    ],
+  };
+}
+
+export interface OrderDiagnostics {
+  kind: OrderKind;
+  linear: boolean;
+  strict: Matrix;
+  strictPairs: Array<[number, number]>;
+  extremals: ExtremalDiagnostics;
+}
+
+/** Kind of relation, strict derivative and four-way extremals in one bundle. */
+export function orderDiagnostics(matrix: Matrix): OrderDiagnostics {
+  const isOrder = isPartialOrder(matrix);
+  const linear = isOrder && isLinearOrder(matrix);
+  const kind: OrderKind = !isOrder ? "not-order" : linear ? "linear" : "partial";
+  return {
+    kind,
+    linear,
+    strict: strictDerivative(matrix),
+    strictPairs: strictPairs(matrix),
+    extremals: extremals(matrix),
+  };
+}
+
+/* ---------- Lattice inspector ---------- */
+
+export interface PairBounds {
+  a: number;
+  b: number;
+  lower: number[];
+  upper: number[];
+  meet: number | null;
+  join: number | null;
+}
+
+/** Lower/upper bounds and meet/join of pair {a, b}. */
+export function pairBounds(matrix: Matrix, a: number, b: number): PairBounds {
+  const n = matrix.length;
+  const lower: number[] = [];
+  const upper: number[] = [];
+  for (let x = 1; x <= n; x++) {
+    const row = x - 1;
+    if (matrix[row][a - 1] && matrix[row][b - 1]) lower.push(x);
+    if (matrix[a - 1][row] && matrix[b - 1][row]) upper.push(x);
+  }
+  let meet: number | null = null;
+  for (const candidate of lower) {
+    if (lower.every((y) => matrix[y - 1][candidate - 1])) {
+      meet = candidate;
+      break;
+    }
+  }
+  let join: number | null = null;
+  for (const candidate of upper) {
+    if (upper.every((y) => matrix[candidate - 1][y - 1])) {
+      join = candidate;
+      break;
+    }
+  }
+  return { a, b, lower, upper, meet, join };
+}
+
+/** Bounds and meet/join for every unordered pair 1 <= a <= b <= n. */
+export function allPairBounds(matrix: Matrix): PairBounds[] {
+  const out: PairBounds[] = [];
+  const n = matrix.length;
+  for (let a = 1; a <= n; a++) {
+    for (let b = a; b <= n; b++) out.push(pairBounds(matrix, a, b));
+  }
+  return out;
+}
+
+/** True when every pair has both a meet and a join. */
+export function isLattice(matrix: Matrix): boolean {
+  return allPairBounds(matrix).every((pair) => pair.meet !== null && pair.join !== null);
+}
+
+export type LatticeClassification = "not-lattice" | "non-modular" | "modular-not-distributive" | "distributive";
+
+export interface DistributivityWitness {
+  a: number;
+  b: number;
+  c: number;
+  form: "meet-over-join" | "join-over-meet";
+  lhs: number;
+  rhs: number;
+}
+
+export interface ModularityWitness {
+  a: number;
+  b: number;
+  c: number;
+  lhs: number;
+  rhs: number;
+}
+
+export interface LatticeReport {
+  pairs: PairBounds[];
+  missing: PairBounds[];
+  isLattice: boolean;
+  classification: LatticeClassification;
+  distributive: boolean;
+  modular: boolean;
+  distributiveWitness: DistributivityWitness | null;
+  modularWitness: ModularityWitness | null;
+}
+
+function findDistributivityWitness(
+  n: number,
+  meet: (a: number, b: number) => number,
+  join: (a: number, b: number) => number,
+): DistributivityWitness | null {
+  for (let a = 1; a <= n; a++) {
+    for (let b = 1; b <= n; b++) {
+      for (let c = 1; c <= n; c++) {
+        const meetOverJoinLhs = meet(a, join(b, c));
+        const meetOverJoinRhs = join(meet(a, b), meet(a, c));
+        if (meetOverJoinLhs !== meetOverJoinRhs) {
+          return { a, b, c, form: "meet-over-join", lhs: meetOverJoinLhs, rhs: meetOverJoinRhs };
+        }
+        const joinOverMeetLhs = join(a, meet(b, c));
+        const joinOverMeetRhs = meet(join(a, b), join(a, c));
+        if (joinOverMeetLhs !== joinOverMeetRhs) {
+          return { a, b, c, form: "join-over-meet", lhs: joinOverMeetLhs, rhs: joinOverMeetRhs };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function findModularityWitness(
+  matrix: Matrix,
+  n: number,
+  meet: (a: number, b: number) => number,
+  join: (a: number, b: number) => number,
+): ModularityWitness | null {
+  for (let a = 1; a <= n; a++) {
+    for (let b = 1; b <= n; b++) {
+      for (let c = 1; c <= n; c++) {
+        if (!matrix[a - 1][c - 1]) continue;
+        const lhs = join(a, meet(b, c));
+        const rhs = meet(join(a, b), c);
+        if (lhs !== rhs) return { a, b, c, lhs, rhs };
+      }
+    }
+  }
+  return null;
+}
+
+/** Inspect all pairs, classify the order, and test distributivity and modularity. */
+export function inspectLattice(matrix: Matrix): LatticeReport {
+  const pairs = allPairBounds(matrix);
+  const missing = pairs.filter((pair) => pair.meet === null || pair.join === null);
+  if (missing.length) {
+    return {
+      pairs,
+      missing,
+      isLattice: false,
+      classification: "not-lattice",
+      distributive: false,
+      modular: false,
+      distributiveWitness: null,
+      modularWitness: null,
+    };
+  }
+  const n = matrix.length;
+  const meetTable = Array.from({ length: n }, () => new Array<number>(n).fill(0));
+  const joinTable = Array.from({ length: n }, () => new Array<number>(n).fill(0));
+  for (const pair of pairs) {
+    if (pair.meet === null || pair.join === null) continue;
+    meetTable[pair.a - 1][pair.b - 1] = pair.meet;
+    meetTable[pair.b - 1][pair.a - 1] = pair.meet;
+    joinTable[pair.a - 1][pair.b - 1] = pair.join;
+    joinTable[pair.b - 1][pair.a - 1] = pair.join;
+  }
+  const meet = (a: number, b: number): number => meetTable[a - 1][b - 1];
+  const join = (a: number, b: number): number => joinTable[a - 1][b - 1];
+  const distributiveWitness = findDistributivityWitness(n, meet, join);
+  const modularWitness = findModularityWitness(matrix, n, meet, join);
+  const distributive = distributiveWitness === null;
+  const modular = modularWitness === null;
+  let classification: LatticeClassification;
+  if (distributive) classification = "distributive";
+  else if (modular) classification = "modular-not-distributive";
+  else classification = "non-modular";
+  return {
+    pairs,
+    missing,
+    isLattice: true,
+    classification,
+    distributive,
+    modular,
+    distributiveWitness,
+    modularWitness,
+  };
+}
+
+/**
+ * M3 (diamond): 1 is bottom, 5 is top, and 2, 3, 4 are pairwise incomparable.
+ * It is modular but not distributive.
+ */
+export function presetM3(): Matrix {
+  const matrix = Array.from({ length: 5 }, (_, i) => Array.from({ length: 5 }, (_, j) => i === j));
+  const pairs: Array<[number, number]> = [
+    [1, 2],
+    [1, 3],
+    [1, 4],
+    [1, 5],
+    [2, 5],
+    [3, 5],
+    [4, 5],
+  ];
+  for (const [a, b] of pairs) matrix[a - 1][b - 1] = true;
+  return matrix;
+}
+
+/**
+ * N5 (pentagon): 1 < 2 < 3 < 5, 1 < 4 < 5, and 4 is incomparable with 2 and 3.
+ * It is a lattice but the modular law fails.
+ */
+export function presetN5(): Matrix {
+  const matrix = Array.from({ length: 5 }, (_, i) => Array.from({ length: 5 }, (_, j) => i === j));
+  const pairs: Array<[number, number]> = [
+    [1, 2],
+    [1, 3],
+    [1, 4],
+    [1, 5],
+    [2, 3],
+    [2, 5],
+    [3, 5],
+    [4, 5],
+  ];
+  for (const [a, b] of pairs) matrix[a - 1][b - 1] = true;
+  return matrix;
 }

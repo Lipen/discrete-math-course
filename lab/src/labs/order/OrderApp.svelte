@@ -87,6 +87,9 @@
 
   const properties = $derived(Sets.relationProperties(R));
   const isPoset = $derived(properties.reflexive && properties.antisymmetric && properties.transitive);
+  const diagnostics = $derived(Order.orderDiagnostics(R));
+  const extrema = $derived(diagnostics.extremals);
+  const lattice = $derived(isPoset ? Order.inspectLattice(R) : null);
   const dec = $derived(isPoset ? Order.decompose(R) : null);
   const cover = $derived(isPoset ? Sets.transitiveReduction(R) : null);
   const layout = $derived(cover ? layoutHasse(cover) : null);
@@ -119,23 +122,6 @@
       for (let j = 0; j < n; j++) if (cover[i][j]) count++;
     }
     return String(count);
-  });
-
-  const extrema = $derived.by(() => {
-    const minimal = [];
-    const maximal = [];
-    if (!isPoset) return { minimal, maximal };
-    for (let i = 1; i <= n; i++) {
-      let hasPred = false;
-      let hasSucc = false;
-      for (let j = 1; j <= n; j++) {
-        if (i !== j && R[j - 1][i - 1]) hasPred = true;
-        if (i !== j && R[i - 1][j - 1]) hasSucc = true;
-      }
-      if (!hasPred) minimal.push(i);
-      if (!hasSucc) maximal.push(i);
-    }
-    return { minimal, maximal };
   });
 
   const subsetState = $derived.by(() => {
@@ -184,6 +170,17 @@
     return "S не цепь и не антицепь: внутри есть и сравнимая, и несравнимая пара.";
   });
 
+  const presetNote = $derived.by(() => {
+    if (!isPoset || n !== 5) return "";
+    if (sameOrder(R, Order.presetM3())) {
+      return "M3: 1 = 0, 2, 3, 4 — три попарно несравнимых средних, 5 = 1.";
+    }
+    if (sameOrder(R, Order.presetN5())) {
+      return "N5: 1 = 0, 2 = a, 3 = b, 4 = c, 5 = 1; c несравним с a и b.";
+    }
+    return "";
+  });
+
   function setSize(value) {
     const size = Number(value);
     if (size === n) return;
@@ -224,6 +221,20 @@
     focus = null;
     R = branchAndIsolate();
     selected = [2, 3];
+  }
+
+  function applyM3() {
+    n = 5;
+    focus = null;
+    R = Order.presetM3();
+    selected = [2, 3];
+  }
+
+  function applyN5() {
+    n = 5;
+    focus = null;
+    R = Order.presetN5();
+    selected = [2, 4];
   }
 
   function applyRandom() {
@@ -290,6 +301,46 @@
   function setList(values) {
     return values.length ? `{${values.join(", ")}}` : "∅";
   }
+
+  function sameOrder(a, b) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      for (let j = 0; j < a.length; j++) {
+        if (a[i][j] !== b[i][j]) return false;
+      }
+    }
+    return true;
+  }
+
+  function strictPairTex(pairs) {
+    if (!pairs.length) return "\\varnothing";
+    return `\\{${pairs.map(([from, to]) => `${from}<${to}`).join(",\\ ")}\\}`;
+  }
+
+  function roleLabel(role) {
+    if (role === "minimal") return "минимальный";
+    if (role === "maximal") return "максимальный";
+    if (role === "least") return "наименьший";
+    return "наибольший";
+  }
+
+  function missingText(pair) {
+    const parts = [];
+    if (pair.meet === null) parts.push(`нет meet (нижние ${setList(pair.lower)})`);
+    if (pair.join === null) parts.push(`нет join (верхние ${setList(pair.upper)})`);
+    return parts.join("; ");
+  }
+
+  function latticeClassText(report) {
+    if (!report.isLattice) return "Не решётка: не у каждой пары есть meet и join.";
+    if (report.classification === "distributive") {
+      return "Дистрибутивная решётка: оба закона выполняются на всех тройках.";
+    }
+    if (report.classification === "modular-not-distributive") {
+      return "Модулярная, но не дистрибутивная решётка: модулярный закон выполняется, дистрибутивность нарушена.";
+    }
+    return "Немодулярная решётка: модулярный закон нарушен, значит и дистрибутивность тоже.";
+  }
 </script>
 
 <div class="order-page">
@@ -310,6 +361,18 @@
           title={"1 < 2, 1 < 3, элемент 4 ни с кем не сравним"}
           onclick={applyWidthHeight}
         >Шире высоты</button>
+        <button
+          type="button"
+          id="preset-m3"
+          title={"M3: 0 ниже трёх попарно несравнимых средних, выше 1; решётка модулярна, но не дистрибутивна"}
+          onclick={applyM3}
+        >M3 (ромб)</button>
+        <button
+          type="button"
+          id="preset-n5"
+          title={"N5: 0 < a < b < 1 и 0 < c < 1; решётка не модулярна"}
+          onclick={applyN5}
+        >N5 (пентагон)</button>
         <button type="button" id="random-order" onclick={applyRandom}>Случайный порядок</button>
       </div>
       <div class="ord-metrics" aria-label="Метрики порядка">
@@ -500,7 +563,11 @@
           role="status"
           aria-live="polite"
           aria-atomic="true"
-        >{isPoset ? "Частичный порядок. Диаграмма Хассе построена." : "Это не частичный порядок: исправьте свойства."}</div>
+        >{isPoset
+          ? diagnostics.linear
+            ? "Линейный (полный) порядок: все пары сравнимы. Диаграмма Хассе построена."
+            : "Частичный порядок. Диаграмма Хассе построена."
+          : "Это не частичный порядок: исправьте свойства."}</div>
       </article>
     </div>
 
@@ -726,10 +793,24 @@
     <article class="ord-panel ord-extrema-panel">
       <header class="ord-panel-head">
         <div>
-          <span class="panel-kicker">05 / Крайние</span>
-          <h2>Минимумы и максимумы</h2>
+          <span class="panel-kicker">05 / Вид и крайние</span>
+          <h2>Строгий порядок и крайние</h2>
         </div>
       </header>
+      <div class="ord-kind" id="order-kind">
+        <div class="ord-props">
+          <span
+            class={`pill ${diagnostics.linear ? "ok" : isPoset ? "info" : "no"}`}
+            id="linear-status"
+          >{diagnostics.linear ? "линейный (полный)" : isPoset ? "не линейный" : "не частичный порядок"}</span>
+          <span class="pill info" id="strict-count">R_&lt;: {diagnostics.strictPairs.length} пар</span>
+        </div>
+        <div class="formula-box" id="strict-derivative">
+          <Formula
+            tex={`R_{<} = R \\setminus \\mathrm{id} = ${strictPairTex(diagnostics.strictPairs)}`}
+          />
+        </div>
+      </div>
       <div id="extrema">
         {#if !isPoset}
           <p class="hint">Крайние элементы определены для частичного порядка.</p>
@@ -739,15 +820,182 @@
               tex={`\\min = \\{${extrema.minimal.join(",")}\\},\\quad \\max = \\{${extrema.maximal.join(",")}\\}`}
             />
           </div>
+          <table class="ord-extrema-table" id="extremals-table" aria-label="Четыре вида крайних элементов">
+            <thead>
+              <tr>
+                <th scope="col">Понятие</th>
+                <th scope="col">Элементы</th>
+                <th scope="col">Есть</th>
+                <th scope="col">Единств.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each extrema.rows as row (row.role)}
+                <tr>
+                  <th scope="row">{roleLabel(row.role)}</th>
+                  <td class="mono">{setList(row.elements)}</td>
+                  <td>
+                    <span class={`pill ${row.exists ? "ok" : "no"}`}>{row.exists ? "да" : "нет"}</span>
+                  </td>
+                  <td>
+                    <span class={`pill ${row.unique ? "ok" : row.exists ? "warn" : ""}`}>
+                      {row.unique ? "да" : row.exists ? "нет" : "—"}
+                    </span>
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
         {/if}
       </div>
-      <p class="hint">Минимальные элементы не имеют предшественников, максимальные — последователей.</p>
+      <p class="hint">
+        Строгий порядок R_&lt; = R \ id получается снятием диагонали; если любая пара сравнима, порядок линейный.
+        Минимальные и максимальные элементы локальны: их может быть несколько. Наименьший и наибольший сравниваются со
+        всеми и, если существуют, единственны.
+      </p>
+    </article>
+  </section>
+
+  <section class="ord-lattice" aria-labelledby="lattice-title">
+    <article class="ord-panel ord-lattice-panel">
+      <header class="ord-panel-head">
+        <div>
+          <span class="panel-kicker">06 / Решётка</span>
+          <h2 id="lattice-title">Meet, join и законы</h2>
+        </div>
+        <span class={`pill ${lattice?.isLattice ? "ok" : "no"}`} id="lattice-status">
+          {lattice ? (lattice.isLattice ? "решётка" : "не решётка") : "не ЧУМ"}
+        </span>
+      </header>
+      <p class="hint">
+        Для каждой пары a ≤ b найдены нижние и верхние грани: meet — наибольшая нижняя, join — наименьшая верхняя. Пара
+        без meet или join — свидетель того, что порядок не решётка.
+      </p>
+      {#if !lattice}
+        <p class="hint">Meet, join и законы решётки определены только для частичного порядка.</p>
+      {:else}
+        {#if presetNote}
+          <p class="ord-preset-note" id="preset-note">{presetNote}</p>
+        {/if}
+        <div class="ord-lattice-body">
+          <div class="ord-lattice-pairs-wrap">
+            <table class="ord-lattice-table" id="lattice-pairs" aria-label="Meet и join для всех пар">
+              <thead>
+                <tr>
+                  <th scope="col">a ≤ b</th>
+                  <th scope="col">нижние → a ∧ b</th>
+                  <th scope="col">верхние → a ∨ b</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each lattice.pairs as pair (`${pair.a}:${pair.b}`)}
+                  {@const missing = pair.meet === null || pair.join === null}
+                  <tr class={missing ? "is-missing" : ""} data-pair={`${pair.a},${pair.b}`}>
+                    <th scope="row">{pair.a} ≤ {pair.b}</th>
+                    <td>
+                      {setList(pair.lower)} →
+                      <b class={pair.meet === null ? "ord-missing" : ""}>
+                        {pair.meet === null ? "—" : pair.meet}
+                      </b>
+                    </td>
+                    <td>
+                      {setList(pair.upper)} →
+                      <b class={pair.join === null ? "ord-missing" : ""}>
+                        {pair.join === null ? "—" : pair.join}
+                      </b>
+                    </td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+          <div class="ord-lattice-side" id="lattice-report">
+            <div class="ord-props" id="lattice-badges">
+              <span class={`pill ${lattice.isLattice ? "ok" : "no"}`}>
+                {lattice.isLattice ? "решётка" : "не решётка"}
+              </span>
+              <span
+                class={`pill ${lattice.isLattice ? (lattice.distributive ? "ok" : "no") : ""}`}
+                id="distributive-status"
+              >{lattice.isLattice
+                ? lattice.distributive
+                  ? "дистрибутивная"
+                  : "не дистрибутивная"
+                : "дистрибутивность —"}</span>
+              <span
+                class={`pill ${lattice.isLattice ? (lattice.modular ? "ok" : "no") : ""}`}
+                id="modular-status"
+              >{lattice.isLattice
+                ? lattice.modular
+                  ? "модулярная"
+                  : "не модулярная"
+                : "модулярность —"}</span>
+            </div>
+            <p class="ord-lattice-summary" id="lattice-summary">{latticeClassText(lattice)}</p>
+            {#if !lattice.isLattice}
+              <div class="ord-lattice-missing" id="lattice-missing">
+                <b>Пары без граней</b>
+                <ul>
+                  {#each lattice.missing as pair (`${pair.a}:${pair.b}`)}
+                    <li>
+                      <span class="mono">{pair.a}, {pair.b}</span>: {missingText(pair)}
+                    </li>
+                  {/each}
+                </ul>
+              </div>
+            {:else}
+              <div class="ord-law" id="distributivity-law">
+                <div class="ord-law-head">
+                  <b>Дистрибутивность</b>
+                  <span class={`pill ${lattice.distributive ? "ok" : "no"}`}>
+                    {lattice.distributive ? "выполняется" : "нарушена"}
+                  </span>
+                </div>
+                {#if lattice.distributive}
+                  <p class="hint">a ∧ (b ∨ c) = (a ∧ b) ∨ (a ∧ c) и двойственная форма — на всех тройках.</p>
+                {:else if lattice.distributiveWitness}
+                  {@const w = lattice.distributiveWitness}
+                  <div class="formula-box" id="distributivity-witness">
+                    <div>Тройка ({w.a}, {w.b}, {w.c}):</div>
+                    {#if w.form === "meet-over-join"}
+                      <div>
+                        {w.a} ∧ ({w.b} ∨ {w.c}) = {w.lhs} ≠ {w.rhs} = ({w.a} ∧ {w.b}) ∨ ({w.a} ∧ {w.c})
+                      </div>
+                    {:else}
+                      <div>
+                        {w.a} ∨ ({w.b} ∧ {w.c}) = {w.lhs} ≠ {w.rhs} = ({w.a} ∨ {w.b}) ∧ ({w.a} ∨ {w.c})
+                      </div>
+                    {/if}
+                  </div>
+                {/if}
+              </div>
+              <div class="ord-law" id="modularity-law">
+                <div class="ord-law-head">
+                  <b>Модулярность</b>
+                  <span class={`pill ${lattice.modular ? "ok" : "no"}`}>
+                    {lattice.modular ? "выполняется" : "нарушена"}
+                  </span>
+                </div>
+                {#if lattice.modular}
+                  <p class="hint">При a ≤ c верно a ∨ (b ∧ c) = (a ∨ b) ∧ c — на всех тройках.</p>
+                {:else if lattice.modularWitness}
+                  {@const w = lattice.modularWitness}
+                  <div class="formula-box" id="modularity-witness">
+                    <div>Тройка a = {w.a}, b = {w.b}, c = {w.c} при {w.a} ≤ {w.c}:</div>
+                    <div>{w.a} ∨ ({w.b} ∧ {w.c}) = {w.lhs} ≠ {w.rhs} = ({w.a} ∨ {w.b}) ∧ {w.c}</div>
+                  </div>
+                {/if}
+              </div>
+            {/if}
+          </div>
+        </div>
+      {/if}
     </article>
   </section>
 
   <section class="ord-theory">
     <div class="ord-theory-head">
-      <span class="panel-kicker">06 / Справочник</span>
+      <span class="panel-kicker">07 / Справочник</span>
       <p>Что проверяется на этой странице.</p>
     </div>
     <div class="ord-theory-grid">
@@ -778,6 +1026,21 @@
         <p>
           Нижняя граница лежит под каждым элементом S, верхняя — над каждым. Наибольшая нижняя и наименьшая верхняя
           единственны, если существуют.
+        </p>
+      </article>
+      <article>
+        <h3>Строгий порядок</h3>
+        <p>
+          R_&lt; = R \ id убирает диагональ: у частичного порядка строгое отношение иррефлексивно, асимметрично и
+          транзитивно. Порядок линеен, если любая пара сравнима; тогда высота равна числу элементов, а ширина — единице.
+        </p>
+      </article>
+      <article>
+        <h3>Решётка</h3>
+        <p>
+          Если у каждой пары есть meet (наибольшая нижняя грань) и join (наименьшая верхняя), порядок — решётка.
+          Дистрибутивность — равенство a ∧ (b ∨ c) = (a ∧ b) ∨ (a ∧ c); модулярность требует a ∨ (b ∧ c) = (a ∨ b) ∧ c
+          при a ≤ c. M3 нарушает дистрибутивность, N5 — модулярность.
         </p>
       </article>
     </div>
