@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
+  bipartiteFlowNetwork,
+  bipartiteMatching,
+  bipartiteNames,
   cutCertificate,
   decomposeFlow,
   FLOW_PRESETS,
@@ -9,10 +12,14 @@ import {
   flowLayout,
   flowOnCut,
   flowValue,
+  hallWitnesses,
+  MATCHING_PRESETS,
+  matchingPresetById,
   maxFlow,
   presetById,
   residualArcs,
   residualReachable,
+  validateBipartite,
   validateNetwork,
   vertexNames,
 } from "../src/labs/flow/model";
@@ -56,7 +63,7 @@ describe("max-flow / min-cut", () => {
     expect(result.maxFlow).toBe(2);
     expect(result.cut.capacity).toBe(2);
     expect(vertexNames(6)).toEqual(["s", "a", "b", "c", "d", "t"]);
-    expect(preset.edges.length).toBe(7);
+    expect(preset.edges.length).toBe(8);
   });
 
   test("bottleneck limits every preset", () => {
@@ -290,6 +297,242 @@ describe("residual reachability, decomposition and cut certificate", () => {
     }
   });
 });
+
+describe("bipartite matching, König cover and Hall witness", () => {
+  test("matching preset is the K2,2 flow reduction", () => {
+    const bipartite = required(matchingPresetById("matching"));
+    const flowPreset = required(presetById("matching"));
+    expect(bipartite.left).toBe(2);
+    expect(bipartite.right).toBe(2);
+    expect(bipartite.edges).toHaveLength(4);
+    const reduction = bipartiteFlowNetwork(bipartite.left, bipartite.right, bipartite.edges);
+    expect(reduction.n).toBe(6);
+    expect(reduction.edges).toEqual(flowPreset.edges);
+    expect(flowPreset.n).toBe(reduction.n);
+    expect(flowPreset.description).toContain("b→d");
+    expect(bipartiteNames(2, 2)).toEqual({ left: ["a", "b"], right: ["c", "d"] });
+
+    const result = bipartiteMatching(bipartite.left, bipartite.right, bipartite.edges);
+    expect(result.ok).toBe(true);
+    expect(result.size).toBe(2);
+    expect(result.perfect).toBe(true);
+    expect(result.saturatesLeft).toBe(true);
+    expect(result.saturatesRight).toBe(true);
+    expect(result.hallHolds).toBe(true);
+    expect(result.hallWitness).toBeNull();
+    expect(hallWitnesses(bipartite.left, bipartite.right, bipartite.edges)).toEqual([]);
+    expect(result.flow.ok).toBe(true);
+    expect(result.flow.maxFlow).toBe(2);
+    expect(result.flow.cut.capacity).toBe(2);
+    expect(result.cover).toEqual({ left: [0, 1], right: [], size: 2, coversAllEdges: true });
+    expect(result.matching).toHaveLength(2);
+    expect(new Set(result.matching.map((item) => item.left)).size).toBe(2);
+    expect(new Set(result.matching.map((item) => item.right)).size).toBe(2);
+    for (const item of result.matching) {
+      expect(bipartite.edges[item.edge]).toEqual({ left: item.left, right: item.right });
+    }
+  });
+
+  test("Hall-deficient preset yields König cover and alternating witness", () => {
+    const bipartite = required(matchingPresetById("hall"));
+    const result = bipartiteMatching(bipartite.left, bipartite.right, bipartite.edges);
+    expect(result.ok).toBe(true);
+    expect(result.size).toBe(2);
+    expect(result.flow.maxFlow).toBe(2);
+    expect(result.saturatesLeft).toBe(false);
+    expect(result.saturatesRight).toBe(true);
+    expect(result.perfect).toBe(false);
+    expect(result.hallHolds).toBe(false);
+    expect(result.unmatchedLeft).toEqual([2]);
+    expect(result.reachableLeft).toEqual([1, 2]);
+    expect(result.reachableRight).toEqual([0]);
+    expect(result.hallWitness).toEqual({ left: [1, 2], neighbors: [0], deficiency: 1 });
+    expect(result.cover).toEqual({ left: [0], right: [0], size: 2, coversAllEdges: true });
+    expect(result.cover.size).toBe(result.size);
+    expect(hallWitnesses(bipartite.left, bipartite.right, bipartite.edges)).toEqual([
+      { left: [1, 2], neighbors: [0], deficiency: 1 },
+      { left: [0, 1, 2], neighbors: [0, 1], deficiency: 1 },
+    ]);
+
+    const { reduction } = result;
+    const reachable = [
+      0,
+      ...result.reachableLeft.map((index) => 1 + index),
+      ...result.reachableRight.map((index) => 1 + bipartite.left + index),
+    ];
+    expect(result.flow.reachable).toEqual([...reachable].sort((a, b) => a - b));
+    expect(result.flow.cut.capacity).toBe(result.size);
+    expect(result.flow.cut.edges).toEqual([
+      ...result.cover.left.map((index) => reduction.sourceEdges[index]),
+      ...result.cover.right.map((index) => reduction.sinkEdges[index]),
+    ]);
+  });
+
+  test("cycle preset has a perfect matching and König cover equal to X", () => {
+    const bipartite = required(matchingPresetById("cycle"));
+    const result = bipartiteMatching(bipartite.left, bipartite.right, bipartite.edges);
+    expect(result.ok).toBe(true);
+    expect(result.size).toBe(3);
+    expect(result.perfect).toBe(true);
+    expect(result.saturatesLeft).toBe(true);
+    expect(result.saturatesRight).toBe(true);
+    expect(result.hallHolds).toBe(true);
+    expect(result.hallWitness).toBeNull();
+    expect(result.cover).toEqual({ left: [0, 1, 2], right: [], size: 3, coversAllEdges: true });
+    expect(hallWitnesses(bipartite.left, bipartite.right, bipartite.edges)).toEqual([]);
+    expect(result.flow.cut.capacity).toBe(3);
+    expect(result.flow.steps).toHaveLength(3);
+  });
+
+  test("Hall holds when only the smaller side can be saturated", () => {
+    const edges = [
+      { left: 0, right: 0 },
+      { left: 0, right: 1 },
+      { left: 0, right: 2 },
+      { left: 1, right: 0 },
+      { left: 1, right: 1 },
+      { left: 1, right: 2 },
+    ];
+    const result = bipartiteMatching(2, 3, edges);
+    expect(result.ok).toBe(true);
+    expect(result.size).toBe(2);
+    expect(result.saturatesLeft).toBe(true);
+    expect(result.saturatesRight).toBe(false);
+    expect(result.perfect).toBe(false);
+    expect(result.hallHolds).toBe(true);
+    expect(result.hallWitness).toBeNull();
+    expect(result.cover).toEqual({ left: [0, 1], right: [], size: 2, coversAllEdges: true });
+    expect(hallWitnesses(2, 3, edges)).toEqual([]);
+  });
+
+  test("empty graph exposes the full left side as a Hall witness", () => {
+    const result = bipartiteMatching(2, 2, []);
+    expect(result.ok).toBe(true);
+    expect(result.size).toBe(0);
+    expect(result.saturatesLeft).toBe(false);
+    expect(result.reachableLeft).toEqual([0, 1]);
+    expect(result.reachableRight).toEqual([]);
+    expect(result.cover).toEqual({ left: [], right: [], size: 0, coversAllEdges: true });
+    expect(result.hallWitness).toEqual({ left: [0, 1], neighbors: [], deficiency: 2 });
+    expect(hallWitnesses(2, 2, [])).toEqual([
+      { left: [0], neighbors: [], deficiency: 1 },
+      { left: [1], neighbors: [], deficiency: 1 },
+      { left: [0, 1], neighbors: [], deficiency: 2 },
+    ]);
+    expect(result.flow.maxFlow).toBe(0);
+  });
+
+  test("every matching preset has a tight flow reduction and valid König cover", () => {
+    for (const preset of MATCHING_PRESETS) {
+      const result = bipartiteMatching(preset.left, preset.right, preset.edges);
+      expect(result.ok).toBe(true);
+      expect(result.flow.ok).toBe(true);
+      expect(result.flow.maxFlow).toBe(result.size);
+      expect(result.flow.cut.capacity).toBe(result.size);
+      expect(result.cover.size).toBe(result.size);
+      expect(result.cover.coversAllEdges).toBe(true);
+      expect(result.size).toBe(bruteForceMatchingSize(preset.left, preset.edges));
+      const usedLeft = new Set<number>();
+      const usedRight = new Set<number>();
+      for (const item of result.matching) {
+        expect(usedLeft.has(item.left)).toBe(false);
+        expect(usedRight.has(item.right)).toBe(false);
+        expect(preset.edges[item.edge]).toEqual({ left: item.left, right: item.right });
+        usedLeft.add(item.left);
+        usedRight.add(item.right);
+      }
+      for (const edge of preset.edges) {
+        expect(result.cover.left.includes(edge.left) || result.cover.right.includes(edge.right)).toBe(true);
+      }
+      if (result.hallHolds) {
+        expect(result.hallWitness).toBeNull();
+      } else {
+        const witness = required(result.hallWitness);
+        expect(witness.deficiency).toBe(witness.left.length - witness.neighbors.length);
+        expect(witness.deficiency).toBeGreaterThan(0);
+        const actualNeighbors = [
+          ...new Set(preset.edges.filter((edge) => witness.left.includes(edge.left)).map((edge) => edge.right)),
+        ].sort((a, b) => a - b);
+        expect(witness.neighbors).toEqual(actualNeighbors);
+        expect(witness.deficiency).toBe(preset.left - result.size);
+      }
+    }
+  });
+
+  test("invalid bipartite inputs are rejected", () => {
+    expect(validateBipartite(3, 3, [])).toBeNull();
+    expect(validateBipartite(-1, 2, [])).not.toBeNull();
+    expect(validateBipartite(1.5, 2, [])).not.toBeNull();
+    expect(validateBipartite(4, 3, [])).not.toBeNull();
+    expect(validateBipartite(2, 2, [{ left: 2, right: 0 }])).not.toBeNull();
+    expect(validateBipartite(2, 2, [{ left: 0, right: 2 }])).not.toBeNull();
+    expect(
+      validateBipartite(2, 2, [
+        { left: 0, right: 0 },
+        { left: 0, right: 0 },
+      ]),
+    ).not.toBeNull();
+    expect(validateBipartite(2, 2, [{ left: 0.5, right: 0 }])).not.toBeNull();
+    expect(bipartiteMatching(4, 3, []).ok).toBe(false);
+    expect(
+      bipartiteMatching(2, 2, [
+        { left: 0, right: 0 },
+        { left: 0, right: 0 },
+      ]).ok,
+    ).toBe(false);
+    expect(
+      hallWitnesses(2, 2, [
+        { left: 0, right: 0 },
+        { left: 0, right: 0 },
+      ]),
+    ).toEqual([]);
+  });
+
+  test("all 3x2 bipartite graphs satisfy König, Hall and reduction invariants", () => {
+    for (let mask = 0; mask < 64; mask++) {
+      const edges: { left: number; right: number }[] = [];
+      for (let left = 0; left < 3; left++) {
+        for (let right = 0; right < 2; right++) {
+          if ((mask & (1 << (left * 2 + right))) !== 0) edges.push({ left, right });
+        }
+      }
+      const result = bipartiteMatching(3, 2, edges);
+      expect(result.ok).toBe(true);
+      const expectedSize = bruteForceMatchingSize(3, edges);
+      expect(result.size).toBe(expectedSize);
+      expect(result.flow.maxFlow).toBe(expectedSize);
+      expect(result.flow.cut.capacity).toBe(expectedSize);
+      expect(result.cover.size).toBe(expectedSize);
+      expect(result.cover.coversAllEdges).toBe(true);
+      const allWitnesses = hallWitnesses(3, 2, edges);
+      expect(allWitnesses.length > 0).toBe(expectedSize < 3);
+      if (expectedSize < 3) {
+        const witness = required(result.hallWitness);
+        expect(witness.left.length - witness.neighbors.length).toBe(3 - expectedSize);
+        expect(allWitnesses.some((item) => item.left.join(",") === witness.left.join(","))).toBe(true);
+        expect(result.hallHolds).toBe(false);
+      } else {
+        expect(result.hallWitness).toBeNull();
+        expect(result.hallHolds).toBe(true);
+      }
+    }
+  });
+});
+
+function bruteForceMatchingSize(left: number, edges: { left: number; right: number }[]): number {
+  const search = (leftIndex: number, usedRight: Set<number>): number => {
+    if (leftIndex === left) return 0;
+    let best = search(leftIndex + 1, usedRight);
+    for (const edge of edges) {
+      if (edge.left !== leftIndex || usedRight.has(edge.right)) continue;
+      const next = new Set(usedRight);
+      next.add(edge.right);
+      best = Math.max(best, 1 + search(leftIndex + 1, next));
+    }
+    return best;
+  };
+  return search(0, new Set<number>());
+}
 
 function certificateReconstructsFlows(
   n: number,

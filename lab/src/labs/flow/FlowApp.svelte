@@ -3,11 +3,16 @@
   import Panel from "../shared/Panel.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import {
+    bipartiteMatching,
+    bipartiteNames,
     cutCertificate,
     decomposeFlow,
     findMissingEdge,
     FLOW_PRESETS,
     flowLayout,
+    hallWitnesses,
+    MATCHING_PRESETS,
+    matchingPresetById,
     maxFlow,
     presetById,
     residualArcs,
@@ -17,13 +22,27 @@
   } from "./model";
 
   const initial = presetById("book") ?? FLOW_PRESETS[0];
+  const initialMatch = matchingPresetById("matching") ?? MATCHING_PRESETS[0];
+  const modeOptions = [
+    { id: "flow", label: "Поток s-t" },
+    { id: "matching", label: "Паросочетание" },
+  ];
+  const matchSizeOptions = [1, 2, 3].map((value) => ({ id: String(value), label: String(value) }));
 
+  let mode = $state("flow");
   let n = $state(initial.n);
   let edges = $state(initial.edges.map((edge) => ({ ...edge })));
   let presetId = $state("book");
   let step = $state(0);
   let decompIndex = $state(-1);
   let addNotice = $state("");
+
+  let matchPresetId = $state(initialMatch.id);
+  let matchLeft = $state(initialMatch.left);
+  let matchRight = $state(initialMatch.right);
+  let matchEdges = $state(initialMatch.edges.map((edge) => ({ ...edge })));
+  let matchWitnessKey = $state("");
+  let matchHover = $state("");
 
   const names = $derived(vertexNames(n));
   const positions = $derived(flowLayout(n));
@@ -60,6 +79,233 @@
         .join(" "),
     ),
   );
+
+  const matchNames = $derived(bipartiteNames(matchLeft, matchRight));
+  const matchResult = $derived(bipartiteMatching(matchLeft, matchRight, matchEdges));
+  const matchEdgeSet = $derived(new Set(matchEdges.map((edge) => matchKey(edge.left, edge.right))));
+  const matchedEdgeIndexes = $derived(new Set(matchResult.matching.map((item) => item.edge)));
+  const matchedLeftSet = $derived(new Set(matchResult.matching.map((item) => item.left)));
+  const matchedRightSet = $derived(new Set(matchResult.matching.map((item) => item.right)));
+  const reachableLeftSet = $derived(new Set(matchResult.reachableLeft));
+  const reachableRightSet = $derived(new Set(matchResult.reachableRight));
+  const coverLeftSet = $derived(new Set(matchResult.cover.left));
+  const coverRightSet = $derived(new Set(matchResult.cover.right));
+  const matchDeficiencies = $derived(
+    matchResult.ok ? hallWitnesses(matchLeft, matchRight, matchEdges) : [],
+  );
+  const activeWitness = $derived.by(() => {
+    if (!matchResult.ok || !matchResult.hallWitness) return null;
+    if (matchWitnessKey) {
+      const selected = matchDeficiencies.find((witness) => witnessKey(witness) === matchWitnessKey);
+      if (selected) return selected;
+    }
+    return matchResult.hallWitness;
+  });
+  const activeWitnessKey = $derived(activeWitness ? witnessKey(activeWitness) : "");
+  const canonicalWitnessKey = $derived(matchResult.hallWitness ? witnessKey(matchResult.hallWitness) : "");
+  const witnessLeftSet = $derived(new Set(activeWitness ? activeWitness.left : []));
+  const witnessNeighborSet = $derived(new Set(activeWitness ? activeWitness.neighbors : []));
+  const witnessEdgeIndexes = $derived(
+    new Set(
+      matchEdges
+        .map((edge, index) => (witnessLeftSet.has(edge.left) ? index : -1))
+        .filter((index) => index >= 0),
+    ),
+  );
+  const leftPoints = $derived(sidePositions(matchLeft).map((y) => [155, y]));
+  const rightPoints = $derived(sidePositions(matchRight).map((y) => [435, y]));
+  const matchGeometries = $derived(
+    matchEdges.map((edge) => matchEdgeGeometry(edge.left, edge.right)),
+  );
+  const hoverPair = $derived.by(() => {
+    if (!matchHover) return null;
+    const parts = matchHover.split("-");
+    if (parts.length !== 2) return null;
+    const left = Number(parts[0]);
+    const right = Number(parts[1]);
+    if (
+      !Number.isInteger(left) ||
+      !Number.isInteger(right) ||
+      left < 0 ||
+      right < 0 ||
+      left >= matchLeft ||
+      right >= matchRight
+    )
+      return null;
+    return { left, right, exists: matchEdgeSet.has(matchHover) };
+  });
+  const hoverGeometry = $derived(hoverPair ? matchEdgeGeometry(hoverPair.left, hoverPair.right) : null);
+  const leftNodeClasses = $derived(
+    matchNames.left.map((_, index) =>
+      [
+        "match-node",
+        matchedLeftSet.has(index) ? "is-matched" : "",
+        reachableLeftSet.has(index) ? "is-reachable" : "",
+        coverLeftSet.has(index) ? "is-cover" : "",
+        witnessLeftSet.has(index) ? "is-hall" : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    ),
+  );
+  const rightNodeClasses = $derived(
+    matchNames.right.map((_, index) =>
+      [
+        "match-node",
+        matchedRightSet.has(index) ? "is-matched" : "",
+        reachableRightSet.has(index) ? "is-reachable" : "",
+        coverRightSet.has(index) ? "is-cover" : "",
+        witnessNeighborSet.has(index) ? "is-hall" : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    ),
+  );
+  const matchEdgeClasses = $derived(
+    matchEdges.map((edge, index) =>
+      [
+        "match-edge",
+        matchedEdgeIndexes.has(index) ? "is-matched" : "",
+        matchHover === matchKey(edge.left, edge.right) ? "is-hover" : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
+    ),
+  );
+  const matchStatusText = $derived.by(() => {
+    if (!matchResult.ok) return matchResult.error ?? "Двудольный граф некорректен.";
+    const main = `Наибольшее паросочетание: ν = ${matchResult.size}; покрытие Кёнига: τ = ${matchResult.cover.size}.`;
+    if (matchResult.hallWitness && activeWitness) {
+      return `${main} Холл нарушен: |N(S)| = ${activeWitness.neighbors.length} < ${activeWitness.left.length} = |S| для S = ${setNames(activeWitness.left, "left")}.`;
+    }
+    return `${main} Условие Холла выполнено: паросочетание покрывает X.`;
+  });
+  const matchHoverCaption = $derived.by(() => {
+    if (!hoverPair) return "";
+    const leftName = matchNames.left[hoverPair.left] ?? String(hoverPair.left);
+    const rightName = matchNames.right[hoverPair.right] ?? String(hoverPair.right);
+    return hoverPair.exists
+      ? `Ребро ${leftName} — ${rightName} есть в графе; клик по ребру или клетке матрицы уберёт его.`
+      : `Ребро ${leftName} — ${rightName} отсутствует; клетка матрицы добавит его.`;
+  });
+  const matchCutLabels = $derived.by(() => {
+    if (!matchResult.ok) return [];
+    const reductionNames = vertexNames(matchResult.reduction.n);
+    return matchResult.flow.cut.edges.map((edgeIndex) => {
+      const edge = matchResult.reduction.edges[edgeIndex];
+      return `${reductionNames[edge.from] ?? edge.from} → ${reductionNames[edge.to] ?? edge.to}`;
+    });
+  });
+
+  function matchKey(left, right) {
+    return `${left}-${right}`;
+  }
+
+  function witnessKey(witness) {
+    return `${witness.left.join(",")}|${witness.neighbors.join(",")}`;
+  }
+
+  function setNames(indices, side) {
+    if (indices.length === 0) return "∅";
+    const names = side === "left" ? matchNames.left : matchNames.right;
+    return `{${indices.map((index) => names[index] ?? String(index)).join(", ")}}`;
+  }
+
+  function sidePositions(count) {
+    if (count <= 0) return [];
+    if (count === 1) return [160];
+    if (count === 2) return [110, 210];
+    if (count === 3) return [75, 160, 245];
+    if (count === 4) return [60, 126, 194, 260];
+    const top = 55;
+    const bottom = 265;
+    return Array.from(
+      { length: count },
+      (_, index) => Math.round(top + (index * (bottom - top)) / (count - 1)),
+    );
+  }
+
+  function matchEdgeGeometry(leftIndex, rightIndex) {
+    const from = leftPoints[leftIndex] ?? [155, 160];
+    const to = rightPoints[rightIndex] ?? [435, 160];
+    const dx = to[0] - from[0];
+    const dy = to[1] - from[1];
+    const length = Math.hypot(dx, dy) || 1;
+    const pad = 27;
+    return {
+      x1: from[0] + (dx / length) * pad,
+      y1: from[1] + (dy / length) * pad,
+      x2: to[0] - (dx / length) * pad,
+      y2: to[1] - (dy / length) * pad,
+    };
+  }
+
+  function resetMatchSelection() {
+    matchWitnessKey = "";
+    matchHover = "";
+  }
+
+  function chooseMatchPreset(id) {
+    matchPresetId = id;
+    const preset = matchingPresetById(id);
+    if (!preset) return;
+    matchLeft = preset.left;
+    matchRight = preset.right;
+    matchEdges = preset.edges.map((edge) => ({ ...edge }));
+    resetMatchSelection();
+  }
+
+  function setMatchLeft(value) {
+    const next = Number(value);
+    matchLeft = next;
+    matchEdges = matchEdges.filter((edge) => edge.left < next);
+    matchPresetId = "custom";
+    resetMatchSelection();
+  }
+
+  function setMatchRight(value) {
+    const next = Number(value);
+    matchRight = next;
+    matchEdges = matchEdges.filter((edge) => edge.right < next);
+    matchPresetId = "custom";
+    resetMatchSelection();
+  }
+
+  function toggleBipartiteEdge(left, right) {
+    const key = matchKey(left, right);
+    const exists = matchEdges.some((edge) => matchKey(edge.left, edge.right) === key);
+    matchEdges = exists
+      ? matchEdges.filter((edge) => matchKey(edge.left, edge.right) !== key)
+      : [...matchEdges, { left, right }].sort((a, b) => a.left - b.left || a.right - b.right);
+    matchPresetId = "custom";
+    resetMatchSelection();
+  }
+
+  function fillMatchEdges() {
+    const next = [];
+    for (let left = 0; left < matchLeft; left++) {
+      for (let right = 0; right < matchRight; right++) next.push({ left, right });
+    }
+    matchEdges = next;
+    matchPresetId = "custom";
+    resetMatchSelection();
+  }
+
+  function clearMatchEdges() {
+    matchEdges = [];
+    matchPresetId = "custom";
+    resetMatchSelection();
+  }
+
+  function selectMatchWitness(witness) {
+    matchWitnessKey = witnessKey(witness);
+  }
+
+  function handleMatchEdgeKey(event, edge) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    toggleBipartiteEdge(edge.left, edge.right);
+  }
 
   function resetStep() {
     step = 0;
@@ -208,33 +454,66 @@
 <div class="flow-app">
   <Panel class="flow-controls-panel">
     <div class="controls flow-controls">
-      <label class="flow-field flow-preset-control">
-        <span class="control-label">Пресет</span>
-        <select value={presetId} onchange={(event) => choosePreset(event.currentTarget.value)}>
-          {#each FLOW_PRESETS as preset}
-            <option value={preset.id}>{preset.label}</option>
-          {/each}
-          <option value="custom">своя сеть</option>
-        </select>
-      </label>
-      <div class="control-group">
-        <span class="control-label">Вершин</span>
-        <Segmented options={nOptions} value={String(n)} onChange={setN} label="Число вершин" />
+      <div class="control-group flow-mode-control">
+        <span class="control-label">Режим</span>
+        <Segmented options={modeOptions} value={mode} onChange={(value) => (mode = value)} label="Режим лаборатории" />
       </div>
-      <div class="flow-step-buttons">
-        <button type="button" onclick={prevStep} disabled={step === 0}>Назад</button>
-        <button type="button" onclick={nextStep} disabled={!result.ok || step >= stepCount}>Следующий шаг</button>
-        <button type="button" onclick={runAll} disabled={!result.ok || step >= stepCount}>В конец</button>
-        <button type="button" onclick={resetStep} disabled={step === 0}>Сброс</button>
+      {#if mode === "flow"}
+        <label class="flow-field flow-preset-control">
+          <span class="control-label">Пресет</span>
+          <select value={presetId} onchange={(event) => choosePreset(event.currentTarget.value)}>
+            {#each FLOW_PRESETS as preset}
+              <option value={preset.id}>{preset.label}</option>
+            {/each}
+            <option value="custom">своя сеть</option>
+          </select>
+        </label>
+        <div class="control-group">
+          <span class="control-label">Вершин</span>
+          <Segmented options={nOptions} value={String(n)} onChange={setN} label="Число вершин" />
+        </div>
+        <div class="flow-step-buttons">
+          <button type="button" onclick={prevStep} disabled={step === 0}>Назад</button>
+          <button type="button" onclick={nextStep} disabled={!result.ok || step >= stepCount}>Следующий шаг</button>
+          <button type="button" onclick={runAll} disabled={!result.ok || step >= stepCount}>В конец</button>
+          <button type="button" onclick={resetStep} disabled={step === 0}>Сброс</button>
+        </div>
+      {:else}
+        <label class="flow-field flow-preset-control match-preset-control">
+          <span class="control-label">Пресет</span>
+          <select value={matchPresetId} onchange={(event) => chooseMatchPreset(event.currentTarget.value)}>
+            {#each MATCHING_PRESETS as preset}
+              <option value={preset.id}>{preset.label}</option>
+            {/each}
+            <option value="custom">свой граф</option>
+          </select>
+        </label>
+        <div class="control-group">
+          <span class="control-label">Доля X</span>
+          <Segmented options={matchSizeOptions} value={String(matchLeft)} onChange={setMatchLeft} label="Вершин в доле X" />
+        </div>
+        <div class="control-group">
+          <span class="control-label">Доля Y</span>
+          <Segmented options={matchSizeOptions} value={String(matchRight)} onChange={setMatchRight} label="Вершин в доле Y" />
+        </div>
+      {/if}
+    </div>
+    {#if mode === "flow"}
+      <p class="flow-preset-desc">{presetId === "custom" ? "Своя сеть: 3-8 вершин, пропускные способности 0-999, параллельные рёбра считаются отдельно." : presetById(presetId)?.description}</p>
+      <div class={`flow-verdict ${atEnd && result.ok ? "is-ok" : ""}`} role="status">
+        {statusText}
+        <span class="flow-step-indicator">шаг {step} из {stepCount}</span>
       </div>
-    </div>
-    <p class="flow-preset-desc">{presetId === "custom" ? "Своя сеть: 3-8 вершин, пропускные способности 0-999, параллельные рёбра считаются отдельно." : presetById(presetId)?.description}</p>
-    <div class={`flow-verdict ${atEnd && result.ok ? "is-ok" : ""}`} role="status">
-      {statusText}
-      <span class="flow-step-indicator">шаг {step} из {stepCount}</span>
-    </div>
+    {:else}
+      <p class="flow-preset-desc">{matchPresetId === "custom" ? "Свой двудольный граф: доли X и Y по 1-3 вершины; сведение к потоку укладывается в 8 вершин." : matchingPresetById(matchPresetId)?.description}</p>
+      <div class={`flow-verdict ${matchResult.ok ? (matchResult.hallHolds ? "is-ok" : "is-warn") : ""}`} role="status">
+        {matchStatusText}
+        <span class="flow-step-indicator">|X|={matchLeft} · |Y|={matchRight} · |E|={matchEdges.length}</span>
+      </div>
+    {/if}
   </Panel>
 
+  {#if mode === "flow"}
   <div class="flow-work">
     <Panel class="flow-graph-panel">
       <div class="panel-head">
@@ -472,4 +751,276 @@
       </Panel>
     </div>
   </div>
+  {:else}
+    <div class="flow-work match-work">
+      <Panel class="flow-graph-panel match-graph-panel">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Двудольный граф</div>
+            <h2>Паросочетание, покрытие и Холл</h2>
+          </div>
+          <Formula tex={"\\nu(G)=\\tau(G)"} />
+        </div>
+        <div class="flow-canvas">
+          <svg class="flow-svg match-svg" viewBox="0 0 590 320" role="img" aria-label="Двудольный граф с паросочетанием, покрытием Кёнига и свидетелем Холла">
+            <text class="match-part-label" x="155" y="28" text-anchor="middle">X</text>
+            <text class="match-part-label" x="435" y="28" text-anchor="middle">Y</text>
+            {#each matchEdges as edge, index (edge.left + "-" + edge.right)}
+              {@const p = matchGeometries[index]}
+              {@const key = matchKey(edge.left, edge.right)}
+              <g
+                class="match-edge-group"
+                role="button"
+                tabindex="0"
+                aria-label={`Ребро ${matchNames.left[edge.left] ?? edge.left} — ${matchNames.right[edge.right] ?? edge.right}: убрать`}
+                onclick={() => toggleBipartiteEdge(edge.left, edge.right)}
+                onkeydown={(event) => handleMatchEdgeKey(event, edge)}
+                onmouseenter={() => (matchHover = key)}
+                onmouseleave={() => {
+                  if (matchHover === key) matchHover = "";
+                }}
+                onfocus={() => (matchHover = key)}
+                onblur={() => {
+                  if (matchHover === key) matchHover = "";
+                }}
+              >
+                {#if witnessEdgeIndexes.has(index)}
+                  <line class="match-edge-hall" x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} />
+                {/if}
+                <line class="match-edge-hit" x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} />
+                <line class={matchEdgeClasses[index]} x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} />
+              </g>
+            {/each}
+            {#if hoverPair && hoverGeometry && !hoverPair.exists}
+              <line class="match-edge-preview" x1={hoverGeometry.x1} y1={hoverGeometry.y1} x2={hoverGeometry.x2} y2={hoverGeometry.y2} />
+            {/if}
+            {#each leftPoints as [x, y], index (index)}
+              <g class={leftNodeClasses[index]}>
+                <circle class="match-node-body" cx={x} cy={y} r="22" />
+                {#if coverLeftSet.has(index)}
+                  <circle class="match-node-cover" cx={x} cy={y} r="28" />
+                {/if}
+                {#if witnessLeftSet.has(index)}
+                  <circle class="match-node-hall" cx={x} cy={y} r="34" />
+                {/if}
+                <text x={x} y={y + 1} text-anchor="middle" dominant-baseline="middle">{matchNames.left[index] ?? String(index)}</text>
+              </g>
+            {/each}
+            {#each rightPoints as [x, y], index (index)}
+              <g class={rightNodeClasses[index]}>
+                <circle class="match-node-body" cx={x} cy={y} r="22" />
+                {#if coverRightSet.has(index)}
+                  <circle class="match-node-cover" cx={x} cy={y} r="28" />
+                {/if}
+                {#if witnessNeighborSet.has(index)}
+                  <circle class="match-node-hall" cx={x} cy={y} r="34" />
+                {/if}
+                <text x={x} y={y + 1} text-anchor="middle" dominant-baseline="middle">{matchNames.right[index] ?? String(index)}</text>
+              </g>
+            {/each}
+          </svg>
+        </div>
+        <div class="flow-legend">
+          <span><i class="flow-swatch flow-swatch-match"></i>ребро паросочетания</span>
+          <span><i class="flow-swatch flow-swatch-reach"></i>чередующийся обход Z</span>
+          <span><i class="flow-swatch flow-swatch-cover"></i>покрытие Кёнига</span>
+          <span><i class="flow-swatch flow-swatch-hall"></i>свидетель Холла</span>
+        </div>
+        <div class="flow-current-path">
+          {#if hoverPair}
+            {matchHoverCaption}
+          {:else if matchResult.ok && activeWitness}
+            Свидетель Холла: <b>S = {setNames(activeWitness.left, "left")}</b>, <b>N(S) = {setNames(activeWitness.neighbors, "right")}</b>; дефицит <b>{activeWitness.deficiency}</b>.
+          {:else if matchResult.ok}
+            Для всех S ⊆ X выполнено |N(S)| ≥ |S|: паросочетание покрывает долю X.
+          {:else}
+            {matchResult.error}
+          {/if}
+        </div>
+      </Panel>
+
+      <div class="flow-side">
+        <Panel class="flow-edges-panel match-editor-panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">Редактор</div>
+              <h2>Рёбра X × Y</h2>
+            </div>
+            <span class="flow-algo-tag">|E| = {matchEdges.length}</span>
+          </div>
+          <div class="match-matrix-wrap">
+            <div class="match-matrix" style={`grid-template-columns: 30px repeat(${matchRight}, minmax(34px, 1fr));`}>
+              <span class="match-matrix-corner">X\Y</span>
+              {#each matchNames.right as name (name)}
+                <span class="match-matrix-head">{name}</span>
+              {/each}
+              {#each matchNames.left as rowName, rowIndex (rowName)}
+                <span class="match-matrix-head">{rowName}</span>
+                {#each matchNames.right as colName, colIndex (colName)}
+                  {@const key = matchKey(rowIndex, colIndex)}
+                  {@const on = matchEdgeSet.has(key)}
+                  <button
+                    type="button"
+                    class={`match-cell${on ? " is-on" : ""}${matchHover === key ? " is-linked" : ""}`}
+                    aria-pressed={on}
+                    aria-label={`Ребро ${rowName} — ${colName}`}
+                    onclick={() => toggleBipartiteEdge(rowIndex, colIndex)}
+                    onmouseenter={() => (matchHover = key)}
+                    onmouseleave={() => {
+                      if (matchHover === key) matchHover = "";
+                    }}
+                    onfocus={() => (matchHover = key)}
+                    onblur={() => {
+                      if (matchHover === key) matchHover = "";
+                    }}
+                  >{on ? "1" : "·"}</button>
+                {/each}
+              {/each}
+            </div>
+          </div>
+          <div class="flow-edge-actions match-edge-actions">
+            <button type="button" onclick={fillMatchEdges}>Заполнить</button>
+            <button type="button" onclick={clearMatchEdges}>Очистить</button>
+          </div>
+          <p class="flow-editor-note">Клетка матрицы или ребро на графе переключает ребро графа.</p>
+        </Panel>
+
+        <Panel class="flow-steps-panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">Сертификат</div>
+              <h2>Наибольшее паросочетание</h2>
+            </div>
+            <span class="flow-algo-tag">|M| = {matchResult.ok ? matchResult.size : 0}</span>
+          </div>
+          {#if !matchResult.ok}
+            <p class="flow-muted">Сначала исправьте граф.</p>
+          {:else}
+            {#if matchResult.matching.length === 0}
+              <p class="flow-muted">Паросочетание пустое: подходящих рёбер нет.</p>
+            {:else}
+              <div class="match-pairs">
+                {#each matchResult.matching as item (item.edge)}
+                  <span class="match-chip is-matched">{matchNames.left[item.left]} — {matchNames.right[item.right]}</span>
+                {/each}
+              </div>
+            {/if}
+            <p class="match-set-line"><b>X</b>: {matchResult.saturatesLeft ? "покрыта полностью" : "не покрыты " + setNames(matchResult.unmatchedLeft, "left")}</p>
+            <p class="match-set-line"><b>Y</b>: {matchResult.saturatesRight ? "покрыта полностью" : "не покрыты " + setNames(matchResult.unmatchedRight, "right")}</p>
+            {#if matchResult.perfect}
+              <p class="flow-cert-line">Паросочетание совершенное: покрывает все вершины обеих долей.</p>
+            {/if}
+          {/if}
+        </Panel>
+
+        <Panel class="flow-cut-panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">Двойственность</div>
+              <h2>Покрытие Кёнига</h2>
+            </div>
+          </div>
+          {#if !matchResult.ok}
+            <p class="flow-muted">Сначала исправьте граф.</p>
+          {:else}
+            <p class="match-set-line"><b>C = (X \ Z_X) ∪ Z_Y</b></p>
+            <p class="match-set-line"><b>X \ Z_X</b> = {setNames(matchResult.cover.left, "left")}</p>
+            <p class="match-set-line"><b>Z_Y</b> = {setNames(matchResult.cover.right, "right")}</p>
+            <div class="match-pairs">
+              {#each matchResult.cover.left as index (index)}
+                <span class="match-chip is-cover">X: {matchNames.left[index]}</span>
+              {/each}
+              {#each matchResult.cover.right as index (index)}
+                <span class="match-chip is-cover">Y: {matchNames.right[index]}</span>
+              {/each}
+              {#if matchResult.cover.size === 0}
+                <span class="flow-muted">C пусто</span>
+              {/if}
+            </div>
+            <p class="flow-cut-sub">Чередующийся обход из непокрытых вершин X:</p>
+            <p class="match-set-line"><b>Z_X</b> = {setNames(matchResult.reachableLeft, "left")}</p>
+            <p class="match-set-line"><b>Z_Y</b> = {setNames(matchResult.reachableRight, "right")}</p>
+            <p class="flow-cert-line">Покрытие проверено: {matchResult.cover.coversAllEdges ? "каждое ребро имеет конец в C" : "есть непокрытое ребро"}. Размер минимален: |C| = ν(G).</p>
+            <div class="flow-cut-total">|C| = τ(G) = <b class="flow-cut-value">{matchResult.cover.size}</b> = ν(G) = <b class="flow-max-value">{matchResult.size}</b></div>
+          {/if}
+        </Panel>
+
+        <Panel class="flow-residual-panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">Критерий</div>
+              <h2>Теорема Холла</h2>
+            </div>
+            <Formula tex={"|N(S)| \\ge |S|"} />
+          </div>
+          {#if !matchResult.ok}
+            <p class="flow-muted">Сначала исправьте граф.</p>
+          {:else if matchResult.hallWitness && activeWitness}
+            <p class="match-set-line"><b>S</b> = {setNames(activeWitness.left, "left")}; <b>N(S)</b> = {setNames(activeWitness.neighbors, "right")}</p>
+            <p class="match-hall-ineq">|N(S)| = <b>{activeWitness.neighbors.length}</b> &lt; <b>{activeWitness.left.length}</b> = |S|; дефицит δ = <b>{activeWitness.deficiency}</b>.</p>
+            <p class="flow-cut-sub">Все дефицитные множества S ⊆ X:</p>
+            <div class="match-hall-list">
+              {#each matchDeficiencies as witness (witnessKey(witness))}
+                <button
+                  type="button"
+                  class={`match-hall-row${activeWitnessKey === witnessKey(witness) ? " is-active" : ""}`}
+                  aria-pressed={activeWitnessKey === witnessKey(witness)}
+                  onclick={() => selectMatchWitness(witness)}
+                >
+                  <span>S = {setNames(witness.left, "left")}</span>
+                  <span class="match-hall-meta">
+                    {#if witnessKey(witness) === canonicalWitnessKey}
+                      <span class="match-hall-tag">Z_X</span>
+                    {/if}
+                    |N| = {witness.neighbors.length} &lt; {witness.left.length}
+                  </span>
+                </button>
+              {/each}
+            </div>
+            <p class="flow-cert-line">
+              {#if activeWitnessKey === canonicalWitnessKey}
+                S = Z_X из чередующегося обхода; дефицит |X| - ν(G) = {matchLeft - matchResult.size} максимален.
+              {:else}
+                Z_X из обхода равно {setNames(matchResult.hallWitness.left, "left")}; сейчас выбрано другое дефицитное множество.
+              {/if}
+            </p>
+            <p class="flow-cert-line">Условие Холла нарушено: паросочетания, покрывающего X, не существует.</p>
+          {:else}
+            <p class="match-set-line">Условие Холла выполнено: для всех S ⊆ X выполнено |N(S)| ≥ |S|.</p>
+            <p class="flow-cert-line">По теореме Холла паросочетание покрывает всю долю X — это подтверждает поток величины {matchResult.size}.</p>
+          {/if}
+        </Panel>
+
+        <Panel class="flow-residual-panel match-flow-panel">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">Связь с потоком</div>
+              <h2>Сведение к сети s → X → Y → t</h2>
+            </div>
+            <span class="flow-algo-tag">Эдмондс - Карп</span>
+          </div>
+          {#if !matchResult.ok}
+            <p class="flow-muted">Сначала исправьте граф.</p>
+          {:else}
+            <p class="match-set-line">Все пропускные способности 1; насыщенные рёбра X→Y — рёбра паросочетания.</p>
+            <div class="match-flow-grid">
+              <span class="match-flow-stat">|f| = <b>{matchResult.flow.maxFlow}</b></span>
+              <span class="match-flow-stat">c(A,B) = <b>{matchResult.flow.cut.capacity}</b></span>
+              <span class="match-flow-stat">путей: <b>{matchResult.flow.steps.length}</b></span>
+            </div>
+            <p class="flow-cut-sub">Рёбра минимального разреза сведения:</p>
+            <div class="match-pairs">
+              {#each matchCutLabels as label (label)}
+                <span class="match-chip">{label}</span>
+              {/each}
+              {#if matchCutLabels.length === 0}
+                <span class="flow-muted">∅</span>
+              {/if}
+            </div>
+            <p class="flow-cert-line">Остаточно достижимы: s, Z_X = {setNames(matchResult.reachableLeft, "left")}, Z_Y = {setNames(matchResult.reachableRight, "right")}. Ёмкость разреза равна покрытию Кёнига: {matchResult.flow.cut.capacity} = |C|.</p>
+          {/if}
+        </Panel>
+      </div>
+    </div>
+  {/if}
 </div>
