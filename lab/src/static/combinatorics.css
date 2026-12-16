@@ -372,7 +372,261 @@
   background: var(--surface);
   color: var(--accent);
 }
+.lab-app .ie-controls {
+  align-items: flex-end;
+}
+.lab-app .ie-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+}
+.lab-app .ie-hero-count {
+  max-width: 100%;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: clamp(22px, 5vw, 28px);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.lab-app .ie-formula-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.lab-app .ie-formula-list .tw-formula-row {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px 12px;
+  margin: 0;
+}
+.lab-app .ie-formula-list .tw-formula {
+  min-width: 0;
+  font-size: 15px;
+  overflow-x: auto;
+}
+.lab-app .ie-event-line {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.lab-app .ie-event-line .formula {
+  color: var(--ink);
+  font-size: 12.5px;
+}
+.lab-app .ie-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 6px;
+}
+.lab-app .ie-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+}
+.lab-app .ie-metric-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lab-app .ie-metric b {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: clamp(18px, 3.2vw, 23px);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.lab-app .ie-metric-note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.lab-app .ie-metric.is-good {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.lab-app .ie-metric.is-good b {
+  color: var(--accent);
+}
+.lab-app .ie-terms-table {
+  min-width: 620px;
+}
+.lab-app .ie-terms-table th,
+.lab-app .ie-terms-table td {
+  text-align: right;
+  white-space: nowrap;
+}
+.lab-app .ie-terms-table th:nth-child(1),
+.lab-app .ie-terms-table td:nth-child(1),
+.lab-app .ie-terms-table th:nth-child(2),
+.lab-app .ie-terms-table td:nth-child(2) {
+  text-align: left;
+}
+.lab-app .ie-num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.lab-app .ie-mono {
+  font-family: var(--mono);
+  color: var(--muted);
+  font-size: 11px;
+}
+.lab-app .ie-terms-table tfoot th {
+  padding: 7px 5px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right !important;
+}
+.lab-app .ie-terms-table tfoot .ie-total {
+  color: var(--accent);
+  font-weight: 700;
+}
+.lab-app .ie-witness-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.lab-app .ie-witness {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+}
+.lab-app .ie-witness-no {
+  flex: 0 0 auto;
+  padding-top: 2px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.lab-app .ie-map {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 5px;
+  min-width: 0;
+}
+.lab-app .ie-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 5px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.lab-app .ie-pair-from,
+.lab-app .ie-pair-arrow {
+  color: var(--muted);
+}
+.lab-app .ie-pair-to {
+  color: var(--accent);
+  font-weight: 700;
+}
+.lab-app .ie-compare-table {
+  min-width: 560px;
+}
+.lab-app .ie-compare-table th,
+.lab-app .ie-compare-table td {
+  text-align: right;
+  white-space: nowrap;
+}
+.lab-app .ie-compare-table th:first-child,
+.lab-app .ie-compare-table td:first-child {
+  text-align: left;
+}
+.lab-app .ie-compare-table tbody th {
+  width: auto;
+  padding: 5px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 400;
+}
+.lab-app .ie-compare-table tbody tr.is-active {
+  background: var(--accent-soft);
+}
+.lab-app .ie-compare-table tbody tr.is-active th,
+.lab-app .ie-compare-table tbody tr.is-active td {
+  color: var(--accent);
+}
+.lab-app .ie-n-jump {
+  min-width: 26px;
+  min-height: 24px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .ie-n-jump.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.lab-app .ie-verdict {
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.lab-app .ie-verdict b {
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+.lab-app .ie-verdict b.is-ok {
+  color: var(--green);
+}
+.lab-app .ie-verdict b.is-bad {
+  color: var(--red);
+}
 @media (max-width: 760px) {
+  .lab-app .ie-hero {
+    align-items: flex-start;
+  }
+  .lab-app .ie-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab-app .ie-witness-grid {
+    grid-template-columns: 1fr;
+  }
+  .lab-app .ie-formula-list .tw-formula-row {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
   .lab-app .tw-legend {
     margin-left: 0;
   }
