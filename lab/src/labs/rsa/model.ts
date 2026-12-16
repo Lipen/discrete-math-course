@@ -649,3 +649,413 @@ export function parseInput(value: string): bigint | null {
     return null;
   }
 }
+
+/* Diffie–Hellman over BigInt: parameter witnesses, exchange, discrete logarithms and MITM. */
+
+export interface PrimePowerFactor {
+  prime: bigint;
+  exponent: number;
+  power: bigint;
+}
+
+export type DhWitness =
+  | { kind: "prime"; value: bigint | null; witnessKind: "range" | "divisor" | "miller-rabin" }
+  | { kind: "root"; prime: bigint; exponent: bigint; value: bigint }
+  | { kind: "order"; order: bigint; limit: number };
+
+export interface DhValidation {
+  ok: boolean;
+  error?: string;
+  pPrime: PrimalityResult;
+  order: bigint;
+  factors: PrimePowerFactor[];
+  witness: DhWitness | null;
+}
+
+export interface DhPreset {
+  id: string;
+  label: string;
+  description: string;
+  p: bigint;
+  g: bigint;
+  a: bigint;
+  b: bigint;
+  x: bigint;
+  y: bigint;
+}
+
+export interface DhExchangeResult {
+  ok: boolean;
+  error?: string;
+  validation: DhValidation;
+  a: bigint;
+  b: bigint;
+  publicA: bigint;
+  publicB: bigint;
+  aliceSecret: bigint;
+  bobSecret: bigint;
+  combinedSecret: bigint;
+  match: boolean;
+}
+
+export interface DhMitmResult {
+  ok: boolean;
+  error?: string;
+  validation: DhValidation;
+  alicePublic: bigint;
+  bobPublic: bigint;
+  eveToBob: bigint;
+  eveToAlice: bigint;
+  aliceSecret: bigint;
+  bobSecret: bigint;
+  eveWithAlice: bigint;
+  eveWithBob: bigint;
+  aliceChecked: boolean;
+  bobChecked: boolean;
+  separated: boolean;
+}
+
+export interface DhDiscreteLogPart {
+  prime: bigint;
+  exponent: number;
+  power: bigint;
+  generator: bigint;
+  target: bigint;
+  residue: bigint;
+  steps: number;
+}
+
+export interface DhDiscreteLogResult {
+  ok: boolean;
+  method: "naive" | "pohlig-hellman";
+  error?: string;
+  x: bigint | null;
+  steps: number;
+  checked: boolean;
+  parts: DhDiscreteLogPart[];
+  validation: DhValidation;
+}
+
+export const NAIVE_DLOG_LIMIT = 100_000;
+export const POHLIG_HELLMAN_SUBGROUP_LIMIT = 100_000;
+
+export const DH_PRESETS: DhPreset[] = [
+  {
+    id: "book",
+    label: "Книжный DH (p = 23, g = 5)",
+    description: "p = 23, g = 5, a = 6, b = 15; A = 8, B = 19, общий секрет 2.",
+    p: 23n,
+    g: 5n,
+    a: 6n,
+    b: 15n,
+    x: 3n,
+    y: 4n,
+  },
+  {
+    id: "smooth",
+    label: "Гладкий порядок (p = 29, g = 2)",
+    description: "p − 1 = 28 = 2²·7; a = 13 даёт A = 14, и Полига — Хеллман находит логарифм по подгруппам 4 и 7.",
+    p: 29n,
+    g: 2n,
+    a: 13n,
+    b: 6n,
+    x: 3n,
+    y: 4n,
+  },
+  {
+    id: "safe",
+    label: "Безопасное простое (p = 47, g = 5)",
+    description: "p − 1 = 2·23; в реальном размере большая подгруппа 23 блокирует Полига — Хеллмана.",
+    p: 47n,
+    g: 5n,
+    a: 12n,
+    b: 7n,
+    x: 3n,
+    y: 4n,
+  },
+];
+
+export function dhPresetById(id: string): DhPreset | undefined {
+  return DH_PRESETS.find((preset) => preset.id === id);
+}
+
+function factorPrimePowers(raw: bigint[]): PrimePowerFactor[] {
+  const factors: PrimePowerFactor[] = [];
+  for (const prime of raw) {
+    const last = factors[factors.length - 1];
+    if (last && last.prime === prime) {
+      last.exponent += 1;
+      last.power *= prime;
+    } else {
+      factors.push({ prime, exponent: 1, power: prime });
+    }
+  }
+  return factors;
+}
+
+function factorOrder(p: bigint): { factors: PrimePowerFactor[]; complete: boolean; remaining: bigint } {
+  const order = p - 1n;
+  if (order > 2n && order % 2n === 0n && primalityTest(order / 2n).prime) {
+    return { factors: factorPrimePowers([2n, order / 2n]), complete: true, remaining: 1n };
+  }
+  const factored = factorize(order);
+  return { factors: factorPrimePowers(factored.factors), complete: factored.complete, remaining: factored.remaining };
+}
+
+function dhPrimeError(p: bigint, result: PrimalityResult): string {
+  if (result.witnessKind === "divisor" && result.witness !== null) {
+    return `p = ${p} не простое: делится на ${result.witness}.`;
+  }
+  if (result.witnessKind === "miller-rabin" && result.witness !== null) {
+    return `p = ${p} не простое: свидетель Миллера — Рабина ${result.witness}.`;
+  }
+  return `p = ${p} должно быть простым не меньше 3.`;
+}
+
+export function validateDhParams(p: bigint, g: bigint): DhValidation {
+  const pPrime = primalityTest(p);
+  const order = p > 1n ? p - 1n : 0n;
+  const base: DhValidation = { ok: false, pPrime, order, factors: [], witness: null };
+  if (p < 3n || !pPrime.prime) {
+    const witness: DhWitness | null = pPrime.prime
+      ? null
+      : { kind: "prime", value: pPrime.witness, witnessKind: pPrime.witnessKind ?? "range" };
+    return { ...base, error: dhPrimeError(p, pPrime), witness };
+  }
+
+  const factored = factorOrder(p);
+  if (!factored.complete) {
+    return {
+      ...base,
+      factors: factored.factors,
+      error: `p − 1 = ${order} не разложено за ${FACTOR_TRIAL_LIMIT} пробных делений (остаток ${factored.remaining}); для проверки образующего нужно полное разложение.`,
+      witness: { kind: "order", order, limit: FACTOR_TRIAL_LIMIT },
+    };
+  }
+  const withFactors: DhValidation = { ...base, factors: factored.factors };
+  if (g < 1n || g >= p) {
+    return { ...withFactors, error: `g = ${g} должно лежать в диапазоне 1 … ${p - 1n}.` };
+  }
+  for (const factor of factored.factors) {
+    const exponent = order / factor.prime;
+    const value = modPow(g, exponent, p);
+    if (value === 1n) {
+      return {
+        ...withFactors,
+        error: `g = ${g} не образующий группы Z_${p}^*: g^(${order}/${factor.prime}) = ${value} ≡ 1 (mod ${p}), свидетель — простой делитель q = ${factor.prime}.`,
+        witness: { kind: "root", prime: factor.prime, exponent, value },
+      };
+    }
+  }
+  return { ...withFactors, ok: true };
+}
+
+function privateExponentError(symbol: string, value: bigint, p: bigint): string | null {
+  if (value < 1n || value > p - 2n) {
+    return `${symbol} = ${value} должно быть целым от 1 до p − 2 = ${p - 2n}.`;
+  }
+  return null;
+}
+
+export function dhExchange(p: bigint, g: bigint, a: bigint, b: bigint): DhExchangeResult {
+  const validation = validateDhParams(p, g);
+  const failed = (error: string): DhExchangeResult => ({
+    ok: false,
+    error,
+    validation,
+    a,
+    b,
+    publicA: 0n,
+    publicB: 0n,
+    aliceSecret: 0n,
+    bobSecret: 0n,
+    combinedSecret: 0n,
+    match: false,
+  });
+  if (!validation.ok) return failed(validation.error ?? "Параметры p и g недопустимы.");
+  const aError = privateExponentError("a", a, p);
+  if (aError) return failed(aError);
+  const bError = privateExponentError("b", b, p);
+  if (bError) return failed(bError);
+
+  const publicA = modPow(g, a, p);
+  const publicB = modPow(g, b, p);
+  const aliceSecret = modPow(publicB, a, p);
+  const bobSecret = modPow(publicA, b, p);
+  const combinedSecret = modPow(g, a * b, p);
+  return {
+    ok: true,
+    validation,
+    a,
+    b,
+    publicA,
+    publicB,
+    aliceSecret,
+    bobSecret,
+    combinedSecret,
+    match: aliceSecret === bobSecret && bobSecret === combinedSecret,
+  };
+}
+
+export function dhMitm(p: bigint, g: bigint, a: bigint, b: bigint, x: bigint, y: bigint): DhMitmResult {
+  const validation = validateDhParams(p, g);
+  const failed = (error: string): DhMitmResult => ({
+    ok: false,
+    error,
+    validation,
+    alicePublic: 0n,
+    bobPublic: 0n,
+    eveToBob: 0n,
+    eveToAlice: 0n,
+    aliceSecret: 0n,
+    bobSecret: 0n,
+    eveWithAlice: 0n,
+    eveWithBob: 0n,
+    aliceChecked: false,
+    bobChecked: false,
+    separated: false,
+  });
+  if (!validation.ok) return failed(validation.error ?? "Параметры p и g недопустимы.");
+  for (const [symbol, value] of [
+    ["a", a],
+    ["b", b],
+    ["x", x],
+    ["y", y],
+  ] as const) {
+    const error = privateExponentError(symbol, value, p);
+    if (error) return failed(error);
+  }
+
+  const alicePublic = modPow(g, a, p);
+  const bobPublic = modPow(g, b, p);
+  const eveToBob = modPow(g, x, p);
+  const eveToAlice = modPow(g, y, p);
+  const aliceSecret = modPow(eveToAlice, a, p);
+  const bobSecret = modPow(eveToBob, b, p);
+  const eveWithAlice = modPow(alicePublic, y, p);
+  const eveWithBob = modPow(bobPublic, x, p);
+  return {
+    ok: true,
+    validation,
+    alicePublic,
+    bobPublic,
+    eveToBob,
+    eveToAlice,
+    aliceSecret,
+    bobSecret,
+    eveWithAlice,
+    eveWithBob,
+    aliceChecked: aliceSecret === eveWithAlice,
+    bobChecked: bobSecret === eveWithBob,
+    separated: aliceSecret !== bobSecret,
+  };
+}
+
+export function dhNaiveLog(p: bigint, g: bigint, h: bigint): DhDiscreteLogResult {
+  const validation = validateDhParams(p, g);
+  const failed = (error: string, steps = 0): DhDiscreteLogResult => ({
+    ok: false,
+    method: "naive",
+    error,
+    x: null,
+    steps,
+    checked: false,
+    parts: [],
+    validation,
+  });
+  if (!validation.ok) return failed(validation.error ?? "Параметры p и g недопустимы.");
+  if (h < 1n || h >= p) return failed(`h = ${h} должно лежать в диапазоне 1 … ${p - 1n}.`);
+  const order = p - 1n;
+  if (order > BigInt(NAIVE_DLOG_LIMIT)) {
+    return failed(`p − 1 = ${order} больше лимита перебора ${NAIVE_DLOG_LIMIT}; полный перебор не запускаем.`);
+  }
+  let value = 1n;
+  let steps = 0;
+  for (let x = 0n; x < order; x++) {
+    steps++;
+    if (value === h) {
+      return {
+        ok: true,
+        method: "naive",
+        x,
+        steps,
+        checked: modPow(g, x, p) === h,
+        parts: [],
+        validation,
+      };
+    }
+    value = (value * g) % p;
+  }
+  return failed(`Перебор по ${order} показателям не нашёл h = ${h}.`, steps);
+}
+
+export function dhPohligHellman(p: bigint, g: bigint, h: bigint): DhDiscreteLogResult {
+  const validation = validateDhParams(p, g);
+  const failed = (error: string, steps = 0, parts: DhDiscreteLogPart[] = []): DhDiscreteLogResult => ({
+    ok: false,
+    method: "pohlig-hellman",
+    error,
+    x: null,
+    steps,
+    checked: false,
+    parts,
+    validation,
+  });
+  if (!validation.ok) return failed(validation.error ?? "Параметры p и g недопустимы.");
+  if (h < 1n || h >= p) return failed(`h = ${h} должно лежать в диапазоне 1 … ${p - 1n}.`);
+
+  const order = p - 1n;
+  const parts: DhDiscreteLogPart[] = [];
+  let steps = 0;
+  for (const factor of validation.factors) {
+    if (factor.power > BigInt(POHLIG_HELLMAN_SUBGROUP_LIMIT)) {
+      return failed(
+        `Подгруппа порядка q^a = ${factor.power} (q = ${factor.prime}) больше лимита ${POHLIG_HELLMAN_SUBGROUP_LIMIT}; перебор в подгруппе не запускаем.`,
+        steps,
+        parts,
+      );
+    }
+    const generator = modPow(g, order / factor.power, p);
+    const target = modPow(h, order / factor.power, p);
+    let current = 1n;
+    let found: bigint | null = null;
+    let localSteps = 0;
+    for (let residue = 0n; residue < factor.power; residue++) {
+      localSteps++;
+      if (current === target) {
+        found = residue;
+        break;
+      }
+      current = (current * generator) % p;
+    }
+    steps += localSteps;
+    if (found === null) return failed(`В подгруппе порядка ${factor.power} не найден остаток x.`, steps, parts);
+    parts.push({
+      prime: factor.prime,
+      exponent: factor.exponent,
+      power: factor.power,
+      generator,
+      target,
+      residue: found,
+      steps: localSteps,
+    });
+  }
+
+  let x = 0n;
+  let modulus = 1n;
+  for (const part of parts) {
+    const diff = normalize(part.residue - x, part.power);
+    const inverse = modInverse(modulus % part.power, part.power);
+    if (inverse === null) return failed(`Модули ${modulus} и ${part.power} не взаимно просты.`, steps, parts);
+    const shift = (diff * inverse) % part.power;
+    x += modulus * shift;
+    modulus *= part.power;
+  }
+  if (modulus !== order) {
+    return failed(`Собрано по модулю ${modulus}, а порядок группы равен ${order}.`, steps, parts);
+  }
+  x = normalize(x, order);
+  const checked = modPow(g, x, p) === h;
+  if (!checked) return failed(`Собранный x = ${x} не удовлетворяет g^x ≡ h (mod ${p}).`, steps, parts);
+  return { ok: true, method: "pohlig-hellman", x, steps, checked, parts, validation };
+}

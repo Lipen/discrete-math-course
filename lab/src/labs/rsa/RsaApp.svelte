@@ -7,6 +7,12 @@
     commonModulus,
     crtDecrypt,
     decrypt,
+    DH_PRESETS,
+    dhExchange,
+    dhMitm,
+    dhNaiveLog,
+    dhPohligHellman,
+    dhPresetById,
     encrypt,
     EXPONENTS,
     FACTOR_TRIAL_LIMIT,
@@ -24,9 +30,11 @@
     randomBelow,
     rsaKeys,
     signatureOf,
+    validateDhParams,
   } from "./model";
 
   const initial = presetById("book") ?? PRESETS[0];
+  const initialDh = dhPresetById("book") ?? DH_PRESETS[0];
 
   let p = $state(initial.p);
   let q = $state(initial.q);
@@ -47,6 +55,15 @@
   let genBits = $state(0);
   let genAttempts = $state(0);
   let genError = $state("");
+
+  let dhPresetId = $state("book");
+  let dhPText = $state(initialDh.p.toString());
+  let dhGText = $state(initialDh.g.toString());
+  let dhAText = $state(initialDh.a.toString());
+  let dhBText = $state(initialDh.b.toString());
+  let dhXText = $state(initialDh.x.toString());
+  let dhYText = $state(initialDh.y.toString());
+  let dhHText = $state(modPow(initialDh.g, initialDh.a, initialDh.p).toString());
 
   const n = $derived(p * q);
   const phi = $derived((p - 1n) * (q - 1n));
@@ -78,6 +95,85 @@
     if (parseInput(rText) === null) return "r";
     if (parseInput(commonMText) === null) return "m для общей атаки";
     return "";
+  });
+
+  const dhP = $derived(parseInput(dhPText));
+  const dhG = $derived(parseInput(dhGText));
+  const dhA = $derived(parseInput(dhAText));
+  const dhB = $derived(parseInput(dhBText));
+  const dhX = $derived(parseInput(dhXText));
+  const dhY = $derived(parseInput(dhYText));
+  const dhH = $derived(parseInput(dhHText));
+  const dhParamField = $derived(dhP === null ? "p" : dhG === null ? "g" : "");
+  const dhExchangeField = $derived.by(() => {
+    if (dhParamField) return dhParamField;
+    if (dhA === null) return "a";
+    if (dhB === null) return "b";
+    return "";
+  });
+  const dhDlogField = $derived.by(() => {
+    if (dhParamField) return dhParamField;
+    if (dhH === null) return "h";
+    return "";
+  });
+  const dhMitmField = $derived.by(() => {
+    if (dhParamField) return dhParamField;
+    if (dhA === null) return "a";
+    if (dhB === null) return "b";
+    if (dhX === null) return "x";
+    if (dhY === null) return "y";
+    return "";
+  });
+  const dhValidation = $derived.by(() => {
+    const pp = dhP;
+    const gg = dhG;
+    if (pp === null || gg === null) return null;
+    return validateDhParams(pp, gg);
+  });
+  const dhExchangeResult = $derived.by(() => {
+    const pp = dhP;
+    const gg = dhG;
+    const aa = dhA;
+    const bb = dhB;
+    if (pp === null || gg === null || aa === null || bb === null) return null;
+    if (dhValidation === null || !dhValidation.ok) return null;
+    return dhExchange(pp, gg, aa, bb);
+  });
+  const dhNaiveResult = $derived.by(() => {
+    const pp = dhP;
+    const gg = dhG;
+    const hh = dhH;
+    if (pp === null || gg === null || hh === null) return null;
+    if (dhValidation === null || !dhValidation.ok) return null;
+    return dhNaiveLog(pp, gg, hh);
+  });
+  const dhPohligResult = $derived.by(() => {
+    const pp = dhP;
+    const gg = dhG;
+    const hh = dhH;
+    if (pp === null || gg === null || hh === null) return null;
+    if (dhValidation === null || !dhValidation.ok) return null;
+    return dhPohligHellman(pp, gg, hh);
+  });
+  const dhMitmResult = $derived.by(() => {
+    const pp = dhP;
+    const gg = dhG;
+    const aa = dhA;
+    const bb = dhB;
+    const xx = dhX;
+    const yy = dhY;
+    if (pp === null || gg === null || aa === null || bb === null || xx === null || yy === null) return null;
+    if (dhValidation === null || !dhValidation.ok) return null;
+    return dhMitm(pp, gg, aa, bb, xx, yy);
+  });
+  const dlogFound = $derived.by(() => {
+    const x = dhPohligResult?.ok ? dhPohligResult.x : dhNaiveResult?.ok ? dhNaiveResult.x : null;
+    if (x === null) return "";
+    if (dhExchangeResult?.ok) {
+      if (x === dhExchangeResult.a) return `x = ${x} — закрытый показатель Алисы a.`;
+      if (x === dhExchangeResult.b) return `x = ${x} — закрытый показатель Боба b.`;
+    }
+    return `x = ${x}: h = g^x mod p.`;
   });
 
   function refreshBounds(nextN = n) {
@@ -213,6 +309,60 @@
       return `составное: свидетель Миллера — Рабина ${result.witness}`;
     }
     return "не простое";
+  }
+
+  function factorLabel(factors) {
+    return factors
+      .map((factor) => (factor.exponent === 1 ? `${factor.prime}` : `${factor.prime}^${factor.exponent}`))
+      .join(" · ");
+  }
+
+  function setDhP(value) {
+    dhPText = value;
+    dhPresetId = "custom";
+  }
+
+  function setDhG(value) {
+    dhGText = value;
+    dhPresetId = "custom";
+  }
+
+  function setDhA(value) {
+    dhAText = value;
+    dhPresetId = "custom";
+  }
+
+  function setDhB(value) {
+    dhBText = value;
+    dhPresetId = "custom";
+  }
+
+  function setDhX(value) {
+    dhXText = value;
+    dhPresetId = "custom";
+  }
+
+  function setDhY(value) {
+    dhYText = value;
+    dhPresetId = "custom";
+  }
+
+  function chooseDhPreset(id) {
+    dhPresetId = id;
+    const preset = dhPresetById(id);
+    if (!preset) return;
+    dhPText = preset.p.toString();
+    dhGText = preset.g.toString();
+    dhAText = preset.a.toString();
+    dhBText = preset.b.toString();
+    dhXText = preset.x.toString();
+    dhYText = preset.y.toString();
+    dhHText = modPow(preset.g, preset.a, preset.p).toString();
+  }
+
+  function setDlogFrom(side) {
+    if (!dhExchangeResult?.ok) return;
+    dhHText = (side === "A" ? dhExchangeResult.publicA : dhExchangeResult.publicB).toString();
   }
 </script>
 
@@ -570,4 +720,334 @@
       {/if}
     </Panel>
   </div>
+
+  <div class="rsa-dh-grid">
+    <Panel class="rsa-dh-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">Обмен ключами</div>
+          <h2>Диффи — Хеллман</h2>
+        </div>
+        <span class="rsa-formula">
+          <Formula tex={"A = g^a,\\quad B = g^b,\\quad s = B^a = A^b = g^{ab} \\bmod p"} />
+        </span>
+      </div>
+      <div class="controls rsa-dh-controls">
+        <label class="rsa-field rsa-dh-preset-control">
+          <span class="control-label">Пресет DH</span>
+          <select value={dhPresetId} onchange={(event) => chooseDhPreset(event.currentTarget.value)}>
+            {#each DH_PRESETS as preset}
+              <option value={preset.id}>{preset.label}</option>
+            {/each}
+            <option value="custom">своя конфигурация</option>
+          </select>
+        </label>
+        <label class="rsa-field rsa-dh-p-input">
+          <span class="control-label">Простое p</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            list="rsa-prime-options"
+            value={dhPText}
+            oninput={(event) => setDhP(event.currentTarget.value)}
+            spellcheck="false"
+            autocomplete="off"
+          />
+        </label>
+        <label class="rsa-field rsa-dh-g-input">
+          <span class="control-label">Образующий g</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            value={dhGText}
+            oninput={(event) => setDhG(event.currentTarget.value)}
+            spellcheck="false"
+            autocomplete="off"
+          />
+        </label>
+        <label class="rsa-field rsa-dh-a-input">
+          <span class="control-label">Секрет Алисы a</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            value={dhAText}
+            oninput={(event) => setDhA(event.currentTarget.value)}
+            spellcheck="false"
+            autocomplete="off"
+          />
+        </label>
+        <label class="rsa-field rsa-dh-b-input">
+          <span class="control-label">Секрет Боба b</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            value={dhBText}
+            oninput={(event) => setDhB(event.currentTarget.value)}
+            spellcheck="false"
+            autocomplete="off"
+          />
+        </label>
+      </div>
+      {#if dhExchangeField}
+        <div class="rsa-error" role="alert">Поле {dhExchangeField}: нужно целое неотрицательное число.</div>
+      {:else if dhValidation && !dhValidation.ok}
+        <div class="rsa-error" role="alert">{dhValidation.error}</div>
+      {:else if dhExchangeResult && !dhExchangeResult.ok}
+        <div class="rsa-error" role="alert">{dhExchangeResult.error}</div>
+      {/if}
+      {#if dhValidation}
+        <div class="rsa-dh-meta">
+          <span class="rsa-dh-prime-status">p = {dhP}: {primalityLabel(dhValidation.pPrime)}</span>
+          <span>
+            p − 1 = {dhValidation.order}{#if dhValidation.factors.length > 0} = {factorLabel(
+                dhValidation.factors,
+              )}{/if}
+          </span>
+          {#if dhValidation.witness?.kind === "prime"}
+            <span class="rsa-dh-witness">
+              {#if dhValidation.witness.witnessKind === "divisor"}
+                свидетель: делитель {dhValidation.witness.value ?? "—"}
+              {:else if dhValidation.witness.witnessKind === "miller-rabin"}
+                свидетель: Миллер — Рабин {dhValidation.witness.value ?? "—"}
+              {:else}
+                нужно простое p ≥ 3
+              {/if}
+            </span>
+          {:else if dhValidation.witness?.kind === "root"}
+            <span class="rsa-dh-witness">
+              свидетель: g<sup>(p−1)/{dhValidation.witness.prime}</sup> = g<sup>{dhValidation.witness.exponent}</sup> =
+              {dhValidation.witness.value} (mod {dhP})
+            </span>
+          {:else if dhValidation.witness?.kind === "order"}
+            <span class="rsa-dh-witness">свидетель: порядок не разложен при лимите {dhValidation.witness.limit}</span>
+          {:else if dhValidation.ok}
+            <span class="rsa-dh-root-ok">
+              g = {dhG} — образующий Z<sub>{dhP}</sub><sup>*</sup>: проверены простые делители p − 1.
+            </span>
+          {/if}
+        </div>
+      {/if}
+      {#if dhExchangeResult?.ok}
+        <div class="rsa-result-lines rsa-dh-results">
+          <div class="rsa-result-line">
+            <span class="rsa-result-label">A = g<sup>a</sup> mod p</span>
+            <b class="rsa-dh-a-value">{dhExchangeResult.publicA}</b>
+            <span class="rsa-result-tail">Алиса → Боб</span>
+          </div>
+          <div class="rsa-result-line">
+            <span class="rsa-result-label">B = g<sup>b</sup> mod p</span>
+            <b class="rsa-dh-b-value">{dhExchangeResult.publicB}</b>
+            <span class="rsa-result-tail">Боб → Алиса</span>
+          </div>
+          <div class="rsa-result-line">
+            <span class="rsa-result-label">s<sub>A</sub> = B<sup>a</sup> mod p</span>
+            <b class="rsa-dh-secret-a">{dhExchangeResult.aliceSecret}</b>
+            <span class="rsa-result-tail">у Алисы</span>
+          </div>
+          <div class="rsa-result-line">
+            <span class="rsa-result-label">s<sub>B</sub> = A<sup>b</sup> mod p</span>
+            <b class="rsa-dh-secret-b">{dhExchangeResult.bobSecret}</b>
+            <span class="rsa-result-tail">у Боба</span>
+          </div>
+          <div class="rsa-result-line">
+            <span class="rsa-result-label">g<sup>ab</sup> mod p</span>
+            <b class="rsa-dh-combined-value">{dhExchangeResult.combinedSecret}</b>
+            <span class="rsa-result-tail">проверка</span>
+          </div>
+        </div>
+        <div class={`rsa-verdict ${dhExchangeResult.match ? "is-ok" : "is-bad"}`}>
+          {#if dhExchangeResult.match}
+            Секреты совпали: s<sub>A</sub> = s<sub>B</sub> = g<sup>ab</sup> mod p = {dhExchangeResult.aliceSecret}. По каналу
+            идут только p, g, A и B.
+          {:else}
+            Секреты не совпали — проверьте параметры и показатели.
+          {/if}
+        </div>
+      {/if}
+    </Panel>
+
+    <Panel class="rsa-dlog-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">Атака на DH</div>
+          <h2>Дискретный логарифм</h2>
+        </div>
+        <span class="rsa-formula"><Formula tex={"h = g^x \\bmod p"} /></span>
+      </div>
+      <p class="rsa-note">
+        Полный перебор идёт по степеням g, а Полига — Хеллман проецирует задачу на подгруппы порядка q<sup>a</sup> из
+        разложения p − 1 и собирает x по китайской теореме об остатках.
+      </p>
+      <div class="controls rsa-dh-controls rsa-dlog-controls">
+        <label class="rsa-field rsa-dlog-h-input">
+          <span class="control-label">Цель h</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            value={dhHText}
+            oninput={(event) => (dhHText = event.currentTarget.value)}
+            spellcheck="false"
+            autocomplete="off"
+          />
+        </label>
+        <button type="button" onclick={() => setDlogFrom("A")} disabled={!dhExchangeResult?.ok}>h = A</button>
+        <button type="button" onclick={() => setDlogFrom("B")} disabled={!dhExchangeResult?.ok}>h = B</button>
+      </div>
+      {#if dhDlogField}
+        <div class="rsa-error" role="alert">Поле {dhDlogField}: нужно целое неотрицательное число.</div>
+      {:else if dhValidation && !dhValidation.ok}
+        <div class="rsa-error" role="alert">{dhValidation.error}</div>
+      {:else}
+        <div class="rsa-dlog-grid">
+          <div class="rsa-dlog-card">
+            <span class="rsa-key-label">Полный перебор</span>
+            {#if dhNaiveResult?.ok}
+              <b class="rsa-dlog-naive-value">x = {dhNaiveResult.x}</b>
+              <span class="rsa-key-note">
+                Проверено степеней: {dhNaiveResult.steps}; g<sup>x</sup> mod p = {dhNaiveResult.checked ? "h ✓" : "≠ h"}.
+              </span>
+            {:else if dhNaiveResult}
+              <span class="rsa-dlog-guard">{dhNaiveResult.error}</span>
+            {/if}
+          </div>
+          <div class="rsa-dlog-card">
+            <span class="rsa-key-label">Полига — Хеллман</span>
+            {#if dhPohligResult?.ok}
+              <b class="rsa-dlog-pohlig-value">x = {dhPohligResult.x}</b>
+              <span class="rsa-key-note">
+                Проверено степеней в подгруппах: {dhPohligResult.steps}; g<sup>x</sup> mod p = {dhPohligResult.checked
+                  ? "h ✓"
+                  : "≠ h"}.
+              </span>
+            {:else if dhPohligResult}
+              <span class="rsa-dlog-guard">{dhPohligResult.error}</span>
+            {/if}
+          </div>
+        </div>
+        {#if dhPohligResult?.ok && dhPohligResult.parts.length > 0}
+          <div class="rsa-trace-table rsa-dh-table-wrap">
+            <table class="data rsa-table rsa-ph-table">
+              <thead>
+                <tr>
+                  <th>q<sup>a</sup></th>
+                  <th>g′</th>
+                  <th>h′</th>
+                  <th>x mod q<sup>a</sup></th>
+                  <th>шагов</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each dhPohligResult.parts as part}
+                  <tr>
+                    <td class="mono">{part.power}</td>
+                    <td class="mono">{part.generator}</td>
+                    <td class="mono">{part.target}</td>
+                    <td class="mono">{part.residue}</td>
+                    <td class="mono">{part.steps}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        {/if}
+        {#if dlogFound}
+          <div class="rsa-verdict is-warn">{dlogFound}</div>
+        {/if}
+      {/if}
+    </Panel>
+  </div>
+
+  <Panel class="rsa-mitm-panel">
+    <div class="panel-head">
+      <div>
+        <div class="eyebrow">Атака на протокол</div>
+        <h2>Человек посередине</h2>
+      </div>
+      <span class="rsa-formula">
+        <Formula tex={"A' = g^x,\\quad B' = g^y,\\quad s_1 = g^{ay},\\quad s_2 = g^{xb}"} />
+      </span>
+    </div>
+    <p class="rsa-note">
+      Ева не решает дискретный логарифм: она подменяет публичные сообщения. Алиса считает секрет с Евой, Боб — с Евой;
+      получаются два разных ключа s<sub>1</sub> и s<sub>2</sub>.
+    </p>
+    <div class="controls rsa-dh-controls rsa-mitm-controls">
+      <label class="rsa-field rsa-mitm-x-input">
+        <span class="control-label">Ева: x (подмена Бобу)</span>
+        <input
+          type="text"
+          inputmode="numeric"
+          value={dhXText}
+          oninput={(event) => setDhX(event.currentTarget.value)}
+          spellcheck="false"
+          autocomplete="off"
+        />
+      </label>
+      <label class="rsa-field rsa-mitm-y-input">
+        <span class="control-label">Ева: y (подмена Алисе)</span>
+        <input
+          type="text"
+          inputmode="numeric"
+          value={dhYText}
+          oninput={(event) => setDhY(event.currentTarget.value)}
+          spellcheck="false"
+          autocomplete="off"
+        />
+      </label>
+    </div>
+    {#if dhMitmField}
+      <div class="rsa-error" role="alert">Поле {dhMitmField}: нужно целое неотрицательное число.</div>
+    {:else if dhValidation && !dhValidation.ok}
+      <div class="rsa-error" role="alert">{dhValidation.error}</div>
+    {:else if dhMitmResult && !dhMitmResult.ok}
+      <div class="rsa-error" role="alert">{dhMitmResult.error}</div>
+    {/if}
+    {#if dhMitmResult?.ok}
+      <div class="rsa-attack-grid rsa-mitm-grid">
+        <div>
+          <span>A = g<sup>a</sup> (Алиса)</span>
+          <b class="rsa-mitm-a-value">{dhMitmResult.alicePublic}</b>
+        </div>
+        <div>
+          <span>A′ = g<sup>x</sup> (Ева → Боб)</span>
+          <b class="rsa-mitm-a-prime">{dhMitmResult.eveToBob}</b>
+        </div>
+        <div>
+          <span>B = g<sup>b</sup> (Боб)</span>
+          <b class="rsa-mitm-b-value">{dhMitmResult.bobPublic}</b>
+        </div>
+        <div>
+          <span>B′ = g<sup>y</sup> (Ева → Алиса)</span>
+          <b class="rsa-mitm-b-prime">{dhMitmResult.eveToAlice}</b>
+        </div>
+      </div>
+      <div class="rsa-mitm-secrets">
+        <div class="rsa-mitm-secret">
+          <span class="rsa-key-label">Алиса ↔ Ева: s<sub>1</sub></span>
+          <b class="rsa-mitm-s1">{dhMitmResult.aliceSecret}</b>
+          <span class="rsa-key-note">
+            (B′)<sup>a</sup> = {dhMitmResult.aliceSecret}, A<sup>y</sup> = {dhMitmResult.eveWithAlice}
+            {#if dhMitmResult.aliceChecked}✓{/if}
+          </span>
+        </div>
+        <div class="rsa-mitm-secret">
+          <span class="rsa-key-label">Боб ↔ Ева: s<sub>2</sub></span>
+          <b class="rsa-mitm-s2">{dhMitmResult.bobSecret}</b>
+          <span class="rsa-key-note">
+            (A′)<sup>b</sup> = {dhMitmResult.bobSecret}, B<sup>x</sup> = {dhMitmResult.eveWithBob}
+            {#if dhMitmResult.bobChecked}✓{/if}
+          </span>
+        </div>
+      </div>
+      <div class={`rsa-verdict ${dhMitmResult.separated ? "is-warn" : "is-ok"}`}>
+        {#if dhMitmResult.separated}
+          Ева знает оба секрета: s<sub>1</sub> = {dhMitmResult.aliceSecret} с Алисой и s<sub>2</sub> =
+          {dhMitmResult.bobSecret} с Бобом. Алиса и Боб считают ключ общим, хотя s<sub>1</sub> ≠ s<sub>2</sub>; без
+          аутентификации подмену не заметить.
+        {:else}
+          s<sub>1</sub> = s<sub>2</sub> = {dhMitmResult.aliceSecret} совпали; в этом примере ключи не разошлись.
+        {/if}
+      </div>
+    {/if}
+  </Panel>
 </div>

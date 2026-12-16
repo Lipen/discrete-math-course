@@ -3,7 +3,13 @@ import {
   bitLength,
   commonModulus,
   crtDecrypt,
+  DH_PRESETS,
   decrypt,
+  dhExchange,
+  dhMitm,
+  dhNaiveLog,
+  dhPohligHellman,
+  dhPresetById,
   encrypt,
   extendedGcd,
   FACTOR_TRIAL_LIMIT,
@@ -23,6 +29,7 @@ import {
   randomBelow,
   rsaKeys,
   signatureOf,
+  validateDhParams,
 } from "../src/labs/rsa/model";
 
 function seededRandom(seed: number): () => number {
@@ -263,5 +270,136 @@ describe("RSA", () => {
     expect(bitLength(0n)).toBe(0);
     expect(bitLength(1n)).toBe(1);
     expect(bitLength(1n << 90n)).toBe(91);
+  });
+});
+
+describe("Diffie–Hellman", () => {
+  test("book example computes public values and matched shared secrets", () => {
+    const validation = validateDhParams(23n, 5n);
+    expect(validation.ok).toBe(true);
+    expect(validation.factors.map((factor) => [factor.prime, factor.exponent, factor.power])).toEqual([
+      [2n, 1, 2n],
+      [11n, 1, 11n],
+    ]);
+    const exchange = dhExchange(23n, 5n, 6n, 15n);
+    expect(exchange.ok).toBe(true);
+    expect(exchange.publicA).toBe(8n);
+    expect(exchange.publicB).toBe(19n);
+    expect(exchange.aliceSecret).toBe(2n);
+    expect(exchange.bobSecret).toBe(2n);
+    expect(exchange.combinedSecret).toBe(2n);
+    expect(exchange.match).toBe(true);
+  });
+
+  test("presets validate, agree, and MITM splits the secrets", () => {
+    expect(DH_PRESETS.length).toBeGreaterThanOrEqual(3);
+    for (const preset of DH_PRESETS) {
+      const validation = validateDhParams(preset.p, preset.g);
+      expect(validation.ok).toBe(true);
+      const exchange = dhExchange(preset.p, preset.g, preset.a, preset.b);
+      expect(exchange.ok).toBe(true);
+      expect(exchange.match).toBe(true);
+      const mitm = dhMitm(preset.p, preset.g, preset.a, preset.b, preset.x, preset.y);
+      expect(mitm.ok).toBe(true);
+      expect(mitm.aliceChecked).toBe(true);
+      expect(mitm.bobChecked).toBe(true);
+      expect(mitm.separated).toBe(true);
+    }
+    expect(dhPresetById("smooth")?.p).toBe(29n);
+    expect(dhPresetById("book")?.g).toBe(5n);
+  });
+
+  test("validation names composite p and non-generator g witnesses", () => {
+    const composite = validateDhParams(15n, 2n);
+    expect(composite.ok).toBe(false);
+    expect(composite.pPrime.witness).toBe(3n);
+    expect(composite.witness).toEqual({ kind: "prime", value: 3n, witnessKind: "divisor" });
+    expect(composite.error).toBe("p = 15 не простое: делится на 3.");
+
+    const nonRoot = validateDhParams(23n, 4n);
+    expect(nonRoot.ok).toBe(false);
+    expect(nonRoot.error).toContain("не образующий");
+    expect(nonRoot.witness).toEqual({ kind: "root", prime: 2n, exponent: 11n, value: 1n });
+    expect(modPow(4n, 11n, 23n)).toBe(1n);
+
+    const bigComposite = validateDhParams(1000003n * 1000033n, 2n);
+    expect(bigComposite.ok).toBe(false);
+    expect(bigComposite.pPrime.witnessKind).toBe("miller-rabin");
+    expect(bigComposite.witness?.kind).toBe("prime");
+
+    expect(validateDhParams(2n, 1n).ok).toBe(false);
+    expect(validateDhParams(23n, 0n).ok).toBe(false);
+    expect(validateDhParams(23n, 23n).ok).toBe(false);
+  });
+
+  test("private exponents are checked and MITM keeps two shared secrets", () => {
+    expect(dhExchange(23n, 5n, 0n, 15n).ok).toBe(false);
+    const tooBig = dhExchange(23n, 5n, 6n, 22n);
+    expect(tooBig.ok).toBe(false);
+    expect(tooBig.error).toContain("b = 22");
+
+    const mitm = dhMitm(23n, 5n, 6n, 15n, 3n, 4n);
+    expect(mitm.ok).toBe(true);
+    expect(mitm.alicePublic).toBe(8n);
+    expect(mitm.bobPublic).toBe(19n);
+    expect(mitm.eveToBob).toBe(10n);
+    expect(mitm.eveToAlice).toBe(4n);
+    expect(mitm.aliceSecret).toBe(2n);
+    expect(mitm.bobSecret).toBe(5n);
+    expect(mitm.eveWithAlice).toBe(2n);
+    expect(mitm.eveWithBob).toBe(5n);
+    expect(mitm.aliceChecked).toBe(true);
+    expect(mitm.bobChecked).toBe(true);
+    expect(mitm.separated).toBe(true);
+
+    expect(dhMitm(23n, 5n, 6n, 15n, 0n, 4n).ok).toBe(false);
+    const badY = dhMitm(23n, 5n, 6n, 15n, 3n, 22n);
+    expect(badY.ok).toBe(false);
+    expect(badY.error).toContain("y = 22");
+  });
+
+  test("naive and Pohlig–Hellman discrete logs agree on smooth primes", () => {
+    const naive = dhNaiveLog(29n, 2n, 14n);
+    expect(naive.ok).toBe(true);
+    expect(naive.x).toBe(13n);
+    expect(naive.steps).toBe(14);
+    expect(naive.checked).toBe(true);
+
+    const pohlig = dhPohligHellman(29n, 2n, 14n);
+    expect(pohlig.ok).toBe(true);
+    expect(pohlig.x).toBe(13n);
+    expect(pohlig.checked).toBe(true);
+    expect(pohlig.steps).toBe(9);
+    expect(pohlig.parts.map((part) => [part.power, part.residue, part.steps])).toEqual([
+      [4n, 1n, 2],
+      [7n, 6n, 7],
+    ]);
+    expect(modPow(2n, 13n, 29n)).toBe(14n);
+
+    for (const preset of DH_PRESETS) {
+      const exchange = dhExchange(preset.p, preset.g, preset.a, preset.b);
+      const foundA = dhPohligHellman(preset.p, preset.g, exchange.publicA);
+      expect(foundA.ok).toBe(true);
+      expect(foundA.x).toBe(preset.a);
+      const foundB = dhNaiveLog(preset.p, preset.g, exchange.publicB);
+      expect(foundB.ok).toBe(true);
+      expect(foundB.x).toBe(preset.b);
+    }
+
+    expect(dhNaiveLog(23n, 5n, 1n).x).toBe(0n);
+    expect(dhPohligHellman(23n, 5n, 1n).x).toBe(0n);
+    expect(dhNaiveLog(23n, 5n, 23n).ok).toBe(false);
+    expect(dhPohligHellman(23n, 5n, 0n).ok).toBe(false);
+  });
+
+  test("discrete log guards large groups instead of hanging", () => {
+    const prime = 1000003n;
+    expect(isPrime(prime)).toBe(true);
+    const naive = dhNaiveLog(prime, 2n, 2n);
+    expect(naive.ok).toBe(false);
+    expect(naive.error).toContain("100000");
+    const pohlig = dhPohligHellman(prime, 2n, 2n);
+    expect(pohlig.ok).toBe(false);
+    expect(pohlig.error).toContain("166667");
   });
 });
