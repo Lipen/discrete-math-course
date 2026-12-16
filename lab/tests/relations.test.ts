@@ -3,9 +3,15 @@
 import { describe, expect, test } from "bun:test";
 import { relationMatrix, relationProperties } from "../src/domain/sets";
 import {
+  compose,
+  composeWitnesses,
+  composition,
+  defaultSecondMatrix,
   graphLayout,
+  matricesEqual,
   propertyWitness,
   propertyWitnesses,
+  transitivityCheck,
   WITNESS_PROPERTIES,
   witnessCountLabel,
 } from "../src/labs/relations/model";
@@ -255,5 +261,191 @@ describe("graph witness highlight", () => {
     const matrix = relationMatrix(2, [[1, 2]]);
     const layout = graphLayout(matrix, new Set());
     expect(layout.edges.every((edge) => !edge.cls.includes("witness"))).toBe(true);
+  });
+
+  test("supports a separate highlight class for composition paths", () => {
+    const matrix = relationMatrix(2, [[1, 2]]);
+    const layout = graphLayout(matrix, new Set(), new Set(["1,2"]), "compose");
+    const composeEdges = layout.edges.filter((edge) => edge.cls.split(" ").includes("compose"));
+    expect(composeEdges).toHaveLength(1);
+    expect(composeEdges[0].cls).not.toContain("witness");
+  });
+});
+
+describe("general relation composition", () => {
+  test("S∘R runs R first and S second, and the reverse order differs", () => {
+    const R = relationMatrix(3, [
+      [1, 2],
+      [2, 3],
+    ]);
+    const S = relationMatrix(3, [
+      [2, 1],
+      [3, 3],
+    ]);
+    expect(compose(S, R)).toEqual(
+      relationMatrix(3, [
+        [1, 1],
+        [2, 3],
+      ]),
+    );
+    expect(compose(R, S)).toEqual(relationMatrix(3, [[2, 2]]));
+    expect(matricesEqual(compose(S, R), compose(R, S))).toBe(false);
+  });
+
+  test("composes relations across different carriers", () => {
+    const R = [
+      [true, false],
+      [false, true],
+      [true, false],
+    ];
+    const S = [
+      [true, false, false],
+      [false, true, false],
+    ];
+    expect(compose(S, R)).toEqual([
+      [true, false, false],
+      [false, true, false],
+      [true, false, false],
+    ]);
+  });
+
+  test("lists every intermediate k for a clicked result cell", () => {
+    const R = relationMatrix(4, [
+      [1, 2],
+      [1, 3],
+      [2, 1],
+      [3, 4],
+    ]);
+    const S = relationMatrix(4, [
+      [1, 2],
+      [2, 4],
+      [3, 4],
+    ]);
+    expect(composeWitnesses(S, R, 1, 4)).toEqual([2, 3]);
+    expect(composeWitnesses(S, R, 1, 1)).toEqual([]);
+    expect(composeWitnesses(S, R, 5, 1)).toEqual([]);
+    expect(composeWitnesses(R, S, 1, 1)).toEqual([2]);
+  });
+
+  test("witness sets agree with the Boolean product for every cell", () => {
+    const R = relationMatrix(3, [
+      [1, 2],
+      [2, 3],
+      [3, 1],
+    ]);
+    const S = relationMatrix(3, [
+      [1, 1],
+      [1, 3],
+      [2, 2],
+      [3, 3],
+    ]);
+    const cases: Array<[boolean[][], boolean[][]]> = [
+      [S, R],
+      [R, S],
+    ];
+    for (const [outer, inner] of cases) {
+      const product = compose(outer, inner);
+      for (let i = 0; i < product.length; i++) {
+        for (let j = 0; j < product[i].length; j++) {
+          const witnesses = composeWitnesses(outer, inner, i + 1, j + 1);
+          expect(witnesses.length > 0).toBe(product[i][j]);
+          for (const k of witnesses) {
+            expect(inner[i][k - 1]).toBe(true);
+            expect(outer[k - 1][j]).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  test("keeps the existing square and inverse helper", () => {
+    const matrix = relationMatrix(3, [
+      [1, 2],
+      [2, 3],
+    ]);
+    expect(composition(matrix).square).toEqual(relationMatrix(3, [[1, 3]]));
+    expect(composition(matrix).inverse).toEqual(
+      relationMatrix(3, [
+        [2, 1],
+        [3, 2],
+      ]),
+    );
+  });
+
+  test("default second relation is a chain without loops", () => {
+    expect(defaultSecondMatrix(4)).toEqual(
+      relationMatrix(4, [
+        [1, 2],
+        [2, 3],
+        [3, 4],
+      ]),
+    );
+    expect(defaultSecondMatrix(1)).toEqual([[false]]);
+  });
+
+  test("matricesEqual compares shapes and cells", () => {
+    expect(matricesEqual(relationMatrix(2, [[1, 2]]), relationMatrix(2, [[1, 2]]))).toBe(true);
+    expect(matricesEqual(relationMatrix(2, [[1, 2]]), relationMatrix(2, [[2, 1]]))).toBe(false);
+    expect(matricesEqual([[true]], [[true, false]])).toBe(false);
+  });
+});
+
+describe("transitivity check R∘R ⊆ R", () => {
+  test("reports pairs of R² missing from R", () => {
+    const chain = relationMatrix(3, [
+      [1, 2],
+      [2, 3],
+    ]);
+    expect(transitivityCheck(chain)).toEqual({ holds: false, missing: [[1, 3]] });
+  });
+
+  test("a closed relation passes the containment check", () => {
+    const closed = relationMatrix(3, [
+      [1, 1],
+      [1, 2],
+      [2, 3],
+      [1, 3],
+    ]);
+    expect(transitivityCheck(closed)).toEqual({ holds: true, missing: [] });
+  });
+
+  test("a cycle needs its diagonal pairs", () => {
+    const cycle = relationMatrix(2, [
+      [1, 2],
+      [2, 1],
+    ]);
+    expect(transitivityCheck(cycle)).toEqual({
+      holds: false,
+      missing: [
+        [1, 1],
+        [2, 2],
+      ],
+    });
+  });
+});
+
+describe("associativity of composition", () => {
+  test("parenthesizing three relations does not change the product", () => {
+    const R = relationMatrix(4, [
+      [1, 2],
+      [2, 3],
+      [3, 4],
+    ]);
+    const S = relationMatrix(4, [
+      [1, 3],
+      [2, 1],
+      [3, 2],
+      [4, 4],
+    ]);
+    const T = relationMatrix(4, [
+      [1, 4],
+      [2, 2],
+      [3, 1],
+      [4, 3],
+    ]);
+    const left = compose(compose(T, S), R);
+    const right = compose(T, compose(S, R));
+    expect(left).toEqual(right);
+    expect(matricesEqual(left, right)).toBe(true);
   });
 });

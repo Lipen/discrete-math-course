@@ -3,15 +3,20 @@
   import * as Sets from "../../domain/sets";
   import {
     addedPairs,
+    compose,
+    composeWitnesses,
     composition,
     defaultMatrix,
+    defaultSecondMatrix,
     graphLayout,
     keysOf,
+    matricesEqual,
     pairKey,
     pairsListTex,
     pairsTex,
     propertyWitnesses,
     roundsLabel,
+    transitivityCheck,
     witnessCountLabel,
   } from "./model";
 
@@ -25,11 +30,32 @@
 
   let n = $state(4);
   let R = $state.raw(defaultMatrix(4));
+  let S = $state.raw(defaultSecondMatrix(4));
   let recent = $state.raw(new Set());
   let stepper = $state.raw(null);
   let delta = $state.raw({ pairs: [], emptyLabel: "добавка", emptyHint: "примените замыкание" });
   let closureStatus = $state.raw({ text: "", kind: "" });
   let selectedWitness = $state("");
+  let compositionCell = $state.raw(null);
+  let composeStatus = $state("");
+
+  const EMPTY_KEYS = new Set();
+  const NO_COMPOSITION = {
+    active: false,
+    product: "",
+    row: 0,
+    col: 0,
+    intermediates: [],
+    rPairs: [],
+    sPairs: [],
+    rRows: EMPTY_KEYS,
+    rCols: EMPTY_KEYS,
+    sRows: EMPTY_KEYS,
+    sCols: EMPTY_KEYS,
+    rPairKeys: EMPTY_KEYS,
+    sPairKeys: EMPTY_KEYS,
+    nodes: EMPTY_KEYS,
+  };
 
   const indices = $derived(Array.from({ length: n }, (_, i) => i));
   const properties = $derived(Sets.relationProperties(R));
@@ -52,9 +78,28 @@
     "A/{\\sim} = \\{" + classes.map((cls) => "\\{" + cls.join(",") + "\\}").join(", ") + "\\}",
   );
   const relationTex = $derived("R = " + pairsTex(R));
+  const sRelationTex = $derived("S = " + pairsTex(S));
   const composed = $derived(composition(R));
   const squareTex = $derived("R^2 = " + pairsTex(composed.square));
   const inverseTex = $derived("R^{-1} = " + pairsTex(composed.inverse));
+  const productSR = $derived(compose(S, R));
+  const productRS = $derived(compose(R, S));
+  const productSRTex = $derived("S\\circ R = " + pairsTex(productSR));
+  const productRSTex = $derived("R\\circ S = " + pairsTex(productRS));
+  const commutative = $derived(matricesEqual(productSR, productRS));
+  const commutativityText = $derived(
+    commutative
+      ? "Для текущих R и S произведения совпадают: S∘R = R∘S."
+      : "Для текущих R и S произведения различаются: S∘R ≠ R∘S — порядок важен.",
+  );
+  const transitivity = $derived(transitivityCheck(R, composed.square));
+  const transitivityText = $derived(
+    transitivity.holds
+      ? "R² ⊆ R — отношение R транзитивно."
+      : "R² ⊄ R: пары " +
+          transitivity.missing.map(([a, b]) => `(${a},${b})`).join(", ") +
+          " есть в R², но отсутствуют в R.",
+  );
   const witnesses = $derived(propertyWitnesses(R));
   const activeWitness = $derived(witnesses.find((witness) => witness.property === selectedWitness) ?? null);
   const witnessPresent = $derived(activeWitness ? keysOf(activeWitness.present) : new Set());
@@ -68,7 +113,55 @@
     }
     return nodes;
   });
-  const layout = $derived(graphLayout(R, recent, witnessPresent));
+  const compositionHighlight = $derived.by(() => {
+    if (!compositionCell) return NO_COMPOSITION;
+    const { product, row, col } = compositionCell;
+    const outer = product === "sr" ? S : R;
+    const inner = product === "sr" ? R : S;
+    const intermediates = composeWitnesses(outer, inner, row, col);
+    const rPairs = [];
+    const sPairs = [];
+    if (product === "sr") {
+      for (const k of intermediates) {
+        rPairs.push([row, k]);
+        sPairs.push([k, col]);
+      }
+    } else {
+      for (const k of intermediates) {
+        sPairs.push([row, k]);
+        rPairs.push([k, col]);
+      }
+    }
+    return {
+      active: true,
+      product,
+      row,
+      col,
+      intermediates,
+      rPairs,
+      sPairs,
+      rRows: new Set(product === "sr" ? [row] : intermediates),
+      rCols: new Set(product === "sr" ? intermediates : [col]),
+      sRows: new Set(product === "sr" ? intermediates : [row]),
+      sCols: new Set(product === "sr" ? [col] : intermediates),
+      rPairKeys: keysOf(rPairs),
+      sPairKeys: keysOf(sPairs),
+      nodes: new Set([row, col, ...intermediates]),
+    };
+  });
+  const compositionLabel = $derived(compositionHighlight.product === "rs" ? "R∘S" : "S∘R");
+  const compositionFirst = $derived(compositionHighlight.product === "rs" ? "S" : "R");
+  const compositionSecond = $derived(compositionHighlight.product === "rs" ? "R" : "S");
+  const composeStatusText = $derived(composeStatus || "R ещё не менялось композицией.");
+  const rGraphLayout = $derived(
+    graphLayout(
+      R,
+      recent,
+      compositionHighlight.active ? compositionHighlight.rPairKeys : witnessPresent,
+      compositionHighlight.active ? "compose" : "witness",
+    ),
+  );
+  const sGraphLayout = $derived(graphLayout(S, EMPTY_KEYS, compositionHighlight.sPairKeys, "compose"));
   const currentStep = $derived(stepper && stepper.index > 0 ? stepper.steps[stepper.index - 1] : null);
   const stepCountText = $derived(
     stepper === null
@@ -99,6 +192,21 @@
 
   function selectWitness(property) {
     selectedWitness = selectedWitness === property ? "" : property;
+    if (selectedWitness) compositionCell = null;
+  }
+
+  function selectCompositionCell(product, row, col) {
+    const current = compositionCell;
+    if (current && current.product === product && current.row === row && current.col === col) {
+      compositionCell = null;
+      return;
+    }
+    selectedWitness = "";
+    compositionCell = { product, row, col };
+  }
+
+  function clearCompositionCell() {
+    compositionCell = null;
   }
 
   function syncStepper() {
@@ -118,8 +226,11 @@
     if (size === n) return;
     n = size;
     R = defaultMatrix(n);
+    S = defaultSecondMatrix(n);
     stopStepper();
     resetDelta();
+    compositionCell = null;
+    composeStatus = "";
     setClosureStatus("");
   }
 
@@ -144,8 +255,15 @@
     R = next;
   }
 
+  function toggleS(i, j) {
+    const next = Sets.copyMatrix(S);
+    next[i][j] = !next[i][j];
+    S = next;
+  }
+
   function applyClosure(kindName) {
     stopStepper();
+    compositionCell = null;
     const before = keysOf(Sets.relationPairs(R));
     const messages = {
       reflexive: "Применено рефлексивное замыкание.",
@@ -170,6 +288,7 @@
   function startStepper() {
     const result = Sets.transitiveClosureSteps(R);
     stopStepper();
+    compositionCell = null;
     if (!result.steps.length) {
       setClosureStatus("Транзитивное замыкание уже достигнуто.", "ok");
       showDelta([], "уже замкнуто", "Новых пар не появилось.");
@@ -183,6 +302,7 @@
   function stepForward() {
     if (!stepper || stepper.index >= stepper.steps.length) return;
     selectedWitness = "";
+    compositionCell = null;
     const step = stepper.steps[stepper.index];
     R = Sets.copyMatrix(step.matrix);
     const index = stepper.index + 1;
@@ -195,6 +315,7 @@
   function stepBack() {
     if (!stepper || stepper.index === 0) return;
     selectedWitness = "";
+    compositionCell = null;
     const index = stepper.index - 1;
     R = index === 0 ? Sets.copyMatrix(stepper.base) : Sets.copyMatrix(stepper.steps[index - 1].matrix);
     recent = index === 0 ? new Set() : keysOf(stepper.steps[index - 1].added);
@@ -209,6 +330,7 @@
   function finishStepper() {
     if (!stepper) return;
     selectedWitness = "";
+    compositionCell = null;
     const steps = stepper.steps;
     const base = stepper.base;
     R = Sets.copyMatrix(steps[steps.length - 1].matrix);
@@ -227,6 +349,7 @@
   function setBlocks() {
     stopStepper();
     resetDelta();
+    compositionCell = null;
     R = defaultMatrix(n);
     setClosureStatus("Поставлены блоки эквивалентности.", "ok");
   }
@@ -234,6 +357,7 @@
   function clearMatrix() {
     stopStepper();
     resetDelta();
+    compositionCell = null;
     R = Array.from({ length: n }, () => new Array(n).fill(false));
     setClosureStatus("Матрица очищена.", "warn");
   }
@@ -241,6 +365,7 @@
   function randomMatrix() {
     stopStepper();
     resetDelta();
+    compositionCell = null;
     R = Array.from({ length: n }, () => Array.from({ length: n }, () => Math.random() < 0.35));
     setClosureStatus("Случайное отношение.", "ok");
   }
@@ -248,6 +373,7 @@
   function applySquare() {
     stopStepper();
     resetDelta();
+    compositionCell = null;
     const { square } = composition(R);
     R = square;
     setClosureStatus("R заменено на R².", "ok");
@@ -256,9 +382,20 @@
   function applyInverse() {
     stopStepper();
     resetDelta();
+    compositionCell = null;
     const { inverse } = composition(R);
     R = inverse;
     setClosureStatus("R заменено на R⁻¹.", "ok");
+  }
+
+  function applyComposition(product) {
+    stopStepper();
+    resetDelta();
+    compositionCell = null;
+    R = Sets.copyMatrix(product === "sr" ? productSR : productRS);
+    const message = product === "sr" ? "R заменено на S∘R." : "R заменено на R∘S.";
+    composeStatus = message;
+    setClosureStatus(message, "ok");
   }
 </script>
 
@@ -290,45 +427,99 @@
     <article class="rel-panel rel-editor">
       <header class="rel-panel-head">
         <div>
-          <span class="panel-kicker">01 / Матрица</span>
-          <h2>Отношение R</h2>
+          <span class="panel-kicker">01 / Матрицы</span>
+          <h2>Отношения R и S</h2>
         </div>
         <span class="rel-hint">строка → столбец</span>
       </header>
-      <p class="hint">Клетка (i, j) означает пару (i, j). Нажатие переключает пару.</p>
-      <div class="rel-matrix" id="matrix">
-        <table class="bit-matrix">
-          <thead>
-            <tr>
-              <th></th>
-              {#each indices as j}
-                <th>{j + 1}</th>
-              {/each}
-            </tr>
-          </thead>
-          <tbody>
-            {#each indices as i}
-              <tr>
-                <th>{i + 1}</th>
-                {#each indices as j}
-                  <td class={i === j ? "diag" : ""}>
-                    <button
-                      type="button"
-                      class:on={R[i][j]}
-                      class:added={recent.has(pairKey(i + 1, j + 1))}
-                      class:witness={witnessPresent.has(pairKey(i + 1, j + 1))}
-                      class:missing={witnessMissing.has(pairKey(i + 1, j + 1))}
-                      aria-label={`пара (${i + 1},${j + 1})`}
-                      aria-pressed={R[i][j]}
-                      data-focus-key={`rel-${i}-${j}`}
-                      onclick={() => toggle(i, j)}
-                    >{R[i][j] ? "1" : "0"}</button>
-                  </td>
+      <p class="hint">
+        Клетка (i, j) означает пару (i, j). R и S заданы на одном множестве; нажатие переключает пару.
+      </p>
+      <div class="rel-matrix-pair">
+        <div class="rel-matrix-block">
+          <div class="rel-matrix-head">
+            <span class="rel-op-label">R</span>
+            <span class="rel-hint">первое отношение</span>
+          </div>
+          <div class="rel-matrix" id="matrix">
+            <table class="bit-matrix">
+              <thead>
+                <tr>
+                  <th></th>
+                  {#each indices as j}
+                    <th>{j + 1}</th>
+                  {/each}
+                </tr>
+              </thead>
+              <tbody>
+                {#each indices as i}
+                  <tr>
+                    <th>{i + 1}</th>
+                    {#each indices as j}
+                      <td class={i === j ? "diag" : ""}>
+                        <button
+                          type="button"
+                          class:on={R[i][j]}
+                          class:added={recent.has(pairKey(i + 1, j + 1))}
+                          class:witness={witnessPresent.has(pairKey(i + 1, j + 1))}
+                          class:missing={witnessMissing.has(pairKey(i + 1, j + 1))}
+                          class:hl-row={compositionHighlight.rRows.has(i + 1)}
+                          class:hl-col={compositionHighlight.rCols.has(j + 1)}
+                          class:hl-cell={compositionHighlight.rRows.has(i + 1) && compositionHighlight.rCols.has(j + 1)}
+                          aria-label={`пара (${i + 1},${j + 1})`}
+                          aria-pressed={R[i][j]}
+                          data-focus-key={`rel-${i}-${j}`}
+                          onclick={() => toggle(i, j)}
+                        >{R[i][j] ? "1" : "0"}</button>
+                      </td>
+                    {/each}
+                  </tr>
                 {/each}
-              </tr>
-            {/each}
-          </tbody>
-        </table>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="rel-matrix-block">
+          <div class="rel-matrix-head">
+            <span class="rel-op-label">S</span>
+            <span class="rel-hint">второе отношение</span>
+          </div>
+          <div class="rel-matrix rel-matrix-compact" id="matrix-s">
+            <table class="bit-matrix">
+              <thead>
+                <tr>
+                  <th></th>
+                  {#each indices as j}
+                    <th>{j + 1}</th>
+                  {/each}
+                </tr>
+              </thead>
+              <tbody>
+                {#each indices as i}
+                  <tr>
+                    <th>{i + 1}</th>
+                    {#each indices as j}
+                      <td class={i === j ? "diag" : ""}>
+                        <button
+                          type="button"
+                          class:on={S[i][j]}
+                          class:hl-row={compositionHighlight.sRows.has(i + 1)}
+                          class:hl-col={compositionHighlight.sCols.has(j + 1)}
+                          class:hl-cell={compositionHighlight.sRows.has(i + 1) && compositionHighlight.sCols.has(j + 1)}
+                          aria-label={`пара S (${i + 1},${j + 1})`}
+                          aria-pressed={S[i][j]}
+                          data-focus-key={`rel-s-${i}-${j}`}
+                          onclick={() => toggleS(i, j)}
+                        >{S[i][j] ? "1" : "0"}</button>
+                      </td>
+                    {/each}
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+          <div class="rel-pairs-inline" id="relation-s-pairs" aria-live="polite"><Formula tex={sRelationTex} /></div>
+        </div>
       </div>
 
       <div class="rel-closure">
@@ -420,53 +611,265 @@
     <article class="rel-panel rel-graph-panel">
       <header class="rel-panel-head">
         <div>
-          <span class="panel-kicker">03 / Граф</span>
-          <h2>Ориентированный граф</h2>
+          <span class="panel-kicker">03 / Графы</span>
+          <h2>Графы R и S</h2>
         </div>
         <span class="rel-hint">петли и парные дуги</span>
       </header>
-      <div class="graph-wrap rel-graph" id="graph">
-        <svg viewBox="0 0 520 470" role="img" aria-label="Граф отношения">
-          <defs>
-            <marker
-              id="rel-arrow"
-              viewBox="0 0 10 10"
-              refX="9"
-              refY="5"
-              markerWidth="7"
-              markerHeight="7"
-              orient="auto-start-reverse"
-            >
-              <path d="M 0 0 L 10 5 L 0 10 z" class="rel-arrow-head" />
-            </marker>
-          </defs>
-          {#each layout.edges as edge}
-            {#if edge.kind === "path"}
-              <path d={edge.d} fill="none" class={edge.cls} marker-end="url(#rel-arrow)" />
-            {:else}
-              <line x1={edge.x1} y1={edge.y1} x2={edge.x2} y2={edge.y2} class={edge.cls} marker-end="url(#rel-arrow)" />
-            {/if}
-          {/each}
-          {#each layout.nodes as point, index}
-            <circle
-              cx={point.x}
-              cy={point.y}
-              r="24"
-              class="rel-node"
-              class:witness={witnessNodes.has(index + 1)}
-            />
-            <text x={point.x} y={point.y + 5} text-anchor="middle" class="rel-node-label">{index + 1}</text>
-          {/each}
-        </svg>
+      <div class="rel-graph-block">
+        <div class="rel-graph-head">
+          <span class="rel-op-label">R</span>
+          <span class="rel-hint">первое отношение</span>
+        </div>
+        <div class="graph-wrap rel-graph" id="graph">
+          <svg viewBox="0 0 520 470" role="img" aria-label="Граф отношения R">
+            <defs>
+              <marker
+                id="rel-arrow"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 0 L 10 5 L 0 10 z" class="rel-arrow-head" />
+              </marker>
+            </defs>
+            {#each rGraphLayout.edges as edge}
+              {#if edge.kind === "path"}
+                <path d={edge.d} fill="none" class={edge.cls} marker-end="url(#rel-arrow)" />
+              {:else}
+                <line x1={edge.x1} y1={edge.y1} x2={edge.x2} y2={edge.y2} class={edge.cls} marker-end="url(#rel-arrow)" />
+              {/if}
+            {/each}
+            {#each rGraphLayout.nodes as point, index}
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r="24"
+                class="rel-node"
+                class:witness={!compositionHighlight.active && witnessNodes.has(index + 1)}
+                class:compose={compositionHighlight.active && compositionHighlight.nodes.has(index + 1)}
+              />
+              <text x={point.x} y={point.y + 5} text-anchor="middle" class="rel-node-label">{index + 1}</text>
+            {/each}
+          </svg>
+        </div>
+      </div>
+      <div class="rel-graph-block">
+        <div class="rel-graph-head">
+          <span class="rel-op-label">S</span>
+          <span class="rel-hint">второе отношение</span>
+        </div>
+        <div class="graph-wrap rel-graph" id="graph-s">
+          <svg viewBox="0 0 520 470" role="img" aria-label="Граф отношения S">
+            <defs>
+              <marker
+                id="rel-arrow-s"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 0 L 10 5 L 0 10 z" class="rel-arrow-head" />
+              </marker>
+            </defs>
+            {#each sGraphLayout.edges as edge}
+              {#if edge.kind === "path"}
+                <path d={edge.d} fill="none" class={edge.cls} marker-end="url(#rel-arrow-s)" />
+              {:else}
+                <line x1={edge.x1} y1={edge.y1} x2={edge.x2} y2={edge.y2} class={edge.cls} marker-end="url(#rel-arrow-s)" />
+              {/if}
+            {/each}
+            {#each sGraphLayout.nodes as point, index}
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r="24"
+                class="rel-node"
+                class:compose={compositionHighlight.active && compositionHighlight.nodes.has(index + 1)}
+              />
+              <text x={point.x} y={point.y + 5} text-anchor="middle" class="rel-node-label">{index + 1}</text>
+            {/each}
+          </svg>
+        </div>
       </div>
       <div class="rel-legend">
         <span><i class="lg-node"></i>элемент</span>
         <span><i class="lg-edge"></i>пара</span>
         <span><i class="lg-loop"></i>петля</span>
+        <span><i class="lg-compose"></i>путь композиции</span>
       </div>
-      <p class="hint">Две встречные дуги означают пару в обе стороны. Петля — рефлексивную пару.</p>
+      <p class="hint">Две встречные дуги означают пару в обе стороны. Петля — рефлексивную пару. Свидетель композиции подсвечивает дуги в обоих графах.</p>
     </article>
   </div>
+</section>
+
+<section class="rel-compose-stage" aria-labelledby="compose-heading">
+  <article class="rel-panel rel-compose-panel">
+    <header class="rel-panel-head">
+      <div>
+        <span class="panel-kicker">Композиция</span>
+        <h2 id="compose-heading">Булевы произведения S∘R и R∘S</h2>
+      </div>
+      <span class="rel-hint">клик по клетке — все k</span>
+    </header>
+    <p class="hint">
+      (S∘R)(i, j) истинно, если найдётся k с R(i, k) и S(k, j). Порядок как у функций: сначала срабатывает R,
+      затем S. В матрицах это булево произведение: клетка (i, j) — OR по k от R(i, k) ∧ S(k, j).
+    </p>
+    <div class="rel-compose-grid">
+      <div class="rel-compose-product">
+        <div class="rel-compose-product-head">
+          <span class="rel-op-label">S∘R</span>
+          <span class="rel-hint">сначала R, затем S</span>
+        </div>
+        <div class="rel-matrix rel-matrix-compact rel-product-matrix" id="product-sr">
+          <table class="bit-matrix">
+            <thead>
+              <tr>
+                <th></th>
+                {#each indices as j}
+                  <th>{j + 1}</th>
+                {/each}
+              </tr>
+            </thead>
+            <tbody>
+              {#each indices as i}
+                <tr>
+                  <th>{i + 1}</th>
+                  {#each indices as j}
+                    {@const selected = compositionCell !== null && compositionCell.product === "sr" && compositionCell.row === i + 1 && compositionCell.col === j + 1}
+                    <td class={i === j ? "diag" : ""}>
+                      <button
+                        type="button"
+                        class:on={productSR[i][j]}
+                        class:is-selected={selected}
+                        aria-label={`S∘R (${i + 1},${j + 1})`}
+                        aria-pressed={selected}
+                        onclick={() => selectCompositionCell("sr", i + 1, j + 1)}
+                      >{productSR[i][j] ? "1" : "0"}</button>
+                    </td>
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        <div class="rel-pairs-inline" id="compose-sr-pairs"><Formula tex={productSRTex} /></div>
+        <button id="apply-sr" class="rel-compose-apply" type="button" onclick={() => applyComposition("sr")}>R ← S∘R</button>
+      </div>
+      <div class="rel-compose-product">
+        <div class="rel-compose-product-head">
+          <span class="rel-op-label">R∘S</span>
+          <span class="rel-hint">сначала S, затем R</span>
+        </div>
+        <div class="rel-matrix rel-matrix-compact rel-product-matrix" id="product-rs">
+          <table class="bit-matrix">
+            <thead>
+              <tr>
+                <th></th>
+                {#each indices as j}
+                  <th>{j + 1}</th>
+                {/each}
+              </tr>
+            </thead>
+            <tbody>
+              {#each indices as i}
+                <tr>
+                  <th>{i + 1}</th>
+                  {#each indices as j}
+                    {@const selected = compositionCell !== null && compositionCell.product === "rs" && compositionCell.row === i + 1 && compositionCell.col === j + 1}
+                    <td class={i === j ? "diag" : ""}>
+                      <button
+                        type="button"
+                        class:on={productRS[i][j]}
+                        class:is-selected={selected}
+                        aria-label={`R∘S (${i + 1},${j + 1})`}
+                        aria-pressed={selected}
+                        onclick={() => selectCompositionCell("rs", i + 1, j + 1)}
+                      >{productRS[i][j] ? "1" : "0"}</button>
+                    </td>
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        <div class="rel-pairs-inline" id="compose-rs-pairs"><Formula tex={productRSTex} /></div>
+        <button id="apply-rs" class="rel-compose-apply" type="button" onclick={() => applyComposition("rs")}>R ← R∘S</button>
+      </div>
+      <div class="rel-compose-detail">
+        <div class="rel-compose-detail-head">
+          <span class="panel-kicker">Свидетель клетки</span>
+          {#if compositionHighlight.active}
+            <button type="button" id="compose-clear" onclick={clearCompositionCell}>снять</button>
+          {/if}
+        </div>
+        <div id="compose-witness" aria-live="polite">
+          {#if !compositionHighlight.active}
+            <p class="hint">
+              Нажмите клетку в S∘R или R∘S. Для клетки (i, j) покажем все промежуточные k с R(i, k) и S(k, j)
+              (для R∘S — S(i, k) и R(k, j)) и подсветим строки, столбцы, клетки и рёбра графов.
+            </p>
+          {:else}
+            <div class="rel-compose-pick">
+              <span class="rel-compose-cell">{compositionLabel} ({compositionHighlight.row},{compositionHighlight.col}) = {compositionHighlight.intermediates.length ? "1" : "0"}</span>
+              <span class="rel-witness-count">
+                {compositionHighlight.intermediates.length ? "k: " + compositionHighlight.intermediates.join(", ") : "k нет"}
+              </span>
+            </div>
+            {#if compositionHighlight.intermediates.length}
+              <div class="rel-compose-witnesses">
+                {#each compositionHighlight.intermediates as k}
+                  <div class="rel-compose-witness-row">
+                    <span class="rel-step-pair">k = {k}</span>
+                    <span class="rel-step-why">
+                      {compositionFirst}({compositionHighlight.row},{k}) и {compositionSecond}({k},{compositionHighlight.col})
+                    </span>
+                  </div>
+                {/each}
+              </div>
+              <p class="hint">
+                Выделены строка и столбец, клетки-свидетели в R и S и соответствующие дуги в графах.
+              </p>
+            {:else}
+              <p class="hint">
+                Ни одно k не даёт одновременно {compositionFirst}({compositionHighlight.row},k) и
+                {compositionSecond}(k,{compositionHighlight.col}). Строка {compositionHighlight.row} и столбец
+                {compositionHighlight.col} подсвечены, но общих клеток-свидетелей нет.
+              </p>
+            {/if}
+          {/if}
+        </div>
+        <div class={`status${composeStatus ? " ok" : ""}`} id="compose-status" role="status" aria-live="polite" aria-atomic="true">{composeStatusText}</div>
+      </div>
+    </div>
+    <div class="rel-compose-checks">
+      <div class="rel-compose-check">
+        <div class="rel-compose-check-head">
+          <span class="panel-kicker">Критерий транзитивности</span>
+          <span class="rel-hint">R∘R ⊆ R</span>
+        </div>
+        <div class="formula-box"><Formula tex={"R^2 \\subseteq R"} /></div>
+        <div class={`status ${transitivity.holds ? "ok" : "warn"}`} id="transitivity-check" role="status" aria-live="polite">{transitivityText}</div>
+      </div>
+      <div class="rel-compose-check">
+        <div class="rel-compose-check-head">
+          <span class="panel-kicker">Ассоциативность и порядок</span>
+          <span class="rel-hint">скобки и перестановка</span>
+        </div>
+        <p class="rel-compose-note">
+          <Formula tex={"(T \\circ S) \\circ R = T \\circ (S \\circ R)"} /> — композиция ассоциативна, скобки можно
+          не расставлять. Но <Formula tex={"S \\circ R \\ne R \\circ S"} />: порядок в общем случае не коммутирует.
+        </p>
+        <p class="hint" id="commutativity-status">{commutativityText}</p>
+      </div>
+    </div>
+  </article>
 </section>
 
 <section class="rel-readout">

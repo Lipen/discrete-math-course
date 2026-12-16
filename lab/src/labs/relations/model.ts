@@ -17,6 +17,13 @@ export function defaultMatrix(size: number): Sets.Matrix {
   return matrix;
 }
 
+/** Second relation S: the chain 1 → 2 → … → n, so S∘R and R∘S differ in general. */
+export function defaultSecondMatrix(size: number): Sets.Matrix {
+  const matrix: Sets.Matrix = Array.from({ length: size }, () => new Array<boolean>(size).fill(false));
+  for (let i = 0; i + 1 < size; i++) matrix[i][i + 1] = true;
+  return matrix;
+}
+
 export function pairKey(a: number, b: number): string {
   return a + "," + b;
 }
@@ -45,21 +52,77 @@ export function roundsLabel(value: number): string {
   return value + " раундов";
 }
 
-export function composition(matrix: Sets.Matrix): { square: Sets.Matrix; inverse: Sets.Matrix } {
-  const n = matrix.length;
-  const square: Sets.Matrix = Array.from({ length: n }, () => new Array<boolean>(n).fill(false));
-  for (let i = 0; i < n; i++) {
-    for (let j = 0; j < n; j++) {
-      for (let k = 0; k < n; k++) {
-        if (matrix[i][k] && matrix[k][j]) {
-          square[i][j] = true;
-          break;
-        }
+/**
+ * Boolean product outer ∘ inner: (i,j) holds iff there is k with
+ * inner(i,k) and outer(k,j). Reads right to left, as in S∘R = S(R(_)).
+ */
+export function compose(outer: Sets.Matrix, inner: Sets.Matrix): Sets.Matrix {
+  const rows = inner.length;
+  const middle = outer.length;
+  const columns = outer[0]?.length ?? 0;
+  const result: Sets.Matrix = Array.from({ length: rows }, () => new Array<boolean>(columns).fill(false));
+  for (let i = 0; i < rows; i++) {
+    const innerRow = inner[i];
+    for (let k = 0; k < middle; k++) {
+      if (!innerRow[k]) continue;
+      const outerRow = outer[k];
+      for (let j = 0; j < columns; j++) {
+        if (outerRow[j]) result[i][j] = true;
       }
     }
   }
+  return result;
+}
+
+/**
+ * All intermediate elements k (1-based) for result cell (row, col) (1-based)
+ * of outer ∘ inner: inner(row,k) and outer(k,col).
+ */
+export function composeWitnesses(outer: Sets.Matrix, inner: Sets.Matrix, row: number, col: number): number[] {
+  const i = row - 1;
+  const j = col - 1;
+  if (i < 0 || j < 0 || i >= inner.length || j >= (outer[0]?.length ?? 0)) return [];
+  const out: number[] = [];
+  for (let k = 0; k < outer.length; k++) {
+    if (inner[i]?.[k] && outer[k]?.[j]) out.push(k + 1);
+  }
+  return out;
+}
+
+export function matricesEqual(left: Sets.Matrix, right: Sets.Matrix): boolean {
+  if (left.length !== right.length) return false;
+  for (let i = 0; i < left.length; i++) {
+    if (left[i].length !== right[i].length) return false;
+    for (let j = 0; j < left[i].length; j++) {
+      if (left[i][j] !== right[i][j]) return false;
+    }
+  }
+  return true;
+}
+
+export interface TransitivityCheck {
+  holds: boolean;
+  /** Pairs in R² that are absent from R (1-based). */
+  missing: Pair[];
+}
+
+/** Transitivity criterion: R is transitive iff R∘R ⊆ R. */
+export function transitivityCheck(
+  matrix: Sets.Matrix,
+  square: Sets.Matrix = compose(matrix, matrix),
+): TransitivityCheck {
+  const missing: Pair[] = [];
+  for (let i = 0; i < square.length; i++) {
+    for (let j = 0; j < square[i].length; j++) {
+      if (square[i][j] && !matrix[i]?.[j]) missing.push([i + 1, j + 1]);
+    }
+  }
+  return { holds: missing.length === 0, missing };
+}
+
+export function composition(matrix: Sets.Matrix): { square: Sets.Matrix; inverse: Sets.Matrix } {
   const inverse = matrix.map((row, i) => row.map((_value, j) => matrix[j][i]));
-  return { square, inverse };
+  return { square: compose(matrix, matrix), inverse };
 }
 
 export const WITNESS_PROPERTIES = ["reflexive", "symmetric", "transitive", "antisymmetric"] as const;
@@ -221,7 +284,12 @@ export interface GraphLayout {
   edges: GraphEdge[];
 }
 
-export function graphLayout(matrix: Sets.Matrix, recent: Set<string>, highlight: Set<string> = new Set()): GraphLayout {
+export function graphLayout(
+  matrix: Sets.Matrix,
+  recent: Set<string>,
+  highlight: Set<string> = new Set(),
+  highlightClass = "witness",
+): GraphLayout {
   const n = matrix.length;
   const width = 520;
   const height = 470;
@@ -238,7 +306,7 @@ export function graphLayout(matrix: Sets.Matrix, recent: Set<string>, highlight:
   const edgeGap = 30;
   const edgeClass = (from: number, to: number) => {
     const key = pairKey(from + 1, to + 1);
-    return "rel-edge" + (recent.has(key) ? " added" : "") + (highlight.has(key) ? " witness" : "");
+    return "rel-edge" + (recent.has(key) ? " added" : "") + (highlight.has(key) ? " " + highlightClass : "");
   };
 
   for (let i = 0; i < n; i++) {

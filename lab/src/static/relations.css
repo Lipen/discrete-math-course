@@ -98,3 +98,325 @@
   stroke-width: 2.4;
   fill: color-mix(in srgb, var(--red) 9%, var(--card));
 }
+
+/* Dual relation editors, general composition and intermediate witnesses. */
+
+.lab-app .rel-matrix-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.lab-app .rel-matrix-block {
+  min-width: 0;
+}
+
+.lab-app .rel-matrix-block + .rel-matrix-block {
+  padding-left: 14px;
+  border-left: 1px solid var(--line-soft);
+}
+
+.lab-app .rel-matrix-head,
+.lab-app .rel-graph-head,
+.lab-app .rel-compose-product-head,
+.lab-app .rel-compose-detail-head,
+.lab-app .rel-compose-check-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.lab-app .rel-matrix-head {
+  padding: 0 2px;
+}
+
+.lab-app .rel-matrix-head .rel-hint,
+.lab-app .rel-graph-head .rel-hint,
+.lab-app .rel-compose-product-head .rel-hint,
+.lab-app .rel-compose-check-head .rel-hint {
+  max-width: none;
+}
+
+.lab-app .rel-matrix-compact {
+  min-height: 0;
+  padding: 4px 0 8px;
+}
+
+.lab-app .rel-matrix-compact .bit-matrix {
+  border-spacing: 2px;
+}
+
+.lab-app .rel-matrix-compact .bit-matrix th {
+  font-size: 8px;
+}
+
+.lab-app .rel-matrix-compact .bit-matrix button {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+
+.lab-app .rel-pairs-inline {
+  min-width: 0;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  overflow-x: auto;
+}
+
+.lab-app .rel-pairs-inline .katex {
+  font-size: 1em;
+}
+
+.lab-app .rel-matrix .bit-matrix button.hl-row,
+.lab-app .rel-matrix .bit-matrix button.hl-col {
+  border-color: color-mix(in srgb, var(--accent) 62%, var(--line));
+}
+
+.lab-app .rel-matrix .bit-matrix button.hl-row:not(.on),
+.lab-app .rel-matrix .bit-matrix button.hl-col:not(.on) {
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+  color: var(--ink);
+}
+
+.lab-app .rel-matrix .bit-matrix button.hl-cell {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.lab-app .rel-matrix .bit-matrix button.is-selected {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--acid);
+}
+
+.lab-app .rel-graph-block + .rel-graph-block {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lab-app .rel-graph-head {
+  margin-bottom: 4px;
+}
+
+.lab-app .rel-graph-block .rel-graph {
+  min-height: 0;
+}
+
+.lab-app .rel-edge.compose {
+  stroke: var(--accent);
+  stroke-width: 3.2;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 65%, transparent));
+}
+
+.lab-app .rel-node.compose {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  fill: var(--accent-soft);
+}
+
+.lab-app .rel-legend .lg-compose {
+  height: 3px !important;
+  align-self: center;
+  background: var(--accent);
+}
+
+.lab-app .rel-compose-stage {
+  margin-bottom: 12px;
+}
+
+.lab-app .rel-compose-panel > .hint {
+  max-width: 78ch;
+  margin-bottom: 12px;
+}
+
+.lab-app .rel-compose-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr);
+}
+
+.lab-app .rel-compose-grid > * {
+  min-width: 0;
+  padding: 0 14px;
+}
+
+.lab-app .rel-compose-grid > :first-child {
+  padding-left: 0;
+}
+
+.lab-app .rel-compose-grid > :last-child {
+  padding-right: 0;
+}
+
+.lab-app .rel-compose-grid > * + * {
+  border-left: 1px solid var(--line-soft);
+}
+
+.lab-app .rel-compose-product-head {
+  margin-bottom: 4px;
+}
+
+.lab-app .rel-product-matrix {
+  padding: 2px 0 6px;
+}
+
+.lab-app .rel-compose-apply {
+  width: 100%;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.lab-app .rel-compose-detail-head {
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.lab-app #compose-clear {
+  min-height: 24px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.lab-app #compose-witness {
+  min-height: 104px;
+}
+
+.lab-app .rel-compose-pick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.lab-app .rel-compose-cell {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .rel-compose-witnesses {
+  display: grid;
+  gap: 1px;
+}
+
+.lab-app .rel-compose-witness-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 8px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lab-app .rel-compose-witness-row:first-child {
+  border-top: 0;
+}
+
+.lab-app .rel-compose-detail .status {
+  margin-top: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.lab-app .rel-compose-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.lab-app .rel-compose-check {
+  min-width: 0;
+}
+
+.lab-app .rel-compose-check + .rel-compose-check {
+  padding-left: 14px;
+  border-left: 1px solid var(--line-soft);
+}
+
+.lab-app .rel-compose-check-head {
+  margin-bottom: 8px;
+}
+
+.lab-app .rel-compose-check .formula-box {
+  margin: 0 0 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.lab-app .rel-compose-check .status {
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.lab-app .rel-compose-note {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.lab-app .rel-compose-check > .hint {
+  margin: 0;
+  max-width: none;
+}
+
+@media (max-width: 1180px) {
+  .lab-app .rel-matrix-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-app .rel-matrix-block + .rel-matrix-block {
+    padding-top: 12px;
+    padding-left: 0;
+    border-top: 1px solid var(--line-soft);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .lab-app .rel-compose-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-app .rel-compose-grid > * {
+    padding: 12px 0 0;
+  }
+
+  .lab-app .rel-compose-grid > :first-child {
+    padding-top: 0;
+  }
+
+  .lab-app .rel-compose-grid > * + * {
+    border-left: 0;
+    border-top: 1px solid var(--line-soft);
+  }
+}
+
+@media (max-width: 700px) {
+  .lab-app .rel-compose-checks {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-app .rel-compose-check + .rel-compose-check {
+    margin-top: 12px;
+    padding-top: 12px;
+    padding-left: 0;
+    border-top: 1px solid var(--line-soft);
+    border-left: 0;
+  }
+}
