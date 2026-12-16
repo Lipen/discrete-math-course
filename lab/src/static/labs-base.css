@@ -17,11 +17,13 @@ font: inherit;
 .lab-app button {
 cursor: pointer;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--surface);
-  padding: 6px 10px;
+  min-height: 24px;
+  padding: 7px 11px;
   font-size: 14px;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  line-height: 1.2;
+  transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.08s, box-shadow 0.15s;
 }
 .lab-app button:hover {
 border-color: var(--accent);
@@ -64,9 +66,9 @@ margin-bottom: 12px;
 .lab-app .panel {
 min-width: 0;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 2px;
   background: var(--surface);
-  padding: 16px;
+  padding: 18px;
 }
 .lab-app .panel-head {
 display: flex;
@@ -155,7 +157,7 @@ margin: 0.35em 0;
 }
 .lab-app .tag {
 display: inline-block;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--ink);
   color: var(--paper);
   padding: 2px 8px;
@@ -186,7 +188,7 @@ display: grid;
   flex: 0 0 auto;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 50%;
+  border-radius: 2px;
   background: var(--surface);
   color: var(--ink);
   font-size: 22px;
@@ -246,8 +248,8 @@ background: var(--surface-2);
 }
 .lab-app .modal-panel {
   display: flex; flex-direction: column; width: min(1120px, 96vw); max-height: 88vh;
-  border: 1px solid var(--line); border-radius: 16px; background: var(--paper);
-  box-shadow: 0 20px 60px rgba(24,33,43,.28); overflow: hidden;
+  border: 1px solid var(--line); border-radius: 2px; background: var(--paper);
+  box-shadow: 10px 10px 0 rgba(16,18,22,.22); overflow: hidden;
 }
 .lab-app .modal-head {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
@@ -270,4 +272,35 @@ background: var(--surface-2);
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
+}
+
+
+.lab-app details > summary {
+  cursor: pointer;
+}
+.lab-app details > summary::marker {
+  color: var(--accent);
+}
+.lab-app input[type="checkbox"],
+.lab-app input[type="radio"],
+.lab-app input[type="range"] {
+  accent-color: var(--accent);
+}
+.lab-app * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.lab-app button {
+  -webkit-tap-highlight-color: transparent;
+}
+.lab-app .panel + .panel {
+  margin-top: 0;
+}
+.lab-app select:hover,
+.lab-app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):hover,
+.lab-app textarea:hover {
+  border-color: var(--muted);
+}
+.lab-app summary:hover {
+  color: var(--accent);
 }

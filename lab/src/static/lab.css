@@ -5942,3 +5942,58 @@ color: var(--on-accent);
 .fun-edit, .sets-syntax, .fol-preset-name, .fol-preset-formula, .fol-scenario-name, .fol-scenario-formula, .fol-scenario-note {
 font-size: 12px; text-transform: none;
 }
+
+
+.lab-meta .pill {
+  font-size: 9.5px;
+  padding: 4px 9px;
+}
+.lab-top {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--mono);
+  font-size: 18px;
+  line-height: 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity .18s, transform .18s, visibility .18s, background .15s, color .15s;
+}
+.lab-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.lab-top:hover {
+  border-color: var(--ink);
+  background: var(--acid);
+  color: #101216;
+}
+.lab-top:active {
+  transform: translateY(1px);
+}
+@media (max-width: 620px) {
+  .lab-top {
+    right: 12px;
+    bottom: 12px;
+    width: 42px;
+    height: 42px;
+  }
+}
+@media print {
+  .lab-top {
+    display: none;
+  }
+}

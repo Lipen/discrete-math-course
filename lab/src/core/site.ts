@@ -28,7 +28,10 @@ export function mountSiteBar(catalog: Catalog): void {
   if (!document.querySelector(".sitebar")) sitebar();
   prepareMain();
   if (!isHub) pager(catalog, currentLab);
-  if (currentLab) decorateHeader(currentLab);
+  if (currentLab) {
+    decorateHeader(currentLab);
+    backToTop();
+  }
 
   function sitebar(): void {
     const bar = el("div", { class: "sitebar" });
@@ -121,6 +124,24 @@ export function mountSiteBar(catalog: Catalog): void {
     const parent = footer?.parentNode;
     if (footer && parent) parent.insertBefore(nav, footer);
     else document.body.appendChild(nav);
+  }
+
+  function backToTop(): void {
+    const button = el("button", { class: "lab-top", type: "button", "aria-label": "Наверх", title: "Наверх" });
+    button.innerHTML = '<span aria-hidden="true">↑</span>';
+    button.tabIndex = -1;
+    document.body.appendChild(button);
+    const sync = (): void => {
+      const visible = window.scrollY > 640;
+      button.classList.toggle("is-visible", visible);
+      button.tabIndex = visible ? 0 : -1;
+    };
+    button.addEventListener("click", () => {
+      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    });
+    window.addEventListener("scroll", sync, { passive: true });
+    sync();
   }
 
   function decorateHeader(current: LabEntry): void {

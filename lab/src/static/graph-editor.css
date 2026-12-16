@@ -12,8 +12,9 @@
   display: inline-flex;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 7px;
-  background: var(--surface);
+  border-radius: 2px;
+  background: var(--paper-deep);
+  padding: 2px;
 }
 .lab-app .graph-mode button {
   min-height: 26px;
@@ -29,8 +30,12 @@
   border-left: 1px solid var(--line);
 }
 .lab-app .graph-mode button.active {
-  background: var(--accent-soft);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.lab-app .graph-mode button:not(.active):hover {
+  background: var(--acid);
+  color: #101216;
 }
 .lab-app .graph-relayout {
   min-height: 26px;
@@ -45,8 +50,8 @@
 }
 .lab-app .graph-canvas {
   padding: 6px;
-  border: 1px solid var(--line-soft);
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
   background: var(--surface);
 }
 .lab-app .graph-editor-svg {
@@ -104,9 +109,11 @@
 .lab-app .graph-node:active {
   cursor: grabbing;
 }
+.lab-app .graph-node:hover .graph-node-circle,
 .lab-app .graph-node:focus-visible .graph-node-circle {
-  stroke: var(--accent);
-  stroke-width: 3;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 4px var(--acid));
 }
 .lab-app .graph-node-circle {
   fill: var(--surface);
