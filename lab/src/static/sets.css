@@ -25,7 +25,7 @@
 .lab-app button.sets-case {
   padding: 5px 9px;
   border: 1px solid var(--line-soft);
-  border-radius: 6px;
+  border-radius: 2px;
   background: transparent;
   color: var(--muted);
   font-size: 11px;
@@ -106,7 +106,7 @@
 .lab-app button.sets-model-preset {
   padding: 5px 9px;
   border: 1px solid var(--line-soft);
-  border-radius: 6px;
+  border-radius: 2px;
   background: transparent;
   color: var(--muted);
   font-size: 11px;
@@ -242,7 +242,7 @@
   min-width: 0;
   padding: 5px 2px;
   border: 1px solid var(--line-soft);
-  border-radius: 7px;
+  border-radius: 2px;
   background: var(--surface-soft, #f7f4ec);
   color: var(--ink);
   line-height: 1.15;
@@ -322,7 +322,7 @@
   min-height: 36px;
   padding: 5px 6px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 2px;
   background: var(--surface);
   color: var(--muted);
   font-family: var(--mono);
@@ -400,7 +400,7 @@
   gap: 6px;
   padding: 4px 8px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 2px;
   background: var(--surface-soft, #f7f4ec);
   font-family: var(--mono);
   font-size: 11px;

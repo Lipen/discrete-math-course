@@ -72,7 +72,7 @@
   margin-top: 8px;
   padding: 9px 12px;
   border-left: 3px solid var(--red);
-  border-radius: 0 7px 7px 0;
+  border-radius: 0 2px 2px 0;
   background: var(--red-soft);
   color: var(--red);
   font-size: 13px;
@@ -89,7 +89,7 @@
   min-width: 0;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 2px;
   background: var(--surface);
 }
 .lab-app .rsa-key-label {
@@ -153,7 +153,7 @@
   gap: 8px 12px;
   padding: 8px 10px;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--surface);
 }
 .lab-app .rsa-result-label {
@@ -193,7 +193,7 @@
   margin-top: 10px;
   padding: 9px 11px;
   border-left: 3px solid var(--line);
-  border-radius: 0 7px 7px 0;
+  border-radius: 0 2px 2px 0;
   background: var(--surface);
   font-size: 13px;
   line-height: 1.45;
@@ -232,7 +232,7 @@
   gap: 3px;
   padding: 8px 10px;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--surface);
 }
 .lab-app .rsa-attack-grid span {
@@ -252,7 +252,7 @@
 .lab-app .rsa-trace {
   margin-top: 10px;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 2px;
   padding: 8px 10px;
   background: var(--surface);
 }

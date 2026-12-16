@@ -15,7 +15,7 @@
   max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--line-soft);
-  border-radius: 10px;
+  border-radius: 2px;
   background: var(--paper-deep);
   padding: 7px;
 }
@@ -34,7 +34,7 @@
   justify-content: center;
   min-height: 28px;
   padding: 4px;
-  border-radius: 6px;
+  border-radius: 2px;
   background: var(--card);
   color: var(--muted);
   font-family: var(--mono);
@@ -62,7 +62,7 @@
   min-height: 46px;
   padding: 4px 2px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 2px;
   background: var(--card);
   color: var(--ink);
   line-height: 1.1;
@@ -104,7 +104,7 @@
 .lab-app .pair-blank {
   min-height: 46px;
   border: 1px dashed var(--line-soft);
-  border-radius: 7px;
+  border-radius: 2px;
   background: transparent;
 }
 
@@ -126,7 +126,7 @@
   gap: 1px;
   padding: 5px 3px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 2px;
   background: var(--card);
   color: var(--ink);
   line-height: 1.15;
@@ -270,7 +270,7 @@
   min-width: 0;
   padding: 6px 8px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 2px;
   background: var(--surface-input);
   color: var(--ink);
   font-family: var(--mono);
@@ -320,7 +320,7 @@
 .lab-app .pair-member {
   padding: 3px 6px;
   border: 1px solid var(--line-soft);
-  border-radius: 6px;
+  border-radius: 2px;
   background: var(--paper-deep);
   font-family: var(--mono);
   font-size: 10px;

@@ -37,7 +37,7 @@
 .lab-app .bit-matrix button {
   padding: 0;
   border: 1px solid #d7d0c2;
-  border-radius: 5px;
+  border-radius: 2px;
   background: #fff;
   color: var(--muted);
   font-family: var(--mono);
@@ -65,7 +65,7 @@
 .lab-app .toggle-chip {
   padding: 5px 9px;
   border: 1px solid #cfc7b8;
-  border-radius: 8px;
+  border-radius: 2px;
   background: #fff;
   font-family: var(--mono);
   font-size: 12px;

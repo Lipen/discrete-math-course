@@ -39,7 +39,7 @@
   margin-top: 10px;
   padding: 9px 11px;
   border-left: 3px solid var(--line);
-  border-radius: 0 7px 7px 0;
+  border-radius: 0 2px 2px 0;
   background: var(--surface);
   font-size: 13px;
   line-height: 1.45;
@@ -59,7 +59,7 @@
   margin-top: 8px;
   padding: 8px 10px;
   border-left: 3px solid var(--red);
-  border-radius: 0 7px 7px 0;
+  border-radius: 0 2px 2px 0;
   background: var(--red-soft);
   color: var(--red);
   font-size: 13px;
@@ -78,7 +78,7 @@
   margin: 6px 0 8px;
   padding: 6px;
   border: 1px solid var(--line-soft);
-  border-radius: 10px;
+  border-radius: 2px;
   background: var(--surface);
 }
 .lab-app .flow-svg {
@@ -228,7 +228,7 @@
   width: 100%;
   padding: 6px 8px;
   text-align: left;
-  border-radius: 7px;
+  border-radius: 2px;
   background: var(--surface);
   border: 1px solid var(--line-soft);
   font-size: 12.5px;
@@ -278,7 +278,7 @@
   width: 100%;
   padding: 6px 8px;
   text-align: left;
-  border-radius: 7px;
+  border-radius: 2px;
   background: var(--surface);
   border: 1px solid var(--line-soft);
   font-size: 12.5px;
@@ -323,7 +323,7 @@
 .lab-app .flow-reach-chip {
   padding: 2px 6px;
   border: 1px solid var(--line-soft);
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--surface);
   color: var(--muted);
   font-family: var(--mono);
@@ -339,7 +339,7 @@
 .lab-app .flow-reach-status {
   margin-left: auto;
   padding: 2px 7px;
-  border-radius: 5px;
+  border-radius: 2px;
   font-size: 11.5px;
   line-height: 1.35;
 }
@@ -365,7 +365,7 @@
 .lab-app .flow-residual-arc {
   padding: 4px 7px;
   border: 1px solid var(--line-soft);
-  border-radius: 6px;
+  border-radius: 2px;
   background: var(--surface);
   font-family: var(--mono);
   font-size: 11px;
@@ -386,7 +386,7 @@
   margin: 0 2px;
   padding: 1px 5px;
   border: 1px solid var(--line-soft);
-  border-radius: 4px;
+  border-radius: 2px;
   background: var(--surface);
   font-family: var(--mono);
   font-size: 12px;
@@ -407,7 +407,7 @@
 .lab-app .flow-cut-back {
   padding: 4px 7px;
   border: 1px solid var(--line-soft);
-  border-radius: 6px;
+  border-radius: 2px;
   background: var(--surface);
   font-family: var(--mono);
   font-size: 11px;

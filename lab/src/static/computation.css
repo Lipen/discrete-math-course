@@ -66,7 +66,7 @@
   margin-top: 10px;
   padding: 9px 11px;
   border-left: 3px solid var(--line);
-  border-radius: 0 7px 7px 0;
+  border-radius: 0 2px 2px 0;
   background: var(--surface);
   font-size: 13px;
   line-height: 1.45;
@@ -101,7 +101,7 @@
   margin-top: 8px;
   padding: 8px 10px;
   border-left: 3px solid var(--amber);
-  border-radius: 0 7px 7px 0;
+  border-radius: 0 2px 2px 0;
   background: var(--amber-soft);
   color: var(--amber);
   font-size: 12.5px;
@@ -146,7 +146,7 @@
   margin: 6px 0 8px;
   padding: 6px;
   border: 1px solid var(--line-soft);
-  border-radius: 10px;
+  border-radius: 2px;
   background: var(--surface);
 }
 .lab-app .dfa-svg {
@@ -295,7 +295,7 @@
   width: 34px;
   height: 40px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 2px;
   background: var(--surface);
   color: var(--ink);
   font-family: var(--mono);
@@ -323,7 +323,7 @@
   margin-top: 10px;
   padding: 8px 10px;
   border-left: 3px solid var(--line);
-  border-radius: 0 7px 7px 0;
+  border-radius: 0 2px 2px 0;
   background: var(--surface);
   font-size: 12px;
   line-height: 1.45;
@@ -344,7 +344,7 @@
   width: 100%;
   padding: 4px 6px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 2px;
   background: transparent;
   text-align: left;
   font-family: var(--mono);
@@ -423,7 +423,7 @@
   margin-bottom: 8px;
   padding: 7px 9px;
   border-left: 3px solid var(--red);
-  border-radius: 0 7px 7px 0;
+  border-radius: 0 2px 2px 0;
   background: var(--red-soft);
   color: var(--red);
   font-size: 12px;
@@ -435,7 +435,7 @@
   margin: 0 0 10px;
   padding: 8px 10px 8px 24px;
   border-left: 3px solid var(--red);
-  border-radius: 0 7px 7px 0;
+  border-radius: 0 2px 2px 0;
   background: var(--red-soft);
   color: var(--red);
   font-size: 12px;
@@ -470,7 +470,7 @@
   height: 20px;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--surface);
   color: var(--muted);
   font-size: 13px;
@@ -497,7 +497,7 @@
   min-width: 92px;
   padding: 4px 5px;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--surface);
   color: var(--ink);
   font-family: var(--mono);
@@ -565,7 +565,7 @@
   min-width: 0;
   padding: 12px 13px;
   border: 1px solid var(--line-soft);
-  border-radius: 10px;
+  border-radius: 2px;
   background: var(--surface);
 }
 .lab-app .lang-card.is-correct {
@@ -608,7 +608,7 @@
 .lab-app .lang-choice {
   min-height: 28px;
   padding: 5px 8px;
-  border-radius: 7px;
+  border-radius: 2px;
   font-size: 11px;
   line-height: 1.25;
   text-align: left;
@@ -620,7 +620,7 @@
 }
 .lab-app .lang-why {
   padding: 7px 8px;
-  border-radius: 6px;
+  border-radius: 2px;
   font-size: 11.5px;
   line-height: 1.45;
 }

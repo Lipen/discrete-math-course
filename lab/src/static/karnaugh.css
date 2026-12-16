@@ -50,7 +50,7 @@ position: relative;
   min-width: 0;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--surface);
   color: var(--ink);
   font-size: 22px;
@@ -123,7 +123,7 @@ display: inline-flex;
 width: 12px;
   height: 12px;
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 2px;
   display: inline-block;
 }
 .lab-app .sw.v1 {
@@ -194,7 +194,7 @@ display: flex;
   gap: 6px 8px;
   width: 100%;
   text-align: left;
-  border-radius: 8px;
+  border-radius: 2px;
   padding: 7px 9px;
 }
 .lab-app .prime-row.is-active {
@@ -261,7 +261,7 @@ margin-right: 2px;
 .lab-app .layer-btn {
 padding: 5px 9px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 2px;
   background: var(--surface);
   color: var(--muted);
   font: inherit;
@@ -293,7 +293,7 @@ display: flex;
   width: 100%;
   padding: 6px 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -342,7 +342,7 @@ display: flex;
   min-width: 0;
   padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 2px;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -383,7 +383,7 @@ display: grid;
   margin: 3px 0;
   padding: 7px 8px;
   border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-  border-radius: 7px;
+  border-radius: 2px;
   background: var(--paper);
 }
 .lab-app .sample-line {
@@ -494,7 +494,7 @@ top: 4px;
   left: 4px;
   bottom: auto;
   padding: 1px 4px;
-  border-radius: 4px;
+  border-radius: 2px;
   background: color-mix(in srgb, var(--ink) 7%, transparent);
   font-size: 10px;
   font-weight: 650;
@@ -510,7 +510,7 @@ display: inline-flex;
   flex: none;
   width: 19px;
   height: 19px;
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--term-color);
   color: var(--surface);
   font-family: var(--mono);
@@ -567,7 +567,7 @@ display: flex;
   margin: 8px 0;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--surface);
   font-size: 1.08em;
 }
@@ -580,7 +580,7 @@ display: inline-flex;
   gap: 5px;
   padding: 4px 6px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 2px;
   background: transparent;
 }
 .lab-app .formula-term:hover, .lab-app .formula-term:focus-visible, .lab-app .formula-term.is-active {
@@ -606,7 +606,7 @@ display: inline-flex;
 color: var(--muted);
 }
 .lab-app .truth-wrap {
-border: 1px solid var(--line); border-radius: 9px;
+border: 1px solid var(--line); border-radius: 2px;
 }
 .lab-app .truth-table {
 width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px;
@@ -620,7 +620,7 @@ padding: 3px 8px; text-align: center; border-bottom: 1px solid color-mix(in srgb
 .lab-app .truth-bit {
 min-width: 30px;
   padding: 3px 8px;
-  border-radius: 6px;
+  border-radius: 2px;
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 700;
@@ -897,7 +897,7 @@ position: relative;
   width: 100%;
   height: clamp(280px, 38vh, 470px);
   border: 1px solid var(--line-soft);
-  border-radius: 10px;
+  border-radius: 2px;
   background: color-mix(in srgb, var(--surface) 72%, var(--paper));
   overflow: hidden;
 }

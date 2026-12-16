@@ -15,14 +15,9 @@ background: var(--ink);
   color: var(--paper);
   box-shadow: none;
 }
-html[data-theme="dark"] .lab-app .segmented button.active {
-background: var(--surface-raised);
-  border-color: var(--line);
-  color: var(--ink);
-}
 .lab-app button.bit {
 padding: 0;
-  border-radius: 6px;
+  border-radius: 2px;
   font-family: var(--mono);
   font-size: 13px;
   font-weight: 700;
@@ -42,7 +37,7 @@ display: grid;
 .lab-app .canon-pane {
 min-width: 0;
   border: 1px solid var(--line-soft);
-  border-radius: 10px;
+  border-radius: 2px;
   background: var(--surface-2);
   padding: 12px;
 }
@@ -79,7 +74,7 @@ font-family: var(--mono);
 min-width: 0;
   max-width: 100%;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--surface);
   padding: 5px 8px;
   line-height: 1.2;
@@ -109,7 +104,7 @@ color: var(--muted);
 .lab-app .canon-witness {
 margin-top: 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 2px;
   background: var(--surface-2);
   padding: 12px;
 }
@@ -154,7 +149,7 @@ display: inline-flex;
   height: 24px;
   padding: 0 4px;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: 2px;
   background: transparent;
   color: var(--muted);
   font-family: var(--mono);

@@ -36,7 +36,7 @@ padding: 6px 11px;
 .lab-app .enc-quest {
 border: 1px solid var(--line-soft);
   border-left: 3px solid var(--accent);
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 2px 2px 0;
   background: color-mix(in srgb, var(--card) 88%, var(--accent-soft));
   padding: 12px 14px;
   margin: 0 0 16px;
@@ -107,7 +107,7 @@ width: 24px;
 width: 26px;
   height: 26px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 2px;
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 700;
@@ -120,7 +120,7 @@ background: var(--accent); border-color: var(--accent); color: #fff;
 }
 .lab-app .enc-draw {
 border: 1px solid var(--line-soft);
-  border-radius: 10px;
+  border-radius: 2px;
   background: #fcfbf8;
   padding: 8px;
   overflow-x: auto;
@@ -154,7 +154,7 @@ fill: var(--muted); font-family: var(--mono); font-size: 10px;
 font-family: var(--mono); font-size: 13px; margin: 4px 0;
 }
 .lab-app .enc-tt-wrap {
-max-height: 340px; overflow: auto; border: 1px solid var(--line-soft); border-radius: 8px;
+max-height: 340px; overflow: auto; border: 1px solid var(--line-soft); border-radius: 2px;
 }
 .lab-app .enc-tt th, .lab-app .enc-tt td {
 padding: 3px 7px;
@@ -163,7 +163,7 @@ padding: 3px 7px;
 width: 32px;
   height: 26px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 2px;
   font-family: var(--mono);
   font-weight: 700;
   font-size: 12.5px;
@@ -196,7 +196,7 @@ width: 62px; padding: 5px 7px; font-family: var(--mono);
 font-family: var(--mono);
   font-size: 12px;
   border: 1px solid var(--line-soft);
-  border-radius: 6px;
+  border-radius: 2px;
   padding: 3px 7px;
   background: var(--card);
 }
@@ -213,7 +213,7 @@ display: flex; flex-direction: column; gap: 10px;
 }
 .lab-app .enc-group {
 border: 1px solid var(--line-soft);
-  border-radius: 10px;
+  border-radius: 2px;
   background: #fcfbf8;
   padding: 10px 12px;
 }
@@ -228,7 +228,7 @@ display: inline-grid;
   place-items: center;
   width: 20px;
   height: 20px;
-  border-radius: 6px;
+  border-radius: 2px;
   background: var(--accent-soft);
   color: var(--accent);
   font-family: var(--mono);
@@ -248,7 +248,7 @@ display: flex; flex-wrap: wrap; gap: 4px;
 font-size: 11.5px;
   background: var(--card);
   border: 1px solid var(--line-soft);
-  border-radius: 5px;
+  border-radius: 2px;
   padding: 2px 6px;
   color: var(--ink);
 }
@@ -267,7 +267,7 @@ margin: 8px 0 0;
   overflow: auto;
   background: #f8f6f0;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 2px;
   padding: 10px 12px;
   font-family: var(--mono);
   font-size: 12px;
@@ -340,7 +340,7 @@ fill: var(--ink); font-family: var(--mono); font-size: 12.5px; font-weight: 700;
 display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0;
 }
 .lab-app .enc-row-btn {
-padding: 4px 8px; border-radius: 6px; font-family: var(--mono); font-size: 11.5px;
+padding: 4px 8px; border-radius: 2px; font-family: var(--mono); font-size: 11.5px;
 }
 .lab-app .enc-row-btn.active {
 background: var(--accent); border-color: var(--accent); color: #fff;
@@ -373,7 +373,7 @@ fill: var(--accent); font-family: var(--mono); font-size: 11px; font-weight: 700
 margin: 8px 0;
   background: #f8f6f0;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 2px;
   padding: 9px 12px;
   font-family: var(--mono);
   font-size: 12.5px;
@@ -415,7 +415,7 @@ font-family: var(--mono);
   font-size: 11.5px;
   color: var(--muted);
   border: 1px solid var(--line-soft);
-  border-radius: 6px;
+  border-radius: 2px;
   padding: 3px 7px;
   background: var(--card);
 }
@@ -478,7 +478,7 @@ font-size: 11px;
 max-height: 340px;
   overflow: auto;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 2px;
 }
 .lab-app .enc-word-table th, .lab-app .enc-word-table td {
 padding: 4px 8px;
@@ -513,7 +513,7 @@ color: var(--red);
 min-width: 26px;
   min-height: 26px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 2px;
   color: var(--muted);
 }
 .lab-app .enc-empty {
@@ -544,7 +544,7 @@ display: flex;
   margin: 0 0 16px;
   padding: 8px;
   border: 1px solid var(--line-soft);
-  border-radius: 12px;
+  border-radius: 2px;
   background: color-mix(in srgb, var(--card) 84%, var(--accent-soft));
   overflow-x: auto;
 }
@@ -553,7 +553,7 @@ flex: 1 1 0;
   min-width: 126px;
   padding: 8px 10px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 2px;
   transition: background .2s, border-color .2s, opacity .2s;
 }
 .lab-app .enc-pipe-stage.done {
@@ -595,7 +595,7 @@ align-self: center;
   margin-left: 2px;
   padding: 2px 5px;
   border: 1px solid var(--line-soft);
-  border-radius: 5px;
+  border-radius: 2px;
   color: var(--muted);
   font-family: var(--mono);
   font-size: 11px;
@@ -612,7 +612,7 @@ display: flex;
   gap: 4px;
   padding: 18px;
   border: 1px dashed var(--line);
-  border-radius: 10px;
+  border-radius: 2px;
   background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
   text-align: center;
 }
@@ -768,7 +768,7 @@ min-height: 24px;
 min-width: 24px;
 padding: 2px 8px;
 border: 1px solid var(--line-soft);
-border-radius: 5px;
+border-radius: 2px;
 background: transparent;
 font-family: var(--mono);
 font-size: 12px;
@@ -806,7 +806,7 @@ font-size: 15px !important;
   align-items: center;
   min-height: 0;
   padding: 2px 6px;
-  border-radius: 5px;
+  border-radius: 2px;
   font-family: inherit;
   text-align: left;
   line-height: 1.45;
@@ -846,7 +846,7 @@ html[data-theme="dark"] .lab-app .enc-clause.is-selected {
   min-width: 28px;
   min-height: 28px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 2px;
   font-family: var(--mono);
   font-size: 16px;
   color: var(--muted);
@@ -859,7 +859,7 @@ html[data-theme="dark"] .lab-app .enc-clause.is-selected {
   margin: 8px 0;
   padding: 8px 10px;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 2px;
   background: #fcfbf8;
   overflow-x: auto;
 }
@@ -889,7 +889,7 @@ html[data-theme="dark"] .lab-app .enc-inspector-formula {
   align-items: center;
   gap: 6px;
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: 2px;
   border: 1px solid var(--line-soft);
   background: var(--card);
   font-size: 13px;

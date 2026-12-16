@@ -64,7 +64,7 @@
   margin-top: 12px;
   padding: 8px;
   border: 1px solid var(--line-soft);
-  border-radius: 12px;
+  border-radius: 2px;
   background: color-mix(in srgb, var(--card) 82%, var(--accent-soft));
   overflow-x: auto;
 }
@@ -73,7 +73,7 @@
   min-width: 104px;
   padding: 8px 10px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 2px;
   transition: background 0.2s, border-color 0.2s, opacity 0.2s;
 }
 .lab-app .sat-pipe-stage.done {
@@ -216,7 +216,7 @@
   height: 44px;
   padding: 0;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--surface-soft);
   color: var(--ink);
   font-family: var(--mono);
@@ -308,7 +308,7 @@
   place-items: center;
   min-height: 34px;
   border: 1px solid var(--line-soft);
-  border-radius: 6px;
+  border-radius: 2px;
   background: var(--surface-soft);
   color: var(--muted);
   font-size: 13px;
@@ -381,7 +381,7 @@
   place-items: center;
   aspect-ratio: 1;
   border: 1px solid var(--line-soft);
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--surface-soft);
   font-size: 22px;
 }
@@ -418,7 +418,7 @@
   width: 100%;
   padding: 10px;
   border: 1px solid var(--line-soft);
-  border-radius: 10px;
+  border-radius: 2px;
   background: var(--card);
   color: var(--ink);
   text-align: left;
@@ -499,7 +499,7 @@
 .lab-app .sat-group {
   border: 1px solid var(--line-soft);
   border-left: 3px solid var(--term-color, var(--accent));
-  border-radius: 8px;
+  border-radius: 2px;
   padding: 8px 10px;
   background: var(--surface-soft);
 }
@@ -533,7 +533,7 @@
   display: inline-block;
   padding: 3px 6px;
   border: 1px solid var(--line-soft);
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--card);
   color: var(--ink);
   font-family: var(--mono);
@@ -547,7 +547,7 @@
   min-width: 24px;
   padding: 2px 7px;
   border: 1px solid var(--line-soft);
-  border-radius: 5px;
+  border-radius: 2px;
   background: transparent;
   color: var(--muted);
   font-family: var(--mono);
@@ -562,7 +562,7 @@
   padding: 10px 12px;
   margin-bottom: 14px;
   border-left: 3px solid var(--accent);
-  border-radius: 0 7px 7px 0;
+  border-radius: 0 2px 2px 0;
   background: var(--surface);
 }
 .lab-app .sat-modal-label {
@@ -593,7 +593,7 @@
   margin: 6px 0 0;
   padding: 8px 10px;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--surface-soft);
   font-family: var(--mono);
   font-size: 11px;
@@ -623,7 +623,7 @@
   min-width: 0;
   padding: 10px;
   border: 1px solid var(--line-soft);
-  border-radius: 10px;
+  border-radius: 2px;
   background: var(--card);
 }
 .lab-app .sat-solver.dpll {
@@ -655,7 +655,7 @@
 }
 .lab-app .sat-metric {
   padding: 5px 6px;
-  border-radius: 6px;
+  border-radius: 2px;
   background: var(--surface-soft);
 }
 .lab-app .sat-metric-k {
@@ -726,7 +726,7 @@
   max-height: 320px;
   overflow: auto;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 2px;
 }
 .lab-app .sat-trace-item {
   display: grid;
@@ -1178,7 +1178,7 @@
   min-width: 0;
   padding: 9px 10px;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--card);
   color: var(--ink);
   text-align: left;

@@ -84,7 +84,7 @@
   min-height: 54px;
   padding: 7px 9px;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--surface);
   text-align: left;
 }
@@ -133,7 +133,7 @@
   gap: 3px;
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 2px;
   background: var(--surface);
   color: var(--muted);
   font-size: 11px;
@@ -154,7 +154,7 @@
   margin: 12px 0 8px;
   padding: 9px 11px;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--surface);
 }
 .lab-app .tw-formula-label {
@@ -177,7 +177,7 @@
   margin-top: 12px;
   padding: 9px 11px;
   border-left: 3px solid var(--amber);
-  border-radius: 0 7px 7px 0;
+  border-radius: 0 2px 2px 0;
   background: var(--amber-soft);
   color: var(--amber);
   font-size: 12.5px;
@@ -217,7 +217,7 @@
   min-width: 0;
   padding: 12px 10px 9px;
   border: 1px solid var(--line-soft);
-  border-radius: 9px;
+  border-radius: 2px;
   background: var(--surface);
 }
 .lab-app .tw-config-no {
@@ -240,7 +240,7 @@
   min-height: 54px;
   padding: 6px 7px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 2px;
   background: var(--paper);
 }
 .lab-app .tw-box.is-empty {
@@ -297,7 +297,7 @@
   max-width: 100%;
   padding: 7px 10px;
   border: 1px solid var(--line-soft);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--surface);
 }
 .lab-app .tw-witness-formula .tw-formula {
@@ -315,7 +315,7 @@
   gap: 8px 12px;
   padding: 10px 11px;
   border: 1px solid var(--line-soft);
-  border-radius: 9px;
+  border-radius: 2px;
   background: var(--surface);
 }
 .lab-app .tw-witness-row.is-active {

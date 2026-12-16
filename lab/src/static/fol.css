@@ -84,7 +84,7 @@
   min-height: 76px;
   padding: 10px 12px;
   border: 1px solid rgba(239, 233, 221, .26);
-  border-radius: 9px;
+  border-radius: 2px;
   background: transparent;
   color: #efe9dd;
   font-family: var(--mono);
@@ -107,7 +107,7 @@
   min-height: 25px;
   padding: 1px 6px;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--card);
   color: var(--muted);
   font-family: var(--mono);
@@ -136,7 +136,7 @@
   height: 34px;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 2px;
   background: var(--card);
   color: var(--muted);
   font-family: var(--mono);
@@ -171,7 +171,7 @@
   min-width: 0;
   padding: 6px 8px;
   border: 1px solid var(--line-soft);
-  border-radius: 6px;
+  border-radius: 2px;
   background: transparent;
   font-family: var(--mono);
   font-size: 14px;
@@ -245,7 +245,7 @@
 .lab-app .fol-f-formula {
   padding: 4px 7px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 2px;
   color: #efe9dd;
   font-family: var(--mono);
   font-size: 15px;
@@ -289,7 +289,7 @@
   margin: 0;
   padding: 1px 7px;
   border: 1px solid rgba(239, 233, 221, .34);
-  border-radius: 6px;
+  border-radius: 2px;
   background: rgba(239, 233, 221, .07);
   color: #efe9dd;
   font-family: var(--mono);
@@ -323,7 +323,7 @@
   margin-left: 4px;
   padding: 2px 5px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 2px;
   vertical-align: baseline;
   transition: border-color .15s, background .15s, box-shadow .15s;
 }
