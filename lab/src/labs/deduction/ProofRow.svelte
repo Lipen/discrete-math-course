@@ -9,6 +9,7 @@
     validity,
     editing,
     canClose,
+    refsText: refsTextProp = "",
     witness = null,
     inspected = false,
     onAction,
@@ -27,7 +28,9 @@
       (inspected ? " inspected" : "") +
       (editing ? " editing" : ""),
   );
-  const refsText = $derived(line.refs.length ? refsLabel(line.refs) : line.refsRaw || "·");
+  const refsText = $derived(
+    refsTextProp || (line.refs.length ? refsLabel(line.refs) : line.refsRaw || "·"),
+  );
   const refsTitle = $derived(line.refs.length ? "Ссылки" : line.refsError ? "Ссылки не разобраны" : "Ссылок нет");
   const ruleClass = $derived(
     "fitch-rule" + (line.rule === "assumption" ? " assumption" : "") + (line.rule ? "" : " unspecified"),
@@ -166,6 +169,14 @@
           data-index={String(index)}
           aria-label={"Закрыть подвывод, строка " + (index + 1)}
           onclick={() => onAction("close", index)}>Закрыть подвывод</button>
+        <button
+          class="fitch-action"
+          type="button"
+          data-action="sibling"
+          data-index={String(index)}
+          aria-label={"Соседний подвывод, строка " + (index + 1)}
+          title="Открыть следующий подвывод на том же уровне — например, вторую ветвь ∨E или ↔I"
+          onclick={() => onAction("sibling", index)}>Ещё подвывод</button>
       {/if}
       <button
         class="fitch-action danger"

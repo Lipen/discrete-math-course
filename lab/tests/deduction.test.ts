@@ -7,8 +7,15 @@ import {
   exerciseLines,
   exercises,
   type Line,
+  lineRefRanges,
+  lineRefsLabel,
+  parseRefs,
+  ruleById,
+  ruleLabel,
+  StepError,
   scopeContext,
   semanticCheck,
+  subproofEnd,
   validate,
 } from "../src/labs/deduction/model";
 
@@ -29,6 +36,17 @@ function errorOf(candidate: Parameters<typeof validate>[0], previous: Line[]): s
   }
   expect(message).not.toBeNull();
   return message as string;
+}
+
+function warningOf(candidate: Parameters<typeof validate>[0], previous: Line[]): string {
+  let caught: unknown = null;
+  try {
+    validate(candidate, previous);
+  } catch (error) {
+    caught = error;
+  }
+  expect(caught).toBeInstanceOf(StepError);
+  return (caught as Error).message;
 }
 
 describe("deduction presets", () => {
@@ -86,6 +104,29 @@ describe("deduction presets", () => {
         line("¬A", "ande", [1], 1),
         line("⊥", "notE", [3, 2], 1),
         line("¬(A ∧ ¬A)", "notI", [1, 2, 3, 4]),
+      ],
+    },
+    "разбор случаев": {
+      goal: "Q ∨ P",
+      lines: [
+        premise("P ∨ Q"),
+        line("P", "assumption", [], 1),
+        line("Q ∨ P", "ori", [2], 1),
+        line("Q", "assumption", [], 1),
+        line("Q ∨ P", "ori", [4], 1),
+        line("Q ∨ P", "orE", [1, 2, 3, 4, 5]),
+      ],
+    },
+    "введение эквивалентности": {
+      goal: "A ↔ B",
+      lines: [
+        premise("A → B"),
+        premise("B → A"),
+        line("A", "assumption", [], 1),
+        line("B", "implE", [1, 3], 1),
+        line("B", "assumption", [], 1),
+        line("A", "implE", [2, 5], 1),
+        line("A ↔ B", "iffI", [3, 4, 5, 6]),
       ],
     },
   };
@@ -208,6 +249,294 @@ describe("subproof reference scope", () => {
   });
 });
 
+function casesSetup(): Line[] {
+  return [
+    premise("A ∨ B"),
+    line("A", "assumption", [], 1),
+    line("B ∨ A", "ori", [2], 1),
+    line("B", "assumption", [], 1),
+    line("B ∨ A", "ori", [4], 1),
+  ];
+}
+
+function iffSetup(): Line[] {
+  return [
+    premise("A → B"),
+    premise("B → A"),
+    line("A", "assumption", [], 1),
+    line("B", "implE", [1, 3], 1),
+    line("B", "assumption", [], 1),
+    line("A", "implE", [2, 5], 1),
+  ];
+}
+
+describe("rules and naming", () => {
+  test("rules include ∨E and ↔I and use the course name IP", () => {
+    expect(ruleById.get("orE")?.label).toBe("∨E");
+    expect(ruleById.get("iffI")?.label).toBe("↔I");
+    expect(ruleById.get("raa")?.label).toBe("IP");
+  });
+
+  test("old raa id still validates classical proofs and reports IP", () => {
+    const lines = [
+      premise("¬¬A"),
+      line("¬A", "assumption", [], 1),
+      line("⊥", "notE", [1, 2], 1),
+      line("A", "raa", [2, 3], 0),
+    ];
+    expect(analyzeLines(lines).map((item) => item.status)).toEqual(["ok", "ok", "ok", "ok"]);
+    expect(ruleLabel(lines[3])).toBe("IP");
+    const previous = [line("¬A", "assumption", [], 1), line("⊥", "botE", [1], 1)];
+    expect(errorOf({ formula: "B", rule: "raa", refs: [1, 2], depth: 0 }, previous)).toMatch(/^IP:/);
+  });
+});
+
+describe("disjunction elimination", () => {
+  test("accepts a complete proof by cases", () => {
+    const lines = [...casesSetup(), line("B ∨ A", "orE", [1, 2, 3, 4, 5])];
+    expect(analyzeLines(lines).map((item) => item.status)).toEqual(lines.map(() => "ok"));
+  });
+
+  test("accepts branches in the reverse disjunct order", () => {
+    const previous = [
+      premise("A ∨ B"),
+      line("B", "assumption", [], 1),
+      line("B ∨ A", "ori", [2], 1),
+      line("A", "assumption", [], 1),
+      line("B ∨ A", "ori", [4], 1),
+    ];
+    const lines = [...previous, line("B ∨ A", "orE", [1, 2, 3, 4, 5])];
+    expect(analyzeLines(lines).every((item) => item.status === "ok")).toBe(true);
+  });
+
+  test("accepts single-line branches", () => {
+    const lines = [
+      premise("A ∨ A"),
+      line("A", "assumption", [], 1),
+      line("A", "assumption", [], 1),
+      line("A", "orE", [1, 2, 3]),
+    ];
+    expect(analyzeLines(lines).every((item) => item.status === "ok")).toBe(true);
+  });
+
+  test("requires the first reference to be a disjunction", () => {
+    const previous = [
+      premise("C"),
+      premise("A ∨ B"),
+      line("A", "assumption", [], 1),
+      line("B ∨ A", "ori", [3], 1),
+      line("B", "assumption", [], 1),
+      line("B ∨ A", "ori", [5], 1),
+    ];
+    const message = errorOf({ formula: "B ∨ A", rule: "orE", refs: [1, 3, 4, 5, 6], depth: 0 }, previous);
+    expect(message).toMatch(/дизъюнкц/i);
+  });
+
+  test("requires both branches to start with the disjuncts", () => {
+    const previous = [
+      premise("A ∨ B"),
+      line("A", "assumption", [], 1),
+      line("A", "reiterate", [2], 1),
+      line("C", "assumption", [], 1),
+      line("A", "reiterate", [2], 1),
+    ];
+    const message = errorOf({ formula: "A", rule: "orE", refs: [1, 2, 3, 4, 5], depth: 0 }, previous);
+    expect(message).toMatch(/дизъюнкт/i);
+  });
+
+  test("requires both branches to derive the same conclusion", () => {
+    const previous = [
+      premise("A ∨ B"),
+      line("A", "assumption", [], 1),
+      line("A", "reiterate", [2], 1),
+      line("B", "assumption", [], 1),
+      line("B", "reiterate", [4], 1),
+    ];
+    const message = errorOf({ formula: "A", rule: "orE", refs: [1, 2, 3, 4, 5], depth: 0 }, previous);
+    expect(message).toMatch(/обе ветви|заканчиваться/i);
+  });
+
+  test("rejects a conclusion that differs from the branches", () => {
+    const message = errorOf({ formula: "A", rule: "orE", refs: [1, 2, 3, 4, 5], depth: 0 }, casesSetup());
+    expect(message).toMatch(/заключен|обе ветви/i);
+  });
+
+  test("warns when references are missing", () => {
+    const message = warningOf({ formula: "B ∨ A", rule: "orE", refs: [], depth: 0 }, casesSetup());
+    expect(message).toMatch(/∨E.*укажите/i);
+  });
+
+  test("rejects the disjunction reference without two branches", () => {
+    const message = errorOf({ formula: "B ∨ A", rule: "orE", refs: [1], depth: 0 }, casesSetup());
+    expect(message).toMatch(/два подвывода/i);
+  });
+
+  test("rejects only one branch range", () => {
+    const message = errorOf({ formula: "B ∨ A", rule: "orE", refs: [1, 2, 3], depth: 0 }, casesSetup());
+    expect(message).toMatch(/два подвывода/i);
+  });
+
+  test("rejects a third sibling segment inside the cited branches", () => {
+    const previous = [
+      premise("A ∨ B"),
+      line("A", "assumption", [], 1),
+      line("B ∨ A", "ori", [2], 1),
+      line("B", "assumption", [], 1),
+      line("B ∨ A", "ori", [4], 1),
+      line("A", "assumption", [], 1),
+      line("B ∨ A", "ori", [6], 1),
+    ];
+    const message = errorOf({ formula: "B ∨ A", rule: "orE", refs: [1, 2, 3, 4, 5, 6, 7], depth: 0 }, previous);
+    expect(message).toMatch(/второй подвывод/i);
+  });
+
+  test("rejects gaps between branch lines", () => {
+    const message = errorOf({ formula: "B ∨ A", rule: "orE", refs: [1, 2, 4, 5], depth: 0 }, casesSetup());
+    expect(message).toMatch(/подряд/i);
+  });
+
+  test("rejects a branch range that does not start with its assumption", () => {
+    const message = errorOf({ formula: "B ∨ A", rule: "orE", refs: [1, 3, 4, 5], depth: 0 }, casesSetup());
+    expect(message).toMatch(/начинаться с допущения/i);
+  });
+
+  test("rejects a branch range that stops before the current line", () => {
+    const previous = [...casesSetup(), line("A ∨ B", "assumption", [], 1)];
+    const message = errorOf({ formula: "B ∨ A", rule: "orE", refs: [1, 2, 3, 4, 5], depth: 0 }, previous);
+    expect(message).toMatch(/заканчиваться прямо перед/i);
+  });
+
+  test("rejects branch assumptions at the wrong depth", () => {
+    const previous = [
+      premise("A ∨ B"),
+      line("A", "assumption", [], 2),
+      line("B ∨ A", "ori", [2], 2),
+      line("B", "assumption", [], 2),
+      line("B ∨ A", "ori", [4], 2),
+    ];
+    const message = errorOf({ formula: "B ∨ A", rule: "orE", refs: [1, 2, 3, 4, 5], depth: 0 }, previous);
+    expect(message).toMatch(/глубин/i);
+  });
+
+  test("rejects a branch whose last line leaves its depth", () => {
+    const previous = [
+      premise("A ∨ B"),
+      line("A", "assumption", [], 1),
+      line("C", "assumption", [], 2),
+      line("A", "reiterate", [2], 2),
+      line("B", "assumption", [], 1),
+      line("B ∨ A", "ori", [5], 1),
+    ];
+    const message = errorOf({ formula: "B ∨ A", rule: "orE", refs: [1, 2, 3, 4, 5, 6], depth: 0 }, previous);
+    expect(message).toMatch(/глубин/i);
+  });
+});
+
+describe("iff introduction", () => {
+  test("derives an equivalence from two reciprocal subproofs", () => {
+    const lines = [...iffSetup(), line("A ↔ B", "iffI", [3, 4, 5, 6])];
+    expect(analyzeLines(lines).map((item) => item.status)).toEqual(lines.map(() => "ok"));
+  });
+
+  test("accepts the symmetric orientation of the conclusion", () => {
+    expect(() => validate({ formula: "B ↔ A", rule: "iffI", refs: [3, 4, 5, 6], depth: 0 }, iffSetup())).not.toThrow();
+  });
+
+  test("warns when references are missing", () => {
+    const message = warningOf({ formula: "A ↔ B", rule: "iffI", refs: [], depth: 0 }, iffSetup());
+    expect(message).toMatch(/↔I.*укажите/i);
+  });
+
+  test("requires two subproofs", () => {
+    const previous = [premise("A → B"), line("A", "assumption", [], 1), line("B", "implE", [1, 2], 1)];
+    const message = errorOf({ formula: "A ↔ B", rule: "iffI", refs: [2, 3], depth: 0 }, previous);
+    expect(message).toMatch(/два подвывода/i);
+  });
+
+  test("requires an iff conclusion", () => {
+    const message = errorOf({ formula: "A → B", rule: "iffI", refs: [3, 4, 5, 6], depth: 0 }, iffSetup());
+    expect(message).toMatch(/эквивалентностью/i);
+  });
+
+  test("requires the two subproofs to be reciprocal", () => {
+    const previous = [
+      premise("A → B"),
+      line("A", "assumption", [], 1),
+      line("B", "implE", [1, 2], 1),
+      line("C", "assumption", [], 1),
+      line("A", "reiterate", [2], 1),
+    ];
+    const message = errorOf({ formula: "A ↔ B", rule: "iffI", refs: [2, 3, 4, 5], depth: 0 }, previous);
+    expect(message).toMatch(/взаимн/i);
+  });
+
+  test("requires the conclusion to match the subproof formulas", () => {
+    const message = errorOf({ formula: "A ↔ C", rule: "iffI", refs: [3, 4, 5, 6], depth: 0 }, iffSetup());
+    expect(message).toMatch(/эквивалентностью формул/i);
+  });
+
+  test("rejects gaps between branch lines", () => {
+    const message = errorOf({ formula: "A ↔ B", rule: "iffI", refs: [3, 4, 6], depth: 0 }, iffSetup());
+    expect(message).toMatch(/подряд/i);
+  });
+
+  test("rejects a branch range that does not start with its assumption", () => {
+    const message = errorOf({ formula: "A ↔ B", rule: "iffI", refs: [4, 5, 6], depth: 0 }, iffSetup());
+    expect(message).toMatch(/начинаться с допущения/i);
+  });
+
+  test("rejects a branch range that stops before the current line", () => {
+    const previous = [...iffSetup(), line("A", "assumption", [], 1)];
+    const message = errorOf({ formula: "A ↔ B", rule: "iffI", refs: [3, 4, 5, 6], depth: 0 }, previous);
+    expect(message).toMatch(/заканчиваться прямо перед/i);
+  });
+
+  test("rejects the second branch at the wrong depth", () => {
+    const previous = [
+      premise("A → B"),
+      premise("B → A"),
+      line("A", "assumption", [], 1),
+      line("B", "implE", [1, 3], 1),
+      line("B", "assumption", [], 2),
+      line("A", "implE", [2, 5], 2),
+    ];
+    const message = errorOf({ formula: "A ↔ B", rule: "iffI", refs: [3, 4, 5, 6], depth: 0 }, previous);
+    expect(message).toMatch(/глубин/i);
+  });
+});
+
+describe("sibling subproofs and grouped references", () => {
+  test("sibling assumptions share a depth and reset scope", () => {
+    const lines = [...casesSetup(), line("B ∨ A", "orE", [1, 2, 3, 4, 5])];
+    expect(analyzeLines(lines).map((item) => item.status)).toEqual(lines.map(() => "ok"));
+    expect(scopeContext(lines, 3)).toEqual({ premises: [1], assumptions: [4] });
+    expect(scopeContext(lines, 5)).toEqual({ premises: [1], assumptions: [] });
+  });
+
+  test("subproofEnd stops at the next sibling assumption", () => {
+    const lines = casesSetup();
+    expect(subproofEnd(lines, 1)).toBe(2);
+    expect(subproofEnd(lines, 3)).toBe(4);
+  });
+
+  test("multi-range references keep their human-readable grouping", () => {
+    const orLines = [...casesSetup(), line("B ∨ A", "orE", [1, 2, 3, 4, 5])];
+    expect(lineRefRanges(orLines[5], orLines)).toEqual([
+      { start: 2, end: 3 },
+      { start: 4, end: 5 },
+    ]);
+    expect(lineRefsLabel(orLines[5], orLines)).toBe("1, 2-3, 4-5");
+    const iffLines = [...iffSetup(), line("A ↔ B", "iffI", [3, 4, 5, 6])];
+    expect(lineRefRanges(iffLines[6], iffLines)).toEqual([
+      { start: 3, end: 4 },
+      { start: 5, end: 6 },
+    ]);
+    expect(lineRefsLabel(iffLines[6], iffLines)).toBe("3-4, 5-6");
+    expect(lineRefsLabel(line("A → A", "implI", [1]), [line("A", "assumption", [], 1)])).toBe("1");
+    expect(parseRefs("1, 2-3, 4-5")).toEqual([1, 2, 3, 4, 5]);
+  });
+});
+
 describe("semantic countermodels", () => {
   test("valid implication elimination gives entailment without a countermodel", () => {
     const previous = [premise("A → B"), premise("A")];
@@ -295,6 +624,14 @@ describe("semantic countermodels", () => {
     const wide = semanticCheck(line("⊥", "botE", [1]), [premise("A ∨ B ∨ C ∨ D ∨ E ∨ F ∨ G ∨ H ∨ I ∨ J ∨ K")]);
     expect(wide.kind).toBe("unavailable");
     expect(wide.reason).toMatch(/10.*11|11.*10/);
+  });
+
+  test("semantic check works with multi-branch rule references", () => {
+    const valid = semanticCheck(line("B ∨ A", "orE", [1, 2, 3, 4, 5]), casesSetup());
+    expect(valid.kind).toBe("entails");
+    const wrong = semanticCheck(line("C", "orE", [1, 2, 3, 4, 5]), casesSetup());
+    expect(wrong.kind).toBe("countermodels");
+    expect(wrong.totalCountermodels).toBeGreaterThan(0);
   });
 
   test("scopeContext follows premises and open nested assumptions", () => {

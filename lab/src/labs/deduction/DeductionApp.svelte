@@ -11,8 +11,9 @@
     exerciseLines,
     exercises,
     goalTex,
+    lineRefRanges,
+    lineRefsLabel,
     plural,
-    refsLabel,
     same,
     semanticCheck,
     scopeContext,
@@ -226,8 +227,7 @@
     }
     const at = Math.max(0, Math.min(state.at, lines.length));
     for (const line of lines) {
-      const isRange = ["implI", "notI", "raa"].includes(line.rule) && line.refs.length >= 2;
-      const insideRange = isRange && at > line.refs[0] - 1 && at <= line.refs[line.refs.length - 1];
+      const insideRange = lineRefRanges(line, lines).some((range) => at >= range.start && at <= range.end);
       line.refs = line.refs.map((ref) => (ref > at ? ref + 1 : ref));
       if (insideRange) line.refs.push(at + 1);
       line.refs.sort((a, b) => a - b);
@@ -256,8 +256,8 @@
     const lineNo = index + 1;
     const usedBy = lines.findIndex((other, otherIndex) => {
       if (otherIndex === index || !other.refs.includes(lineNo)) return false;
-      const isRange = ["implI", "notI", "raa"].includes(other.rule) && other.refs.length >= 2;
-      return !(isRange && lineNo > other.refs[0] && lineNo < other.refs[other.refs.length - 1]);
+      const interior = lineRefRanges(other, lines).some((range) => lineNo > range.start && lineNo < range.end);
+      return !interior;
     });
     if (usedBy >= 0) {
       flashStatus("Строка " + lineNo + " используется в строке " + (usedBy + 1) + ". Сначала измените ссылки.", "bad");
@@ -330,6 +330,13 @@
     openComposer("subproof", { at: index + 1, depth: lines[index].depth + 1 });
   }
 
+  function addSiblingSubproof(index) {
+    const assumption = enclosingAssumption(lines, index);
+    if (assumption < 0) return;
+    const end = subproofEnd(lines, assumption);
+    openComposer("subproof", { at: end + 1, depth: lines[assumption].depth });
+  }
+
   function openClose(index) {
     const assumption = enclosingAssumption(lines, index);
     if (assumption < 0) return;
@@ -353,7 +360,7 @@
       depth: line.depth,
       formula: line.formula,
       rule: line.rule,
-      refsText: line.refs.length ? refsLabel(line.refs) : line.refsRaw || "",
+      refsText: lineRefsLabel(line, lines),
       title: line.lemmaTitle,
     });
   }
@@ -364,6 +371,7 @@
     else if (action === "subproof") addSubproofBelow(index);
     else if (action === "edit") openEdit(index);
     else if (action === "close") openClose(index);
+    else if (action === "sibling") addSiblingSubproof(index);
     else if (action === "delete") deleteLine(index);
   }
 
@@ -435,8 +443,10 @@
     Стрелки слева меняют уровень, «Открыть подвывод» задаёт вложенность.
     Обычное правило ссылается на строки внутри подвывода только изнутри того же подвывода;
     закрывающее правило указывает диапазон от допущения до последней строки подвывода.
-    Проверка поддерживает <b>∧I/E</b>, <b>∨I</b>, <b>→I/E</b>, <b>¬I/E</b>, <b>⊥E</b>, <b>↔E</b> и <b>RAA</b>.
-    Для <b>∨E</b> и <b>↔I</b> оставьте письменный шаг.
+    Проверка поддерживает <b>∧I/E</b>, <b>∨I/E</b>, <b>→I/E</b>, <b>¬I/E</b>, <b>⊥E</b>, <b>↔I/E</b>
+    и классическое <b>IP</b> (косвенное доказательство; в названии упражнения сохранено старое RAA).
+    Для <b>∨E</b> укажите дизъюнкцию и два диапазона подвыводов, например <b>1, 2-3, 4-5</b>; обе ветви
+    должны заканчиваться одной формулой. Для <b>↔I</b> укажите два взаимных подвывода, например <b>2-3, 4-5</b>.
     Нажмите на строку — под доской появится семантическая проверка: для ошибочного шага она строит оценку,
     при которой указанные ссылки истинны, а заключение ложно.
   </p>
@@ -483,6 +493,7 @@
         validity={validity[index]}
         editing={Boolean(composer && composer.mode === "edit" && composer.index === index)}
         canClose={enclosingAssumption(lines, index) >= 0}
+        refsText={lineRefsLabel(line, lines)}
         inspected={inspectedIndex === index}
         witness={witnessMarks.get(index) || null}
         onAction={handleAction}

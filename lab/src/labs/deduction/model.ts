@@ -75,6 +75,11 @@ export interface ScopeContext {
   assumptions: number[];
 }
 
+export interface RefRange {
+  start: number;
+  end: number;
+}
+
 export interface Draft {
   ast: Logic.PropAst | null;
   formula: string;
@@ -118,6 +123,8 @@ export const exercises: Exercise[] = [
   { title: "взрыв", premises: ["A", "¬A"], goal: "B" },
   { title: "контрапозиция", premises: ["A → B"], goal: "¬B → ¬A" },
   { title: "закон непротиворечия", premises: [], goal: "¬(A ∧ ¬A)" },
+  { title: "разбор случаев", premises: ["P ∨ Q"], goal: "Q ∨ P" },
+  { title: "введение эквивалентности", premises: ["A → B", "B → A"], goal: "A ↔ B" },
 ];
 
 export const rules: Rule[] = [
@@ -126,13 +133,17 @@ export const rules: Rule[] = [
   { id: "andi", label: "∧I" },
   { id: "ande", label: "∧E" },
   { id: "ori", label: "∨I" },
+  { id: "orE", label: "∨E" },
   { id: "implE", label: "→E" },
   { id: "implI", label: "→I" },
   { id: "notE", label: "¬E" },
   { id: "notI", label: "¬I" },
   { id: "botE", label: "⊥E" },
+  { id: "iffI", label: "↔I" },
   { id: "iffE", label: "↔E" },
-  { id: "raa", label: "RAA" },
+  // The course calls this classical rule IP (indirect proof / косвенное доказательство);
+  // RAA is ambiguous across textbooks, so the old id is kept without the RAA label.
+  { id: "raa", label: "IP" },
 ];
 
 export const ruleById = new Map(rules.map((rule): [string, Rule] => [rule.id, rule]));
@@ -273,8 +284,7 @@ export function validate(candidate: Candidate, previous: Line[]): { ast: Logic.P
   }
   if (depth > 0) {
     if (candidate.rule === "assumption") {
-      if (hasOpenAssumption(depth))
-        throw new Error("Подвывод этой глубины уже открыт. Закройте его или выберите большую глубину.");
+      // A new assumption at the same depth starts a sibling subproof (used by ∨E and ↔I).
       if (depth > 1 && !hasOpenAssumption(depth - 1)) throw new Error("Сначала откройте внешний подвывод.");
     } else if (!hasOpenAssumption(depth)) {
       throw new Error("На глубине " + depth + " нет открытого допущения.");
@@ -341,18 +351,24 @@ export function validate(candidate: Candidate, previous: Line[]): { ast: Logic.P
     if (!ok) throw new Error("Из φ↔ψ выводится φ→ψ или ψ→φ.");
     return { ast };
   }
-  if (candidate.rule === "implI" || candidate.rule === "notI" || candidate.rule === "raa") {
-    if (!refs.length) stepWarn("Укажите диапазон подвывода, например 3-5.");
-    if (!contiguous(refs)) throw new Error(ruleName + ": диапазон подвывода должен идти подряд по возрастанию.");
-    const refSources = refs.map((number) => ({ number, source: source(number) }));
+  function checkSubproof(
+    subject: string,
+    range: number[],
+    opts: { endAtPrevious: boolean; allowSibling: boolean },
+  ): { firstNumber: number; lastNumber: number; start: Source; end: Source } {
+    const rangeWord = subject === "подвывод" ? "диапазон подвывода" : "диапазон " + subject;
+    if (!contiguous(range)) throw new Error(ruleName + ": " + rangeWord + " должен идти подряд по возрастанию.");
+    const refSources = range.map((number) => ({ number, source: source(number) }));
     const first = refSources[0];
     const last = refSources[refSources.length - 1];
     const start = first.source;
     const end = last.source;
-    if (end.line !== previous[previous.length - 1])
+    if (opts.endAtPrevious && end.line !== previous[previous.length - 1])
       throw new Error(
         ruleName +
-          ": подвывод должен заканчиваться прямо перед этой строкой — последняя ссылка " +
+          ": " +
+          subject +
+          " должен заканчиваться прямо перед этой строкой — последняя ссылка " +
           last.number +
           ", а предыдущая строка " +
           previous.length +
@@ -360,14 +376,16 @@ export function validate(candidate: Candidate, previous: Line[]): { ast: Logic.P
       );
     if (start.line.rule !== "assumption")
       throw new Error(
-        ruleName + ": подвывод должен начинаться с допущения, но строка " + first.number + " — не допущение.",
+        ruleName + ": " + subject + " должен начинаться с допущения, но строка " + first.number + " — не допущение.",
       );
     const expectedDepth = depth + 1;
     if (start.line.depth !== expectedDepth || end.line.depth !== expectedDepth) {
       const actual = start.line.depth !== expectedDepth ? first : last;
       throw new Error(
         ruleName +
-          ": глубина подвывода не совпадает — строка " +
+          ": глубина " +
+          subject +
+          " не совпадает — строка " +
           actual.number +
           " на глубине " +
           actual.source.line.depth +
@@ -378,15 +396,20 @@ export function validate(candidate: Candidate, previous: Line[]): { ast: Logic.P
     }
     const beforeRange = activeBefore(previous, first.number - 1);
     if (depth > 0 && !beforeRange.some((item) => item.line.depth === depth && item.line.rule === "assumption"))
-      throw new Error(ruleName + ": перед подвыводом нет открытого внешнего допущения на глубине " + depth + ".");
-    if (beforeRange.some((item) => item.line.depth >= expectedDepth))
+      throw new Error(ruleName + ": перед " + subject + " нет открытого внешнего допущения на глубине " + depth + ".");
+    const nestedOpen = opts.allowSibling
+      ? beforeRange.some((item) => item.line.depth > expectedDepth)
+      : beforeRange.some((item) => item.line.depth >= expectedDepth);
+    if (nestedOpen)
       throw new Error(ruleName + ": перед допущением строки " + first.number + " уже открыт вложенный подвывод.");
     for (let i = 0; i < refSources.length; i++) {
       const entry = refSources[i];
       if (entry.source.line.depth < expectedDepth)
         throw new Error(
           ruleName +
-            ": подвывод выходит за свою глубину — строка " +
+            ": " +
+            subject +
+            " выходит за свою глубину — строка " +
             entry.number +
             " на глубине " +
             entry.source.line.depth +
@@ -404,16 +427,91 @@ export function validate(candidate: Candidate, previous: Line[]): { ast: Logic.P
             ".",
         );
     }
+    return { firstNumber: first.number, lastNumber: last.number, start, end };
+  }
+
+  if (candidate.rule === "implI" || candidate.rule === "notI" || candidate.rule === "raa") {
+    if (!refs.length) stepWarn("Укажите диапазон подвывода, например 3-5.");
+    const range = checkSubproof("подвывод", refs, { endAtPrevious: true, allowSibling: false });
     if (candidate.rule === "implI") {
-      if (ast.type !== "impl" || !same(ast.a, start.ast) || !same(ast.b, end.ast))
+      if (ast.type !== "impl" || !same(ast.a, range.start.ast) || !same(ast.b, range.end.ast))
         throw new Error("→I: из допущения φ и вывода ψ получается φ → ψ.");
     } else if (candidate.rule === "notI") {
-      if (ast.type !== "not" || !same(ast.a, start.ast)) throw new Error("¬I: из допущения φ и ⊥ получается ¬φ.");
-      if (end.ast.type !== "const" || end.ast.value !== false) throw new Error("¬I требует ⊥ в конце подвывода.");
+      if (ast.type !== "not" || !same(ast.a, range.start.ast)) throw new Error("¬I: из допущения φ и ⊥ получается ¬φ.");
+      if (range.end.ast.type !== "const" || range.end.ast.value !== false)
+        throw new Error("¬I требует ⊥ в конце подвывода.");
     } else {
-      if (start.ast.type !== "not" || !same(start.ast.a, ast))
-        throw new Error("RAA: из допущения ¬φ и ⊥ получается φ.");
-      if (end.ast.type !== "const" || end.ast.value !== false) throw new Error("RAA требует ⊥ в конце подвывода.");
+      if (range.start.ast.type !== "not" || !same(range.start.ast.a, ast))
+        throw new Error(ruleName + ": из допущения ¬φ и ⊥ получается φ.");
+      if (range.end.ast.type !== "const" || range.end.ast.value !== false)
+        throw new Error(ruleName + " требует ⊥ в конце подвывода.");
+    }
+    return { ast };
+  }
+
+  if (candidate.rule === "orE" || candidate.rule === "iffI") {
+    if (!refs.length) {
+      stepWarn(
+        candidate.rule === "orE"
+          ? "∨E: укажите дизъюнкцию и два диапазона подвыводов, например 1, 2-3, 4-5."
+          : "↔I: укажите два диапазона подвыводов, например 2-3, 4-5.",
+      );
+    }
+    const expectedDepth = depth + 1;
+    let disjunction: Extract<Logic.PropAst, { type: "or" }> | null = null;
+    let branchRefs: number[];
+    if (candidate.rule === "orE") {
+      const head = accessible(refs[0]);
+      if (head.ast.type !== "or") throw new Error(ruleName + ": первая ссылка должна указывать на дизъюнкцию φ ∨ ψ.");
+      disjunction = head.ast;
+      branchRefs = refs.slice(1);
+      if (!branchRefs.length) throw new Error(ruleName + ": нужны два подвывода — по одному для каждого дизъюнкта.");
+    } else {
+      branchRefs = refs.slice();
+    }
+    if (!contiguous(branchRefs))
+      throw new Error(ruleName + ": диапазоны подвыводов должны идти подряд по возрастанию.");
+    const branchStarts: number[] = [];
+    for (let i = 0; i < branchRefs.length; i++) {
+      const entry = source(branchRefs[i]);
+      if (entry.line.rule === "assumption" && entry.line.depth === expectedDepth) branchStarts.push(i);
+    }
+    if (!branchStarts.length || branchStarts[0] !== 0)
+      throw new Error(
+        ruleName +
+          ": подвывод 1 должен начинаться с допущения на глубине " +
+          expectedDepth +
+          ", но строка " +
+          branchRefs[0] +
+          " — не допущение.",
+      );
+    if (branchStarts.length < 2)
+      throw new Error(
+        ruleName + ": нужно два подвывода — второй должен начинаться с допущения на глубине " + expectedDepth + ".",
+      );
+    const split = branchStarts[1];
+    const firstRange = branchRefs.slice(0, split);
+    const secondRange = branchRefs.slice(split);
+    const first = checkSubproof("подвывод 1", firstRange, { endAtPrevious: false, allowSibling: false });
+    const second = checkSubproof("подвывод 2", secondRange, { endAtPrevious: true, allowSibling: true });
+    if (candidate.rule === "orE") {
+      if (!disjunction) throw new Error(ruleName + ": первая ссылка должна указывать на дизъюнкцию φ ∨ ψ.");
+      const forward = same(first.start.ast, disjunction.a) && same(second.start.ast, disjunction.b);
+      const backward = same(first.start.ast, disjunction.b) && same(second.start.ast, disjunction.a);
+      if (!forward && !backward)
+        throw new Error(ruleName + ": ветви должны начинаться с дизъюнктов указанной дизъюнкции.");
+      if (!same(ast, first.end.ast) || !same(ast, second.end.ast))
+        throw new Error(ruleName + ": обе ветви должны заканчиваться заключением.");
+    } else {
+      if (ast.type !== "iff") throw new Error(ruleName + ": заключение должно быть эквивалентностью φ ↔ ψ.");
+      if (!same(first.end.ast, second.start.ast) || !same(second.end.ast, first.start.ast))
+        throw new Error(
+          ruleName + ": подвыводы должны быть взаимными — из допущения первого выводится допущение второго и наоборот.",
+        );
+      const direct = same(ast.a, first.start.ast) && same(ast.b, first.end.ast);
+      const reverse = same(ast.a, first.end.ast) && same(ast.b, first.start.ast);
+      if (!direct && !reverse)
+        throw new Error(ruleName + ": заключение должно быть эквивалентностью формул из двух взаимных подвыводов.");
     }
     return { ast };
   }
@@ -473,8 +571,72 @@ export function ruleLabel(line: Line): string {
 export function subproofEnd(lines: Line[], index: number): number {
   const depth = lines[index].depth;
   let end = index;
-  for (let i = index + 1; i < lines.length && lines[i].depth >= depth; i++) end = i;
+  for (let i = index + 1; i < lines.length; i++) {
+    if (lines[i].depth < depth) break;
+    if (lines[i].depth === depth && lines[i].rule === "assumption") break;
+    end = i;
+  }
   return end;
+}
+
+export function isRangeRule(rule: string): boolean {
+  return rule === "implI" || rule === "notI" || rule === "raa" || rule === "orE" || rule === "iffI";
+}
+
+export function lineRefRanges(line: Line, lines: Line[]): RefRange[] {
+  const ranges: RefRange[] = [];
+  if (!line.refs.length || !isRangeRule(line.rule)) return ranges;
+  const addGroup = (group: number[]) => {
+    if (!group.length) return;
+    let start = group[0];
+    let prev = group[0];
+    for (let i = 1; i < group.length; i++) {
+      const value = group[i];
+      if (value === prev + 1) {
+        prev = value;
+        continue;
+      }
+      ranges.push({ start, end: prev });
+      start = prev = value;
+    }
+    ranges.push({ start, end: prev });
+  };
+  if (line.rule === "implI" || line.rule === "notI" || line.rule === "raa") {
+    addGroup(line.refs);
+    return ranges;
+  }
+  const branchRefs = line.rule === "orE" ? line.refs.slice(1) : line.refs.slice();
+  if (!branchRefs.length) return ranges;
+  const expectedDepth = line.depth + 1;
+  let current: number[] = [];
+  for (let i = 0; i < branchRefs.length; i++) {
+    const number = branchRefs[i];
+    const sourceLine = lines[number - 1];
+    const startsSibling =
+      i > 0 && sourceLine !== undefined && sourceLine.rule === "assumption" && sourceLine.depth === expectedDepth;
+    if (startsSibling) {
+      addGroup(current);
+      current = [];
+    }
+    current.push(number);
+  }
+  addGroup(current);
+  return ranges;
+}
+
+export function lineRefsLabel(line: Line, lines: Line[]): string {
+  if (!line.refs.length) return line.refsRaw || "·";
+  if (line.rule === "orE" || line.rule === "iffI") {
+    const ranges = lineRefRanges(line, lines);
+    if (ranges.length === 2) {
+      const format = (range: RefRange) =>
+        range.start === range.end ? String(range.start) : range.start + "-" + range.end;
+      const body = ranges.map(format).join(", ");
+      if (line.rule === "iffI") return body;
+      if (line.refs.length > 1) return String(line.refs[0]) + ", " + body;
+    }
+  }
+  return refsLabel(line.refs);
 }
 
 export function enclosingAssumption(lines: Line[], index: number): number {

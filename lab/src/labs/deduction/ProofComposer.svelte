@@ -36,6 +36,13 @@
     return at >= lines.length ? "Новая строка в конце" : "Новая строка перед строкой " + (at + 1);
   });
 
+  const refsPlaceholder = $derived.by(() => {
+    if (rule === "orE") return "1, 2-3, 4-5";
+    if (rule === "iffI") return "2-3, 4-5";
+    if (rule === "implI" || rule === "notI" || rule === "raa") return "3-5";
+    return "1,2 или 3-5";
+  });
+
   const check = $derived.by(() => {
     const rawFormula = formula.trim();
     let ast = null;
@@ -189,7 +196,7 @@
           data-field="refs"
           class="formula-input"
           bind:value={refsText}
-          placeholder="1,2 или 3-5"
+          placeholder={refsPlaceholder}
           spellcheck="false"
           autocomplete="off"
           onkeydown={handleInputKeydown}
@@ -212,7 +219,22 @@
   </div>
   {#if isClose}
     <p class="composer-note">
-      Ссылки уже заполнены диапазоном подвывода. Измените правило, если закрываете его через ¬I или RAA.
+      Ссылки уже заполнены диапазоном подвывода. Измените правило, если закрываете его через ¬I, IP, ∨E или ↔I.
+    </p>
+  {/if}
+  {#if !isSubproof && rule === "orE"}
+    <p class="composer-note">
+      ∨E: укажите дизъюнкцию и два диапазона подвыводов, например 1, 2-3, 4-5. Обе ветви должны заканчиваться одной формулой.
+    </p>
+  {/if}
+  {#if !isSubproof && rule === "iffI"}
+    <p class="composer-note">
+      ↔I: укажите два взаимных подвывода — [φ]…ψ и [ψ]…φ; ссылки идут подряд, например 2-3, 4-5.
+    </p>
+  {/if}
+  {#if !isSubproof && rule === "raa"}
+    <p class="composer-note">
+      IP (косвенное доказательство): из допущения ¬φ и вывода ⊥ выводится φ. В учебнике это правило называют IP, а не RAA.
     </p>
   {/if}
   <div class="composer-foot">
