@@ -55,6 +55,8 @@ export interface FormulaTrail {
   nodeCount: number;
   depth: number;
   evaluation: TrailEvaluation;
+  annotated: AnnotatedEvaluation;
+  normalForms: NormalFormAnalysis;
   warnings: PrecedenceWarning[];
   steps: ParseTrailStep[];
 }
@@ -471,12 +473,19 @@ function analyzeWarnings(source: string, tokens: TrailToken[]): PrecedenceWarnin
   return analyzeRange(0, tokens.length, source, tokens, closeFor);
 }
 
+function formatAssignment(vars: string[], bits: number[]): string {
+  return vars.length ? vars.map((name, index) => name + "=" + bits[index]).join(", ") : "без переменных";
+}
+
+export function defaultEvaluationRow(table: Logic.TruthTable): number {
+  const index = table.rows.findIndex((row) => row.value);
+  return Math.max(index, 0);
+}
+
 function buildEvaluation(ast: Logic.PropAst, table: Logic.TruthTable): TrailEvaluation {
-  const row = table.rows.find((item) => item.value) ?? table.rows[0];
+  const row = table.rows[defaultEvaluationRow(table)] ?? table.rows[0];
   const vars = table.vars;
-  const assignment = vars.length
-    ? vars.map((name, index) => name + "=" + row.bits[index]).join(", ")
-    : "без переменных";
+  const assignment = formatAssignment(vars, row.bits);
   const steps: EvaluationStep[] = [];
   function walk(node: Logic.PropAst): boolean {
     if (node.type === "const") {
@@ -510,6 +519,429 @@ function buildEvaluation(ast: Logic.PropAst, table: Logic.TruthTable): TrailEval
   return { vars, assignment, value: value ? 1 : 0, steps };
 }
 
+export interface NnfStep {
+  number: number;
+  law: string;
+  detail: string;
+  formula: string;
+}
+
+export interface NnfDerivation {
+  original: string;
+  ast: Logic.PropAst;
+  display: string;
+  alreadyNnf: boolean;
+  truncated: boolean;
+  steps: NnfStep[];
+}
+
+export function toNnf(ast: Logic.PropAst): Logic.PropAst {
+  function push(node: Logic.PropAst, negated: boolean): Logic.PropAst {
+    switch (node.type) {
+      case "const":
+        return { type: "const", value: negated ? !node.value : node.value };
+      case "var":
+        return negated ? { type: "not", a: { type: "var", name: node.name } } : { type: "var", name: node.name };
+      case "not":
+        return push(node.a, !negated);
+      case "and": {
+        const a = push(node.a, negated);
+        const b = push(node.b, negated);
+        return negated ? { type: "or", a, b } : { type: "and", a, b };
+      }
+      case "or": {
+        const a = push(node.a, negated);
+        const b = push(node.b, negated);
+        return negated ? { type: "and", a, b } : { type: "or", a, b };
+      }
+      case "impl":
+        if (negated) {
+          return {
+            type: "and",
+            a: push(node.a, false),
+            b: push(node.b, true),
+          };
+        }
+        return {
+          type: "or",
+          a: push(node.a, true),
+          b: push(node.b, false),
+        };
+      case "iff":
+        if (negated) {
+          return {
+            type: "or",
+            a: {
+              type: "and",
+              a: push(node.a, false),
+              b: push(node.b, true),
+            },
+            b: {
+              type: "and",
+              a: push(node.a, true),
+              b: push(node.b, false),
+            },
+          };
+        }
+        return {
+          type: "and",
+          a: {
+            type: "or",
+            a: push(node.a, true),
+            b: push(node.b, false),
+          },
+          b: {
+            type: "or",
+            a: push(node.a, false),
+            b: push(node.b, true),
+          },
+        };
+    }
+  }
+  return push(ast, false);
+}
+
+interface NnfRewrite {
+  ast: Logic.PropAst;
+  law: string;
+  detail: string;
+}
+
+function rewriteNnfStep(node: Logic.PropAst): NnfRewrite | null {
+  if (node.type === "impl") {
+    return {
+      ast: { type: "or", a: { type: "not", a: node.a }, b: node.b },
+      law: "Импликация",
+      detail: "φ → ψ ≡ ¬φ ∨ ψ",
+    };
+  }
+  if (node.type === "iff") {
+    return {
+      ast: {
+        type: "and",
+        a: { type: "or", a: { type: "not", a: node.a }, b: node.b },
+        b: { type: "or", a: node.a, b: { type: "not", a: node.b } },
+      },
+      law: "Эквивалентность",
+      detail: "φ ↔ ψ ≡ (¬φ ∨ ψ) ∧ (φ ∨ ¬ψ)",
+    };
+  }
+  if (node.type === "not") {
+    const inner = node.a;
+    if (inner.type === "not") {
+      return { ast: inner.a, law: "Двойное отрицание", detail: "¬¬φ ≡ φ" };
+    }
+    if (inner.type === "const") {
+      return {
+        ast: { type: "const", value: !inner.value },
+        law: "Отрицание константы",
+        detail: "¬⊤ ≡ ⊥, ¬⊥ ≡ ⊤",
+      };
+    }
+    if (inner.type === "and") {
+      return {
+        ast: { type: "or", a: { type: "not", a: inner.a }, b: { type: "not", a: inner.b } },
+        law: "Де Морган",
+        detail: "¬(φ ∧ ψ) ≡ ¬φ ∨ ¬ψ",
+      };
+    }
+    if (inner.type === "or") {
+      return {
+        ast: { type: "and", a: { type: "not", a: inner.a }, b: { type: "not", a: inner.b } },
+        law: "Де Морган",
+        detail: "¬(φ ∨ ψ) ≡ ¬φ ∧ ¬ψ",
+      };
+    }
+    const child = rewriteNnfStep(inner);
+    if (child) {
+      return {
+        ast: { type: "not", a: child.ast },
+        law: child.law,
+        detail: child.detail,
+      };
+    }
+    return null;
+  }
+  if (node.type === "and" || node.type === "or") {
+    const left = rewriteNnfStep(node.a);
+    if (left) {
+      return {
+        ast: { type: node.type, a: left.ast, b: node.b },
+        law: left.law,
+        detail: left.detail,
+      };
+    }
+    const right = rewriteNnfStep(node.b);
+    if (right) {
+      return {
+        ast: { type: node.type, a: node.a, b: right.ast },
+        law: right.law,
+        detail: right.detail,
+      };
+    }
+    return null;
+  }
+  return null;
+}
+
+const NNF_STEP_LIMIT = 200;
+
+export function nnfTrail(ast: Logic.PropAst): NnfDerivation {
+  const original = formatGrouped(ast);
+  const target = toNnf(ast);
+  let current = ast;
+  let truncated = false;
+  const steps: NnfStep[] = [];
+  let next = rewriteNnfStep(current);
+  while (next) {
+    if (steps.length >= NNF_STEP_LIMIT) {
+      current = target;
+      truncated = true;
+      steps.push({
+        number: steps.length + 1,
+        law: "Остальные замены",
+        detail: "Оставшиеся подформулы приводятся теми же законами.",
+        formula: formatGrouped(current),
+      });
+      break;
+    }
+    current = next.ast;
+    steps.push({ number: steps.length + 1, law: next.law, detail: next.detail, formula: formatGrouped(current) });
+    next = rewriteNnfStep(current);
+  }
+  return {
+    original,
+    ast: current,
+    display: formatGrouped(current),
+    alreadyNnf: steps.length === 0,
+    truncated,
+    steps,
+  };
+}
+
+export interface CanonicalLiteral {
+  variable: string;
+  negated: boolean;
+  display: string;
+}
+
+export interface CanonicalTerm {
+  kind: "minterm" | "maxterm";
+  row: number;
+  index: number;
+  label: string;
+  bits: number[];
+  assignment: string;
+  literals: CanonicalLiteral[];
+  display: string;
+  literalCount: number;
+}
+
+export interface CanonicalForm {
+  kind: "dnf" | "cnf";
+  terms: CanonicalTerm[];
+  count: number;
+  literalCount: number;
+  display: string;
+}
+
+export interface CanonicalForms {
+  vars: string[];
+  rows: number;
+  dnf: CanonicalForm;
+  cnf: CanonicalForm;
+  minterms: number[];
+  maxterms: number[];
+  totalTerms: number;
+  totalLiterals: number;
+}
+
+function makeCanonicalTerm(kind: "minterm" | "maxterm", row: number, vars: string[], bits: number[]): CanonicalTerm {
+  const literals: CanonicalLiteral[] = vars.map((variable, index) => {
+    const bit = bits[index] ?? 0;
+    const negated = kind === "minterm" ? bit === 0 : bit === 1;
+    return {
+      variable,
+      negated,
+      display: negated ? "¬" + variable : variable,
+    };
+  });
+  const joiner = kind === "minterm" ? " ∧ " : " ∨ ";
+  const empty = kind === "minterm" ? "⊤" : "⊥";
+  const display = literals.length ? literals.map((literal) => literal.display).join(joiner) : empty;
+  return {
+    kind,
+    row,
+    index: row,
+    label: (kind === "minterm" ? "m" : "M") + row,
+    bits: bits.slice(),
+    assignment: formatAssignment(vars, bits),
+    literals,
+    display,
+    literalCount: literals.length,
+  };
+}
+
+function renderCanonicalForm(kind: "dnf" | "cnf", terms: CanonicalTerm[]): { display: string; literalCount: number } {
+  const literalCount = terms.reduce((sum, term) => sum + term.literalCount, 0);
+  if (!terms.length) {
+    return { display: kind === "dnf" ? "⊥" : "⊤", literalCount };
+  }
+  const joiner = kind === "dnf" ? " ∨ " : " ∧ ";
+  const parts = terms.map((term) =>
+    terms.length > 1 && term.literalCount > 1 ? "(" + term.display + ")" : term.display,
+  );
+  return { display: parts.join(joiner), literalCount };
+}
+
+export function canonicalForms(ast: Logic.PropAst, providedTable?: Logic.TruthTable): CanonicalForms {
+  const table = providedTable ?? Logic.truthTable(ast);
+  const vars = table.vars.slice();
+  const minterms: CanonicalTerm[] = [];
+  const maxterms: CanonicalTerm[] = [];
+  for (let row = 0; row < table.rows.length; row++) {
+    const data = table.rows[row];
+    if (data.value) minterms.push(makeCanonicalTerm("minterm", row, vars, data.bits));
+    else maxterms.push(makeCanonicalTerm("maxterm", row, vars, data.bits));
+  }
+  const dnf = renderCanonicalForm("dnf", minterms);
+  const cnf = renderCanonicalForm("cnf", maxterms);
+  return {
+    vars,
+    rows: table.rows.length,
+    dnf: {
+      kind: "dnf",
+      terms: minterms,
+      count: minterms.length,
+      literalCount: dnf.literalCount,
+      display: dnf.display,
+    },
+    cnf: {
+      kind: "cnf",
+      terms: maxterms,
+      count: maxterms.length,
+      literalCount: cnf.literalCount,
+      display: cnf.display,
+    },
+    minterms: minterms.map((term) => term.row),
+    maxterms: maxterms.map((term) => term.row),
+    totalTerms: minterms.length + maxterms.length,
+    totalLiterals: dnf.literalCount + cnf.literalCount,
+  };
+}
+
+export interface NormalFormAnalysis {
+  nnf: NnfDerivation;
+  canonical: CanonicalForms;
+  verified: boolean;
+}
+
+export function analyzeNormalForms(ast: Logic.PropAst, providedTable?: Logic.TruthTable): NormalFormAnalysis {
+  const table = providedTable ?? Logic.truthTable(ast);
+  const nnf = nnfTrail(ast);
+  const canonical = canonicalForms(ast, table);
+  const nnfTable = Logic.truthTable(nnf.ast, table.vars);
+  const verified =
+    table.rows.length === nnfTable.rows.length &&
+    table.rows.every((row, index) => row.value === nnfTable.rows[index].value);
+  return { nnf, canonical, verified };
+}
+
+export interface AnnotatedStep {
+  expr: string;
+  value: 0 | 1;
+  rule: string;
+}
+
+export interface AnnotatedNode {
+  label: string;
+  expr: string;
+  value: 0 | 1;
+  rule: string;
+  children: AnnotatedNode[];
+}
+
+export interface AnnotatedEvaluation {
+  rowIndex: number;
+  vars: string[];
+  bits: number[];
+  assignment: string;
+  value: 0 | 1;
+  tree: AnnotatedNode;
+  steps: AnnotatedStep[];
+}
+
+export function evaluateAnnotatedRow(
+  ast: Logic.PropAst,
+  table: Logic.TruthTable,
+  rowIndex?: number,
+): AnnotatedEvaluation {
+  const fallback = defaultEvaluationRow(table);
+  const index = rowIndex !== undefined && rowIndex >= 0 && rowIndex < table.rows.length ? rowIndex : fallback;
+  const row = table.rows[index];
+  const steps: AnnotatedStep[] = [];
+  const bit = (value: boolean): 0 | 1 => (value ? 1 : 0);
+
+  function annotate(node: Logic.PropAst): AnnotatedNode {
+    if (node.type === "const") {
+      const value = bit(node.value);
+      const expr = formatGrouped(node);
+      const rule = node.value ? "⊤" : "⊥";
+      steps.push({ expr, value, rule });
+      return { label: expr, expr, value, rule, children: [] };
+    }
+    if (node.type === "var") {
+      const value = bit(Boolean(row.env[node.name]));
+      const rule = node.name + " = " + value;
+      steps.push({ expr: node.name, value, rule });
+      return { label: node.name, expr: node.name, value, rule, children: [] };
+    }
+    const expr = formatGrouped(node);
+    if (node.type === "not") {
+      const child = annotate(node.a);
+      const value = bit(child.value === 0);
+      const rule = "1 − " + child.value + " = " + value;
+      steps.push({ expr, value, rule });
+      return { label: "¬", expr, value, rule, children: [child] };
+    }
+    const left = annotate(node.a);
+    const right = annotate(node.b);
+    let label: string;
+    let value: 0 | 1;
+    let rule: string;
+    if (node.type === "and") {
+      label = "∧";
+      value = bit(left.value === 1 && right.value === 1);
+      rule = "min(" + left.value + ", " + right.value + ") = " + value;
+    } else if (node.type === "or") {
+      label = "∨";
+      value = bit(left.value === 1 || right.value === 1);
+      rule = "max(" + left.value + ", " + right.value + ") = " + value;
+    } else if (node.type === "impl") {
+      label = "→";
+      value = bit(left.value === 0 || right.value === 1);
+      rule = "max(1 − " + left.value + ", " + right.value + ") = " + value;
+    } else {
+      label = "↔";
+      value = bit(left.value === right.value);
+      rule = "1 − |" + left.value + " − " + right.value + "| = " + value;
+    }
+    steps.push({ expr, value, rule });
+    return { label, expr, value, rule, children: [left, right] };
+  }
+
+  const tree = annotate(ast);
+  return {
+    rowIndex: index,
+    vars: table.vars.slice(),
+    bits: row.bits.slice(),
+    assignment: formatAssignment(table.vars, row.bits),
+    value: tree.value,
+    tree,
+    steps,
+  };
+}
+
 export function analyzeFormula(
   input: string,
   providedAst?: Logic.PropAst,
@@ -524,6 +956,8 @@ export function analyzeFormula(
   const stats = treeStats(ast);
   const table = providedTable ?? Logic.truthTable(ast);
   const evaluation = buildEvaluation(ast, table);
+  const annotated = evaluateAnnotatedRow(ast, table);
+  const normalForms = analyzeNormalForms(ast, table);
   const warnings = analyzeWarnings(source, tokens);
 
   const names = tokens.filter((token) => token.type === "name").length;
@@ -601,6 +1035,8 @@ export function analyzeFormula(
     nodeCount: stats.nodes,
     depth: stats.depth,
     evaluation,
+    annotated,
+    normalForms,
     warnings,
     steps,
   };

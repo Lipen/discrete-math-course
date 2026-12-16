@@ -1,0 +1,390 @@
+/* Statements lab: normal-form inspector, canonical terms and annotated evaluation. */
+
+.lab-app .stmt-row-pick {
+  min-width: 26px;
+  min-height: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.lab-app .stmt-nnf-result {
+  margin-bottom: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lab-app .stmt-nnf-origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+  margin: 10px 0 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow-x: auto;
+  font-size: 13px;
+}
+
+.lab-app .stmt-tag {
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  padding: 1px 5px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lab-app .stmt-nnf-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+}
+
+.lab-app .stmt-nnf-step {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.lab-app .stmt-nnf-step:last-child {
+  border-bottom: 0;
+}
+
+.lab-app .stmt-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-bottom: 4px;
+}
+
+.lab-app .stmt-step-num {
+  min-width: 16px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.lab-app .stmt-step-law {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.lab-app .stmt-step-rule {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .stmt-step-formula {
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .stmt-nf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  margin: 10px 0 12px;
+}
+
+.lab-app .stmt-nf-pane {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface-2);
+}
+
+.lab-app .stmt-pane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 4px;
+}
+
+.lab-app .stmt-pane-head h3 {
+  margin: 0;
+}
+
+.lab-app .stmt-count {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lab-app .stmt-terms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 8px;
+}
+
+.lab-app .stmt-op {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.lab-app button.stmt-term {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 4px 7px;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.25;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .stmt-term-idx {
+  flex: 0 0 auto;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  padding: 0 3px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.lab-app button.stmt-term.active .stmt-term-idx {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.lab-app .stmt-term-code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .stmt-empty {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 2px;
+  font-family: var(--mono);
+  font-size: 15px;
+}
+
+.lab-app .stmt-empty span:last-child {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 12px;
+}
+
+.lab-app .stmt-witness {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface-2);
+}
+
+.lab-app .stmt-witness-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.lab-app .stmt-witness-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.lab-app .stmt-witness-head h3 .mono {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lab-app .stmt-witness-assignment {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.lab-app .stmt-witness-term {
+  margin: 6px 0;
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .stmt-witness-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.lab-app .stmt-tree-edge {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.lab-app .stmt-tree-node circle {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.lab-app .stmt-tree-node.is-leaf circle {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+.lab-app .stmt-tree-label {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.lab-app .stmt-tree-node.is-leaf .stmt-tree-label {
+  font-size: 12.5px;
+}
+
+.lab-app .stmt-tree-value {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lab-app .stmt-tree-node.is-true .stmt-tree-value {
+  fill: var(--green);
+}
+
+.lab-app .stmt-tree-node.is-false .stmt-tree-value {
+  fill: var(--red);
+}
+
+.lab-app .stmt-annotated {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface-2);
+}
+
+.lab-app .stmt-annotated h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.lab-app .stmt-annotated h3 .mono {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.lab-app .stmt-annotated-steps {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 250px;
+  overflow: auto;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lab-app .stmt-annotated-steps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  padding: 5px 2px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.lab-app .stmt-annotated-steps li:last-child {
+  border-bottom: 0;
+}
+
+.lab-app .stmt-annotated-expr {
+  font-size: 12.5px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .stmt-annotated-rule {
+  flex: 1 1 auto;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .stmt-annotated-val {
+  margin-left: auto;
+  min-width: 22px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  padding: 1px 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.lab-app .stmt-annotated-val.is-true {
+  border-color: color-mix(in srgb, var(--green) 40%, var(--line));
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.lab-app .stmt-annotated-val.is-false {
+  border-color: color-mix(in srgb, var(--red) 40%, var(--line));
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+@media (max-width: 720px) {
+  .lab-app .stmt-nf-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .lab-app .stmt-nf-pane,
+  .lab-app .stmt-witness,
+  .lab-app .stmt-annotated {
+    padding: 10px;
+  }
+
+  .lab-app button.stmt-term {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+
+  .lab-app .stmt-nnf-step {
+    padding: 7px 8px;
+  }
+}

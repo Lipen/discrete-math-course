@@ -1,7 +1,7 @@
 <script>
   import Formula from "../shared/Formula.svelte";
   import * as Logic from "../../domain/logic";
-  import { analyzeFormula } from "./model";
+  import { analyzeFormula, defaultEvaluationRow, evaluateAnnotatedRow } from "./model";
 
   const presets = [
     ["A → (B → A)", "тавтология"],
@@ -24,17 +24,20 @@
     return error instanceof Error ? error.message : String(error);
   }
 
-  function layoutTree(ast) {
+  function layoutTree(annotated) {
     function placeTree(source, depth) {
       return {
         label: source.label,
+        expr: source.expr,
+        rule: source.rule,
+        value: source.value,
         children: source.children.map((child) => placeTree(child, depth + 1)),
         depth,
         x: 0,
         y: 0,
       };
     }
-    const root = placeTree(Logic.tree(ast), 0);
+    const root = placeTree(annotated, 0);
     const leaves = [];
     let maxDepth = 0;
     function collect(node, depth) {
@@ -49,7 +52,8 @@
     let leafIndex = 0;
     function place(node) {
       if (!node.children.length) {
-        node.x = 50 + leafIndex * ((width - 100) / Math.max(1, leaves.length - 1));
+        node.x =
+          leaves.length === 1 ? width / 2 : 50 + leafIndex * ((width - 100) / Math.max(1, leaves.length - 1));
         leafIndex++;
       } else {
         for (const child of node.children) place(child);
@@ -62,9 +66,17 @@
     const nodes = [];
     function walk(node) {
       const isLeaf = !node.children.length;
-      nodes.push({ label: node.label, x: node.x, y: node.y, isLeaf });
+      nodes.push({
+        label: node.label,
+        expr: node.expr,
+        rule: node.rule,
+        value: node.value,
+        x: node.x,
+        y: node.y,
+        isLeaf,
+      });
       for (const child of node.children) {
-        edges.push({ x1: node.x, y1: node.y + 18, x2: child.x, y2: child.y - 18 });
+        edges.push({ x1: node.x, y1: node.y + 20, x2: child.x, y2: child.y - 20 });
         walk(child);
       }
     }
@@ -74,13 +86,14 @@
 
   function errorView(message) {
     return {
+      ast: null,
       tex: null,
       parseStatus: { kind: "bad", text: message },
       classification: { kind: "warn", text: "Формула не разобрана." },
       table: null,
-      tree: null,
       metrics: null,
       trail: null,
+      normalForms: null,
     };
   }
 
@@ -102,7 +115,9 @@
           : info.kind === "contradiction"
             ? "Противоречие: ложно на всех наборах, всего " + total + "."
             : "Выполнима, но не тавтология: истинна на " + info.trueCount + " из " + total + " наборов.";
+      const trail = analyzeFormula(text, ast, info.table);
       return {
+        ast,
         tex: Logic.toTex(ast),
         parseStatus: { kind: "ok", text: "Формула разобрана. Переменных: " + vars.length + "." },
         classification: {
@@ -110,9 +125,9 @@
           text: summary,
         },
         table: info.table,
-        tree: layoutTree(ast),
         metrics: { vars: vars.length, rows: total, trueCount: info.trueCount },
-        trail: analyzeFormula(text, ast, info.table),
+        trail,
+        normalForms: trail.normalForms,
       };
     } catch (error) {
       return errorView(messageOf(error));
@@ -174,12 +189,43 @@
   let formulaInputEl = $state(null);
   let lawLeftEl = $state(null);
   let lawRightEl = $state(null);
+  let selectedRow = $state(null);
 
   const formulaView = $derived(buildFormulaView(formulaText));
   const lawView = $derived(buildLawView(lawLeftText, lawRightText));
+  const activeRow = $derived.by(() => {
+    if (!formulaView.table) return 0;
+    if (selectedRow !== null && selectedRow >= 0 && selectedRow < formulaView.table.rows.length) {
+      return selectedRow;
+    }
+    return defaultEvaluationRow(formulaView.table);
+  });
+  const annotated = $derived.by(() => {
+    if (!formulaView.ast || !formulaView.table) return null;
+    return evaluateAnnotatedRow(formulaView.ast, formulaView.table, activeRow);
+  });
+  const treeLayout = $derived(annotated ? layoutTree(annotated.tree) : null);
+  const normalForms = $derived(formulaView.normalForms);
+  const canonical = $derived(normalForms ? normalForms.canonical : null);
+  const activeRowInfo = $derived.by(() => {
+    if (!formulaView.table) return null;
+    return formulaView.table.rows[activeRow] ?? null;
+  });
+  const activeTerm = $derived.by(() => {
+    if (!canonical || !activeRowInfo) return null;
+    const form = activeRowInfo.value ? canonical.dnf : canonical.cnf;
+    return form.terms.find((term) => term.row === activeRow) ?? null;
+  });
+  const rowCount = $derived(formulaView.table ? formulaView.table.rows.length : 0);
+  const varCount = $derived(formulaView.table ? formulaView.table.vars.length : 0);
+
+  function selectRow(index) {
+    selectedRow = index;
+  }
 
   function readFormula() {
     if (formulaInputEl) formulaText = formulaInputEl.value;
+    selectedRow = null;
   }
 
   function readLaw() {
@@ -189,6 +235,7 @@
 
   function applyPreset(formula) {
     formulaText = formula;
+    selectedRow = null;
     if (formulaInputEl) formulaInputEl.value = formula;
   }
 
@@ -302,12 +349,16 @@
   <div class="split">
     <div>
       <h3>Таблица истинности</h3>
+      <p class="hint">
+        Нажмите номер строки, чтобы выбрать текущий набор: он подсвечивает терм СДНФ или СКНФ и значения подформул в дереве.
+      </p>
       <div class="tt-wrap" id="truth-table">
         {#if formulaView.table}
           {@const table = formulaView.table}
           <table class="data">
             <thead>
               <tr>
+                <th>#</th>
                 {#each table.vars as name}
                   <th>{name}</th>
                 {/each}
@@ -315,8 +366,17 @@
               </tr>
             </thead>
             <tbody>
-              {#each table.rows as row}
-                <tr class={row.value ? "hl" : ""}>
+              {#each table.rows as row, index (index)}
+                <tr class:hl={row.value} class:selected={activeRow === index}>
+                  <td class="mono">
+                    <button
+                      type="button"
+                      class={`stmt-row-pick${activeRow === index ? " active" : ""}`}
+                      aria-label={`Строка ${index + 1}, набор ${row.bits.join("") || "без переменных"}, f = ${row.value ? 1 : 0}. Показать вычисление.`}
+                      aria-pressed={activeRow === index}
+                      onclick={() => selectRow(index)}
+                    >{index + 1}</button>
+                  </td>
                   {#each row.bits as bit}
                     <td class="mono">{bit}</td>
                   {/each}
@@ -341,41 +401,30 @@
     <div>
       <h3>Дерево разбора</h3>
       <div class="cube-wrap" id="tree">
-        {#if formulaView.tree}
-          {@const layout = formulaView.tree}
-          <svg viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label="Дерево разбора">
+        {#if treeLayout && annotated}
+          {@const layout = treeLayout}
+          <svg
+            viewBox={`0 0 ${layout.width} ${layout.height}`}
+            role="img"
+            aria-label={`Дерево разбора со значениями подформул на наборе ${annotated.assignment}`}
+          >
             {#each layout.edges as edge}
-              <line
-                x1={edge.x1}
-                y1={edge.y1}
-                x2={edge.x2}
-                y2={edge.y2}
-                stroke="#b7ae9e"
-                stroke-width="1.5"
-              />
+              <line class="stmt-tree-edge" x1={edge.x1} y1={edge.y1} x2={edge.x2} y2={edge.y2} />
             {/each}
             {#each layout.nodes as node}
-              <circle
-                cx={node.x}
-                cy={node.y}
-                r="18"
-                fill={node.isLeaf ? "#e8f0fb" : "#ffffff"}
-                stroke={node.isLeaf ? "#2d5fa8" : "#7b7366"}
-                stroke-width="1.5"
-              />
-              <text
-                x={node.x}
-                y={node.y + 5}
-                text-anchor="middle"
-                font-family="var(--mono)"
-                font-size={node.isLeaf ? 13 : 16}
-                font-weight="650"
-                fill="#1d2733">{node.label}</text>
+              <g class={`stmt-tree-node${node.isLeaf ? " is-leaf" : ""}${node.value ? " is-true" : " is-false"}`}>
+                <title>{node.expr} = {node.value}: {node.rule}</title>
+                <circle cx={node.x} cy={node.y} r="20" />
+                <text class="stmt-tree-label" x={node.x} y={node.y - 2} text-anchor="middle">{node.label}</text>
+                <text class="stmt-tree-value" x={node.x} y={node.y + 13} text-anchor="middle">{node.value}</text>
+              </g>
             {/each}
           </svg>
         {/if}
       </div>
-      <p class="hint">Листья задают переменные. Внутренняя вершина задаёт связку, её дети задают подформулы.</p>
+      <p class="hint">
+        Листья задают переменные. Внутренняя вершина задаёт связку, её дети задают подформулы; нижнее число в кружке — значение на выбранном наборе.
+      </p>
       <div class="metric-row" id="metrics">
         {#if formulaView.metrics}
           {@const metrics = formulaView.metrics}
@@ -393,8 +442,168 @@
           </div>
         {/if}
       </div>
+      {#if annotated}
+        <div class="stmt-annotated" id="annotated-eval" role="region" aria-label="Значения подформул на выбранном наборе">
+          <h3>Подформулы на наборе <span class="mono">{annotated.assignment}</span></h3>
+          <p class="hint">
+            Строка {annotated.rowIndex + 1}: значение {annotated.value}. Список идёт снизу вверх, как в вычислении по определению.
+          </p>
+          <ol class="stmt-annotated-steps">
+            {#each annotated.steps as step}
+              <li>
+                <span class="stmt-annotated-expr mono">{step.expr}</span>
+                <span class="stmt-annotated-rule">{step.rule}</span>
+                <span class={`stmt-annotated-val${step.value ? " is-true" : " is-false"}`}>{step.value}</span>
+              </li>
+            {/each}
+          </ol>
+        </div>
+      {/if}
     </div>
   </div>
+</section>
+
+<section class="card" id="normal-forms">
+  <h2>Нормальные формы: NNF, СДНФ и СКНФ</h2>
+  {#if normalForms && canonical}
+    {@const nnf = normalForms.nnf}
+    <p class="hint">
+      NNF убирает импликации, эквивалентности и отрицания над составными формулами по законам де Моргана и двойного
+      отрицания. СДНФ собирается из строк с f = 1, СКНФ — из строк с f = 0.
+    </p>
+    <div
+      class={`status ${normalForms.verified ? "ok" : "bad"}`}
+      id="normal-forms-status"
+      style="margin-bottom:12px"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      {#if normalForms.verified}
+        NNF совпадает с формулой на всех {rowCount} строках. СДНФ: {canonical.dnf.count} термов,{" "}
+        {canonical.dnf.literalCount} литер; СКНФ: {canonical.cnf.count} термов, {canonical.cnf.literalCount} литер.
+      {:else}
+        NNF не совпала с таблицей истинности.
+      {/if}
+    </div>
+    <h3>Отрицательная нормальная форма</h3>
+    <div class="formula-box stmt-nnf-result" id="nnf-result">
+      <span>{nnf.display}</span>
+    </div>
+    {#if nnf.alreadyNnf}
+      <p class="hint">Формула уже в NNF: отрицания стоят только перед атомами.</p>
+    {:else}
+      <div class="stmt-nnf-origin">
+        <span class="stmt-tag">исходная</span>
+        <span class="mono">{nnf.original}</span>
+      </div>
+      <ol class="stmt-nnf-steps" id="nnf-steps">
+        {#each nnf.steps as step}
+          <li class="stmt-nnf-step">
+            <div class="stmt-step-head">
+              <span class="stmt-step-num mono">{step.number}</span>
+              <strong class="stmt-step-law">{step.law}</strong>
+              <span class="stmt-step-rule">{step.detail}</span>
+            </div>
+            <div class="stmt-step-formula mono">{step.formula}</div>
+          </li>
+        {/each}
+      </ol>
+      {#if nnf.truncated}
+        <p class="hint">Показаны первые шаги; остальные подформулы приведены теми же законами.</p>
+      {/if}
+    {/if}
+    <h3>Канонические термы</h3>
+    <div class="stmt-nf-grid" id="canonical-forms">
+      <div class="stmt-nf-pane">
+        <div class="stmt-pane-head">
+          <h3>СДНФ</h3>
+          <span class="stmt-count">{canonical.dnf.count} терм. · {canonical.dnf.literalCount} литер</span>
+        </div>
+        <p class="hint">Дизъюнкция минтермов для f = 1; минтерм истинен только на своём наборе.</p>
+        {#if canonical.dnf.terms.length}
+          <div class="stmt-terms" role="group" aria-label="Минтермы СДНФ">
+            {#each canonical.dnf.terms as term, index (term.row)}
+              {#if index > 0}<span class="stmt-op" aria-hidden="true">∨</span>{/if}
+              <button
+                type="button"
+                class={`stmt-term${activeRow === term.row ? " active" : ""}`}
+                aria-pressed={activeRow === term.row}
+                aria-label={`Минтерм ${term.label} для набора ${term.assignment}: ${term.display}. Показать строку таблицы.`}
+                data-row={term.row}
+                data-kind="minterm"
+                onclick={() => selectRow(term.row)}
+              >
+                <span class="stmt-term-idx">{term.label}</span>
+                <span class="stmt-term-code">{term.display}</span>
+              </button>
+            {/each}
+          </div>
+        {:else}
+          <div class="stmt-empty"><span class="mono">⊥</span><span>истинных строк нет</span></div>
+        {/if}
+      </div>
+      <div class="stmt-nf-pane">
+        <div class="stmt-pane-head">
+          <h3>СКНФ</h3>
+          <span class="stmt-count">{canonical.cnf.count} терм. · {canonical.cnf.literalCount} литер</span>
+        </div>
+        <p class="hint">Конъюнкция макстермов для f = 0; макстерм ложен только на своём наборе.</p>
+        {#if canonical.cnf.terms.length}
+          <div class="stmt-terms" role="group" aria-label="Макстермы СКНФ">
+            {#each canonical.cnf.terms as term, index (term.row)}
+              {#if index > 0}<span class="stmt-op" aria-hidden="true">∧</span>{/if}
+              <button
+                type="button"
+                class={`stmt-term${activeRow === term.row ? " active" : ""}`}
+                aria-pressed={activeRow === term.row}
+                aria-label={`Макстерм ${term.label} для набора ${term.assignment}: ${term.display}. Показать строку таблицы.`}
+                data-row={term.row}
+                data-kind="maxterm"
+                onclick={() => selectRow(term.row)}
+              >
+                <span class="stmt-term-idx">{term.label}</span>
+                <span class="stmt-term-code">{term.display}</span>
+              </button>
+            {/each}
+          </div>
+        {:else}
+          <div class="stmt-empty"><span class="mono">⊤</span><span>ложных строк нет</span></div>
+        {/if}
+      </div>
+    </div>
+    {#if activeTerm && activeRowInfo}
+      <div
+        class="stmt-witness"
+        id="canonical-witness"
+        role="status"
+        aria-live="polite"
+        data-row={activeRow}
+        data-kind={activeTerm.kind}
+      >
+        <div class="stmt-witness-head">
+          <h3>
+            {activeTerm.kind === "minterm" ? "Текущий минтерм" : "Текущий макстерм"}
+            <span class="mono">{activeTerm.label}</span>
+          </h3>
+          <span class="stmt-witness-assignment">
+            строка {activeRow + 1} · набор {activeTerm.bits.length ? activeTerm.bits.join("") : "∅"} · {activeTerm.assignment}
+          </span>
+        </div>
+        <div class="stmt-witness-term">{activeTerm.display}</div>
+        <p class="stmt-witness-text">
+          {#if activeTerm.kind === "minterm"}
+            Конъюнкция равна 1 только на этом наборе; f = 1, а на всех остальных строках f = 0.
+          {:else}
+            Дизъюнкция равна 0 только на этом наборе; f = 0, а на всех остальных строках f = 1.
+          {/if}
+          Всего литер в терме: {activeTerm.literals.length}; переменных в формуле: {varCount}.
+        </p>
+      </div>
+    {/if}
+  {:else}
+    <p class="hint">Нормальные формы появятся после успешного разбора формулы.</p>
+  {/if}
 </section>
 
 <section class="card">
