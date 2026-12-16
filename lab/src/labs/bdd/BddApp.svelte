@@ -1,10 +1,16 @@
 <script lang="ts">
   import { tick } from "svelte";
   import Formula from "../shared/Formula.svelte";
+  import BddDiagram from "./BddDiagram.svelte";
   import {
+    APPLY_FUNCTIONS,
+    APPLY_NAMES,
+    APPLY_N,
     analyzeBdd,
+    type ApplyOp,
+    BASE_IDENTITIES,
     buildBdd,
-    type BddNode,
+    computeApply,
     nameTex,
     naturalOrder,
     nodeMap,
@@ -23,9 +29,25 @@
     { id: "eq4", label: "равенство двух битовых пар" },
   ];
 
+  const APPLY_OPS: Array<{ id: ApplyOp; label: string }> = [
+    { id: "and", label: "AND" },
+    { id: "or", label: "OR" },
+    { id: "xor", label: "XOR" },
+    { id: "ite", label: "ITE" },
+  ];
+
+  const APPLY_FUNCTION_LIST = Object.values(APPLY_FUNCTIONS);
+
   let presetKey = $state("pairs3");
   let order = $state<number[]>(naturalOrder(PRESETS.pairs3.n));
   let focusId = $state<number | null>(null);
+
+  let applyOp = $state<ApplyOp>("or");
+  let applyF = $state("x1");
+  let applyG = $state("x2");
+  let applyH = $state("x3");
+  let applyVarOrder = $state<number[]>(naturalOrder(APPLY_N));
+  let applyFocusId = $state<number | null>(null);
 
   const preset = $derived(PRESETS[presetKey]);
   const n = $derived(preset.n);
@@ -57,165 +79,56 @@
     return `${names[node.v]}: 0 → ${branch.lo}, 1 → ${branch.hi}, всего ${branch.lo + branch.hi}.`;
   });
 
-  const layout = $derived.by(() => {
-    const nodes = model.nodes;
-    const levels = new Map<number, BddNode[]>();
-    for (const node of nodes) {
-      if (!levels.has(node.level)) levels.set(node.level, []);
-      levels.get(node.level)?.push(node);
-    }
-    const maxLevel = nodes.length ? Math.max(...nodes.map((node) => node.level)) : 0;
-    const maxCount = Math.max(1, ...Array.from(levels.values()).map((list) => list.length));
-    const width = Math.max(820, maxCount * 86 + 160);
-    const height = (maxLevel + 2) * 92 + 70;
-
-    const coords = new Map<number, { x: number; y: number }>();
-    for (const [level, list] of levels) {
-      list.sort((a, b) => a.id - b.id);
-      list.forEach((node, index) => {
-        coords.set(node.id, {
-          x: (width * (index + 1)) / (list.length + 1),
-          y: 54 + level * 92,
-        });
-      });
-    }
-
-    const terminalY = height - 54;
-    const terminalCoords: Record<number, { x: number; y: number }> = {
-      0: { x: width * 0.28, y: terminalY },
-      1: { x: width * 0.72, y: terminalY },
-    };
-
-    function targetCoords(id: number): { x: number; y: number } | undefined {
-      if (id === 0 || id === 1) return terminalCoords[id];
-      return coords.get(id);
-    }
-
-    const edges: Array<{
-      from: number;
-      to: number;
-      which: "lo" | "hi";
-      d: string;
-      labelX: number;
-      labelY: number;
-      label: string;
-    }> = [];
-    for (const node of nodes) {
-      const from = coords.get(node.id);
-      if (!from) continue;
-      const nodeEdges: Array<["lo" | "hi", number]> = [
-        ["lo", node.lo],
-        ["hi", node.hi],
-      ];
-      for (const [which, target] of nodeEdges) {
-        const to = targetCoords(target);
-        if (!to) continue;
-        const midY = (from.y + to.y) / 2;
-        edges.push({
-          from: node.id,
-          to: target,
-          which,
-          d:
-            "M " +
-            from.x +
-            " " +
-            from.y +
-            " C " +
-            from.x +
-            " " +
-            midY +
-            ", " +
-            to.x +
-            " " +
-            midY +
-            ", " +
-            to.x +
-            " " +
-            to.y,
-          labelX: (from.x + to.x) / 2 + (which === "lo" ? -8 : 8),
-          labelY: midY,
-          label: which === "lo" ? "0" : "1",
-        });
-      }
-    }
-
-    function targetText(target: number): string {
-      if (target === 0 || target === 1) return String(target);
-      const targetNode = byId.get(target);
-      return targetNode ? names[targetNode.v] : String(target);
-    }
-
-    const placedNodes = nodes.flatMap((node) => {
-      const p = coords.get(node.id);
-      if (!p) return [];
-      const name = names[node.v];
-      const match = name.match(/^([A-Za-z]+)(\d+)$/);
-      const count = stats.nodeModels.get(node.id) ?? 0;
-      return [
-        {
-          id: node.id,
-          x: p.x,
-          y: p.y,
-          name,
-          prefix: match ? match[1] : null,
-          suffix: match ? match[2] : null,
-          count,
-          aria:
-            "Узел " +
-            name +
-            ", ноль ведёт к " +
-            targetText(node.lo) +
-            ", единица ведёт к " +
-            targetText(node.hi) +
-            ", моделей под узлом " +
-            count,
-        },
-      ];
-    });
-
-    const terminals = [
-      {
-        value: "0",
-        x: terminalCoords[0].x,
-        y: terminalCoords[0].y,
-        fill: "#f1eee7",
-        stroke: "#8c8374",
-        textFill: "#5f6d7c",
-      },
-      {
-        value: "1",
-        x: terminalCoords[1].x,
-        y: terminalCoords[1].y,
-        fill: "#e6f2ec",
-        stroke: "#2f7d5c",
-        textFill: "#2f7d5c",
-      },
-    ];
-
-    return { width, height, edges, nodes: placedNodes, terminals };
+  const applyRun = $derived.by(() => {
+    const f = APPLY_FUNCTIONS[applyF].values;
+    const g = APPLY_FUNCTIONS[applyG].values;
+    const h = applyOp === "ite" ? APPLY_FUNCTIONS[applyH].values : null;
+    return computeApply(applyOp, f, g, h, applyVarOrder);
   });
-
-  const highlight = $derived.by(() => {
-    const nodesOn = new Set<number>();
-    const neighborsOn = new Set<number>();
-    const edgesOn = new Set<string>();
-    if (focusId !== null) {
-      nodesOn.add(focusId);
-      const focused = byId.get(focusId);
-      if (focused) {
-        for (const target of [focused.lo, focused.hi]) {
-          neighborsOn.add(target);
-          edgesOn.add(focusId + ":" + target);
-        }
-      }
-      for (const other of model.nodes) {
-        if (other.lo === focusId || other.hi === focusId) {
-          neighborsOn.add(other.id);
-          edgesOn.add(other.id + ":" + focusId);
-        }
-      }
+  const applyStats = $derived(analyzeBdd(applyRun.model, APPLY_N));
+  const applyById = $derived(nodeMap(applyRun.model.nodes));
+  const applyMetrics = $derived.by(() => {
+    const nodes = applyRun.model.nodes;
+    const maxLevel = nodes.length ? Math.max(...nodes.map((node) => node.level)) + 1 : 0;
+    return [
+      { k: "узлов", v: String(nodes.length) },
+      { k: "уровней", v: String(maxLevel) },
+      { k: "моделей", v: `${applyStats.totalModels} из ${1 << APPLY_N}` },
+      { k: "ширина", v: String(applyStats.peakWidth) },
+      { k: "вызовов", v: String(applyRun.calls) },
+      { k: "из кэша", v: String(applyRun.hits) },
+    ];
+  });
+  const applyFormulaTex = $derived.by(() => {
+    const f = APPLY_FUNCTIONS[applyF].tex;
+    const g = APPLY_FUNCTIONS[applyG].tex;
+    if (applyOp === "ite") {
+      const h = APPLY_FUNCTIONS[applyH].tex;
+      return `\\operatorname{ite}\\left(${f}, ${g}, ${h}\\right)`;
     }
-    return { nodesOn, neighborsOn, edgesOn };
+    const symbol = applyOp === "and" ? "\\land" : applyOp === "or" ? "\\lor" : "\\oplus";
+    return `\\left(${f}\\right) ${symbol} \\left(${g}\\right)`;
+  });
+  const applyInspect = $derived.by(() => {
+    if (applyFocusId === null) {
+      return "Число внизу узла — число моделей результата. Наведите или сфокусируйте узел, чтобы увидеть ветви.";
+    }
+    const node = applyById.get(applyFocusId);
+    const branch = applyStats.branches.get(applyFocusId);
+    if (!node || !branch) return "";
+    return `${APPLY_NAMES[node.v]}: 0 → ${branch.lo}, 1 → ${branch.hi}, всего ${branch.lo + branch.hi}.`;
+  });
+  const applyRootText = $derived.by(() => {
+    const label = (id: number) => (id <= 1 ? `лист ${id}` : `узел ${id}`);
+    return {
+      result: label(applyRun.resultRoot),
+      reference: label(applyRun.referenceRoot),
+    };
+  });
+  const applyWitnessText = $derived.by(() => {
+    const { witness, witnessBits } = applyRun.equivalence;
+    if (witness === null) return "";
+    return APPLY_NAMES.map((name, v) => `${name} = ${witnessBits[v]}`).join(", ");
   });
 
   const compared = $derived.by(() => {
@@ -289,6 +202,29 @@
       focusId = null;
     });
   }
+
+  function selectApplyOp(op: ApplyOp): void {
+    applyOp = op;
+    applyFocusId = null;
+  }
+
+  function selectApplyFunction(which: "f" | "g" | "h", value: string): void {
+    if (which === "f") applyF = value;
+    else if (which === "g") applyG = value;
+    else applyH = value;
+    applyFocusId = null;
+  }
+
+  function swapApplyOrder(index: number, delta: number): void {
+    const other = index + delta;
+    if (other < 0 || other >= applyVarOrder.length) return;
+    keepFocus(() => {
+      const next = applyVarOrder.slice();
+      [next[index], next[other]] = [next[other], next[index]];
+      applyVarOrder = next;
+      applyFocusId = null;
+    });
+  }
 </script>
 
 <section class="card">
@@ -310,86 +246,7 @@
 
   <div class="split-wide-left">
     <div>
-      <div class="bdd-wrap" id="diagram">
-        <svg
-          viewBox={`0 0 ${layout.width} ${layout.height}`}
-          role="group"
-          aria-label="Диаграмма решений"
-          style={`min-width:${Math.min(layout.width, 820)}px`}
-        >
-          {#each layout.edges as edge}
-            <path
-              d={edge.d}
-              class={`bdd-edge ${edge.which}${highlight.edgesOn.has(`${edge.from}:${edge.to}`) ? " hl" : ""}`}
-              fill="none"
-              data-from={edge.from}
-              data-to={edge.to}
-            />
-            <text x={edge.labelX} y={edge.labelY} text-anchor="middle" font-size="10" fill="#6b6558">{edge.label}</text>
-          {/each}
-
-          {#each layout.nodes as node (node.id)}
-            <g
-              class={`bdd-node${highlight.nodesOn.has(node.id) ? " hl" : ""}${highlight.neighborsOn.has(node.id) ? " neighbor" : ""}`}
-              data-id={node.id}
-              tabindex="0"
-              role="img"
-              aria-label={node.aria}
-              onmouseenter={() => (focusId = node.id)}
-              onmouseleave={() => (focusId = null)}
-              onfocus={() => (focusId = node.id)}
-              onblur={() => (focusId = null)}
-            >
-              <circle cx={node.x} cy={node.y} r={22} fill="#ffffff" stroke="#7b7366" stroke-width="1.5" />
-              <text
-                x={node.x}
-                y={node.y - 2}
-                text-anchor="middle"
-                font-family="var(--mono)"
-                font-size="12"
-                font-weight="650"
-                fill="#1d2733"
-              >{#if node.prefix !== null}{node.prefix}<tspan baseline-shift="sub" font-size="9">{node.suffix}</tspan>{:else}{node.name}{/if}</text>
-              <text
-                x={node.x}
-                y={node.y + 13}
-                text-anchor="middle"
-                font-family="var(--mono)"
-                font-size="8.5"
-                font-weight="600"
-                fill="#5f6d7c"
-              >{node.count}</text>
-            </g>
-          {/each}
-
-          {#each layout.terminals as terminal (terminal.value)}
-            <g
-              class={`bdd-terminal${highlight.neighborsOn.has(Number(terminal.value)) ? " neighbor" : ""}`}
-              data-id={terminal.value}
-            >
-              <rect
-                x={terminal.x - 22}
-                y={terminal.y - 18}
-                width="44"
-                height="36"
-                rx="8"
-                fill={terminal.fill}
-                stroke={terminal.stroke}
-                stroke-width="1.5"
-              />
-              <text
-                x={terminal.x}
-                y={terminal.y + 6}
-                text-anchor="middle"
-                font-family="var(--mono)"
-                font-size="16"
-                font-weight="700"
-                fill={terminal.textFill}
-              >{terminal.value}</text>
-            </g>
-          {/each}
-        </svg>
-      </div>
+      <BddDiagram model={model} names={names} stats={stats} wrapId="diagram" label="Диаграмма решений" bind:focusId />
       <div class="metric-row" id="metrics">
         {#each metrics as metric}
           <div class="metric">
@@ -479,6 +336,143 @@
           </div>
         {/if}
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="apply-panel">
+  <h2>Операции apply и ITE</h2>
+  <p class="hint">
+    Обе функции строятся над одним порядком переменных. apply обходит диаграммы параллельно и кэширует пары подзадач; ITE обобщает его на три аргумента.
+  </p>
+
+  <div class="controls">
+    <div class="control-group">
+      <span class="control-label">операция</span>
+      <div class="seg" id="apply-op" role="group" aria-label="Операция apply">
+        {#each APPLY_OPS as item (item.id)}
+          <button
+            type="button"
+            class:active={applyOp === item.id}
+            aria-pressed={applyOp === item.id}
+            data-op={item.id}
+            onclick={() => selectApplyOp(item.id)}
+          >{item.label}</button>
+        {/each}
+      </div>
+    </div>
+    <label>f
+      <select id="apply-f" value={applyF} onchange={(event) => selectApplyFunction("f", event.currentTarget.value)}>
+        {#each APPLY_FUNCTION_LIST as fn (fn.id)}
+          <option value={fn.id}>{fn.label}</option>
+        {/each}
+      </select>
+    </label>
+    <label>g
+      <select id="apply-g" value={applyG} onchange={(event) => selectApplyFunction("g", event.currentTarget.value)}>
+        {#each APPLY_FUNCTION_LIST as fn (fn.id)}
+          <option value={fn.id}>{fn.label}</option>
+        {/each}
+      </select>
+    </label>
+    {#if applyOp === "ite"}
+      <label>h
+        <select id="apply-h" value={applyH} onchange={(event) => selectApplyFunction("h", event.currentTarget.value)}>
+          {#each APPLY_FUNCTION_LIST as fn (fn.id)}
+            <option value={fn.id}>{fn.label}</option>
+          {/each}
+        </select>
+      </label>
+    {/if}
+    <div class="metric bdd-apply-formula" style="min-width:160px">
+      <span class="k">результат</span>
+      <span class="v" id="apply-formula" style="font-size:13px;font-weight:600;line-height:1.35">
+        <Formula tex={applyFormulaTex} />
+      </span>
+    </div>
+  </div>
+
+  <div class="split-wide-left">
+    <div>
+      <div class="bdd-apply-order-block">
+        <span class="control-label">общий порядок</span>
+        <div class="chips" id="apply-order">
+          {#each applyVarOrder as v, index (v)}
+            <span class="chip"><Formula tex={nameTex(APPLY_NAMES[v])} /><button
+                type="button"
+                class="up"
+                title="Выше"
+                aria-label={APPLY_NAMES[v] + " выше"}
+                data-focus-key={"apply-order-up-" + v}
+                disabled={index === 0}
+                onclick={() => swapApplyOrder(index, -1)}
+              >↑</button><button
+                type="button"
+                class="down"
+                title="Ниже"
+                aria-label={APPLY_NAMES[v] + " ниже"}
+                data-focus-key={"apply-order-down-" + v}
+                disabled={index === applyVarOrder.length - 1}
+                onclick={() => swapApplyOrder(index, 1)}
+              >↓</button></span>
+          {/each}
+        </div>
+      </div>
+
+      <BddDiagram
+        model={applyRun.model}
+        names={APPLY_NAMES}
+        stats={applyStats}
+        wrapId="apply-diagram"
+        label="Результат apply"
+        bind:focusId={applyFocusId}
+      />
+      <div class="metric-row" id="apply-metrics">
+        {#each applyMetrics as metric}
+          <div class="metric">
+            <span class="k">{metric.k}</span>
+            <span class="v">{metric.v}</span>
+          </div>
+        {/each}
+      </div>
+      <p class="bdd-inspect" aria-live="polite">{applyInspect}</p>
+    </div>
+
+    <div>
+      <h3>Проверка равенства</h3>
+      <div
+        id="apply-equivalence"
+        class={`bdd-equivalence ${applyRun.equivalence.equal ? "ok" : "bad"}`}
+        role="status"
+        aria-live="polite"
+      >
+        {#if applyRun.equivalence.equal}
+          <p class="bdd-eq-line">Корни совпали: {applyRootText.result} — apply и таблица истинности дают один ROBDD.</p>
+        {:else}
+          <p class="bdd-eq-line">Корни различны: {applyRootText.result} и {applyRootText.reference}.</p>
+          {#if applyWitnessText}
+            <p class="bdd-eq-witness">Различающий набор: {applyWitnessText}.</p>
+          {:else}
+            <p class="bdd-eq-witness">Различающий набор не найден.</p>
+          {/if}
+        {/if}
+        <p class="hint">
+          При фиксированном порядке ROBDD канонична: равные функции имеют один корень, разные — различающий набор.
+        </p>
+      </div>
+      {#if applyRun.model.root <= 1}
+        <p class="hint" id="apply-constant">Результат — константа {applyRun.model.root}, внутренних узлов в диаграмме нет.</p>
+      {/if}
+
+      <h3 style="margin-top:20px">Базовые тождества</h3>
+      <ul class="bdd-identities" id="apply-identities">
+        {#each BASE_IDENTITIES[applyOp] as item}
+          <li>
+            <span class="bdd-identity-tex"><Formula tex={item.tex} /></span>
+            <span class="bdd-identity-note">{item.note}</span>
+          </li>
+        {/each}
+      </ul>
     </div>
   </div>
 </section>
