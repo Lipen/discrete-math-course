@@ -6,9 +6,10 @@ import type { Clause, Formula } from "./cnf";
 import type { ColorInput, ColorWitness } from "./color";
 import type { GraphInput, GraphWitness } from "./graph";
 import type { HamiltonInput, HamiltonWitness } from "./hamilton";
+import type { MiterInput, MiterWitness } from "./miter";
 import type { TreeInput, TreeWitness } from "./tree";
 
-export type EncodingKind = "color" | "hamilton" | "automaton" | "tree" | "circuit" | "graph";
+export type EncodingKind = "color" | "hamilton" | "automaton" | "tree" | "circuit" | "graph" | "miter";
 
 interface WitnessMap {
   color: ColorWitness;
@@ -17,6 +18,7 @@ interface WitnessMap {
   tree: TreeWitness;
   circuit: CircuitWitness;
   graph: GraphWitness;
+  miter: MiterWitness;
 }
 
 interface InputMap {
@@ -26,6 +28,7 @@ interface InputMap {
   tree: TreeInput;
   circuit: CircuitInput;
   graph: GraphInput;
+  miter: MiterInput;
 }
 
 export type InspectionContext = {
@@ -58,6 +61,10 @@ export interface Highlights {
   rows?: number[];
   gates?: number[];
   triangles?: number[][];
+  leftGates?: number[];
+  rightGates?: number[];
+  miter?: boolean;
+  inputWires?: number[];
 }
 
 export interface LiteralView {
@@ -1304,6 +1311,188 @@ function circuitVarSpec(ctx: ContextOf<"circuit">, id: number): VariableSpec | n
 }
 
 /* -------------------------------------------------------------------------- */
+/* Miter equivalence                                                          */
+/* -------------------------------------------------------------------------- */
+
+type MiterRef =
+  | { type: "input"; wire: number }
+  | { type: "gate"; side: "left" | "right"; gate: number }
+  | { type: "miter" };
+
+function parseMiterVar(formula: Formula, id: number): MiterRef | null {
+  const name = formula.vars[id - 1]?.name ?? "";
+  let match = /^x(\d+)$/.exec(name);
+  if (match) return { type: "input", wire: Number(match[1]) - 1 };
+  match = /^([ab])(\d+)$/.exec(name);
+  if (match) {
+    return { type: "gate", side: match[1] === "a" ? "left" : "right", gate: Number(match[2]) - 1 };
+  }
+  if (name === "m") return { type: "miter" };
+  return null;
+}
+
+function miterWireName(input: MiterInput, side: "left" | "right", wire: number): string {
+  if (wire < input.n) return `x${wire + 1}`;
+  return `${side === "left" ? "a" : "b"}${wire - input.n + 1}`;
+}
+
+function miterGateName(side: "left" | "right", gate: number): string {
+  return `${side === "left" ? "a" : "b"}${gate + 1}`;
+}
+
+function miterGateExpr(input: MiterInput, side: "left" | "right", gate: number): string {
+  const item = input[side][gate];
+  const name = miterGateName(side, gate);
+  const a = miterWireName(input, side, item.a);
+  if (item.type === "NOT") return `${name} = ¬${a}`;
+  const symbol = item.type === "AND" ? "∧" : item.type === "OR" ? "∨" : "⊕";
+  return `${name} = ${a} ${symbol} ${miterWireName(input, side, item.b)}`;
+}
+
+function miterGateBit(witness: MiterWitness, input: MiterInput, side: "left" | "right", gate: number): boolean {
+  const values = side === "left" ? witness.leftValues : witness.rightValues;
+  return values[input.n + gate];
+}
+
+function miterInputLabel(witness: MiterWitness): string {
+  return witness.inputs.map((bit, index) => `x${index + 1} = ${bit}`).join(", ");
+}
+
+function miterRefName(ref: MiterRef): string {
+  if (ref.type === "input") return `x${ref.wire + 1}`;
+  if (ref.type === "gate") return miterGateName(ref.side, ref.gate);
+  return "m";
+}
+
+function miterClauseSpec(ctx: ContextOf<"miter">, clause: Clause): ClauseSpec | null {
+  const entries: Array<{ ref: MiterRef; pos: boolean }> = [];
+  for (const lit of clause.lits) {
+    const ref = parseMiterVar(ctx.formula, Math.abs(lit));
+    if (!ref) return null;
+    entries.push({ ref, pos: lit > 0 });
+  }
+  if (!entries.length) return null;
+  const witness = ctx.witness;
+  const facts: InspectFact[] = [];
+  if (clause.group === "left" || clause.group === "right") {
+    const side = clause.group === "left" ? "left" : "right";
+    const gateRefs = entries
+      .map(({ ref }) => ref)
+      .filter((ref): ref is Extract<MiterRef, { type: "gate" }> => ref.type === "gate" && ref.side === side);
+    if (!gateRefs.length) return null;
+    const gate = Math.max(...gateRefs.map((ref) => ref.gate));
+    const item = ctx.input[side][gate];
+    if (!item) return null;
+    const forbidden = entries.map(({ ref, pos }) => `${miterRefName(ref)} = ${pos ? 0 : 1}`).join(", ");
+    const expr = miterGateExpr(ctx.input, side, gate);
+    if (witness) {
+      facts.push(fact("Различающий вход", miterInputLabel(witness)));
+      facts.push(
+        fact(
+          "Значение вентиля",
+          `${miterGateName(side, gate)} = ${miterGateBit(witness, ctx.input, side, gate) ? 1 : 0}`,
+          "ok",
+        ),
+      );
+    }
+    return {
+      title: `Схема ${side === "left" ? "A" : "B"} · вентиль ${miterGateName(side, gate)} (${item.type})`,
+      semantic: `Точная клауза Цейтина для ${expr}: запрещает комбинацию ${forbidden}; вместе с остальными клаузами вентиля она задаёт ${expr}.`,
+      highlights: side === "left" ? { leftGates: [gate] } : { rightGates: [gate] },
+      facts,
+    };
+  }
+  if (clause.group === "miter") {
+    const forbidden = entries.map(({ ref, pos }) => `${miterRefName(ref)} = ${pos ? 0 : 1}`).join(", ");
+    const leftOut = ctx.input.left.length - 1;
+    const rightOut = ctx.input.right.length - 1;
+    if (witness) {
+      facts.push(fact("Различающий вход", miterInputLabel(witness)));
+      facts.push(
+        fact("Выходы схем", `A = ${witness.leftOutput ? 1 : 0}, B = ${witness.rightOutput ? 1 : 0}, m = 1`, "ok"),
+      );
+    }
+    return {
+      title: "Митер · XOR выходов",
+      semantic: `Клауза XOR митера m = A ⊕ B запрещает комбинацию ${forbidden}. Выход m истинен ровно тогда, когда выходы схем A и B различаются.`,
+      highlights: { miter: true, leftGates: [leftOut], rightGates: [rightOut] },
+      facts,
+    };
+  }
+  if (clause.group === "assert") {
+    const leftOut = ctx.input.left.length - 1;
+    const rightOut = ctx.input.right.length - 1;
+    if (witness) {
+      facts.push(fact("Различающий вход", miterInputLabel(witness), "ok"));
+      facts.push(fact("Выходы схем", `A = ${witness.leftOutput ? 1 : 0}, B = ${witness.rightOutput ? 1 : 0}`, "ok"));
+      facts.push(fact("Митер", "m = 1", "ok"));
+    }
+    return {
+      title: "Выход митера равен 1",
+      semantic:
+        "Единичная клауза (m) требует m = 1: существует вход, на котором выходы A и B расходятся. Модель даёт различающий вход; невыполнимость означает эквивалентность схем.",
+      highlights: {
+        miter: true,
+        leftGates: [leftOut],
+        rightGates: [rightOut],
+        ...(witness ? { rows: [witness.row] } : {}),
+      },
+      facts,
+    };
+  }
+  return null;
+}
+
+function miterVarSpec(ctx: ContextOf<"miter">, id: number): VariableSpec | null {
+  const ref = parseMiterVar(ctx.formula, id);
+  if (!ref) return null;
+  const witness = ctx.witness;
+  const facts: InspectFact[] = [];
+  if (ref.type === "input") {
+    if (witness) {
+      facts.push(fact("На различающем входе", `x${ref.wire + 1} = ${witness.inputs[ref.wire] ?? 0}`, "ok"));
+    }
+    return {
+      title: `Общий вход x${ref.wire + 1}`,
+      semantic: `x_${ref.wire + 1} — общий вход обеих схем: одна и та же переменная подаётся на A и B.`,
+      highlights: { inputWires: [ref.wire] },
+      facts,
+    };
+  }
+  if (ref.type === "gate") {
+    const item = ctx.input[ref.side][ref.gate];
+    if (!item) return null;
+    if (witness) {
+      facts.push(
+        fact(
+          "На различающем входе",
+          `${miterGateName(ref.side, ref.gate)} = ${miterGateBit(witness, ctx.input, ref.side, ref.gate) ? 1 : 0}`,
+          "ok",
+        ),
+      );
+    }
+    return {
+      title: `Схема ${ref.side === "left" ? "A" : "B"} · вентиль ${miterGateName(ref.side, ref.gate)} (${item.type})`,
+      semantic: `${miterGateExpr(ctx.input, ref.side, ref.gate)} — выход вентиля ${ref.side === "left" ? "A" : "B"}, связанный с входами точными клаузами Цейтина.`,
+      highlights: ref.side === "left" ? { leftGates: [ref.gate] } : { rightGates: [ref.gate] },
+      facts,
+    };
+  }
+  const leftOut = ctx.input.left.length - 1;
+  const rightOut = ctx.input.right.length - 1;
+  if (witness) {
+    facts.push(fact("Различающий вход", miterInputLabel(witness), "ok"));
+    facts.push(fact("Выходы схем", `A = ${witness.leftOutput ? 1 : 0}, B = ${witness.rightOutput ? 1 : 0}`, "ok"));
+  }
+  return {
+    title: "Выход митера m",
+    semantic: "m = A ⊕ B истинна ровно тогда, когда выходы схем A и B расходятся; единичная клауза требует m = 1.",
+    highlights: { miter: true, leftGates: [leftOut], rightGates: [rightOut] },
+    facts,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
 /* Graph synthesis                                                            */
 /* -------------------------------------------------------------------------- */
 
@@ -1457,6 +1646,7 @@ export function describeClause(ctx: InspectionContext, index: number): Inspectio
   else if (ctx.kind === "automaton") spec = dfaClauseSpec(ctx, clause);
   else if (ctx.kind === "tree") spec = treeClauseSpec(ctx, clause);
   else if (ctx.kind === "circuit") spec = circuitClauseSpec(ctx, clause);
+  else if (ctx.kind === "miter") spec = miterClauseSpec(ctx, clause);
   else spec = graphClauseSpec(ctx, clause);
   return buildClauseInspection(ctx, index, spec);
 }
@@ -1469,6 +1659,7 @@ export function describeVariable(ctx: InspectionContext, id: number): Inspection
   else if (ctx.kind === "automaton") spec = dfaVarSpec(ctx, id);
   else if (ctx.kind === "tree") spec = treeVarSpec(ctx, id);
   else if (ctx.kind === "circuit") spec = circuitVarSpec(ctx, id);
+  else if (ctx.kind === "miter") spec = miterVarSpec(ctx, id);
   else spec = graphVarSpec(ctx, id);
   return buildVariableInspection(ctx, id, spec);
 }

@@ -5,10 +5,11 @@ import { circuitPresets } from "../../domain/encoding/circuit";
 import { colorPresets } from "../../domain/encoding/color";
 import { graphPresets } from "../../domain/encoding/graph";
 import { hamiltonPresets } from "../../domain/encoding/hamilton";
+import { miterPresets } from "../../domain/encoding/miter";
 import { treePresets } from "../../domain/encoding/tree";
 import type { EncodingPreset } from "../../domain/encoding/types";
 
-export type Mode = "color" | "hamilton" | "automaton" | "tree" | "circuit" | "graph";
+export type Mode = "color" | "hamilton" | "automaton" | "tree" | "circuit" | "graph" | "miter";
 export type GraphView = "circle" | "canon";
 
 export interface Scenario {
@@ -105,6 +106,21 @@ export const SCENARIOS: Scenario[] = [
     context:
       "Реализация степенной последовательности — классическая задача Эрдёша–Галлая; запрет треугольников связан с теоремой Мантеля. SAT-кодировка позволяет искать граф с дополнительными локальными ограничениями и проверять неграфичность через сертификаты.",
   },
+  {
+    id: "miter",
+    label: "Митер",
+    title: "Эквивалентность схем: митер",
+    problem:
+      "Дано: две комбинационные схемы $A$ и $B$ над общими входами $x_1, \\dots, x_n$, собранные из вентилей NOT, AND, OR, XOR. Требуется: выяснить, совпадают ли выходы схем на всех $2^n$ входах, и найти различающий вход, если он есть.",
+    witness:
+      "Свидетель различия — входной набор, на котором выходы схем расходятся. Митер вычисляет $m = A(\\mathbf{x}) \\oplus B(\\mathbf{x})$ и утверждает $m = 1$.",
+    correctness:
+      "Преобразование Цейтина заводит свежую переменную на выход каждого вентиля и связывает её с входами точными клаузами: NOT — 2, AND/OR — 3, XOR — 4. Клаузы митера кодируют $m = A \\oplus B$, единичная клауза $(m)$ требует расхождения. Модель КНФ даёт различающий вход; невыполнимость означает $A \\equiv B$.",
+    complexity:
+      "Переменных $n + |A| + |B| + 1$, клауз $5 + \\sum c(\\text{вентиль})$, где $c \\in \\{2,3,4\\}$: размер линеен по числу вентилей. Прямая таблица истинности перебирает $2^n$ наборов и в худшем случае даёт $2^n$ клауз — экспоненциально по входам; на малых $n$ Цейтин может быть длиннее.",
+    context:
+      "Проверка эквивалентности схем — классическое приложение SAT в формальной верификации аппаратуры. Митер сводит вопрос «схемы эквивалентны?» к невыполнимости КНФ; так оптимизированную схему сравнивают с эталонной спецификацией.",
+  },
 ];
 
 export type PresetOption = Pick<EncodingPreset<unknown>, "id" | "label"> & { input?: unknown };
@@ -119,11 +135,18 @@ export function presetsFor(id: Mode): PresetOption[] {
   if (id === "automaton") return dfaPresets;
   if (id === "tree") return treePresets;
   if (id === "circuit") return circuitPresets;
+  if (id === "miter") return miterPresets;
   return graphPresets;
 }
 
 export function presetOptionLabel(mode: Mode, item: PresetOption): string {
-  const input = item.input as { k?: number; depth?: number; gates?: number } | undefined;
+  const input = item.input as
+    | { k?: number; depth?: number; gates?: number; n?: number; left?: unknown[]; right?: unknown[] }
+    | undefined;
+  if (mode === "miter") {
+    const gates = (input?.left?.length ?? 0) + (input?.right?.length ?? 0);
+    return `${item.label} · ${input?.n ?? "?"} вх. · ${gates} вент.`;
+  }
   const reference =
     mode === "color" || mode === "automaton"
       ? input?.k

@@ -1028,3 +1028,220 @@ html[data-theme="dark"] .lab-app .enc-lit {
   border-color: var(--accent);
   color: var(--accent);
 }
+
+/* Miter equivalence: editable Tseitin circuits and differing-input witness. */
+.lab-app .enc-miter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  margin: 10px 0;
+}
+.lab-app .enc-miter-side {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: #fcfbf8;
+}
+.lab-app .enc-miter-side-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.lab-app .enc-miter-side-head b {
+  font-size: 13.5px;
+}
+.lab-app .enc-miter-editor .enc-miter-side {
+  margin-bottom: 10px;
+}
+.lab-app .enc-miter-gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 7px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line-soft);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .enc-miter-gate:first-of-type {
+  border-top: 0;
+}
+.lab-app .enc-miter-gate-name {
+  min-width: 22px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.lab-app .enc-miter-gate label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+}
+.lab-app .enc-miter-gate select {
+  min-width: 0;
+  padding: 3px 5px;
+  font-family: var(--mono);
+  font-size: 12px;
+  border-radius: 2px;
+}
+.lab-app .enc-miter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.lab-app .enc-miter-actions button {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.lab-app .enc-miter-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 6px;
+  border-left: 2px solid transparent;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.lab-app .enc-miter-line.is-inspected {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+}
+.lab-app .enc-miter-line-name {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-weight: 700;
+}
+.lab-app .enc-miter-line-expr {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lab-app .enc-miter-line-value {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+.lab-app .enc-miter-output {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line-soft);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.lab-app .enc-miter-output b {
+  color: var(--ink);
+}
+.lab-app .enc-miter-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 68px;
+  padding: 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+  font-family: var(--mono);
+}
+.lab-app .enc-miter-mid.is-inspected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.lab-app .enc-miter-xor {
+  font-size: 22px;
+  line-height: 1;
+  color: var(--accent);
+}
+.lab-app .enc-miter-mname {
+  font-size: 12px;
+  font-weight: 700;
+}
+.lab-app .enc-miter-witness {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 6px 0 2px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--green) 35%, var(--line-soft));
+  border-left: 3px solid var(--green);
+  border-radius: 2px;
+  background: var(--green-soft);
+}
+.lab-app .enc-miter-witness .enc-kicker {
+  margin: 0;
+}
+.lab-app .enc-miter-witness-bits {
+  font-family: var(--mono);
+  font-size: 14px;
+}
+.lab-app .enc-miter-witness-out {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.lab-app .enc-miter-table-wrap {
+  max-height: 320px;
+}
+.lab-app .enc-miter-table th,
+.lab-app .enc-miter-table td {
+  padding: 3px 8px;
+  text-align: center;
+}
+.lab-app .enc-miter-table th.is-hot,
+.lab-app .enc-miter-table td.is-hot {
+  color: var(--accent);
+  font-weight: 700;
+}
+.lab-app .enc-miter-table tr.is-inspected td {
+  background: color-mix(in srgb, var(--accent-soft) 65%, transparent);
+}
+.lab-app .enc-miter-table tr.is-inspected td:first-child {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.lab-app .enc-miter-table tr.is-differ td {
+  font-weight: 650;
+}
+.lab-app .enc-miter-cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+html[data-theme="dark"] .lab-app .enc-miter-side {
+  background: var(--surface-raised);
+  border-color: var(--line);
+}
+html[data-theme="dark"] .lab-app .enc-miter-mid {
+  background: var(--surface-soft);
+  border-color: var(--line-soft);
+}
+html[data-theme="dark"] .lab-app .enc-miter-witness {
+  background: var(--green-soft);
+  border-color: color-mix(in srgb, var(--green) 45%, var(--line-soft));
+}
+@media (max-width: 620px) {
+  .lab-app .enc-miter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-app .enc-miter-mid {
+    flex-direction: row;
+    min-width: 0;
+    justify-content: center;
+    padding: 6px;
+  }
+  .lab-app .enc-miter-witness-out {
+    margin-left: 0;
+  }
+  .lab-app .enc-miter-gate select {
+    max-width: 100%;
+  }
+}

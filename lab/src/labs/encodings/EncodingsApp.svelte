@@ -8,6 +8,7 @@
   import { edgeKey, graphical, mantelBound } from "../../domain/encoding/graph-utils";
   import { encodeHamilton, hamiltonPresets } from "../../domain/encoding/hamilton";
   import { describeClause, describeVariable } from "../../domain/encoding/inspect";
+  import { encodeMiter, miterCost, miterPresets } from "../../domain/encoding/miter";
   import { encodeTree, treePresets } from "../../domain/encoding/tree";
   import CircuitWitness from "./CircuitWitness.svelte";
   import ColorWitness from "./ColorWitness.svelte";
@@ -20,6 +21,7 @@
   import HamiltonWitness from "./HamiltonWitness.svelte";
   import { probeMinimum } from "./probe";
   import RichText from "./RichText.svelte";
+  import MiterWitness from "./MiterWitness.svelte";
   import { metaOf, presetOptionLabel, presetsFor, SCENARIOS } from "./scenarios";
   import TheorySection from "./TheorySection.svelte";
   import TreeWitness from "./TreeWitness.svelte";
@@ -33,6 +35,7 @@
   let treeState = $state(clone(treePresets[0].input));
   let circuitState = $state(clone(circuitPresets[0].input));
   let graphState = $state(clone(graphPresets[0].input));
+  let miterState = $state(clone(miterPresets[0].input));
   let colorView = $state("circle");
   let hamiltonView = $state("circle");
   let treeRow = $state(0);
@@ -62,6 +65,7 @@
     tree: treePresets[0].id,
     circuit: circuitPresets[0].id,
     graph: graphPresets[0].id,
+    miter: miterPresets[0].id,
   });
 
   function currentFormula() {
@@ -70,6 +74,7 @@
     if (mode === "automaton") return encodeDfa(dfaState).formula;
     if (mode === "tree") return encodeTree(treeState).formula;
     if (mode === "circuit") return encodeCircuit(circuitState).formula;
+    if (mode === "miter") return encodeMiter(miterState).formula;
     return encodeGraph(graphState).formula;
   }
 
@@ -92,6 +97,8 @@
       return `${dfaState.words.length} ${plural(dfaState.words.length, "слово", "слова", "слов")} · ${dfaState.k} сост.`;
     if (mode === "tree") return `3 переменные · глубина ${treeState.depth}`;
     if (mode === "circuit") return `3 переменные · ${circuitState.gates} вент.`;
+    if (mode === "miter")
+      return `${miterState.n} ${plural(miterState.n, "вход", "входа", "входов")} · ${miterState.left.length + miterState.right.length} вент.`;
     return `${graphState.n} ${plural(graphState.n, "вершина", "вершины", "вершин")} · ${graphState.triangleFree ? "без треугольников" : "степени"}`;
   }
 
@@ -112,6 +119,7 @@
       const gates = witness.gates.length;
       return `${gates} ${plural(gates, "вентиль", "вентиля", "вентилей")}`;
     }
+    if (mode === "miter") return `вход ${witness.inputs.join("")}`;
     const edges = witness.edges.length;
     return `${edges} ${plural(edges, "ребро", "ребра", "рёбер")}`;
   }
@@ -215,6 +223,14 @@
         input: circuitState,
         witness: lastWitness?.mode === "circuit" ? lastWitness.data : null,
       };
+    if (mode === "miter")
+      return {
+        kind: "miter",
+        formula,
+        model,
+        input: miterState,
+        witness: lastWitness?.mode === "miter" ? lastWitness.data : null,
+      };
     return {
       kind: "graph",
       formula,
@@ -245,7 +261,10 @@
       },
       {
         title: "Проверка",
-        text: "Декодер читает модель, строит объект и проверяет все ограничения. SAT означает, что свидетель прошёл проверку; UNSAT — что модели нет.",
+        text:
+          mode === "miter"
+            ? "Декодер проектирует модель на общие входы и проверяет, что выходы схем расходятся. SAT даёт различающий вход; UNSAT означает эквивалентность на всех входах."
+            : "Декодер читает модель, строит объект и проверяет все ограничения. SAT означает, что свидетель прошёл проверку; UNSAT — что модели нет.",
       },
       { title: "Контекст", text: spec.context },
     ];
@@ -254,20 +273,25 @@
   const pipelineStages = $derived.by(() => {
     const result = lastResult;
     const elapsed = result ? ` · ${timeLabel(lastElapsed)}` : "";
+    const miterEquivalent = mode === "miter" && result && !result.model && !result.stats.limitHit;
     const stage3 = !result
       ? { value: "ждёт решения", state: "idle" }
       : result.stats.limitHit
         ? { value: `лимит · ${result.stats.nodes} уз.${elapsed}`, state: "warn" }
         : result.model
           ? { value: `SAT · ${result.stats.nodes} уз.${elapsed}`, state: "done" }
-          : { value: `UNSAT · ${result.stats.conflicts} конфл.${elapsed}`, state: "fail" };
+          : miterEquivalent
+            ? { value: `UNSAT · ${result.stats.conflicts} конфл.${elapsed}`, state: "done" }
+            : { value: `UNSAT · ${result.stats.conflicts} конфл.${elapsed}`, state: "fail" };
     const stage4 = !result
       ? { value: "—", state: "idle" }
       : result.model && lastWitness
         ? { value: witnessLabel(), state: "done" }
         : result.stats.limitHit
           ? { value: "—", state: "idle" }
-          : { value: "нет", state: "fail" };
+          : miterEquivalent
+            ? { value: "эквивалентны", state: "done" }
+            : { value: "нет", state: "fail" };
     const formula = formulaInfo.ok ? formulaInfo.formula : null;
     return [
       { label: "Задача", value: scenarioLabel(), state: "done" },
@@ -332,6 +356,59 @@
     const graphic = even && graphical(graphState.degrees);
     return { total, even, edges, bound, order, graphic };
   });
+
+  const miterStats = $derived.by(() => {
+    try {
+      return miterCost(miterState);
+    } catch {
+      return null;
+    }
+  });
+
+  function miterWireName(side, wire) {
+    if (wire < miterState.n) return `x${wire + 1}`;
+    return `${side === "left" ? "a" : "b"}${wire - miterState.n + 1}`;
+  }
+
+  function miterWireOptions(gateIndex) {
+    return Array.from({ length: miterState.n + gateIndex }, (_, wire) => wire);
+  }
+
+  function setMiterGate(side, index, slot, rawValue) {
+    const gate = miterState[side][index];
+    if (!gate) return;
+    if (slot === "type") {
+      const next = GATE_TYPES.find((type) => type === rawValue);
+      if (!next) return;
+      gate.type = next;
+      if (next === "NOT") gate.b = gate.a;
+    } else {
+      const value = Number(rawValue);
+      const available = miterState.n + index;
+      if (!Number.isInteger(value) || value < 0 || value >= available) return;
+      if (slot === "a") gate.a = value;
+      else if (slot === "b" && gate.type !== "NOT") gate.b = value;
+    }
+    markEdited();
+    clearWordUi();
+  }
+
+  function addMiterGate(side) {
+    const gates = miterState[side];
+    if (gates.length >= 6) return;
+    const wires = miterState.n + gates.length;
+    gates.push({ type: "AND", a: wires - 1, b: 0 });
+    markEdited();
+    clearWordUi();
+  }
+
+  function removeMiterGate(side) {
+    const gates = miterState[side];
+    if (gates.length <= 1) return;
+    gates.pop();
+    markEdited();
+    clearWordUi();
+  }
 
   function clearWordUi() {
     wordInput = "";
@@ -434,6 +511,10 @@
       const gates = circuitState.gates;
       circuitState = clone(preset.input);
       circuitState.gates = gates;
+    } else if (mode === "miter") {
+      const preset = miterPresets.find((item) => item.id === id);
+      if (!preset) return;
+      miterState = clone(preset.input);
     } else {
       const preset = graphPresets.find((item) => item.id === id);
       if (!preset) return;
@@ -512,6 +593,18 @@
         });
         return values[3 + gates.length - 1] ? 1 : 0;
       });
+    } else if (mode === "miter") {
+      const randomSide = (count) =>
+        Array.from({ length: count }, (_, gate) => {
+          const wires = miterState.n + gate;
+          const type = GATE_TYPES[Math.floor(Math.random() * GATE_TYPES.length)];
+          const a = Math.floor(Math.random() * wires);
+          const b = type === "NOT" ? a : Math.floor(Math.random() * wires);
+          return { type, a, b };
+        });
+      const left = randomSide(1 + Math.floor(Math.random() * 3));
+      const right = Math.random() < 0.4 ? clone(left) : randomSide(1 + Math.floor(Math.random() * 3));
+      miterState = { n: miterState.n, left, right };
     } else {
       const n = graphState.n;
       const edges = [];
@@ -713,7 +806,10 @@
       lastWitness = { mode: witnessMode, data: witness };
       pillText = "SAT";
       pillKind = "ok";
-      verdictText = "SAT. Модель декодирована, объект проверен по исходным ограничениям.";
+      verdictText =
+        witnessMode === "miter"
+          ? `SAT. Найден различающий вход ${witness.inputs.join("")}: схемы не эквивалентны.`
+          : "SAT. Модель декодирована, объект проверен по исходным ограничениям.";
       verdictKind = "ok";
       const minimum = probeMinimum(witnessMode, {
         color: colorState,
@@ -736,9 +832,15 @@
     const reason = built.unsatReason();
     lastReason = reason;
     pillText = "UNSAT";
-    pillKind = "no";
-    verdictText = "UNSAT. Модели нет.";
-    verdictKind = "bad";
+    if (witnessMode === "miter") {
+      pillKind = "ok";
+      verdictText = `UNSAT. Митер невыполним: схемы эквивалентны на всех ${1 << miterState.n} входах.`;
+      verdictKind = "ok";
+    } else {
+      pillKind = "no";
+      verdictText = "UNSAT. Модели нет.";
+      verdictKind = "bad";
+    }
   }
 
   function solveCurrent() {
@@ -747,6 +849,7 @@
     else if (mode === "automaton") solveScenario(encodeDfa(dfaState), "automaton");
     else if (mode === "tree") solveScenario(encodeTree(treeState), "tree");
     else if (mode === "circuit") solveScenario(encodeCircuit(circuitState), "circuit");
+    else if (mode === "miter") solveScenario(encodeMiter(miterState), "miter");
     else solveScenario(encodeGraph(graphState), "graph");
   }
 
@@ -1167,6 +1270,101 @@
             <button type="button" data-action="fill-truth" data-value="1" data-focus-key="truth-1" onclick={() => fillTruth(1)}>Все 1</button>
           </div>
           <p class="hint">Базис: AND, OR, XOR, NOT. Схема линейна: каждый вентиль читает только более ранние провода.</p>
+        {:else if mode === "miter"}
+          <div class="enc-miter-cost">
+            {#if miterStats}
+              <span class="enc-stat">входов: {miterStats.inputs}</span>
+              <span class="enc-stat">вентилей: {miterStats.gates}</span>
+              <span class="enc-stat">Цейтин: {miterStats.totalClauses} клауз (5 + {miterStats.gateClauses})</span>
+              <span class="enc-stat">таблица: 2^{miterStats.inputs} = {miterStats.truthTableRows} строк / ≤ {miterStats.truthTableClauses} клауз</span>
+            {/if}
+          </div>
+          <div class="enc-miter-editor">
+            {#each ["left", "right"] as side (side)}
+              <div class="enc-miter-side">
+                <div class="enc-miter-side-head">
+                  <b>Схема {side === "left" ? "A" : "B"}</b>
+                  <span class="enc-count">{miterState[side].length} вент. · выход — последний</span>
+                </div>
+                {#each miterState[side] as gate, index (index)}
+                  <div class="enc-miter-gate">
+                    <span class="enc-miter-gate-name">{side === "left" ? "a" : "b"}{index + 1}</span>
+                    <select
+                      data-action="miter-gate-type"
+                      data-side={side}
+                      data-gate={String(index)}
+                      data-focus-key={`miter-${side}-${index}-type`}
+                      aria-label={`Тип вентиля ${index + 1} схемы ${side === "left" ? "A" : "B"}`}
+                      value={gate.type}
+                      onchange={(event) => setMiterGate(side, index, "type", event.currentTarget.value)}
+                    >
+                      {#each GATE_TYPES as type (type)}
+                        <option value={type}>{type}</option>
+                      {/each}
+                    </select>
+                    <label>
+                      <span>a</span>
+                      <select
+                        data-action="miter-gate-input"
+                        data-side={side}
+                        data-gate={String(index)}
+                        data-slot="a"
+                        data-focus-key={`miter-${side}-${index}-a`}
+                        aria-label={`Вход a вентиля ${index + 1} схемы ${side === "left" ? "A" : "B"}`}
+                        value={String(gate.a)}
+                        onchange={(event) => setMiterGate(side, index, "a", event.currentTarget.value)}
+                      >
+                        {#each miterWireOptions(index) as wire (wire)}
+                          <option value={String(wire)}>{miterWireName(side, wire)}</option>
+                        {/each}
+                      </select>
+                    </label>
+                    {#if gate.type !== "NOT"}
+                      <label>
+                        <span>b</span>
+                        <select
+                          data-action="miter-gate-input"
+                          data-side={side}
+                          data-gate={String(index)}
+                          data-slot="b"
+                          data-focus-key={`miter-${side}-${index}-b`}
+                          aria-label={`Вход b вентиля ${index + 1} схемы ${side === "left" ? "A" : "B"}`}
+                          value={String(gate.b)}
+                          onchange={(event) => setMiterGate(side, index, "b", event.currentTarget.value)}
+                        >
+                          {#each miterWireOptions(index) as wire (wire)}
+                            <option value={String(wire)}>{miterWireName(side, wire)}</option>
+                          {/each}
+                        </select>
+                      </label>
+                    {/if}
+                  </div>
+                {/each}
+                <div class="enc-miter-actions">
+                  <button
+                    type="button"
+                    data-action="miter-add-gate"
+                    data-side={side}
+                    data-focus-key={`miter-${side}-add`}
+                    disabled={miterState[side].length >= 6}
+                    onclick={() => addMiterGate(side)}
+                  >Добавить вентиль</button>
+                  <button
+                    type="button"
+                    data-action="miter-remove-gate"
+                    data-side={side}
+                    data-focus-key={`miter-${side}-remove`}
+                    disabled={miterState[side].length <= 1}
+                    onclick={() => removeMiterGate(side)}
+                  >Убрать последний</button>
+                </div>
+              </div>
+            {/each}
+          </div>
+          <p class="hint">
+            Вентиль читает только более ранние провода; выход схемы — последний вентиль.
+            Цейтин кодирует вентиль 2–4 клаузами: рост линеен по числу вентилей, тогда как таблица истинности перебирает 2<sup>n</sup> наборов и в худшем случае даёт 2<sup>n</sup> клауз. На малых n Цейтин может быть длиннее.
+          </p>
         {:else}
           <div class="enc-row">
             <div class="field">
@@ -1306,6 +1504,12 @@
                 />
               {:else if lastWitness.mode === "circuit"}
                 <CircuitWitness witness={lastWitness.data} highlight={inspection?.highlights ?? null} />
+              {:else if lastWitness.mode === "miter"}
+                <MiterWitness
+                  input={miterState}
+                  witness={lastWitness.data}
+                  highlight={inspection?.highlights ?? null}
+                />
               {:else}
                 <GraphWitness
                   witness={lastWitness.data}
@@ -1321,6 +1525,12 @@
             {/if}
           {:else if lastResult.stats.limitHit}
             <div class="callout warn">Упростите задачу: DPLL не успел закрыть все ветки, а лимит узлов здесь фиксирован.</div>
+          {:else if mode === "miter"}
+            <div class="callout ok">
+              <b>Эквивалентны</b>
+              <span>{lastReason ?? `Митер невыполним: схемы совпадают на всех ${1 << miterState.n} входах.`}</span>
+            </div>
+            <MiterWitness input={miterState} witness={null} highlight={inspection?.highlights ?? null} />
           {:else}
             <div class="callout bad">
               <b>{lastReason ? "Сертификат" : "Причина"}</b>
@@ -1330,7 +1540,11 @@
         {:else}
           <div class="enc-placeholder">
             <b>Модель не построена</b>
-            <span>Запустите DPLL: декодер восстановит объект и проверит исходные ограничения.</span>
+            <span>
+              {mode === "miter"
+                ? "Запустите DPLL: он найдёт различающий вход или докажет эквивалентность схем."
+                : "Запустите DPLL: декодер восстановит объект и проверит исходные ограничения."}
+            </span>
           </div>
         {/if}
       </div>
