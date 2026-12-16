@@ -2,7 +2,12 @@ import { describe, expect, test } from "bun:test";
 import {
   busGridData,
   busRoom,
+  checkRationalQuery,
   checkRoomQuery,
+  DECIMAL_RULE,
+  DECIMAL_TRAP,
+  decimalDiagonal,
+  decimalWitness,
   hotelSvg,
   integerOf,
   movesFor,
@@ -14,8 +19,19 @@ import {
   pairingWitness,
   pairWindow,
   plural,
+  randomDecimalTable,
+  rationalAt,
+  rationalGroup,
+  rationalHeightCount,
+  rationalIndex,
+  rationalWindow,
+  rationalWitness,
+  realToUnitInterval,
+  reducedFraction,
+  sampleDecimalTable,
   stateFor,
   stepDetail,
+  unitIntervalToReal,
 } from "../src/labs/cardinality/model";
 
 function witnessFor(room: number) {
@@ -231,5 +247,237 @@ describe("Cantor pairing window", () => {
       if (!result.ok) expect(result.error.length).toBeGreaterThan(0);
     }
     expect(checkRoomQuery("1000000").ok).toBe(true);
+  });
+});
+
+describe("Rational enumeration by height", () => {
+  test("reduced p/q is unique with positive denominator", () => {
+    expect(reducedFraction(2, 4)).toEqual({ p: 1, q: 2 });
+    expect(reducedFraction(-2, 2)).toEqual({ p: -1, q: 1 });
+    expect(reducedFraction(1, -2)).toEqual({ p: -1, q: 2 });
+    expect(reducedFraction(-1, -2)).toEqual({ p: 1, q: 2 });
+    expect(reducedFraction(0, -5)).toEqual({ p: 0, q: 1 });
+    expect(reducedFraction(0, 0)).toBeNull();
+    expect(reducedFraction(1.5, 2)).toBeNull();
+    expect(reducedFraction(3, 0)).toBeNull();
+  });
+
+  test("height |p| + q groups finite blocks in increasing numerator order", () => {
+    const labels: string[] = [];
+    for (let index = 0; index < 19; index++) labels.push(rationalAt(index)?.label ?? "");
+    expect(labels).toEqual([
+      "0/1",
+      "−1/1",
+      "1/1",
+      "−2/1",
+      "−1/2",
+      "1/2",
+      "2/1",
+      "−3/1",
+      "−1/3",
+      "1/3",
+      "3/1",
+      "−4/1",
+      "−3/2",
+      "−2/3",
+      "−1/4",
+      "1/4",
+      "2/3",
+      "3/2",
+      "4/1",
+    ]);
+    expect(rationalAt(4)).toEqual({ index: 4, p: -1, q: 2, height: 3, label: "−1/2" });
+    expect(rationalAt(-1)).toBeNull();
+    expect(rationalAt(1.5)).toBeNull();
+    expect(rationalHeightCount(1)).toBe(1);
+    expect(rationalHeightCount(5)).toBe(8);
+    expect(rationalHeightCount(6)).toBe(4);
+    expect(rationalHeightCount(0)).toBe(0);
+  });
+
+  test("non-coprime cells are skipped and reported with their reduced value", () => {
+    const first = rationalGroup(1);
+    expect(first).toMatchObject({ count: 1, firstIndex: 0, lastIndex: 0 });
+    expect(first?.skipped).toEqual([]);
+
+    const fourth = rationalGroup(4);
+    expect(fourth?.terms.map((term) => term.label)).toEqual(["−3/1", "−1/3", "1/3", "3/1"]);
+    expect(fourth?.skipped.map((skip) => `${skip.label} = ${skip.reducedLabel}`)).toEqual([
+      "−2/2 = −1/1",
+      "0/4 = 0/1",
+      "2/2 = 1/1",
+    ]);
+    expect(fourth?.firstIndex).toBe(7);
+    expect(fourth?.lastIndex).toBe(10);
+    expect(rationalGroup(0)).toBeNull();
+  });
+
+  test("index mapping is a bijection and normalizes duplicate fractions", () => {
+    for (let index = 0; index < 120; index++) {
+      const term = rationalAt(index);
+      expect(term).not.toBeNull();
+      if (!term) continue;
+      expect(term.height).toBe(Math.abs(term.p) + term.q);
+      const lookup = rationalIndex(term.p, term.q);
+      expect(lookup?.term).toEqual(term);
+      expect(lookup?.wasReduced).toBe(false);
+    }
+    const duplicate = rationalIndex(2, 4);
+    expect(duplicate?.term).toEqual({ index: 5, p: 1, q: 2, height: 3, label: "1/2" });
+    expect(duplicate?.wasReduced).toBe(true);
+    expect(rationalIndex(0, 4)?.term.index).toBe(0);
+    expect(rationalIndex(-1, -2)?.term.index).toBe(5);
+    expect(rationalIndex(1, 0)).toBeNull();
+  });
+
+  test("window table and ordered ribbon agree on the same prefix", () => {
+    const window = rationalWindow(5);
+    expect(window.groups.map((group) => group.count)).toEqual([1, 2, 4, 4, 8]);
+    expect(window.count).toBe(19);
+    expect(window.distinct).toBe(19);
+    expect(window.contiguous).toBe(true);
+    expect(window.skippedCount).toBe(6);
+    expect(window.ordered.map((term) => term.index)).toEqual(Array.from({ length: 19 }, (_, i) => i));
+    expect(rationalWindow(0).maxHeight).toBe(1);
+  });
+
+  test("witness explains height bounds and skipped entries", () => {
+    const term = rationalAt(4);
+    if (!term) throw new Error("Нет дроби с индексом 4");
+    const witness = rationalWitness(term);
+    expect(witness.fractionLine).toBe("Дробь −1/2: p = −1, q = 2.");
+    expect(witness.heightLine).toBe("Высота h = |p| + q = 1 + 2 = 3.");
+    expect(witness.indexLine).toBe("Индекс в перечислении: n = 4 (считаем с нуля).");
+    expect(witness.beforeLine).toBe("Перед высотой 3 уже 3 дроби: индексы 0–2.");
+    expect(witness.groupLine).toBe("На высоте 3 ровно 4 дроби: индексы 3–6 подряд.");
+    expect(witness.skippedLine).toBe("Сократимые записи пропущены: 0/3 = 0/1.");
+    expect(witness.nextLine).toBe("Следующая высота начинается с индекса 7.");
+    expect(witness.status).toBe("Дробь −1/2 стоит на месте n = 4: высота 3.");
+
+    const zero = rationalAt(0);
+    if (!zero) throw new Error("Нет нуля");
+    const zeroWitness = rationalWitness(zero);
+    expect(zeroWitness.beforeLine).toBe("Перед высотой 1 дробей нет.");
+    expect(zeroWitness.groupLine).toBe("На высоте 1 ровно 1 дробь: индекс 0.");
+
+    const fourth = rationalAt(8);
+    if (!fourth) throw new Error("Нет дроби с индексом 8");
+    const fourthWitness = rationalWitness(fourth);
+    expect(fourthWitness.beforeLine).toBe("Перед высотой 4 уже 7 дробей: индексы 0–6.");
+    expect(fourthWitness.skippedLine).toBe("Сократимые записи пропущены: −2/2 = −1/1, 0/4 = 0/1, 2/2 = 1/1.");
+    expect(fourthWitness.nextLine).toBe("Следующая высота начинается с индекса 11.");
+  });
+
+  test("fraction query accepts signed rationals and rejects malformed input", () => {
+    const duplicate = checkRationalQuery("2/4");
+    expect(duplicate.ok).toBe(true);
+    if (duplicate.ok) {
+      expect(duplicate.raw).toBe("2/4");
+      expect(duplicate.lookup.term.index).toBe(5);
+      expect(duplicate.lookup.wasReduced).toBe(true);
+    }
+    const spaced = checkRationalQuery(" −1 / 2 ");
+    expect(spaced.ok).toBe(true);
+    if (spaced.ok) expect(spaced.lookup.term.index).toBe(4);
+    const integer = checkRationalQuery("3");
+    expect(integer.ok).toBe(true);
+    if (integer.ok) {
+      expect(integer.lookup.term.label).toBe("3/1");
+      expect(integer.lookup.term.index).toBe(10);
+    }
+    const negativeDenominator = checkRationalQuery("1/-2");
+    expect(negativeDenominator.ok).toBe(true);
+    if (negativeDenominator.ok) expect(negativeDenominator.lookup.term.index).toBe(4);
+    for (const bad of ["", "1/0", "1.5", "abc", "1/2/3", "/2", "10001/1"]) {
+      const result = checkRationalQuery(bad);
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.error.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("Decimal Cantor diagonal and interval", () => {
+  test("sample rows build 0.44544 by the 4/5 diagonal rule", () => {
+    const table = sampleDecimalTable();
+    expect(table).toHaveLength(5);
+    expect(table.every((row) => row.length === 6)).toBe(true);
+    table[0][0] = 9;
+    expect(sampleDecimalTable()[0][0]).toBe(5);
+
+    const data = decimalDiagonal(sampleDecimalTable());
+    expect(data.rowCount).toBe(5);
+    expect(data.colCount).toBe(6);
+    expect(data.size).toBe(5);
+    expect(data.diagonalDigits).toEqual([5, 7, 4, 3, 5]);
+    expect(data.constructedDigits).toEqual([4, 4, 5, 4, 4]);
+    expect(data.constructed).toBe("0.44544");
+    expect(data.differsAt).toEqual([0, 1, 2, 3, 4]);
+    expect(data.allDiffer).toBe(true);
+    expect(data.usesOnlyFourFive).toBe(true);
+    expect(data.trapFree).toBe(true);
+    expect(DECIMAL_RULE).toEqual({ safeDigit: 4, alternateDigit: 5 });
+    for (let i = 0; i < data.size; i++) {
+      const expected = data.diagonalDigits[i] === 4 ? 5 : 4;
+      expect(data.constructedDigits[i]).toBe(expected);
+      expect(data.constructedDigits[i]).not.toBe(data.diagonalDigits[i]);
+    }
+  });
+
+  test("diagonal digit equal to 4 flips to 5 and random lists stay unambiguous", () => {
+    const small = decimalDiagonal([
+      [4, 1],
+      [1, 5],
+    ]);
+    expect(small.diagonalDigits).toEqual([4, 5]);
+    expect(small.constructedDigits).toEqual([5, 4]);
+    expect(small.constructed).toBe("0.54");
+    expect(small.allDiffer).toBe(true);
+
+    const random = randomDecimalTable(3, 4);
+    expect(random).toHaveLength(3);
+    expect(random.every((row) => row.length === 4)).toBe(true);
+    expect(random.flat().every((digit) => Number.isInteger(digit) && digit >= 0 && digit <= 8)).toBe(true);
+    expect(randomDecimalTable(0, 0)).toHaveLength(1);
+    expect(randomDecimalTable(0, 0)[0]).toHaveLength(1);
+  });
+
+  test("witness lists differences and explains the 0.4999 trap", () => {
+    const witness = decimalWitness(decimalDiagonal(sampleDecimalTable()));
+    expect(witness.constructedLine).toBe("Построено число r = 0.44544….");
+    expect(witness.diagonalLine).toBe("Диагональные цифры d_ii: 5, 7, 4, 3, 5.");
+    expect(witness.ruleLine).toBe("Правило: e_i = 4, если d_ii ≠ 4, иначе e_i = 5.");
+    expect(witness.differenceLines[0]).toBe("Строка 1: e₁ = 4 ≠ 5 = d₁₁");
+    expect(witness.differenceLines[2]).toBe("Строка 3: e₃ = 5 ≠ 4 = d₃₃");
+    expect(witness.resultLine).toBe("r отличается от каждой строки списка в своём разряде: e_i ≠ d_ii.");
+    expect(witness.trapLine).toContain("0.4999… = 0.5000…");
+    expect(DECIMAL_TRAP.ambiguous).toBe("0.4999… = 0.5000…");
+    expect(DECIMAL_TRAP.danger).toContain("хвостом девяток");
+    expect(DECIMAL_TRAP.safe).toContain("4 и 5");
+  });
+
+  test("real line and open interval are swapped by the monotone bijection", () => {
+    expect(realToUnitInterval(0)).toBe(0.5);
+    expect(unitIntervalToReal(0.5)).toBe(0);
+    const images = [-3, -1, 0, 1, 3].map((x) => realToUnitInterval(x));
+    for (let i = 0; i < images.length; i++) {
+      expect(images[i]).toBeGreaterThan(0);
+      expect(images[i]).toBeLessThan(1);
+      if (i > 0) expect(images[i]).toBeGreaterThan(images[i - 1]);
+    }
+    for (const x of [-5, -1.5, 0, 2, 7]) {
+      const y = realToUnitInterval(x);
+      expect(y).toBeGreaterThan(0);
+      expect(y).toBeLessThan(1);
+      expect(unitIntervalToReal(y)).toBeCloseTo(x, 9);
+    }
+    for (const y of [0.1, 0.5, 0.9]) {
+      expect(realToUnitInterval(unitIntervalToReal(y))).toBeCloseTo(y, 9);
+    }
+    expect(realToUnitInterval(Infinity)).toBe(1);
+    expect(realToUnitInterval(-Infinity)).toBe(0);
+    expect(Number.isNaN(realToUnitInterval(NaN))).toBe(true);
+    expect(Number.isNaN(unitIntervalToReal(0))).toBe(true);
+    expect(Number.isNaN(unitIntervalToReal(1))).toBe(true);
+    expect(Number.isNaN(unitIntervalToReal(-0.2))).toBe(true);
   });
 });

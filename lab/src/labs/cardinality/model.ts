@@ -24,7 +24,7 @@ export const COLORS = {
 
 export type Kind = keyof typeof COLORS;
 export type Scenario = "one" | "group" | "bus" | "buses";
-export type Tab = "hotel" | "integers" | "diagonal";
+export type Tab = "hotel" | "pairs" | "integers" | "rationals" | "diagonal" | "decimal";
 
 function rowColor(row: string): string {
   return row === "old" ? COLORS.old : row === "new" ? COLORS.new : COLORS.bus;
@@ -763,10 +763,448 @@ export function makeDiagonalTable(): number[][] {
   return table;
 }
 
+/* Rationals: reduced p/q ordered by height |p| + q. */
+
+export const RATIONAL_WINDOW_HEIGHT = 5;
+export const MAX_RATIONAL_QUERY = 10_000;
+
+export interface RationalFraction {
+  p: number;
+  q: number;
+}
+
+export interface RationalTerm {
+  index: number;
+  p: number;
+  q: number;
+  height: number;
+  label: string;
+}
+
+export interface RationalSkip {
+  p: number;
+  q: number;
+  label: string;
+  reducedP: number;
+  reducedQ: number;
+  reducedLabel: string;
+}
+
+export interface RationalHeightGroup {
+  height: number;
+  count: number;
+  firstIndex: number | null;
+  lastIndex: number | null;
+  terms: RationalTerm[];
+  skipped: RationalSkip[];
+}
+
+export interface RationalLookup {
+  term: RationalTerm;
+  inputP: number;
+  inputQ: number;
+  wasReduced: boolean;
+}
+
+export interface RationalWindow {
+  maxHeight: number;
+  groups: RationalHeightGroup[];
+  ordered: RationalTerm[];
+  count: number;
+  skippedCount: number;
+  distinct: number;
+  contiguous: boolean;
+}
+
+export interface RationalWitness {
+  fractionLine: string;
+  heightLine: string;
+  indexLine: string;
+  beforeLine: string;
+  groupLine: string;
+  skippedLine: string;
+  nextLine: string;
+  uniquenessLine: string;
+  status: string;
+}
+
+function gcdInt(a: number, b: number): number {
+  let x = Math.abs(a);
+  let y = Math.abs(b);
+  while (y !== 0) {
+    const next = x % y;
+    x = y;
+    y = next;
+  }
+  return x;
+}
+
+function totient(n: number): number {
+  if (n <= 1) return 1;
+  let result = n;
+  let value = n;
+  for (let p = 2; p * p <= value; p++) {
+    if (value % p === 0) {
+      while (value % p === 0) value /= p;
+      result -= result / p;
+    }
+  }
+  if (value > 1) result -= result / value;
+  return result;
+}
+
+export function rationalHeightCount(height: number): number {
+  if (!Number.isInteger(height) || height < 1) return 0;
+  return height === 1 ? 1 : 2 * totient(height);
+}
+
+function rationalsBeforeHeight(height: number): number {
+  let total = 0;
+  for (let h = 1; h < height; h++) total += rationalHeightCount(h);
+  return total;
+}
+
+export function reducedFraction(p: number, q: number): RationalFraction | null {
+  if (!Number.isInteger(p) || !Number.isInteger(q) || q === 0) return null;
+  if (p === 0) return { p: 0, q: 1 };
+  let pp = p;
+  let qq = q;
+  if (qq < 0) {
+    pp = -pp;
+    qq = -qq;
+  }
+  const g = gcdInt(pp, qq);
+  return { p: pp / g, q: qq / g };
+}
+
+export function rationalLabel(p: number, q: number): string {
+  return `${p < 0 ? "−" : ""}${Math.abs(p)}/${q}`;
+}
+
+function rationalTermAt(index: number, p: number, q: number): RationalTerm {
+  const numerator = p === 0 ? 0 : p;
+  return {
+    index,
+    p: numerator,
+    q,
+    height: Math.abs(numerator) + q,
+    label: rationalLabel(numerator, q),
+  };
+}
+
+export function rationalAt(index: number): RationalTerm | null {
+  if (!Number.isSafeInteger(index) || index < 0) return null;
+  let remaining = index;
+  let height = 1;
+  for (;;) {
+    const size = rationalHeightCount(height);
+    if (remaining < size) break;
+    remaining -= size;
+    height += 1;
+  }
+  for (let p = 1 - height; p <= height - 1; p++) {
+    const q = height - Math.abs(p);
+    if (gcdInt(p, q) !== 1) continue;
+    if (remaining === 0) return rationalTermAt(index, p, q);
+    remaining -= 1;
+  }
+  return null;
+}
+
+export function rationalIndex(p: number, q: number): RationalLookup | null {
+  const reduced = reducedFraction(p, q);
+  if (!reduced) return null;
+  const height = Math.abs(reduced.p) + reduced.q;
+  let index = rationalsBeforeHeight(height);
+  let found = false;
+  for (let pp = 1 - height; pp <= height - 1; pp++) {
+    const qq = height - Math.abs(pp);
+    if (gcdInt(pp, qq) !== 1) continue;
+    if (pp === reduced.p && qq === reduced.q) {
+      found = true;
+      break;
+    }
+    index += 1;
+  }
+  if (!found) return null;
+  return {
+    term: rationalTermAt(index, reduced.p, reduced.q),
+    inputP: p,
+    inputQ: q,
+    wasReduced: p !== reduced.p || q !== reduced.q,
+  };
+}
+
+export function rationalGroup(height: number): RationalHeightGroup | null {
+  if (!Number.isInteger(height) || height < 1) return null;
+  let index = rationalsBeforeHeight(height);
+  const terms: RationalTerm[] = [];
+  const skipped: RationalSkip[] = [];
+  for (let p = 1 - height; p <= height - 1; p++) {
+    const q = height - Math.abs(p);
+    if (gcdInt(p, q) !== 1) {
+      const reduced = reducedFraction(p, q);
+      if (reduced) {
+        skipped.push({
+          p,
+          q,
+          label: rationalLabel(p, q),
+          reducedP: reduced.p,
+          reducedQ: reduced.q,
+          reducedLabel: rationalLabel(reduced.p, reduced.q),
+        });
+      }
+      continue;
+    }
+    terms.push(rationalTermAt(index, p, q));
+    index += 1;
+  }
+  return {
+    height,
+    count: terms.length,
+    firstIndex: terms.length ? terms[0].index : null,
+    lastIndex: terms.length ? terms[terms.length - 1].index : null,
+    terms,
+    skipped,
+  };
+}
+
+export function rationalWindow(maxHeight = RATIONAL_WINDOW_HEIGHT): RationalWindow {
+  const cap = Number.isInteger(maxHeight) && maxHeight >= 1 ? maxHeight : 1;
+  const groups: RationalHeightGroup[] = [];
+  for (let height = 1; height <= cap; height++) {
+    const group = rationalGroup(height);
+    if (group) groups.push(group);
+  }
+  const ordered: RationalTerm[] = [];
+  let skippedCount = 0;
+  for (const group of groups) {
+    ordered.push(...group.terms);
+    skippedCount += group.skipped.length;
+  }
+  const distinct = new Set(ordered.map((term) => term.index)).size;
+  const contiguous = ordered.every((term, index) => term.index === index);
+  return {
+    maxHeight: cap,
+    groups,
+    ordered,
+    count: ordered.length,
+    skippedCount,
+    distinct,
+    contiguous,
+  };
+}
+
+function signedNumber(value: number): string {
+  return value < 0 ? `−${Math.abs(value)}` : String(value);
+}
+
+export function rationalWitness(term: RationalTerm): RationalWitness {
+  const group = rationalGroup(term.height);
+  const count = group?.count ?? 0;
+  const firstIndex = group?.firstIndex ?? term.index;
+  const lastIndex = group?.lastIndex ?? term.index;
+  const before = rationalsBeforeHeight(term.height);
+  const fractions = (n: number) => `${n} ${plural(n, "дробь", "дроби", "дробей")}`;
+  const fractionLine = `Дробь ${term.label}: p = ${signedNumber(term.p)}, q = ${term.q}.`;
+  const heightLine = `Высота h = |p| + q = ${Math.abs(term.p)} + ${term.q} = ${term.height}.`;
+  const indexLine = `Индекс в перечислении: n = ${term.index} (считаем с нуля).`;
+  const beforeLine =
+    before === 0
+      ? "Перед высотой 1 дробей нет."
+      : `Перед высотой ${term.height} уже ${fractions(before)}: индексы 0–${before - 1}.`;
+  const range = firstIndex === lastIndex ? `индекс ${firstIndex}` : `индексы ${firstIndex}–${lastIndex} подряд`;
+  const groupLine = `На высоте ${term.height} ровно ${fractions(count)}: ${range}.`;
+  const skipped = group?.skipped ?? [];
+  const skippedLine = skipped.length
+    ? `Сократимые записи пропущены: ${skipped.map((item) => `${item.label} = ${item.reducedLabel}`).join(", ")}.`
+    : `На высоте ${term.height} сократимых записей нет.`;
+  const nextLine = `Следующая высота начинается с индекса ${lastIndex + 1}.`;
+  const uniquenessLine = "Несократимая запись p/q с q > 0 единственна, поэтому у числа одна высота и один индекс.";
+  const status = `Дробь ${term.label} стоит на месте n = ${term.index}: высота ${term.height}.`;
+  return {
+    fractionLine,
+    heightLine,
+    indexLine,
+    beforeLine,
+    groupLine,
+    skippedLine,
+    nextLine,
+    uniquenessLine,
+    status,
+  };
+}
+
+export type RationalQueryResult = { ok: true; raw: string; lookup: RationalLookup } | { ok: false; error: string };
+
+const RATIONAL_ERROR = "Введите дробь p/q с целыми p и q ≠ 0, например 2/4 или −1/2 (модули не больше 10 000).";
+
+export function checkRationalQuery(raw: string): RationalQueryResult {
+  const text = raw.trim().replace(/−/g, "-");
+  const fraction = /^([+-]?\d+)\s*\/\s*([+-]?\d+)$/.exec(text);
+  const integer = fraction ? null : /^([+-]?\d+)$/.exec(text);
+  if (!fraction && !integer) return { ok: false, error: RATIONAL_ERROR };
+  const p = Number(fraction ? fraction[1] : integer?.[1]);
+  const q = Number(fraction ? fraction[2] : 1);
+  if (
+    !Number.isSafeInteger(p) ||
+    !Number.isSafeInteger(q) ||
+    q === 0 ||
+    Math.abs(p) > MAX_RATIONAL_QUERY ||
+    Math.abs(q) > MAX_RATIONAL_QUERY
+  ) {
+    return { ok: false, error: RATIONAL_ERROR };
+  }
+  const lookup = rationalIndex(p, q);
+  if (!lookup) return { ok: false, error: RATIONAL_ERROR };
+  return { ok: true, raw: raw.trim(), lookup };
+}
+
+/* Decimal Cantor diagonal and the trap 0.4999… = 0.5000…. */
+
+export const DECIMAL_RULE = { safeDigit: 4, alternateDigit: 5 } as const;
+export const DECIMAL_TRAP = {
+  ambiguous: "0.4999… = 0.5000…",
+  danger:
+    "Если бы диагональная цифра могла быть 9 или 0, различие в одном разряде не гарантировало бы различие чисел: у записи с хвостом девяток есть вторая запись.",
+  safe: "Цифры только 4 и 5 не дают ни хвоста девяток, ни хвоста нулей, поэтому десятичная запись r единственна и отличие в разряде i означает r ≠ r_i.",
+} as const;
+
+export const REAL_INTERVAL_FORWARD_TEX = "x \\mapsto \\dfrac{1}{1+e^{-x}}";
+export const REAL_INTERVAL_INVERSE_TEX = "y \\mapsto \\ln\\dfrac{y}{1-y}";
+
+const DECIMAL_SAMPLE: readonly (readonly number[])[] = [
+  [5, 1, 8, 4, 2, 0],
+  [2, 7, 3, 6, 9, 1],
+  [9, 0, 4, 1, 1, 3],
+  [6, 5, 7, 3, 3, 2],
+  [1, 4, 2, 8, 5, 0],
+];
+
+export function sampleDecimalTable(): number[][] {
+  return DECIMAL_SAMPLE.map((row) => [...row]);
+}
+
+export function randomDecimalTable(rows = 5, cols = 6): number[][] {
+  const rowCount = Number.isFinite(rows) ? Math.max(1, Math.floor(rows)) : 5;
+  const colCount = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 6;
+  const table: number[][] = [];
+  for (let i = 0; i < rowCount; i++) {
+    const row: number[] = [];
+    for (let j = 0; j < colCount; j++) row.push(Math.floor(Math.random() * 9));
+    table.push(row);
+  }
+  return table;
+}
+
+export interface DecimalDiagonalData {
+  rows: number[][];
+  rowCount: number;
+  colCount: number;
+  size: number;
+  diagonalDigits: number[];
+  constructedDigits: number[];
+  constructed: string;
+  differsAt: number[];
+  allDiffer: boolean;
+  usesOnlyFourFive: boolean;
+  trapFree: boolean;
+}
+
+function decimalDigit(value: unknown): number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 9 ? value : 0;
+}
+
+export function decimalDiagonal(table: number[][]): DecimalDiagonalData {
+  const rows = table.map((row) => row.map(decimalDigit));
+  const rowCount = rows.length;
+  const colCount = rows.reduce((max, row) => Math.max(max, row.length), 0);
+  let size = rowCount;
+  for (const row of rows) size = Math.min(size, row.length);
+  const diagonalDigits: number[] = [];
+  const constructedDigits: number[] = [];
+  const differsAt: number[] = [];
+  for (let i = 0; i < size; i++) {
+    const digit = rows[i][i];
+    const e = digit === DECIMAL_RULE.safeDigit ? DECIMAL_RULE.alternateDigit : DECIMAL_RULE.safeDigit;
+    diagonalDigits.push(digit);
+    constructedDigits.push(e);
+    if (e !== digit) differsAt.push(i);
+  }
+  const constructed = "0." + constructedDigits.join("");
+  const usesOnlyFourFive = constructedDigits.every(
+    (digit) => digit === DECIMAL_RULE.safeDigit || digit === DECIMAL_RULE.alternateDigit,
+  );
+  return {
+    rows,
+    rowCount,
+    colCount,
+    size,
+    diagonalDigits,
+    constructedDigits,
+    constructed,
+    differsAt,
+    allDiffer: size > 0 && differsAt.length === size,
+    usesOnlyFourFive,
+    trapFree: usesOnlyFourFive,
+  };
+}
+
+const SUBSCRIPTS = "₀₁₂₃₄₅₆₇₈₉";
+
+function subscriptNumber(value: number): string {
+  return String(value)
+    .split("")
+    .map((char) => SUBSCRIPTS[Number(char)] ?? char)
+    .join("");
+}
+
+export interface DecimalWitness {
+  constructedLine: string;
+  diagonalLine: string;
+  ruleLine: string;
+  differenceLines: string[];
+  resultLine: string;
+  trapLine: string;
+}
+
+export function decimalWitness(data: DecimalDiagonalData): DecimalWitness {
+  const suffix = data.colCount > data.size ? "…" : "";
+  const constructedLine = `Построено число r = ${data.constructed}${suffix}.`;
+  const diagonalLine = data.diagonalDigits.length
+    ? `Диагональные цифры d_ii: ${data.diagonalDigits.join(", ")}.`
+    : "Диагональных цифр нет.";
+  const ruleLine = "Правило: e_i = 4, если d_ii ≠ 4, иначе e_i = 5.";
+  const differenceLines = data.constructedDigits.map((digit, i) => {
+    const sub = subscriptNumber(i + 1);
+    const original = data.diagonalDigits[i];
+    return `Строка ${i + 1}: e${sub} = ${digit} ≠ ${original} = d${sub}${sub}`;
+  });
+  const resultLine =
+    data.size > 0
+      ? "r отличается от каждой строки списка в своём разряде: e_i ≠ d_ii."
+      : "Список пуст: диагональ строить не из чего.";
+  const trapLine =
+    "В записи r только цифры 4 и 5, поэтому двусмысленности 0.4999… = 0.5000… у него нет: запись единственна.";
+  return { constructedLine, diagonalLine, ruleLine, differenceLines, resultLine, trapLine };
+}
+
+export function realToUnitInterval(x: number): number {
+  if (Number.isNaN(x)) return NaN;
+  if (x === Infinity) return 1;
+  if (x === -Infinity) return 0;
+  return 1 / (1 + Math.exp(-x));
+}
+
+export function unitIntervalToReal(y: number): number {
+  if (!Number.isFinite(y) || y <= 0 || y >= 1) return NaN;
+  return Math.log(y / (1 - y));
+}
+
 export interface ArithmeticRow {
   tex: string;
   label: string;
-  target: Scenario | "diagonal";
+  target: Scenario | "diagonal" | "rationals" | "decimal";
 }
 
 export const ARITHMETIC_ROWS: ArithmeticRow[] = [
@@ -787,8 +1225,18 @@ export const ARITHMETIC_ROWS: ArithmeticRow[] = [
     target: "buses",
   },
   {
+    tex: "\\left|\\mathbb{Q}\\right| = \\left|\\mathbb{N}\\right|",
+    label: "рациональные числа",
+    target: "rationals",
+  },
+  {
     tex: "2^{\\left|\\mathbb{N}\\right|} > \\left|\\mathbb{N}\\right|",
     label: "диагональ Кантора",
     target: "diagonal",
+  },
+  {
+    tex: "\\left|\\mathbb{R}\\right| > \\left|\\mathbb{N}\\right|",
+    label: "несчётность прямой",
+    target: "decimal",
   },
 ];

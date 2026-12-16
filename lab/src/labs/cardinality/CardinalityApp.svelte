@@ -5,7 +5,11 @@
     ARITHMETIC_ROWS,
     BUS_SEATS,
     busGridData,
+    checkRationalQuery,
     checkRoomQuery,
+    DECIMAL_TRAP,
+    decimalDiagonal,
+    decimalWitness,
     hotelSvg,
     integerOf,
     makeDiagonalTable,
@@ -18,7 +22,16 @@
     pairIntegerOf,
     pairWindow,
     plural,
+    RATIONAL_WINDOW_HEIGHT,
+    rationalAt,
+    rationalWindow,
+    rationalWitness,
+    REAL_INTERVAL_FORWARD_TEX,
+    REAL_INTERVAL_INVERSE_TEX,
+    realToUnitInterval,
+    randomDecimalTable,
     type Scenario,
+    sampleDecimalTable,
     stateFor,
     stepDetail,
     stepTitle,
@@ -35,7 +48,9 @@
     { id: "hotel", label: "Отель" },
     { id: "pairs", label: "Пары" },
     { id: "integers", label: "Целые" },
+    { id: "rationals", label: "Рациональные" },
     { id: "diagonal", label: "Диагональ" },
+    { id: "decimal", label: "Десятичная" },
   ];
   const GROUP_OPTIONS = [2, 3, 4, 5];
   const HEADS = Array.from({ length: BUS_SEATS }, (_, i) => i + 1);
@@ -46,6 +61,13 @@
   const PAIR_FORMULA =
     "\\begin{aligned} \\operatorname{room}(b,n) &= \\frac{s(s+1)}{2} + b + 1 \\\\ s &= b + n - 1 \\end{aligned}";
   const PAIR_INVERSE_FORMULA = "T_s < k \\le T_{s+1},\\quad b = k - T_s - 1,\\quad n = s - b + 1";
+  const RATIONAL_EQ_TEX = "\\left|\\mathbb{Q}\\right| = \\left|\\mathbb{N}\\right| = \\aleph_0";
+  const DECIMAL_DIAGONAL_FORMULA =
+    "e_i = \\begin{cases} 4, & d_{ii} \\ne 4 \\\\ 5, & d_{ii} = 4 \\end{cases}";
+  const REAL_SAMPLES = [-2, 0, 2].map((x) => ({
+    label: x < 0 ? "−" + Math.abs(x) : String(x),
+    y: realToUnitInterval(x).toFixed(3),
+  }));
   const reduceMotion =
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -61,6 +83,11 @@
   let pairProbeInput = $state("11");
   let pairProbeChecked = $state("11");
   let linkedPairRoom = $state<number | null>(null);
+  let rationalSelected = $state(0);
+  let rationalQueryInput = $state("2/4");
+  let rationalQueryChecked = $state("2/4");
+  let decimalStep = $state(0);
+  let decimalTable = $state.raw<number[][]>(sampleDecimalTable());
   let hotelTimer: number | null = null;
 
   const hotel = $derived(stateFor(scenario, step, groupSize));
@@ -88,6 +115,22 @@
   const probeProof = $derived(probeState ? pairingWitness(probeState) : null);
   const probeDiagonal = $derived(probeState ? pairDiagonal(probeState.sum, 6) : null);
   const linkedInteger = $derived(linkedPairRoom === null ? null : pairIntegerOf(linkedPairRoom));
+  const rationalData = $derived(rationalWindow(RATIONAL_WINDOW_HEIGHT));
+  const rationalTerm = $derived(rationalAt(rationalSelected));
+  const rationalProof = $derived(rationalTerm ? rationalWitness(rationalTerm) : null);
+  const rationalProbe = $derived(checkRationalQuery(rationalQueryChecked));
+  const rationalStepText = $derived(
+    rationalTerm
+      ? `Шаг ${rationalTerm.index + 1} из ${rationalData.count}: ${rationalTerm.label}, высота ${rationalTerm.height}, индекс n = ${rationalTerm.index}.`
+      : "",
+  );
+  const rationalWindowText = $derived(
+    rationalData.contiguous && rationalData.distinct === rationalData.count
+      ? `В окне ${rationalData.count} ${plural(rationalData.count, "дробь", "дроби", "дробей")}: индексы 0–${rationalData.count - 1} идут подряд без пропусков и повторов.`
+      : `В окне ${rationalData.count} ${plural(rationalData.count, "дробь", "дроби", "дробей")}: в индексах есть пропуск или повтор.`,
+  );
+  const decimalData = $derived(decimalDiagonal(decimalTable));
+  const decimalProof = $derived(decimalWitness(decimalData));
   const hotelHeading = $derived(
     scenario === "one"
       ? "Один гость"
@@ -117,6 +160,27 @@
       status:
         "Строка d отличается от каждой строки s_i в позиции i. Значит списка всех последовательностей нет.",
       hint: "Для любой строки i выполнено d_i ≠ b_ii, поэтому d не равна ни одной строке списка.",
+    };
+  });
+  const decimalView = $derived.by(() => {
+    if (decimalStep === 0) {
+      return {
+        kind: "warn",
+        status: "Список строк готов. Нажмите шаг, чтобы выделить диагональные цифры.",
+        hint: "Пока перед нами только список чисел интервала (0, 1).",
+      };
+    }
+    if (decimalStep === 1) {
+      return {
+        kind: "warn",
+        status: `Диагональ выделяет цифры d_ii: ${decimalData.diagonalDigits.join(", ")}.`,
+        hint: "На следующем шаге каждая диагональная цифра заменится: 4, если она не 4, и 5, если она 4.",
+      };
+    }
+    return {
+      kind: "ok",
+      status: `Число r = ${decimalData.constructed}… отличается от каждой строки в своём разряде.`,
+      hint: "В записи r только цифры 4 и 5, поэтому двойной записи 0.4999… = 0.5000… у него нет.",
     };
   });
 
@@ -174,9 +238,9 @@
     if (value !== undefined) setGroupSize(value);
   }
 
-  function showArithmetic(target: Scenario | "diagonal"): void {
-    if (target === "diagonal") {
-      showTab("diagonal");
+  function showArithmetic(target: Scenario | "diagonal" | "rationals" | "decimal"): void {
+    if (target === "diagonal" || target === "rationals" || target === "decimal") {
+      showTab(target);
     } else {
       showTab("hotel");
       setScenario(target);
@@ -190,6 +254,23 @@
 
   function stepDiagonal(): void {
     if (diagonalStep < 2) diagonalStep += 1;
+  }
+
+  function selectRational(index: number): void {
+    rationalSelected = Math.max(0, Math.min(rationalData.count - 1, index));
+  }
+
+  function stepRational(delta: number): void {
+    selectRational(rationalSelected + delta);
+  }
+
+  function stepDecimal(): void {
+    if (decimalStep < 2) decimalStep += 1;
+  }
+
+  function newDecimal(): void {
+    decimalTable = randomDecimalTable();
+    decimalStep = 0;
   }
 
   function selectPairRoom(room: number): void {
@@ -565,6 +646,7 @@
         <div class="btn-row pair-actions">
           <button type="button" id="pair-to-buses" onclick={openInBusGrid}>Открыть в сетке автобусов</button>
           <button type="button" id="pair-to-integers" onclick={openInIntegers}>К нумерации целых</button>
+          <button type="button" id="pair-to-rationals" onclick={() => showTab("rationals")}>К рациональным Q</button>
         </div>
         <h3 class="pair-subhead">Проверить комнату по номеру</h3>
         <p class="hint">
@@ -644,6 +726,9 @@
             Добавить пару
           </button>
           <button id="integers-reset" type="button" onclick={resetIntegers}>Сброс</button>
+          <button id="integers-to-rationals" type="button" onclick={() => showTab("rationals")}>
+            К рациональным Q
+          </button>
         </div>
         <div class="mapping-grid" id="integers-list" style="margin-top:14px">
           {#each integerValues as item (item.n)}
@@ -682,6 +767,203 @@
     </div>
   </div>
 
+  <div class="tab-panel" class:hidden={activeTab !== "rationals"} id="tab-rationals">
+    <div class="split-wide-left">
+      <div class="rational-main">
+        <h3>Рациональные числа Q</h3>
+        <p class="hint">
+          Каждое рациональное число записываем несократимой дробью p/q с q &gt; 0. Высота h = |p| + q
+          собирает дроби в конечные группы, внутри группы порядок по возрастанию числителя p. Сократимые
+          записи вроде 2/2 = 1/1 пропускаются, поэтому каждая дробь встречается ровно один раз.
+        </p>
+        <div class="btn-row" id="rational-controls">
+          <button
+            id="rational-prev"
+            type="button"
+            onclick={() => stepRational(-1)}
+            disabled={rationalSelected <= 0}
+          >Назад</button>
+          <button
+            id="rational-next"
+            type="button"
+            class="active"
+            onclick={() => stepRational(1)}
+            disabled={rationalSelected >= rationalData.count - 1}
+          >Следующая дробь</button>
+          <button id="rational-reset" type="button" onclick={() => selectRational(0)}>Сброс</button>
+        </div>
+        <p class="hint pair-step" id="rational-step" aria-live="polite">{rationalStepText}</p>
+        <div class="rational-table-wrap">
+          <table class="data rational-table" id="rational-table">
+            <thead>
+              <tr>
+                <th class="left">высота h = |p| + q</th>
+                <th class="left">несократимые дроби и индекс n</th>
+              </tr>
+            </thead>
+            <tbody>
+              {#each rationalData.groups as group (group.height)}
+                <tr>
+                  <th class="left" scope="row">
+                    <b>h = {group.height}</b>
+                    <small>{group.count} {plural(group.count, "дробь", "дроби", "дробей")}</small>
+                  </th>
+                  <td class="left">
+                    <div class="rational-cells">
+                      {#each group.terms as term (term.index)}
+                        <button
+                          type="button"
+                          class={`rational-chip${term.index === rationalSelected ? " is-current" : ""}`}
+                          aria-pressed={term.index === rationalSelected}
+                          aria-label={`Дробь ${term.label}, индекс ${term.index}, высота ${group.height}`}
+                          onclick={() => selectRational(term.index)}
+                        >
+                          <b>{term.label}</b>
+                          <small>n={term.index}</small>
+                        </button>
+                      {/each}
+                    </div>
+                    {#if group.skipped.length}
+                      <p class="rational-skipped">
+                        Пропущены сократимые:
+                        {#each group.skipped as skip, i (skip.label)}
+                          <span>{skip.label} = {skip.reducedLabel}{i < group.skipped.length - 1 ? ", " : ""}</span>
+                        {/each}
+                      </p>
+                    {/if}
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        <h3 class="pair-subhead">Лента перечисления</h3>
+        <div
+          class="rational-ribbon"
+          id="rational-ribbon"
+          role="group"
+          aria-label="Порядок рациональных дробей"
+        >
+          {#each rationalData.ordered as term (term.index)}
+            <button
+              type="button"
+              class={`rational-ribbon-item${term.index === rationalSelected ? " is-current" : ""}`}
+              aria-pressed={term.index === rationalSelected}
+              aria-label={`Дробь ${term.label}, индекс ${term.index}`}
+              onclick={() => selectRational(term.index)}
+            >
+              <b>{term.label}</b>
+              <small>n={term.index}</small>
+            </button>
+          {/each}
+        </div>
+        <p class="hint" id="rational-window-note" style="margin-top:10px">
+          {rationalWindowText} Пропущено сократимых записей в окне: {rationalData.skippedCount}
+          ({plural(rationalData.skippedCount, "дубль", "дубля", "дублей")}).
+        </p>
+      </div>
+      <div class="rational-side">
+        <h3>Почему перечисление полное</h3>
+        {#if rationalTerm && rationalProof}
+          <div class="pair-selected" id="rational-selected">
+            <div class="pair-selected-head">
+              <span class="pair-kicker">Выбрано</span>
+              <b>{rationalTerm.label}</b>
+            </div>
+            <p class="hint rational-fraction-line">{rationalProof.fractionLine}</p>
+            <dl class="pair-facts">
+              <div>
+                <dt>Высота</dt>
+                <dd>{rationalProof.heightLine}</dd>
+              </div>
+              <div>
+                <dt>Индекс</dt>
+                <dd>{rationalProof.indexLine}</dd>
+              </div>
+            </dl>
+            <ul class="pair-proof" id="rational-proof">
+              <li>{rationalProof.beforeLine}</li>
+              <li>{rationalProof.groupLine}</li>
+              <li>{rationalProof.skippedLine}</li>
+              <li>{rationalProof.nextLine}</li>
+              <li>{rationalProof.uniquenessLine}</li>
+            </ul>
+            <div
+              class="status ok"
+              id="rational-status"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            >{rationalProof.status}</div>
+          </div>
+        {/if}
+        <div class="btn-row pair-actions">
+          <button type="button" id="rationals-to-pairs" onclick={() => showTab("pairs")}>
+            К диагонали пар N×N
+          </button>
+          <button type="button" id="rationals-to-integers" onclick={() => showTab("integers")}>
+            К целым
+          </button>
+        </div>
+        <h3 class="pair-subhead">Найти дробь по p/q</h3>
+        <p class="hint">
+          Введите дробь — даже сократимую. Перечисление хранит только несократимую запись, но индекс у неё тот же.
+        </p>
+        <form
+          class="pair-query"
+          novalidate
+          onsubmit={(event) => {
+            event.preventDefault();
+            rationalQueryChecked = rationalQueryInput;
+          }}
+        >
+          <label for="rational-fraction-input">Дробь p/q</label>
+          <input
+            id="rational-fraction-input"
+            type="text"
+            value={rationalQueryInput}
+            placeholder="2/4"
+            oninput={(event) => (rationalQueryInput = event.currentTarget.value)}
+          />
+          <button type="submit" id="rational-check">Найти</button>
+        </form>
+        <div id="rational-probe" role="status" aria-live="polite" aria-atomic="true">
+          {#if rationalProbe.ok}
+            <div class="pair-probe-result">
+              <p class="pair-probe-head">
+                <b>{rationalProbe.lookup.term.label}</b>
+                <span>
+                  индекс n = {rationalProbe.lookup.term.index} · высота {rationalProbe.lookup.term.height}
+                </span>
+              </p>
+              {#if rationalProbe.lookup.wasReduced}
+                <p class="hint">
+                  Введено {rationalProbe.raw}: после сокращения вышла {rationalProbe.lookup.term.label}.
+                  Сократимая запись пропущена в ленте, но ведёт к тому же индексу.
+                </p>
+              {:else}
+                <p class="hint">
+                  Несократимая запись: p = {signedInteger(rationalProbe.lookup.term.p)}, q = {rationalProbe.lookup.term.q}.
+                </p>
+              {/if}
+              <p class="hint">
+                Дробь {rationalProbe.lookup.term.label} стоит на высоте {rationalProbe.lookup.term.height};
+                её номер в перечислении n = {rationalProbe.lookup.term.index}.
+              </p>
+            </div>
+          {:else if !rationalProbe.ok}
+            <div class="status warn" id="rational-probe-error">{rationalProbe.error}</div>
+          {/if}
+        </div>
+        <p class="hint pair-inverse">
+          Та же диагональная змейка, что нумерует пары N×N и целые: на каждой высоте конечное число
+          несократимых дробей, поэтому до любой дроби очередь доходит за конечное число шагов. Плотность не
+          меняет мощность: <Formula tex={RATIONAL_EQ_TEX} />.
+        </p>
+      </div>
+    </div>
+  </div>
+
   <div class="tab-panel" class:hidden={activeTab !== "diagonal"} id="tab-diagonal">
     <div class="split-wide-left">
       <div>
@@ -699,6 +981,9 @@
             onclick={stepDiagonal}
           >{diagonalStep >= 2 ? "Готово" : "Следующий шаг"}</button>
           <button id="diagonal-random" type="button" onclick={newDiagonal}>Новая таблица</button>
+          <button id="diagonal-to-decimal" type="button" onclick={() => showTab("decimal")}>
+            Десятичная диагональ
+          </button>
         </div>
         <div class="tt-wrap" id="diagonal-table" style="margin-top:12px">
           <table class="data">
@@ -746,6 +1031,125 @@
           style="margin-top:8px"
         >{diagonalView.status}</div>
         <p class="hint" id="diagonal-hint">{diagonalView.hint}</p>
+        <p class="hint">
+          Для двоичных строк двусмысленности записи нет: строка — не число, поэтому бит на диагонали просто
+          инвертируется. Десятичная диагональ для чисел интервала (0, 1) устроена иначе — ей нужны цифры 4 и 5.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" class:hidden={activeTab !== "decimal"} id="tab-decimal">
+    <div class="split-wide-left">
+      <div>
+        <h3>Десятичная диагональ</h3>
+        <p class="hint">
+          Предположим, все числа интервала (0, 1) выписаны в список r₁, r₂, … в десятичной записи. Смотрите на
+          i-ю цифру после запятой у строки rᵢ и стройте число r: ставьте 4, если диагональная цифра не 4, и 5,
+          если она равна 4.
+        </p>
+        <div class="btn-row">
+          <button
+            id="decimal-step"
+            type="button"
+            class="active"
+            disabled={decimalStep >= 2}
+            onclick={stepDecimal}
+          >{decimalStep >= 2 ? "Готово" : "Следующий шаг"}</button>
+          <button id="decimal-random" type="button" onclick={newDecimal}>Новая таблица</button>
+          <button id="decimal-to-diagonal" type="button" onclick={() => showTab("diagonal")}>
+            К битовой диагонали
+          </button>
+        </div>
+        <div class="tt-wrap" id="decimal-table" style="margin-top:12px">
+          <table class="data decimal-table">
+            <thead>
+              <tr>
+                <th>строка</th>
+                {#each Array.from({ length: decimalData.colCount }, (_, j) => j) as j (j)}
+                  <th>{j + 1}</th>
+                {/each}
+              </tr>
+            </thead>
+            <tbody>
+              {#each decimalData.rows as row, i (i)}
+                <tr>
+                  <th>r{i + 1}</th>
+                  {#each row as digit, j (j)}
+                    <td class={`mono${decimalStep >= 1 && i === j ? " diag" : ""}`}>{digit}</td>
+                  {/each}
+                </tr>
+              {/each}
+              {#if decimalStep >= 2}
+                <tr class="hl">
+                  <th>r</th>
+                  {#each decimalData.constructedDigits as digit, j (j)}
+                    <td class="mono diag">{digit}</td>
+                  {/each}
+                  {#each Array.from({ length: Math.max(0, decimalData.colCount - decimalData.size) }, (_, j) => j) as j (j)}
+                    <td class="mono muted">…</td>
+                  {/each}
+                </tr>
+              {/if}
+            </tbody>
+          </table>
+        </div>
+        <p class="hint" style="margin-top:10px">
+          В строках rᵢ запятая не печатается: столбцы — это цифры после запятой. Диагональные клетки dᵢᵢ
+          подсвечиваются на первом шаге, а на втором под таблицей появляется строка r.
+        </p>
+      </div>
+      <div>
+        <h3>Почему r нет в списке</h3>
+        <div class="formula-box" id="decimal-formula">
+          <Formula tex={DECIMAL_DIAGONAL_FORMULA} display />
+        </div>
+        <div
+          class={`status ${decimalView.kind}`}
+          id="decimal-status"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >{decimalView.status}</div>
+        <p class="hint" id="decimal-hint">{decimalView.hint}</p>
+        {#if decimalStep >= 2}
+          <ul class="pair-proof" id="decimal-proof">
+            <li>{decimalProof.constructedLine}</li>
+            <li>{decimalProof.diagonalLine}</li>
+            {#each decimalProof.differenceLines as line, i (i)}
+              <li>{line}</li>
+            {/each}
+            <li>{decimalProof.resultLine}</li>
+          </ul>
+        {/if}
+        <div class="decimal-trap" id="decimal-trap">
+          <h4>Ловушка 0.4999… = 0.5000…</h4>
+          <p><b>{DECIMAL_TRAP.ambiguous}</b></p>
+          <p>{DECIMAL_TRAP.danger}</p>
+          <p>{DECIMAL_TRAP.safe}</p>
+        </div>
+        <div class="decimal-interval" id="decimal-interval">
+          <h4>От (0, 1) ко всей прямой R</h4>
+          <div class="formula-box">
+            <Formula tex={REAL_INTERVAL_FORWARD_TEX} display />
+          </div>
+          <p class="hint">
+            Функция строго возрастает и переводит R в (0, 1): x → −∞ даёт 0, x → +∞ даёт 1, а 0 переходит
+            в 1/2. Обратная функция возвращает интервал на прямую.
+          </p>
+          <div class="formula-box">
+            <Formula tex={REAL_INTERVAL_INVERSE_TEX} display />
+          </div>
+          <div class="decimal-samples">
+            {#each REAL_SAMPLES as sample (sample.label)}
+              <span>x = {sample.label} → y = {sample.y}</span>
+            {/each}
+          </div>
+          <p class="hint">
+            Если бы R было счётно, биекция дала бы список всех чисел (0, 1). Диагональ строит число вне этого
+            списка, значит, R несчётно.
+          </p>
+        </div>
       </div>
     </div>
   </div>
