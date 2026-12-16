@@ -8,6 +8,7 @@
     decode,
     defaultPresetFor,
     encode,
+    erasureDecode,
     fieldBits,
     fieldTex,
     fieldText,
@@ -20,6 +21,7 @@
     presetsForField,
     receivedFor,
     sameMessage,
+    syndrome,
   } from "./model";
 
   const fieldOptions = [
@@ -41,6 +43,7 @@
   let received = $state(receivedFor(initial.message, initial.errors, initial.field));
   let presetId = $state(initial.id);
   let method = $state("bw");
+  let erasures = $state([]);
 
   const fieldInfo = $derived(FIELDS[field]);
   const fieldPresets = $derived(presetsForField(field));
@@ -59,6 +62,18 @@
     received.map((value, index) => (value !== codeword[index] ? index : -1)).filter((index) => index >= 0),
   );
   const errorCount = $derived(errorPositions.length);
+  const syndromeVector = $derived(syndrome(received, k, field));
+  const syndromeZero = $derived(syndromeVector.every((value) => value === 0));
+  const nonzeroSyndromes = $derived(
+    syndromeVector.map((value, index) => (value === 0 ? 0 : index + 1)).filter((row) => row > 0),
+  );
+  const erasedSet = $derived(new Set(erasures));
+  const erasureResult = $derived(erasureDecode(received, k, erasures, field));
+  const erasureCount = $derived(erasureResult.e);
+  const erasureCapacity = $derived(params.n - params.k);
+  const residualErrorBudget = $derived(
+    erasureCapacity >= erasureCount ? Math.floor((erasureCapacity - erasureCount) / 2) : null,
+  );
   const equal = $derived(decoded.message ? sameMessage(decoded.message, message) : false);
   const withinT = $derived(errorCount <= params.t);
   const verdictKind = $derived(decoded.ok && withinT && equal ? "ok" : "warn");
@@ -69,6 +84,7 @@
     k = selected.k;
     message = selected.message.slice();
     received = receivedFor(selected.message, selected.errors, selected.field);
+    erasures = [];
     presetId = selected.id;
   }
 
@@ -84,6 +100,7 @@
     message = fieldInfo.exp.slice(0, next);
     while (message.length < next) message.push(0);
     received = encode(message, field);
+    erasures = [];
     presetId = "custom";
   }
 
@@ -99,6 +116,7 @@
   function setMessageSymbol(index, value) {
     message = message.map((symbol, position) => (position === index ? Number(value) : symbol));
     received = encode(message, field);
+    erasures = [];
     presetId = "custom";
   }
 
@@ -113,6 +131,7 @@
       () => fieldInfo.elements[Math.floor(Math.random() * fieldInfo.elements.length)],
     );
     received = encode(message, field);
+    erasures = [];
     presetId = "custom";
   }
 
@@ -142,6 +161,32 @@
 
   function clearErrors() {
     received = codeword.slice();
+    presetId = "custom";
+  }
+
+  function toggleErasure(index) {
+    erasures = erasures.includes(index)
+      ? erasures.filter((position) => position !== index)
+      : [...erasures, index].sort((a, b) => a - b);
+    presetId = "custom";
+  }
+
+  function eraseErrors() {
+    erasures = errorPositions.slice();
+    presetId = "custom";
+  }
+
+  function clearErasures() {
+    erasures = [];
+    presetId = "custom";
+  }
+
+  function fillErased() {
+    if (!erasureResult.ok || !erasureResult.codeword) return;
+    const next = received.slice();
+    for (const item of erasureResult.restored) next[item.position] = item.value;
+    received = next;
+    erasures = [];
     presetId = "custom";
   }
 </script>
@@ -259,13 +304,17 @@
           <div class="eyebrow">Канал</div>
           <h2>Слово c и принятое r</h2>
         </div>
-        <span class="rs-legend"><i></i> ошибка символа</span>
+        <div class="rs-legends">
+          <span class="rs-legend"><i></i> ошибка символа</span>
+          <span class="rs-legend rs-legend-erased"><i></i> стёрто</span>
+        </div>
       </div>
       <div class="rs-slots" class:is-dense={fieldInfo.n > 7}>
         {#each codeword as transmitted, index}
           {@const current = received[index]}
           {@const bad = current !== transmitted}
-          <div class="rs-slot" class:is-error={bad}>
+          {@const erased = erasedSet.has(index)}
+          <div class="rs-slot" class:is-error={bad} class:is-erased={erased}>
             <span class="rs-point"><Formula tex={`x_${index} = ${fieldTex(fieldPoints[index], field)}`} /></span>
             <div class="rs-line">
               <span>c</span>
@@ -283,15 +332,67 @@
                 {/each}
               </select>
             </label>
+            <button
+              type="button"
+              class="rs-erase-toggle"
+              class:active={erased}
+              aria-pressed={erased}
+              aria-label={`${erased ? "Вернуть" : "Стереть"} позицию ${index}`}
+              onclick={() => toggleErasure(index)}
+            >
+              {erased ? "стёрто" : "стереть"}
+            </button>
           </div>
         {/each}
       </div>
       <p class="rs-note">
         Ошибка — позиция, где принятый символ r_i отличается от переданного c_i; один искажённый символ может скрывать
-        несколько бит.
+        несколько бит. Кнопка «стереть» отмечает позицию как известную потерю: её значение не участвует в
+        восстановлении стираний.
       </p>
     </Panel>
   </div>
+
+  <Panel class="rs-syndrome-panel">
+    <div class="panel-head">
+      <div>
+        <div class="eyebrow">Синдромы</div>
+        <h2>Проверки H rᵀ</h2>
+      </div>
+      <span class="rs-legend">{syndromeVector.length} проверок: n − k = {erasureCapacity}</span>
+    </div>
+    {#if erasureCapacity === 0}
+      <p class="rs-note">
+        При k = n избыточности нет: n − k = 0 проверок, синдром пуст, и любое слово длины n является кодовым.
+      </p>
+    {:else}
+      <div class="rs-formula">
+        <Formula
+          tex={`S_j = \\sum_{i=0}^{${fieldInfo.n - 1}} r_i \\alpha^{ij}, \\quad j = 1, \\dots, ${erasureCapacity}`}
+        />
+      </div>
+      <div class="rs-syndrome-grid">
+        {#each syndromeVector as value, index}
+          <div class="rs-syndrome" class:is-zero={value === 0}>
+            <span><Formula tex={`S_${index + 1}`} /></span>
+            <b><Formula tex={fieldTex(value, field)} /></b>
+          </div>
+        {/each}
+      </div>
+      <p class="rs-note">
+        Проверочная матрица: H(j, i) = α^(ij), строки j = 1, …, n − k. Для кодового слова c все S_j = 0; для ошибки
+        e = r − c выполняется S_j(r) = S_j(e), поэтому ненулевой синдром — свидетель ошибки, а одна ошибка δ в позиции i
+        даёт S_j = δ α^(ij).
+      </p>
+      <div class={`rs-syndrome-verdict ${syndromeZero ? "ok" : "warn"}`} role="status">
+        {#if syndromeZero}
+          Все S_j = 0: принятое слово лежит в коде RS({fieldInfo.n}, {k}).
+        {:else}
+          Ненулевые компоненты: {nonzeroSyndromes.map((row) => `S_${row}`).join(", ")}. Слово не является кодовым.
+        {/if}
+      </div>
+    {/if}
+  </Panel>
 
   <Panel class="rs-decode-panel">
     <div class="panel-head">
@@ -346,6 +447,95 @@
         Ошибок {errorCount} > t = {params.t}: код не гарантирует исправление.
       {:else}
         {decoded.reason}
+      {/if}
+    </div>
+  </Panel>
+
+  <Panel class="rs-erasure-panel">
+    <div class="panel-head">
+      <div>
+        <div class="eyebrow">Стирания</div>
+        <h2>Восстановление известных потерь</h2>
+      </div>
+      <div class="btn-row">
+        <button type="button" onclick={eraseErrors} disabled={errorCount === 0}>Стереть ошибки</button>
+        <button type="button" onclick={clearErasures} disabled={erasureCount === 0}>Очистить стирания</button>
+        <button type="button" onclick={fillErased} disabled={!erasureResult.ok || erasureCount === 0}>
+          Заполнить стёртые
+        </button>
+      </div>
+    </div>
+    <div class="rs-params">
+      <div class="rs-metric">
+        <span>e</span>
+        <b class:is-bad={erasureCount > erasureCapacity}>{erasureCount}</b>
+        <small>стёртых позиций</small>
+      </div>
+      <div class="rs-metric">
+        <span>n − k</span>
+        <b>{erasureCapacity}</b>
+        <small>стираний максимум</small>
+      </div>
+      <div class="rs-metric">
+        <span>t</span>
+        <b>{params.t}</b>
+        <small>ошибок при e = 0</small>
+      </div>
+      <div class="rs-metric">
+        <span>t при e</span>
+        <b class:is-bad={residualErrorBudget === null}>{residualErrorBudget ?? "—"}</b>
+        <small>из 2t + e ≤ n − k</small>
+      </div>
+    </div>
+    <div class="rs-formula rs-erasure-budget">
+      <Formula
+        tex={`2t + e \\le n - k = ${erasureCapacity}, \\qquad t = \\left\\lfloor \\frac{n - k}{2} \\right\\rfloor = ${params.t}`}
+      />
+    </div>
+    <p class="rs-note">
+      Отметьте кнопкой «стереть» известные потерянные позиции. При e ≤ n − k оставшихся n − e ≥ k значений
+      достаточно: интерполяция по любым k из них восстанавливает m(x), после чего проверяются все оставшиеся позиции.
+      Неизвестные ошибки среди непомеченных позиций эта панель не исправляет.
+      {#if residualErrorBudget === null}
+        Сейчас e = {erasureCount} &gt; n − k = {erasureCapacity}: даже чистых стираний слишком много, восстановление
+        невозможно.
+      {:else}
+        Сейчас e = {erasureCount}; общий бюджет 2t + e ≤ n − k оставляет не более t = {residualErrorBudget} неизвестных
+        ошибок, а без стираний текущий t = {params.t}.
+      {/if}
+    </p>
+    <div class="rs-result-grid">
+      <div class="rs-result-card">
+        <span>Восстановленное сообщение</span>
+        {#if erasureResult.ok && erasureResult.message}
+          <Formula tex={polynomialTex(erasureResult.message, "m", "x", field)} />
+        {:else}
+          <b>не восстановлено</b>
+        {/if}
+      </div>
+      <div class="rs-result-card">
+        <span>Стёртые позиции</span>
+        <b>{erasureCount} / {erasureCapacity}</b>
+        <small>{erasureCount ? `позиции: ${erasures.join(", ")}` : "стираний нет"}</small>
+      </div>
+      <div class="rs-result-card">
+        <span>Восстановленные значения</span>
+        {#if erasureResult.ok && erasureResult.restored.length > 0}
+          <div class="rs-restored-list">
+            {#each erasureResult.restored as item}
+              <span><Formula tex={`c_${item.position} = ${fieldTex(item.value, field)}`} /></span>
+            {/each}
+          </div>
+        {:else}
+          <b>—</b>
+        {/if}
+      </div>
+    </div>
+    <div class={`rs-erasure-verdict ${erasureResult.ok ? "ok" : "warn"}`} role="status">
+      {#if erasureResult.ok}
+        {erasureResult.reason}
+      {:else}
+        Не восстановлено: {erasureResult.reason}
       {/if}
     </div>
   </Panel>

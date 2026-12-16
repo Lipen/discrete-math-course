@@ -326,3 +326,113 @@
     font-size: 11.5px;
   }
 }
+
+/* Syndrome checks and erasure decoding additions */
+.lab-app .rs-syndrome-panel,
+.lab-app .rs-erasure-panel {
+  min-width: 0;
+}
+.lab-app .rs-legends {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.lab-app .rs-legend-erased i {
+  border-style: dashed;
+  border-color: var(--ink);
+  background: var(--surface-2);
+}
+.lab-app .rs-slot.is-erased {
+  border-style: dashed;
+  border-color: var(--ink);
+  background: var(--surface-2);
+}
+.lab-app .rs-slot.is-erased .rs-received select {
+  border-color: var(--line);
+  color: var(--muted);
+}
+.lab-app .rs-erase-toggle {
+  width: 100%;
+  min-height: 24px;
+  padding: 3px 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.1;
+}
+.lab-app .rs-syndrome-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.lab-app .rs-syndrome {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+}
+.lab-app .rs-syndrome span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.lab-app .rs-syndrome b {
+  color: var(--red);
+  font-size: 13px;
+}
+.lab-app .rs-syndrome.is-zero {
+  background: var(--surface);
+}
+.lab-app .rs-syndrome.is-zero b {
+  color: var(--green);
+}
+.lab-app .rs-syndrome-verdict,
+.lab-app .rs-erasure-verdict {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 2px 2px 0;
+  background: var(--surface-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.lab-app .rs-syndrome-verdict.ok,
+.lab-app .rs-erasure-verdict.ok {
+  border-left-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+}
+.lab-app .rs-syndrome-verdict.warn,
+.lab-app .rs-erasure-verdict.warn {
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.lab-app .rs-erasure-budget {
+  margin-top: 8px;
+}
+.lab-app .rs-erasure-panel .btn-row {
+  gap: 6px;
+}
+.lab-app .rs-restored-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--ink);
+  font-size: 11px;
+}
+@media (max-width: 620px) {
+  .lab-app .rs-syndrome-grid {
+    grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  }
+  .lab-app .rs-erasure-panel .btn-row {
+    width: 100%;
+  }
+}

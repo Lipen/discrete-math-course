@@ -1,4 +1,4 @@
-/* Reed-Solomon RS(7,k) over GF(8) and RS(15,k) over GF(16), with Berlekamp-Welch and brute-force decoders. */
+/* Reed-Solomon RS(7,k) over GF(8) and RS(15,k) over GF(16), with syndromes, erasures, Berlekamp-Welch and brute-force decoders. */
 
 export type FieldId = "gf8" | "gf16";
 
@@ -36,6 +36,29 @@ export interface DecodeResult {
   matches: number | null;
   reason: string;
   ambiguous: boolean;
+}
+
+export interface RestoredSymbol {
+  position: number;
+  value: number;
+}
+
+export interface ErasureResult {
+  ok: boolean;
+  field: FieldId;
+  k: number;
+  n: number;
+  d: number;
+  t: number;
+  capacity: number;
+  e: number;
+  erasures: number[];
+  remaining: number[];
+  message: number[] | null;
+  codeword: number[] | null;
+  restored: RestoredSymbol[];
+  mismatches: number[];
+  reason: string;
 }
 
 export interface FieldSpec {
@@ -198,6 +221,40 @@ export function polynomialEval(coeffs: number[], x: number, field: FieldId = "gf
 
 export function encode(message: number[], field: FieldId = "gf8"): number[] {
   return points(field).map((x) => polynomialEval(message, x, field));
+}
+
+function ensureK(k: number, spec: FieldSpec): void {
+  if (!Number.isInteger(k) || k < 1 || k > spec.n) {
+    throw new RangeError(`k = ${k} вне 1..${spec.n} для ${spec.label}`);
+  }
+}
+
+/*
+ * Parity checks of the evaluation code: H_{j,i} = (alpha^i)^j for j = 1..n-k.
+ * A codeword c_i = m(alpha^i), deg m < k, satisfies
+ *   sum_i c_i alpha^{ij} = sum_r m_r sum_i alpha^{i(r+j)} = 0,
+ * because 1 <= r + j <= n - 1 and alpha^n = 1; the inner sum vanishes.
+ */
+export function parityChecks(k: number, field: FieldId = "gf8"): number[][] {
+  const spec = getField(field);
+  ensureK(k, spec);
+  const xs = points(field);
+  const rows: number[][] = [];
+  for (let j = 1; j <= spec.n - k; j++) {
+    rows.push(xs.map((x) => gfPow(x, j, field)));
+  }
+  return rows;
+}
+
+export function syndrome(received: number[], k: number, field: FieldId = "gf8"): number[] {
+  const spec = getField(field);
+  ensureK(k, spec);
+  if (received.length !== spec.n) {
+    throw new RangeError(`Принятое слово должно иметь длину ${spec.n} для ${spec.label}`);
+  }
+  return parityChecks(k, field).map((row) =>
+    row.reduce((sum, coefficient, index) => gfAdd(sum, gfMul(coefficient, received[index], field), field), 0),
+  );
 }
 
 export function polynomialTex(coeffs: number[], name: string, variable = "x", field: FieldId = "gf8"): string {
@@ -593,6 +650,81 @@ export function bruteDecode(received: number[], k: number, field: FieldId = "gf8
     .filter((index) => index >= 0);
   out.matches = candidate.matches;
   out.reason = "Найден единственный многочлен степени меньше k.";
+  return out;
+}
+
+export function erasureDecode(
+  received: number[],
+  k: number,
+  erasures: number[],
+  field: FieldId = "gf8",
+): ErasureResult {
+  const spec = getField(field);
+  ensureK(k, spec);
+  if (received.length !== spec.n) {
+    throw new RangeError(`Принятое слово должно иметь длину ${spec.n} для ${spec.label}`);
+  }
+  for (const position of erasures) {
+    if (!Number.isInteger(position) || position < 0 || position >= spec.n) {
+      throw new RangeError(`Позиция стирания ${position} вне 0..${spec.n - 1}`);
+    }
+  }
+
+  const uniqueErasures = Array.from(new Set(erasures)).sort((a, b) => a - b);
+  const erased = new Set(uniqueErasures);
+  const remaining = Array.from({ length: spec.n }, (_, index) => index).filter((index) => !erased.has(index));
+  const params = parameters(k, field);
+  const capacity = spec.n - k;
+  const e = uniqueErasures.length;
+  const out: ErasureResult = {
+    ok: false,
+    field,
+    k,
+    n: spec.n,
+    d: params.d,
+    t: params.t,
+    capacity,
+    e,
+    erasures: uniqueErasures,
+    remaining,
+    message: null,
+    codeword: null,
+    restored: [],
+    mismatches: [],
+    reason: "",
+  };
+
+  if (e > capacity) {
+    out.reason = `Стираний e = ${e} больше избыточности n - k = ${capacity}: осталось ${remaining.length} позиций, а для интерполяции нужно k = ${k}.`;
+    return out;
+  }
+
+  const xs = points(field);
+  const sample = remaining.slice(0, k);
+  const message = interpolate(
+    sample.map((index) => xs[index]),
+    sample.map((index) => received[index]),
+    field,
+  );
+  const codeword = encode(message, field);
+  const mismatches = remaining.filter((position) => received[position] !== codeword[position]);
+  if (mismatches.length > 0) {
+    out.mismatches = mismatches;
+    out.reason =
+      e === 0
+        ? `Стираний нет, а принятое слово не является кодовым: расхождения в позициях ${mismatches.join(", ")}.`
+        : `Нестёртые позиции не согласуются с одним многочленом степени < ${k}: расхождения в позициях ${mismatches.join(", ")}. Возможно, среди них есть ошибки.`;
+    return out;
+  }
+
+  out.ok = true;
+  out.message = message;
+  out.codeword = codeword;
+  out.restored = uniqueErasures.map((position) => ({ position, value: codeword[position] }));
+  out.reason =
+    e === 0
+      ? "Стираний нет: принятое слово уже лежит в коде."
+      : `Стираний e = ${e} ≤ n - k = ${capacity}: многочлен восстановлен по ${k} нестёртым позициям и проверен на всех ${remaining.length}.`;
   return out;
 }
 
