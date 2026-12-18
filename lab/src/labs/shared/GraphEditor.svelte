@@ -457,14 +457,14 @@
           {/if}
           <path
             {...(view.edge.data ?? {})}
-            class={`graph-edge ${edgeClass}${view.edge.className ? " " + view.edge.className : ""}${activeEdgeId === view.edge.id ? " is-active" : ""}`}
+            class={`graph-edge ${edgeClass}${view.edge.className ? " " + view.edge.className : ""}${activeEdgeId === view.edge.id ? " is-active" : ""}${activeEdgeHover === view.edge.id ? " is-hover" : ""}`}
             d={view.d}
             marker-end={view.edge.directed === false ? undefined : view.marker}
             style={view.edge.style}
           />
           {#if view.edge.label !== undefined && view.edge.label !== ""}
             <text
-              class={`graph-edge-label ${labelClass}${activeEdgeId === view.edge.id ? " is-active" : ""}`}
+              class={`graph-edge-label ${labelClass}${view.edge.labelClass ? " " + view.edge.labelClass : ""}${activeEdgeId === view.edge.id ? " is-active" : ""}`}
               x={view.labelX}
               y={view.labelY}
               text-anchor="middle"
@@ -506,7 +506,7 @@
       {/if}
       {#each nodes as node (node.id)}
         <g
-          class={`graph-node ${nodeClass}${node.className ? " " + node.className : ""}${connectAnchor === node.id ? " is-connect-source" : ""}${currentNodeId === node.id ? " is-current" : ""}${node.accepting ? " is-accepting" : ""}${interactiveNodes ? "" : " is-static"}`}
+          class={`graph-node ${nodeClass}${node.className ? " " + node.className : ""}${activeNodeHover === node.id ? " is-hover" : ""}${connectAnchor === node.id ? " is-connect-source" : ""}${currentNodeId === node.id ? " is-current" : ""}${node.accepting ? " is-accepting" : ""}${interactiveNodes ? "" : " is-static"}`}
           transform={`translate(${node.x} ${node.y})`}
           role={draggable || allowConnect ? "button" : interactiveNodes ? "img" : undefined}
           tabindex={interactiveNodes ? 0 : undefined}

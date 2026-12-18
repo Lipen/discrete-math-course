@@ -176,7 +176,7 @@
 .lab-app .graph-edge-hit {
   fill: none;
   stroke: transparent;
-  stroke-width: 16;
+  stroke-width: 26;
   pointer-events: stroke;
   cursor: pointer;
 }
