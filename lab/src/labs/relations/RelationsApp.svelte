@@ -39,6 +39,14 @@
   let selectedWitness = $state("");
   let compositionCell = $state.raw(null);
   let composeStatus = $state("");
+  let rPositions = $state.raw({});
+  let sPositions = $state.raw({});
+
+  function updatePositions(next) {
+    const positions = {};
+    for (const node of next) positions[String(node.id)] = { x: node.x, y: node.y };
+    return positions;
+  }
 
   const EMPTY_KEYS = new Set();
   const NO_COMPOSITION = {
@@ -166,8 +174,8 @@
   const rGraphNodes = $derived(
     rGraphLayout.nodes.map((point, index) => ({
       id: String(index),
-      x: point.x,
-      y: point.y,
+      x: rPositions[String(index)]?.x ?? point.x,
+      y: rPositions[String(index)]?.y ?? point.y,
       label: String(index + 1),
       circleClass: "rel-node",
       className: compositionHighlight.active
@@ -182,8 +190,8 @@
   const sGraphNodes = $derived(
     sGraphLayout.nodes.map((point, index) => ({
       id: String(index),
-      x: point.x,
-      y: point.y,
+      x: sPositions[String(index)]?.x ?? point.x,
+      y: sPositions[String(index)]?.y ?? point.y,
       label: String(index + 1),
       circleClass: "rel-node",
       className: compositionHighlight.active && compositionHighlight.nodes.has(index + 1) ? "compose" : "",
@@ -689,11 +697,14 @@
             edgeClass="rel-edge"
             arrowClass="rel-arrow-head"
             edgePadding={4}
-            layoutEnabled={false}
+            layoutEnabled={true}
             allowAddNodes={false}
             allowConnect={false}
-            draggable={false}
+            draggable={true}
             svgAriaLabel="Граф отношения R"
+            onNodesChange={(next) => {
+              rPositions = updatePositions(next);
+            }}
           />
         </div>
       </div>
@@ -713,11 +724,14 @@
             edgeClass="rel-edge"
             arrowClass="rel-arrow-head"
             edgePadding={4}
-            layoutEnabled={false}
+            layoutEnabled={true}
             allowAddNodes={false}
             allowConnect={false}
-            draggable={false}
+            draggable={true}
             svgAriaLabel="Граф отношения S"
+            onNodesChange={(next) => {
+              sPositions = updatePositions(next);
+            }}
           />
         </div>
       </div>
