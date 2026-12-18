@@ -746,3 +746,22 @@
   .lab-app .flow-svg .flow-edge-label, .lab-app .flow-svg .match-part-label { font-size: 17.5px; }
   .lab-app .flow-svg .match-node text { font-size: 18px; }
 }
+
+.lab-app .flow-canvas .graph-editor {
+  gap: 0;
+}
+.lab-app .flow-canvas .graph-canvas {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.lab-app .match-edge-group:focus-within .match-edge {
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+.lab-app .match-edge-group:focus-within .match-edge-hit {
+  stroke: var(--acid);
+  stroke-width: 14;
+  opacity: 0.55;
+}

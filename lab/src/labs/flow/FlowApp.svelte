@@ -1,6 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import Formula from "../shared/Formula.svelte";
+  import GraphEditor from "../shared/GraphEditor.svelte";
   import Panel from "../shared/Panel.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import { initialTab, listenTabHash, setTabHash } from "../shared/tabs";
@@ -125,9 +126,6 @@
   );
   const leftPoints = $derived(sidePositions(matchLeft).map((y) => [155, y]));
   const rightPoints = $derived(sidePositions(matchRight).map((y) => [435, y]));
-  const matchGeometries = $derived(
-    matchEdges.map((edge) => matchEdgeGeometry(edge.left, edge.right)),
-  );
   const hoverPair = $derived.by(() => {
     if (!matchHover) return null;
     const parts = matchHover.split("-");
@@ -145,7 +143,6 @@
       return null;
     return { left, right, exists: matchEdgeSet.has(matchHover) };
   });
-  const hoverGeometry = $derived(hoverPair ? matchEdgeGeometry(hoverPair.left, hoverPair.right) : null);
   const leftNodeClasses = $derived(
     matchNames.left.map((_, index) =>
       [
@@ -183,6 +180,68 @@
         .join(" "),
     ),
   );
+  const matchNodes = $derived([
+    ...leftPoints.map(([x, y], index) => {
+      const rings = [];
+      if (coverLeftSet.has(index)) rings.push({ className: "match-node-cover", radius: 28 });
+      if (witnessLeftSet.has(index)) rings.push({ className: "match-node-hall", radius: 34 });
+      return {
+        id: `l${index}`,
+        x,
+        y,
+        label: matchNames.left[index] ?? String(index),
+        className: leftNodeClasses[index].replace(/^match-node\s*/, ""),
+        circleClass: "match-node-body",
+        rings,
+      };
+    }),
+    ...rightPoints.map(([x, y], index) => {
+      const rings = [];
+      if (coverRightSet.has(index)) rings.push({ className: "match-node-cover", radius: 28 });
+      if (witnessNeighborSet.has(index)) rings.push({ className: "match-node-hall", radius: 34 });
+      return {
+        id: `r${index}`,
+        x,
+        y,
+        label: matchNames.right[index] ?? String(index),
+        className: rightNodeClasses[index].replace(/^match-node\s*/, ""),
+        circleClass: "match-node-body",
+        rings,
+      };
+    }),
+  ]);
+
+  const matchGraphEdges = $derived.by(() => {
+    const list = matchEdges.map((edge, index) => {
+      const key = matchKey(edge.left, edge.right);
+      return {
+        id: key,
+        from: `l${edge.left}`,
+        to: `r${edge.right}`,
+        className: matchEdgeClasses[index],
+        underlayClass: witnessEdgeIndexes.has(index) ? "match-edge-hall" : undefined,
+        directed: false,
+        curve: 0,
+        groupClass: "match-edge-group",
+        hitClass: "match-edge-hit",
+        ariaLabel: `Ребро ${matchNames.left[edge.left] ?? edge.left} — ${matchNames.right[edge.right] ?? edge.right}: убрать`,
+        interactive: true,
+      };
+    });
+    if (hoverPair && !hoverPair.exists) {
+      list.push({
+        id: "__preview",
+        from: `l${hoverPair.left}`,
+        to: `r${hoverPair.right}`,
+        className: "match-edge-preview",
+        directed: false,
+        curve: 0,
+        interactive: false,
+      });
+    }
+    return list;
+  });
+
   const matchStatusText = $derived.by(() => {
     if (!matchResult.ok) return matchResult.error ?? "Двудольный граф некорректен.";
     const main = `Наибольшее паросочетание: ν = ${matchResult.size}; покрытие Кёнига: τ = ${matchResult.cover.size}.`;
@@ -234,21 +293,6 @@
       { length: count },
       (_, index) => Math.round(top + (index * (bottom - top)) / (count - 1)),
     );
-  }
-
-  function matchEdgeGeometry(leftIndex, rightIndex) {
-    const from = leftPoints[leftIndex] ?? [155, 160];
-    const to = rightPoints[rightIndex] ?? [435, 160];
-    const dx = to[0] - from[0];
-    const dy = to[1] - from[1];
-    const length = Math.hypot(dx, dy) || 1;
-    const pad = 27;
-    return {
-      x1: from[0] + (dx / length) * pad,
-      y1: from[1] + (dy / length) * pad,
-      x2: to[0] - (dx / length) * pad,
-      y2: to[1] - (dy / length) * pad,
-    };
   }
 
   function resetMatchSelection() {
@@ -312,10 +356,11 @@
     matchWitnessKey = witnessKey(witness);
   }
 
-  function handleMatchEdgeKey(event, edge) {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    toggleBipartiteEdge(edge.left, edge.right);
+  function handleMatchEdgeClick(key) {
+    if (key === "__preview") return;
+    const [left, right] = key.split("-").map(Number);
+    if (!Number.isInteger(left) || !Number.isInteger(right)) return;
+    toggleBipartiteEdge(left, right);
   }
 
   function resetStep() {
@@ -773,63 +818,39 @@
           <Formula tex={"\\nu(G)=\\tau(G)"} />
         </div>
         <div class="flow-canvas">
-          <svg class="flow-svg match-svg" viewBox="0 0 590 320" role="img" aria-label="Двудольный граф с паросочетанием, покрытием Кёнига и свидетелем Холла">
+          {#snippet matchBackdrop()}
             <text class="match-part-label" x="155" y="28" text-anchor="middle">X</text>
             <text class="match-part-label" x="435" y="28" text-anchor="middle">Y</text>
-            {#each matchEdges as edge, index (edge.left + "-" + edge.right)}
-              {@const p = matchGeometries[index]}
-              {@const key = matchKey(edge.left, edge.right)}
-              <g
-                class="match-edge-group"
-                role="button"
-                tabindex="0"
-                aria-label={`Ребро ${matchNames.left[edge.left] ?? edge.left} — ${matchNames.right[edge.right] ?? edge.right}: убрать`}
-                onclick={() => toggleBipartiteEdge(edge.left, edge.right)}
-                onkeydown={(event) => handleMatchEdgeKey(event, edge)}
-                onmouseenter={() => (matchHover = key)}
-                onmouseleave={() => {
-                  if (matchHover === key) matchHover = "";
-                }}
-                onfocus={() => (matchHover = key)}
-                onblur={() => {
-                  if (matchHover === key) matchHover = "";
-                }}
-              >
-                {#if witnessEdgeIndexes.has(index)}
-                  <line class="match-edge-hall" x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} />
-                {/if}
-                <line class="match-edge-hit" x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} />
-                <line class={matchEdgeClasses[index]} x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} />
-              </g>
-            {/each}
-            {#if hoverPair && hoverGeometry && !hoverPair.exists}
-              <line class="match-edge-preview" x1={hoverGeometry.x1} y1={hoverGeometry.y1} x2={hoverGeometry.x2} y2={hoverGeometry.y2} />
-            {/if}
-            {#each leftPoints as [x, y], index (index)}
-              <g class={leftNodeClasses[index]}>
-                <circle class="match-node-body" cx={x} cy={y} r="22" />
-                {#if coverLeftSet.has(index)}
-                  <circle class="match-node-cover" cx={x} cy={y} r="28" />
-                {/if}
-                {#if witnessLeftSet.has(index)}
-                  <circle class="match-node-hall" cx={x} cy={y} r="34" />
-                {/if}
-                <text x={x} y={y + 1} text-anchor="middle" dominant-baseline="middle">{matchNames.left[index] ?? String(index)}</text>
-              </g>
-            {/each}
-            {#each rightPoints as [x, y], index (index)}
-              <g class={rightNodeClasses[index]}>
-                <circle class="match-node-body" cx={x} cy={y} r="22" />
-                {#if coverRightSet.has(index)}
-                  <circle class="match-node-cover" cx={x} cy={y} r="28" />
-                {/if}
-                {#if witnessNeighborSet.has(index)}
-                  <circle class="match-node-hall" cx={x} cy={y} r="34" />
-                {/if}
-                <text x={x} y={y + 1} text-anchor="middle" dominant-baseline="middle">{matchNames.right[index] ?? String(index)}</text>
-              </g>
-            {/each}
-          </svg>
+          {/snippet}
+          <GraphEditor
+            nodes={matchNodes}
+            edges={matchGraphEdges}
+            width={590}
+            height={320}
+            nodeRadius={22}
+            nodeClass="match-node"
+            edgePadding={5}
+            svgClass="flow-svg match-svg"
+            layoutEnabled={false}
+            allowAddNodes={false}
+            allowConnect={false}
+            draggable={false}
+            backdrop={matchBackdrop}
+            svgAriaLabel="Двудольный граф с паросочетанием, покрытием Кёнига и свидетелем Холла"
+            onEdgeClick={(id) => handleMatchEdgeClick(id)}
+            onEdgeEnter={(id) => {
+              if (id !== "__preview") matchHover = id;
+            }}
+            onEdgeLeave={(id) => {
+              if (matchHover === id) matchHover = "";
+            }}
+            onEdgeFocus={(id) => {
+              if (id !== "__preview") matchHover = id;
+            }}
+            onEdgeBlur={(id) => {
+              if (matchHover === id) matchHover = "";
+            }}
+          />
         </div>
         <div class="flow-legend">
           <span><i class="flow-swatch flow-swatch-match"></i>ребро паросочетания</span>
