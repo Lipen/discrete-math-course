@@ -293,8 +293,8 @@
       </div>
       <div class="rs-formula"><Formula tex={polynomialTex(message, "m", "x", field)} /></div>
       <p class="rs-note">
-        Коэффициенты m_0, ..., m_{k - 1} — элементы {fieldInfo.label}. Кодовое слово — значения m(x) в
-        α^0, ..., α^{fieldInfo.n - 1}.
+        Коэффициенты <Formula tex={`m_0, \\dots, m_{${k - 1}}`} /> — элементы {fieldInfo.label}. Кодовое слово — значения <Formula tex="m(x)" /> в
+        <Formula tex={`\\alpha^0, \\dots, \\alpha^{${fieldInfo.n - 1}}`} />.
       </p>
     </Panel>
 
@@ -346,7 +346,7 @@
         {/each}
       </div>
       <p class="rs-note">
-        Ошибка — позиция, где принятый символ r_i отличается от переданного c_i; один искажённый символ может скрывать
+        Ошибка — позиция, где принятый символ <Formula tex="r_i" /> отличается от переданного <Formula tex="c_i" />; один искажённый символ может скрывать
         несколько бит. Кнопка «стереть» отмечает позицию как известную потерю: её значение не участвует в
         восстановлении стираний.
       </p>
@@ -380,15 +380,15 @@
         {/each}
       </div>
       <p class="rs-note">
-        Проверочная матрица: H(j, i) = α^(ij), строки j = 1, …, n − k. Для кодового слова c все S_j = 0; для ошибки
-        e = r − c выполняется S_j(r) = S_j(e), поэтому ненулевой синдром — свидетель ошибки, а одна ошибка δ в позиции i
-        даёт S_j = δ α^(ij).
+        Проверочная матрица: <Formula tex={"H(j,i) = \\alpha^{ij}"} />, строки <Formula tex={"j = 1, \\dots, n-k"} />. Для кодового слова <Formula tex="c" /> все <Formula tex="S_j = 0" />; для ошибки
+        <Formula tex="e = r - c" /> выполняется <Formula tex="S_j(r) = S_j(e)" />, поэтому ненулевой синдром — свидетель ошибки, а одна ошибка <Formula tex={"\\delta"} /> в позиции <Formula tex="i" />
+        даёт <Formula tex={"S_j = \\delta \\alpha^{ij}"} />.
       </p>
       <div class={`rs-syndrome-verdict ${syndromeZero ? "ok" : "warn"}`} role="status">
         {#if syndromeZero}
-          Все S_j = 0: принятое слово лежит в коде RS({fieldInfo.n}, {k}).
+          Все <Formula tex="S_j = 0" />: принятое слово лежит в коде RS({fieldInfo.n}, {k}).
         {:else}
-          Ненулевые компоненты: {nonzeroSyndromes.map((row) => `S_${row}`).join(", ")}. Слово не является кодовым.
+          Ненулевые компоненты: {#each nonzeroSyndromes as row, index}{#if index > 0}, {/if}<Formula tex={`S_${row}`} />{/each}. Слово не является кодовым.
         {/if}
       </div>
     {/if}
@@ -428,7 +428,7 @@
     {#if decoded.locator}
       <div class="rs-formula"><Formula tex={polynomialTex(decoded.locator, "E", "x", field)} /></div>
       <p class="rs-note">
-        Корни локатора E(x) среди α^i:
+        Корни локатора <Formula tex="E(x)" /> среди <Formula tex={"\\alpha^i"} />:
         {decoded.roots.length ? decoded.roots.map((position) => `i=${position}`).join(", ") : "нет"}.
       </p>
     {/if}
@@ -551,7 +551,7 @@
     <div class="rs-field-table-wrap">
       <table class="rs-field-table">
         <thead>
-          <tr><th>e</th><th>α^e</th><th>биты</th><th>элемент</th></tr>
+          <tr><th>e</th><th><Formula tex={"\\alpha^e"} /></th><th>биты</th><th>элемент</th></tr>
         </thead>
         <tbody>
           <tr>
@@ -563,7 +563,7 @@
           {#each fieldInfo.exp as element}
             <tr>
               <td>{fieldInfo.log[element]}</td>
-              <td>α^{fieldInfo.log[element]}</td>
+              <td><Formula tex={`\\alpha^{${fieldInfo.log[element]}}`} /></td>
               <td class="mono">{fieldBits(element, field)}</td>
               <td><Formula tex={fieldTex(element, field)} /></td>
             </tr>
