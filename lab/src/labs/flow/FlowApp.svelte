@@ -850,7 +850,7 @@
           </div>
           <div class="match-matrix-wrap">
             <div class="match-matrix" style={`grid-template-columns: 30px repeat(${matchRight}, minmax(34px, 1fr));`}>
-              <span class="match-matrix-corner">X\Y</span>
+              <span class="match-matrix-corner">X ∖ Y</span>
               {#each matchNames.right as name (name)}
                 <span class="match-matrix-head">{name}</span>
               {/each}
@@ -923,9 +923,9 @@
           {#if !matchResult.ok}
             <p class="flow-muted">Сначала исправьте граф.</p>
           {:else}
-            <p class="match-set-line"><b>C = (X \ Z_X) ∪ Z_Y</b></p>
-            <p class="match-set-line"><b>X \ Z_X</b> = {setNames(matchResult.cover.left, "left")}</p>
-            <p class="match-set-line"><b>Z_Y</b> = {setNames(matchResult.cover.right, "right")}</p>
+            <p class="match-set-line"><b>C = (X ∖ Zₓ) ∪ Zᵧ</b></p>
+            <p class="match-set-line"><b>X ∖ Zₓ</b> = {setNames(matchResult.cover.left, "left")}</p>
+            <p class="match-set-line"><b>Zᵧ</b> = {setNames(matchResult.cover.right, "right")}</p>
             <div class="match-pairs">
               {#each matchResult.cover.left as index (index)}
                 <span class="match-chip is-cover">X: {matchNames.left[index]}</span>
@@ -938,8 +938,8 @@
               {/if}
             </div>
             <p class="flow-cut-sub">Чередующийся обход из непокрытых вершин X:</p>
-            <p class="match-set-line"><b>Z_X</b> = {setNames(matchResult.reachableLeft, "left")}</p>
-            <p class="match-set-line"><b>Z_Y</b> = {setNames(matchResult.reachableRight, "right")}</p>
+            <p class="match-set-line"><b>Zₓ</b> = {setNames(matchResult.reachableLeft, "left")}</p>
+            <p class="match-set-line"><b>Zᵧ</b> = {setNames(matchResult.reachableRight, "right")}</p>
             <p class="flow-cert-line">Покрытие проверено: {matchResult.cover.coversAllEdges ? "каждое ребро имеет конец в C" : "есть непокрытое ребро"}. Размер минимален: |C| = ν(G).</p>
             <div class="flow-cut-total">|C| = τ(G) = <b class="flow-cut-value">{matchResult.cover.size}</b> = ν(G) = <b class="flow-max-value">{matchResult.size}</b></div>
           {/if}
@@ -970,7 +970,7 @@
                   <span>S = {setNames(witness.left, "left")}</span>
                   <span class="match-hall-meta">
                     {#if witnessKey(witness) === canonicalWitnessKey}
-                      <span class="match-hall-tag">Z_X</span>
+                      <span class="match-hall-tag">Zₓ</span>
                     {/if}
                     |N| = {witness.neighbors.length} &lt; {witness.left.length}
                   </span>
@@ -979,9 +979,9 @@
             </div>
             <p class="flow-cert-line">
               {#if activeWitnessKey === canonicalWitnessKey}
-                S = Z_X из чередующегося обхода; дефицит |X| - ν(G) = {matchLeft - matchResult.size} максимален.
+                S = Zₓ из чередующегося обхода; дефицит |X| - ν(G) = {matchLeft - matchResult.size} максимален.
               {:else}
-                Z_X из обхода равно {setNames(matchResult.hallWitness.left, "left")}; сейчас выбрано другое дефицитное множество.
+                Zₓ из обхода равно {setNames(matchResult.hallWitness.left, "left")}; сейчас выбрано другое дефицитное множество.
               {/if}
             </p>
             <p class="flow-cert-line">Условие Холла нарушено: паросочетания, покрывающего X, не существует.</p>
@@ -1017,7 +1017,7 @@
                 <span class="flow-muted">∅</span>
               {/if}
             </div>
-            <p class="flow-cert-line">Остаточно достижимы: s, Z_X = {setNames(matchResult.reachableLeft, "left")}, Z_Y = {setNames(matchResult.reachableRight, "right")}. Ёмкость разреза равна покрытию Кёнига: {matchResult.flow.cut.capacity} = |C|.</p>
+            <p class="flow-cert-line">Остаточно достижимы: s, Zₓ = {setNames(matchResult.reachableLeft, "left")}, Zᵧ = {setNames(matchResult.reachableRight, "right")}. Ёмкость разреза равна покрытию Кёнига: {matchResult.flow.cut.capacity} = |C|.</p>
           {/if}
         </Panel>
       </div>
