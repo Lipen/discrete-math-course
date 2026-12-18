@@ -1276,7 +1276,7 @@
               <span class="enc-stat">входов: {miterStats.inputs}</span>
               <span class="enc-stat">вентилей: {miterStats.gates}</span>
               <span class="enc-stat">Цейтин: {miterStats.totalClauses} клауз (5 + {miterStats.gateClauses})</span>
-              <span class="enc-stat">таблица: 2^{miterStats.inputs} = {miterStats.truthTableRows} строк / ≤ {miterStats.truthTableClauses} клауз</span>
+              <span class="enc-stat">таблица: <Formula tex={`2^{${miterStats.inputs}} = ${miterStats.truthTableRows}`} /> строк / ≤ {miterStats.truthTableClauses} клауз</span>
             {/if}
           </div>
           <div class="enc-miter-editor">

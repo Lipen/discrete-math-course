@@ -178,11 +178,7 @@ export function encodeMiter(input: MiterInput): Built<MiterWitness> {
     "Схема B: вентили Цейтина",
     "для каждого вентиля $z = \\varphi(a, b)$ — точные клаузы: NOT — 2, AND/OR — 3, XOR — 4",
   );
-  builder.group(
-    "miter",
-    "Митер: $m = A \\oplus B$",
-    "выходы схем подаются на XOR: $m$ истинна ровно при их расхождении",
-  );
+  builder.group("miter", "Митер: m = A ⊕ B", "выходы схем подаются на XOR: $m$ истинна ровно при их расхождении");
   builder.group(
     "assert",
     "Выход митера равен 1",
