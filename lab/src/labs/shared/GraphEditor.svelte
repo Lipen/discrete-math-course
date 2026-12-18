@@ -37,6 +37,13 @@
     onNodeHover = null,
     onEdgeHover = null,
     onEdgeClick = null,
+    onEdgeDoubleClick = null,
+    onEdgeLabelChange = null,
+    edgeDraggable = null,
+    bendResetKey = null,
+    edgeEditTitle = "Редактировать ребро",
+    edgeEditDescription = "Измените подпись ребра.",
+    edgeEditField = "Текст на ребре",
   } = $props();
 
   const markerId = "graph-arrow-" + Math.random().toString(36).slice(2, 8);
@@ -50,9 +57,14 @@
   let nodeHoverFocus = $state(null);
   let edgeHoverPointer = $state(null);
   let edgeHoverFocus = $state(null);
+  let edgeBends = $state.raw({});
+  let edgeEdit = $state(null);
   let reportedNodeHover = null;
   let reportedEdgeHover = null;
+  let suppressEdgeClickId = null;
   let dragCleanup = null;
+  const bendFrames = new Map();
+  let lastBendResetKey = null;
 
   const nodeById = $derived(new Map(nodes.map((node) => [node.id, node])));
   const draftFrom = $derived(dragging?.kind === "connect" ? (nodeById.get(dragging.from) ?? null) : null);
@@ -65,6 +77,16 @@
   const activeEdgeHover = $derived.by(() => {
     const id = edgeHoverPointer ?? edgeHoverFocus;
     return id !== null && edges.some((edge) => edge.id === id && edge.interactive !== false) ? id : null;
+  });
+  const edgeHitInteractive = $derived(Boolean(onEdgeClick || onEdgeDoubleClick || onEdgeLabelChange));
+  const edgeDragEnabled = $derived(edgeDraggable ?? Boolean(onEdgeClick || onEdgeDoubleClick || onEdgeLabelChange));
+
+  $effect(() => {
+    if (bendResetKey !== lastBendResetKey) {
+      lastBendResetKey = bendResetKey;
+      cancelAllBendAnimations();
+      edgeBends = {};
+    }
   });
 
   $effect(() => {
@@ -121,14 +143,16 @@
     return result;
   });
 
-  function edgeGeometry(edge, curve) {
+  function edgeGeometry(edge, curve, bend = { x: 0, y: 0 }) {
+    const bx = bend.x ?? 0;
+    const by = bend.y ?? 0;
     if (typeof edge.path === "string") {
       const from = nodeById.get(edge.from);
       const to = nodeById.get(edge.to);
       const point =
         edge.labelPoint ??
         (from && to ? { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 } : { x: 0, y: 0 });
-      return { d: edge.path, labelX: point.x, labelY: point.y };
+      return { d: edge.path, labelX: point.x + bx, labelY: point.y + by };
     }
     const from = nodeById.get(edge.from);
     const to = nodeById.get(edge.to);
@@ -136,9 +160,9 @@
     if (edge.from === edge.to) {
       const yBase = from.y - nodeRadius + 1;
       return {
-        d: `M ${from.x - 10} ${yBase} C ${from.x - 48} ${yBase - 50}, ${from.x + 48} ${yBase - 50}, ${from.x + 10} ${yBase}`,
-        labelX: from.x,
-        labelY: from.y - nodeRadius - 39,
+        d: `M ${from.x - 10} ${yBase} C ${from.x - 48 + bx * 2} ${yBase - 50 + by * 2}, ${from.x + 48 + bx * 2} ${yBase - 50 + by * 2}, ${from.x + 10} ${yBase}`,
+        labelX: from.x + bx,
+        labelY: from.y - nodeRadius - 39 + by,
       };
     }
     const dx = to.x - from.x;
@@ -151,20 +175,26 @@
     const sy = from.y + uy * pad;
     const ex = to.x - ux * pad;
     const ey = to.y - uy * pad;
-    const bend = curve ?? 0.7;
-    const cx = (from.x + to.x) / 2 + (-dy / length) * 15 * bend;
-    const cy = (from.y + to.y) / 2 + (dx / length) * 15 * bend;
+    const curveValue = curve ?? 0.7;
+    const cx = (from.x + to.x) / 2 + (-dy / length) * 15 * curveValue + bx * 2;
+    const cy = (from.y + to.y) / 2 + (dx / length) * 15 * curveValue + by * 2;
     return {
       d: `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`,
-      labelX: (from.x + to.x) / 2 + (-dy / length) * 13 * bend,
-      labelY: (from.y + to.y) / 2 + (dx / length) * 13 * bend,
+      labelX: (from.x + to.x) / 2 + (-dy / length) * 13 * curveValue + bx,
+      labelY: (from.y + to.y) / 2 + (dx / length) * 13 * curveValue + by,
     };
+  }
+
+  function validBend(edge) {
+    const bend = edgeBends[edge.id];
+    if (!bend || bend.from !== edge.from || bend.to !== edge.to) return { x: 0, y: 0 };
+    return { x: bend.x ?? 0, y: bend.y ?? 0 };
   }
 
   const edgeViews = $derived.by(() =>
     edges
       .map((edge) => {
-        const geometry = edgeGeometry(edge, edgeCurves.get(edge.id));
+        const geometry = edgeGeometry(edge, edgeCurves.get(edge.id), validBend(edge));
         return geometry ? { edge, ...geometry, marker: markerFor(edge) } : null;
       })
       .filter(Boolean),
@@ -187,6 +217,124 @@
 
   function finishDrag() {
     if (dragCleanup) dragCleanup();
+  }
+
+  function cancelBendAnimation(id) {
+    const frame = bendFrames.get(id);
+    if (frame !== undefined) {
+      if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
+      bendFrames.delete(id);
+    }
+  }
+
+  function cancelAllBendAnimations() {
+    for (const frame of bendFrames.values()) {
+      if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
+    }
+    bendFrames.clear();
+  }
+
+  function setEdgeBend(edge, x, y) {
+    const next = { ...edgeBends };
+    if (Math.hypot(x, y) < 0.08) delete next[edge.id];
+    else next[edge.id] = { x, y, from: edge.from, to: edge.to };
+    edgeBends = next;
+  }
+
+  function springEdgeBend(edge, current) {
+    cancelBendAnimation(edge.id);
+    const target = { x: current.x * 0.62, y: current.y * 0.62 };
+    const reduced =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || Math.hypot(current.x, current.y) < 1) {
+      setEdgeBend(edge, target.x, target.y);
+      return;
+    }
+    const from = { ...current };
+    const started = performance.now();
+    const duration = 340;
+    const ease = (t) => {
+      const c1 = 1.15;
+      const c3 = c1 + 1;
+      return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
+    };
+    const frame = (now) => {
+      const t = Math.min(1, (now - started) / duration);
+      const value = ease(t);
+      setEdgeBend(edge, from.x + (target.x - from.x) * value, from.y + (target.y - from.y) * value);
+      if (t < 1) bendFrames.set(edge.id, requestAnimationFrame(frame));
+      else bendFrames.delete(edge.id);
+    };
+    bendFrames.set(edge.id, requestAnimationFrame(frame));
+  }
+
+  function startEdgeDrag(event, edge) {
+    if (event.button !== undefined && event.button !== 0) return;
+    if (connectMode || !edgeDragEnabled) return;
+    event.stopPropagation();
+    cancelBendAnimation(edge.id);
+    const start = toPoint(event);
+    const base = validBend(edge);
+    let active = true;
+    let moved = false;
+    let last = { ...base };
+    const move = (moveEvent) => {
+      if (!active) return;
+      const point = toPoint(moveEvent);
+      const dx = point.x - start.x;
+      const dy = point.y - start.y;
+      if (!moved && Math.hypot(dx, dy) < 3) return;
+      moved = true;
+      last = { x: base.x + dx, y: base.y + dy };
+      setEdgeBend(edge, last.x, last.y);
+    };
+    const up = () => {
+      if (!active) return;
+      active = false;
+      finishDrag();
+      if (moved) {
+        suppressEdgeClickId = edge.id;
+        window.setTimeout(() => {
+          if (suppressEdgeClickId === edge.id) suppressEdgeClickId = null;
+        }, 40);
+        springEdgeBend(edge, last);
+      }
+    };
+    dragCleanup = () => {
+      active = false;
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      dragCleanup = null;
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  }
+
+  function openEdgeEditor(edge) {
+    if (onEdgeDoubleClick) {
+      onEdgeDoubleClick(edge.id);
+      return;
+    }
+    if (!onEdgeLabelChange) return;
+    edgeEdit = { id: edge.id, value: String(edge.editLabel ?? edge.label ?? "") };
+  }
+
+  function saveEdgeEdit() {
+    if (!edgeEdit) return;
+    const draft = edgeEdit;
+    edgeEdit = null;
+    onEdgeLabelChange?.(draft.id, draft.value);
+  }
+
+  function focusAndSelect(node) {
+    requestAnimationFrame(() => {
+      node.focus?.();
+      node.select?.();
+    });
   }
 
   function beginNodeDrag(event, node) {
@@ -270,10 +418,12 @@
     window.addEventListener("pointercancel", up);
   }
 
-  function selectEdgeOnKey(event, id) {
+  function activateEdgeByKey(event, edge) {
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
-    if (onEdgeClick) onEdgeClick(id);
+    event.stopPropagation();
+    if (onEdgeClick) onEdgeClick(edge.id);
+    else openEdgeEditor(edge);
   }
 
   function onCanvasDblClick(event) {
@@ -373,7 +523,10 @@
     onNodesChange(circularLayout(nodes, { width, height, padding: nodeRadius + 12 }));
   }
 
-  onDestroy(() => finishDrag());
+  onDestroy(() => {
+    finishDrag();
+    cancelAllBendAnimations();
+  });
 </script>
 
 <div
@@ -475,19 +628,29 @@
               text-anchor="middle"
             >{view.edge.label}</text>
           {/if}
-          {#if onEdgeClick && view.edge.id !== undefined && view.edge.interactive !== false}
+          {#if view.edge.id !== undefined && view.edge.interactive !== false && (edgeHitInteractive || edgeDragEnabled)}
             <path
               class={`graph-edge-hit${view.edge.hitClass ? " " + view.edge.hitClass : ""}`}
               d={view.d}
-              role="button"
-              tabindex="0"
+              data-edge-hit={view.edge.id}
+              role={edgeHitInteractive ? "button" : undefined}
+              tabindex={edgeHitInteractive ? 0 : undefined}
               aria-label={view.edge.ariaLabel || view.edge.label || "Ребро"}
-              aria-pressed={(view.edge.pressed ?? activeEdgeId === view.edge.id) ? "true" : "false"}
-              onclick={(event) => {
+              aria-pressed={edgeHitInteractive ? (view.edge.pressed ?? activeEdgeId === view.edge.id) ? "true" : "false" : undefined}
+              onpointerdown={edgeDragEnabled ? (event) => startEdgeDrag(event, view.edge) : undefined}
+              ondblclick={edgeHitInteractive ? (event) => {
                 event.stopPropagation();
+                openEdgeEditor(view.edge);
+              } : undefined}
+              onclick={onEdgeClick ? (event) => {
+                event.stopPropagation();
+                if (suppressEdgeClickId === view.edge.id) {
+                  suppressEdgeClickId = null;
+                  return;
+                }
                 onEdgeClick(view.edge.id);
-              }}
-              onkeydown={(event) => selectEdgeOnKey(event, view.edge.id)}
+              } : undefined}
+              onkeydown={edgeHitInteractive ? (event) => activateEdgeByKey(event, view.edge) : undefined}
               onfocus={() => {
                 if (view.edge.interactive !== false) edgeHoverFocus = view.edge.id;
               }}
@@ -594,6 +757,34 @@
           <button type="button" class="graph-edge-option" onclick={() => chooseEdge(option)}>{option.label}</button>
         {/each}
       </div>
+    </Modal>
+  {/if}
+  {#if edgeEdit}
+    <Modal
+      eyebrow="Ребро"
+      title={edgeEditTitle}
+      description={edgeEditDescription}
+      onClose={() => (edgeEdit = null)}
+    >
+      <label class="graph-edit-field">
+        <span>{edgeEditField}</span>
+        <input
+          type="text"
+          value={edgeEdit.value}
+          use:focusAndSelect
+          oninput={(event) => (edgeEdit.value = event.currentTarget.value)}
+          onkeydown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              saveEdgeEdit();
+            }
+          }}
+        />
+      </label>
+      {#snippet footer()}
+        <button type="button" onclick={() => (edgeEdit = null)}>Отмена</button>
+        <button type="button" class="active" onclick={saveEdgeEdit}>Сохранить</button>
+      {/snippet}
     </Modal>
   {/if}
 </div>

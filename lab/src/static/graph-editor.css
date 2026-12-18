@@ -178,7 +178,34 @@
   stroke: transparent;
   stroke-width: 16;
   pointer-events: stroke;
-  cursor: pointer;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+.lab-app .graph-edge-hit:focus,
+.lab-app .graph-edge-hit:focus-visible {
+  outline: none;
+}
+.lab-app .graph-edge-hit:active {
+  cursor: grabbing;
+}
+.lab-app .graph-edit-field {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.lab-app .graph-edit-field > span {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.lab-app .graph-edit-field input {
+  width: 100%;
+  min-height: 38px;
+  font-family: var(--mono);
+  font-size: 15px;
 }
 .lab-app .graph-edge-group:focus-within .graph-edge {
   stroke: var(--accent);

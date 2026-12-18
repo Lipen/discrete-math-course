@@ -150,6 +150,7 @@
         draggable={false}
         edgePadding={2}
         singleEdgeCurve={1.2}
+        bendResetKey={formula}
         svgAriaLabel="Граф импликаций 2-SAT"
         onEdgeClick={(id) => onEdgeSelect(id)}
       />
