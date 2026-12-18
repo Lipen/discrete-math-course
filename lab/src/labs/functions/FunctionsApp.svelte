@@ -325,20 +325,20 @@
     if (kernel.injective) {
       return {
         kind: "ok",
-        text: "ker f = id_A и f инъективно: все классы одноэлементны, вне диагонали пар нет.",
+        text: "ker f = idₐ и f инъективно: все классы одноэлементны, вне диагонали пар нет.",
       };
     }
     const c = kernel.collision;
     if (!c) {
       return {
         kind: "warn",
-        text: "ker f ≠ id_A и f не инъективно: эквивалентность всё равно выполняется.",
+        text: "ker f ≠ idₐ и f не инъективно: эквивалентность всё равно выполняется.",
       };
     }
     return {
       kind: "warn",
       text:
-        `ker f ≠ id_A и f не инъективно: пара (a${SUB[c.first]}, a${SUB[c.second]}) вне диагонали, ` +
+        `ker f ≠ idₐ и f не инъективно: пара (a${SUB[c.first]}, a${SUB[c.second]}) вне диагонали, ` +
         `f(a${SUB[c.first]}) = f(a${SUB[c.second]}) = b${SUB[c.value]}.`,
     };
   });
@@ -1084,7 +1084,7 @@
   <h2>Ядро функции</h2>
   <p class="hint">
     Ядро ker f = &#123;(a₁, a₂) | f(a₁) = f(a₂)&#125; — отношение эквивалентности на A.
-    Его классы — слои отображения, и ker f = id_A тогда и только тогда, когда f инъективно.
+    Его классы — слои отображения, и ker f = idₐ тогда и только тогда, когда f инъективно.
   </p>
   <div class="ip-kernel-grid">
     <div class="ip-kernel-block">
@@ -1113,13 +1113,13 @@
       <div class="formula-box ip-pairs" id="kernel-pairs">{kernelPairsText}</div>
       <div class="ip-kernel-pills">
         <span class={`pill ${kernel.isIdentity ? "ok" : "no"}`}>
-          ker f = id_A: {kernel.isIdentity ? "да" : "нет"}
+          ker f = idₐ: {kernel.isIdentity ? "да" : "нет"}
         </span>
         <span class={`pill ${kernel.injective ? "ok" : "no"}`}>
           f инъективно: {kernel.injective ? "да" : "нет"}
         </span>
         <span class={`pill ${kernel.isIdentity === kernel.injective ? "ok" : "no"}`}>
-          ker f = id_A ⇔ f инъективно: {kernel.isIdentity === kernel.injective ? "✓" : "✗"}
+          ker f = idₐ ⇔ f инъективно: {kernel.isIdentity === kernel.injective ? "✓" : "✗"}
         </span>
       </div>
       <div class={`status ${kernelVerdict.kind}`} id="kernel-status" role="status" aria-live="polite">
