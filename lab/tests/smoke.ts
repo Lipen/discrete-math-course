@@ -213,6 +213,8 @@ for (const page of pages) {
         failures.push(`${page}: ошибка из книги не отмечена`);
       const initial = await tab.locator(".rm-verdict").textContent();
       if (!initial?.includes("Ошибок 1")) failures.push(`${page}: стартовый вердикт неверен`);
+      if ((await tab.locator(".rm-hamming-details").count()) !== 1)
+        failures.push(`${page}: связь с Хэммингом не свёрнута в details`);
       await tab.locator(".rm-received").first().click();
       await tab.waitForTimeout(80);
       const worse = await tab.locator(".rm-verdict").textContent();
@@ -223,6 +225,10 @@ for (const page of pages) {
       if ((await tab.locator(".rm-received").count()) !== 32) failures.push(`${page}: Mariner RM(1,5) не построен`);
       const mariner = await tab.locator(".rm-verdict").textContent();
       if (!mariner?.includes("Ошибок 3")) failures.push(`${page}: Mariner не восстановил слово`);
+      await tab.getByRole("tab", { name: "Семейство RM(r,m)" }).click();
+      await tab.waitForTimeout(100);
+      if ((await tab.evaluate(() => location.hash)) !== "#family")
+        failures.push(`${page}: вкладка семейства не записалась в hash`);
       if ((await tab.locator(".rm-monomial").count()) !== 7) failures.push(`${page}: базис RM(3,2) неверен`);
       if ((await tab.locator(".rm-gen-cells .rm-cell").count()) !== 8)
         failures.push(`${page}: общий кодер RM не построил слово длины 8`);
@@ -397,6 +403,14 @@ for (const page of pages) {
       if (!primeStatus?.includes("простое")) failures.push(`${page}: статус простого p не показан`);
       if ((await tab.locator(".rsa-factor-skipped").count()) !== 1)
         failures.push(`${page}: факторизация большого n не ограничена`);
+      await tab.getByRole("tab", { name: "Диффи — Хеллман" }).click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".rsa-dh-panel").count()) !== 1)
+        failures.push(`${page}: вкладка Диффи — Хеллман не открылась`);
+      if ((await tab.evaluate(() => location.hash)) !== "#dh")
+        failures.push(`${page}: вкладка Диффи — Хеллман не записалась в hash`);
+      const dhA = (await tab.locator(".rsa-dh-a-value").textContent()) ?? "";
+      if (!dhA.trim()) failures.push(`${page}: DH не посчитал открытый ключ A`);
     }
 
     if (page === "statements.html") {

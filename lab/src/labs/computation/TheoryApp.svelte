@@ -1,5 +1,6 @@
 <script>
   import Segmented from "../shared/Segmented.svelte";
+  import { initialTab, setTabHash } from "../shared/tabs";
   import DfaTab from "./DfaTab.svelte";
   import NfaTab from "./NfaTab.svelte";
   import TmTab from "./TmTab.svelte";
@@ -12,12 +13,16 @@
     { id: "decidable", label: "Неразрешимость" },
   ];
 
-  let tab = $state("dfa");
+  let tab = $state(initialTab(tabs.map((item) => item.id), "dfa"));
+  function changeTab(value) {
+    tab = value;
+    setTabHash(value);
+  }
 </script>
 
 <div class="theory-app">
   <div class="theory-tabs">
-    <Segmented options={tabs} value={tab} onChange={(value) => (tab = value)} label="Разделы теории вычислений" />
+    <Segmented options={tabs} value={tab} onChange={changeTab} label="Разделы теории вычислений" />
   </div>
   {#if tab === "dfa"}
     <DfaTab />

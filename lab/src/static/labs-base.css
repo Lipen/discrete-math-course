@@ -389,3 +389,55 @@ html[data-theme="dark"] .lab-app .tag-alt {
 .lab-app .panel + .panel {
   margin-top: 0;
 }
+
+/* Shared in-lab tabs: URL-hash deep links live in tabs.ts. */
+.lab-app .tabs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.lab-app .tabs-nav button {
+  min-height: 40px;
+  margin-bottom: -1px;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.lab-app .tabs-nav button:hover:not(.active) {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--acid) 24%, transparent);
+}
+.lab-app .tabs-nav button.active {
+  color: var(--paper);
+  background: var(--ink);
+  border-bottom-color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--acid);
+}
+.lab-app .tabs-nav button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+.lab-app .tab-panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+@media (max-width: 620px) {
+  .lab-app .tabs-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .lab-app .tabs-nav button {
+    flex: 1 0 auto;
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+}

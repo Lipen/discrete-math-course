@@ -1,6 +1,8 @@
 <script>
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
+  import Tabs from "../shared/Tabs.svelte";
+  import { initialTab } from "../shared/tabs";
   import {
     bitLength,
     clampBig,
@@ -36,6 +38,11 @@
   const initial = presetById("book") ?? PRESETS[0];
   const initialDh = dhPresetById("book") ?? DH_PRESETS[0];
 
+  let activeTab = $state(initialTab(["rsa", "dh"], "rsa"));
+  const labTabs = [
+    { id: "rsa", label: "RSA" },
+    { id: "dh", label: "Диффи — Хеллман" },
+  ];
   let p = $state(initial.p);
   let q = $state(initial.q);
   let e = $state(initial.e);
@@ -367,6 +374,15 @@
 </script>
 
 <div class="rsa-app">
+  <Tabs
+    options={labTabs}
+    value={activeTab}
+    onChange={(id) => (activeTab = id)}
+    label="Разделы лаборатории"
+    group="rsa"
+  />
+  {#if activeTab === "rsa"}
+  <div class="tab-panel rsa-tab-panel" role="tabpanel" id="panel-rsa-rsa" aria-labelledby="tab-rsa-rsa">
   <Panel class="rsa-controls-panel">
     <div class="controls rsa-controls">
       <label class="rsa-field rsa-preset-control">
@@ -721,6 +737,9 @@
     </Panel>
   </div>
 
+  </div>
+  {:else}
+  <div class="tab-panel rsa-tab-panel" role="tabpanel" id="panel-rsa-dh" aria-labelledby="tab-rsa-dh">
   <div class="rsa-dh-grid">
     <Panel class="rsa-dh-panel">
       <div class="panel-head">
@@ -1050,4 +1069,6 @@
       </div>
     {/if}
   </Panel>
+  </div>
+  {/if}
 </div>

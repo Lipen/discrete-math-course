@@ -948,3 +948,48 @@ text-align: left;
 align-items: flex-start;
   }
 }
+
+.lab-app .rm-tab-panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.lab-app .rm-hamming-details {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+}
+.lab-app .rm-hamming-details > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  min-height: 44px;
+  padding: 10px 16px;
+  color: var(--ink);
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+.lab-app .rm-hamming-details > summary::-webkit-details-marker {
+  display: none;
+}
+.lab-app .rm-hamming-details > summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 18px;
+  line-height: 1;
+}
+.lab-app .rm-hamming-details[open] > summary::after {
+  content: "−";
+}
+.lab-app .rm-hamming-details[open] > summary {
+  border-bottom: 1px solid var(--line-soft);
+}
+.lab-app .rm-hamming-details > .rm-hamming-panel {
+  border: 0;
+  border-radius: 0;
+}

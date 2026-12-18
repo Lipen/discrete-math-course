@@ -1,7 +1,9 @@
 <script>
+  import { onMount } from "svelte";
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import Segmented from "../shared/Segmented.svelte";
+  import { initialTab, listenTabHash, setTabHash } from "../shared/tabs";
   import {
     bipartiteMatching,
     bipartiteNames,
@@ -29,7 +31,16 @@
   ];
   const matchSizeOptions = [1, 2, 3].map((value) => ({ id: String(value), label: String(value) }));
 
-  let mode = $state("flow");
+  let mode = $state(initialTab(["flow", "matching"], "flow"));
+  onMount(() =>
+    listenTabHash(["flow", "matching"], (next) => {
+      if (next !== mode) mode = next;
+    }),
+  );
+  function changeMode(value) {
+    mode = value;
+    setTabHash(value);
+  }
   let n = $state(initial.n);
   let edges = $state(initial.edges.map((edge) => ({ ...edge })));
   let presetId = $state("book");
@@ -456,7 +467,7 @@
     <div class="controls flow-controls">
       <div class="control-group flow-mode-control">
         <span class="control-label">Режим</span>
-        <Segmented options={modeOptions} value={mode} onChange={(value) => (mode = value)} label="Режим лаборатории" />
+        <Segmented options={modeOptions} value={mode} onChange={changeMode} label="Режим лаборатории" />
       </div>
       {#if mode === "flow"}
         <label class="flow-field flow-preset-control">

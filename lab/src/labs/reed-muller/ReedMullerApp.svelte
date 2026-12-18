@@ -2,6 +2,8 @@
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import Segmented from "../shared/Segmented.svelte";
+  import Tabs from "../shared/Tabs.svelte";
+  import { initialTab, setTabHash } from "../shared/tabs";
   import {
     affineCoeffsFromRm,
     basisRows,
@@ -31,6 +33,11 @@
   } from "./model";
 
   let m = $state(3);
+  let activeTab = $state(initialTab(["decoder", "family"], "decoder"));
+  const labTabs = [
+    { id: "decoder", label: "Декодер RM(1,m)" },
+    { id: "family", label: "Семейство RM(r,m)" },
+  ];
   let presetId = $state("book");
   let coeffs = $state([1, 1, 0, 0]);
   let errors = $state([4]);
@@ -221,10 +228,21 @@
     coeffs = nextCoeffs;
     errors = [];
     presetId = "custom";
+    activeTab = "decoder";
+    setTabHash("decoder");
   }
 </script>
 
 <div class="rm-app">
+  <Tabs
+    options={labTabs}
+    value={activeTab}
+    onChange={(id) => (activeTab = id)}
+    label="Разделы лаборатории"
+    group="rm"
+  />
+  {#if activeTab === "decoder"}
+  <div class="tab-panel rm-tab-panel" role="tabpanel" id="panel-rm-decoder" aria-labelledby="tab-rm-decoder">
   <Panel class="rm-main-panel">
     <div class="controls rm-controls">
       <div class="control-group">
@@ -377,7 +395,11 @@
     </div>
     <p class="rm-note">Строка с единичным коэффициентом входит в XOR-сумму; выбранные строки складываются в кодовое слово c. Вес строки — число единиц: у константы он равен n, у переменных n/2.</p>
   </Panel>
+  </div>
+  {/if}
 
+  {#if activeTab === "family"}
+  <div class="tab-panel rm-tab-panel" role="tabpanel" id="panel-rm-family" aria-labelledby="tab-rm-family">
   <Panel class="rm-family-panel">
     <div class="panel-head">
       <div>
@@ -623,7 +645,12 @@
       </section>
     </div>
   </Panel>
+  </div>
+  {/if}
 
+  {#if activeTab === "decoder"}
+  <details class="rm-hamming-details">
+    <summary>Связь с Хэммингом: RM(1,3) — расширенный код (8,4,4)</summary>
   <Panel class="rm-hamming-panel">
     <div class="panel-head">
       <div>
@@ -708,4 +735,6 @@
     </div>
     <p class="rm-note">Все 16 слов имеют веса 0, 4 и 8; клик по функции загружает её коэффициенты в декодер выше и сбрасывает ошибки. Самодвойственность RM(1,3): строки G веса 8 и 4 попарно ортогональны по GF(2), а размерности 4 + 4 = 8.</p>
   </Panel>
+  </details>
+  {/if}
 </div>

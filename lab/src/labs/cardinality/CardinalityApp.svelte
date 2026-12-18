@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import Formula from "../shared/Formula.svelte";
+  import { initialTab, setTabHash } from "../shared/tabs";
   import {
     ARITHMETIC_ROWS,
     BUS_SEATS,
@@ -71,7 +72,7 @@
   const reduceMotion =
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  let activeTab = $state<Tab>("hotel");
+  let activeTab = $state<Tab>(initialTab(TABS.map((item) => item.id), "hotel") as Tab);
   let scenario = $state<Scenario>("one");
   let step = $state(0);
   let groupSize = $state(2);
@@ -205,6 +206,7 @@
 
   function showTab(name: Tab): void {
     activeTab = name;
+    setTabHash(name);
     if (name === "hotel") startAuto();
     else stopAuto();
   }
