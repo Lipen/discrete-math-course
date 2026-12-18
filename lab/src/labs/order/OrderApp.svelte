@@ -1,5 +1,6 @@
 <script>
   import Formula from "../shared/Formula.svelte";
+  import GraphEditor from "../shared/GraphEditor.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import * as Order from "../../domain/order";
   import { layoutHasse } from "../../domain/order-layout";
@@ -113,6 +114,56 @@
       if (!seen.has(node.rank)) seen.set(node.rank, node.y);
     }
     return Array.from(seen, ([rank, y]) => ({ rank, y }));
+  });
+
+  const hasseNodes = $derived.by(() => {
+    if (!layout || !dec) return [];
+    return layout.nodes.map((point, i) => {
+      const palette = chainStyle(dec.chainOf[i] ?? 0);
+      const isFocus = focus === i;
+      const comparable = focus === null ? false : Boolean(R[focus][i] || R[i][focus]);
+      const isSelected = selectedSet.has(i + 1);
+      const isChainNode = showChain && chainSet.has(i + 1);
+      const isAntiNode = showAnti && antiSet.has(i + 1);
+      const kept = isChainNode || isAntiNode || isSelected;
+      const opacity = isFocus ? 1 : witnessActive && !kept ? 0.3 : focus !== null && !comparable ? 0.4 : 1;
+      const rings = [];
+      if (isChainNode) rings.push({ className: "ord-witness-ring chain", radius: 23.5 });
+      if (isAntiNode) rings.push({ className: "ord-witness-ring anti", radius: isChainNode ? 26.5 : 23.5 });
+      return {
+        id: String(i),
+        x: point.x,
+        y: point.y,
+        label: String(i + 1),
+        focusKey: `hasse-${i + 1}`,
+        ariaLabel: hasseAriaLabel(i),
+        circleStyle: `cursor:pointer;fill:${isFocus ? "var(--ink)" : comparable ? relatedFill : palette.fill};stroke:${isFocus || comparable ? "var(--accent)" : palette.stroke};stroke-width:${isFocus ? 3 : comparable ? 2.4 : 1.6};opacity:${opacity}`,
+        labelStyle: `fill:${isFocus ? "var(--card)" : "var(--ink)"};opacity:${opacity};font-weight:${isFocus || comparable ? 800 : 700};font-size:13px`,
+        rings,
+        underline: isSelected,
+        underlineClass: "selected ord-s-underline",
+      };
+    });
+  });
+
+  const hasseEdges = $derived.by(() => {
+    if (!layout) return [];
+    return layout.edges.map((edge) => {
+      const touches = focus !== null && (edge.from === focus || edge.to === focus);
+      const edgeInWitness = inWitness(edge.from) || inWitness(edge.to);
+      const edgeOpacity = witnessActive && !edgeInWitness ? 0.22 : focus !== null && !touches ? 0.32 : 1;
+      return {
+        id: `${edge.from}:${edge.to}`,
+        from: String(edge.from),
+        to: String(edge.to),
+        path: edgePath(trimEdge(edge.points, 23)),
+        directed: false,
+        dataFrom: edge.from + 1,
+        dataTo: edge.to + 1,
+        dataRoute: edge.points.length,
+        style: `stroke:${touches ? "var(--accent)" : idleStroke};stroke-width:${touches ? 2.6 : 1.6};opacity:${edgeOpacity}`,
+      };
+    });
   });
 
   const coverCount = $derived.by(() => {
@@ -403,11 +454,7 @@
               Отношение не является частичным порядком. Диаграмма Хассе не строится, пока не исправлены свойства.
             </p>
           {:else if layout}
-            <svg
-              viewBox={`0 0 ${layout.width} ${layout.height}`}
-              role="group"
-              aria-label="Диаграмма Хассе"
-            >
+            {#snippet hasseBackdrop()}
               {#each levelLines as line (line.rank)}
                 <line
                   x1="18"
@@ -419,91 +466,30 @@
                 />
                 <text x="8" y={line.y - 7} class="ord-level-label" aria-hidden="true">L{line.rank + 1}</text>
               {/each}
-              {#each layout.edges as edge (edge.from + ":" + edge.to)}
-                {@const touches = focus !== null && (edge.from === focus || edge.to === focus)}
-                {@const edgeInWitness = inWitness(edge.from) || inWitness(edge.to)}
-                {@const edgeOpacity = witnessActive && !edgeInWitness ? 0.22 : focus !== null && !touches ? 0.32 : 1}
-                <path
-                  d={edgePath(trimEdge(edge.points, 23))}
-                  class="ord-edge"
-                  data-from={edge.from + 1}
-                  data-to={edge.to + 1}
-                  data-route={edge.points.length}
-                  style={`stroke:${touches ? "var(--accent)" : idleStroke};stroke-width:${touches ? 2.6 : 1.6};opacity:${edgeOpacity}`}
-                />
-              {/each}
-              {#each layout.nodes as point, i (i)}
-                {@const palette = chainStyle(dec.chainOf[i] ?? 0)}
-                {@const isFocus = focus === i}
-                {@const comparable = focus === null ? false : Boolean(R[focus][i] || R[i][focus])}
-                {@const isSelected = selectedSet.has(i + 1)}
-                {@const isChainNode = showChain && chainSet.has(i + 1)}
-                {@const isAntiNode = showAnti && antiSet.has(i + 1)}
-                {@const kept = isChainNode || isAntiNode || isSelected}
-                {@const opacity = isFocus ? 1 : witnessActive && !kept ? 0.3 : focus !== null && !comparable ? 0.4 : 1}
-                <circle
-                  cx={point.x}
-                  cy={point.y}
-                  r="21"
-                  style={`cursor:pointer;fill:${isFocus ? "var(--ink)" : comparable ? relatedFill : palette.fill};stroke:${isFocus || comparable ? "var(--accent)" : palette.stroke};stroke-width:${isFocus ? 3 : comparable ? 2.4 : 1.6};opacity:${opacity}`}
-                />
-                <text
-                  x={point.x}
-                  y={point.y + 5}
-                  text-anchor="middle"
-                  font-family="var(--mono)"
-                  font-size="13"
-                  font-weight="700"
-                  style={`fill:${isFocus ? "var(--card)" : "var(--ink)"};opacity:${opacity};font-weight:${isFocus || comparable ? 800 : 700}`}
-                >{i + 1}</text>
-                {#if isSelected}
-                  <rect
-                    x={point.x - 7}
-                    y={point.y + 12}
-                    width="14"
-                    height="2.6"
-                    rx="1.3"
-                    class="selected ord-s-underline"
-                    aria-hidden="true"
-                  />
-                {/if}
-                {#if isChainNode}
-                  <circle
-                    cx={point.x}
-                    cy={point.y}
-                    r="23.5"
-                    class="ord-witness-ring chain"
-                    aria-hidden="true"
-                  />
-                {/if}
-                {#if isAntiNode}
-                  <circle
-                    cx={point.x}
-                    cy={point.y}
-                    r={isChainNode ? 26.5 : 23.5}
-                    class="ord-witness-ring anti"
-                    aria-hidden="true"
-                  />
-                {/if}
-                <circle
-                  cx={point.x}
-                  cy={point.y}
-                  r="23"
-                  fill="transparent"
-                  tabindex="0"
-                  role="img"
-                  style="cursor:pointer"
-                  data-focus-key={`hasse-${i + 1}`}
-                  aria-label={hasseAriaLabel(i)}
-                  onmouseenter={() => (focus = i)}
-                  onmouseleave={(event) => {
-                    if (document.activeElement !== event.currentTarget) focus = null;
-                  }}
-                  onfocus={() => (focus = i)}
-                  onblur={() => (focus = null)}
-                />
-              {/each}
-            </svg>
+            {/snippet}
+            <GraphEditor
+              nodes={hasseNodes}
+              edges={hasseEdges}
+              width={layout.width}
+              height={layout.height}
+              nodeRadius={21}
+              nodeClass="ord-node"
+              labelClass="ord-label"
+              edgeClass="ord-edge"
+              layoutEnabled={false}
+              allowAddNodes={false}
+              allowConnect={false}
+              draggable={false}
+              svgClass="ord-hasse-svg"
+              backdrop={hasseBackdrop}
+              svgAriaLabel="Диаграмма Хассе"
+              onNodeEnter={(id) => (focus = Number(id))}
+              onNodeLeave={(id, event) => {
+                if (document.activeElement !== event.currentTarget) focus = null;
+              }}
+              onNodeFocus={(id) => (focus = Number(id))}
+              onNodeBlur={() => (focus = null)}
+            />
           {/if}
         </div>
         <p class="hint">

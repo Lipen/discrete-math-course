@@ -319,3 +319,16 @@
 @media (max-width: 620px) {
   .lab-app .ord-hasse svg text { font-size: 16px; }
 }
+
+.lab-app .ord-hasse .graph-editor {
+  gap: 0;
+}
+.lab-app .ord-hasse .graph-canvas {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.lab-app .ord-hasse .ord-node {
+  cursor: pointer;
+}
