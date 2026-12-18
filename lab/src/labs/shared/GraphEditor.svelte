@@ -34,15 +34,8 @@
     onNodesChange = () => {},
     onAddNode = () => {},
     onCreateEdge = () => {},
-    onNodeEnter = null,
-    onNodeLeave = null,
-    onNodeFocus = null,
-    onNodeBlur = null,
-    onNodeClick = null,
-    onEdgeEnter = null,
-    onEdgeLeave = null,
-    onEdgeFocus = null,
-    onEdgeBlur = null,
+    onNodeHover = null,
+    onEdgeHover = null,
     onEdgeClick = null,
   } = $props();
 
@@ -53,14 +46,39 @@
   let connectAnchor = $state(null);
   let dragging = $state(null);
   let edgeDraft = $state(null);
+  let nodeHoverPointer = $state(null);
+  let nodeHoverFocus = $state(null);
+  let edgeHoverPointer = $state(null);
+  let edgeHoverFocus = $state(null);
+  let reportedNodeHover = null;
+  let reportedEdgeHover = null;
   let dragCleanup = null;
 
   const nodeById = $derived(new Map(nodes.map((node) => [node.id, node])));
   const draftFrom = $derived(dragging?.kind === "connect" ? (nodeById.get(dragging.from) ?? null) : null);
   const startNode = $derived(startNodeId === null ? null : (nodeById.get(startNodeId) ?? null));
-  const interactiveNodes = $derived(
-    Boolean(draggable || allowConnect || onNodeEnter || onNodeLeave || onNodeFocus || onNodeBlur || onNodeClick),
-  );
+  const interactiveNodes = $derived(Boolean(draggable || allowConnect || onNodeHover));
+  const activeNodeHover = $derived.by(() => {
+    const id = nodeHoverPointer ?? nodeHoverFocus;
+    return id !== null && nodes.some((node) => node.id === id) ? id : null;
+  });
+  const activeEdgeHover = $derived.by(() => {
+    const id = edgeHoverPointer ?? edgeHoverFocus;
+    return id !== null && edges.some((edge) => edge.id === id && edge.interactive !== false) ? id : null;
+  });
+
+  $effect(() => {
+    if (activeNodeHover !== reportedNodeHover) {
+      reportedNodeHover = activeNodeHover;
+      onNodeHover?.(activeNodeHover);
+    }
+  });
+  $effect(() => {
+    if (activeEdgeHover !== reportedEdgeHover) {
+      reportedEdgeHover = activeEdgeHover;
+      onEdgeHover?.(activeEdgeHover);
+    }
+  });
   const arrowClasses = $derived.by(() => {
     const map = new Map([["", `${markerId}-0`]]);
     for (const edge of edges) {
@@ -425,10 +443,10 @@
         <g
           class={`graph-edge-group${view.edge.groupClass ? " " + view.edge.groupClass : ""}`}
           onpointerenter={() => {
-            if (view.edge.interactive !== false) onEdgeEnter?.(view.edge.id);
+            if (view.edge.interactive !== false) edgeHoverPointer = view.edge.id;
           }}
           onpointerleave={() => {
-            if (view.edge.interactive !== false) onEdgeLeave?.(view.edge.id);
+            if (edgeHoverPointer === view.edge.id) edgeHoverPointer = null;
           }}
         >
           {#if view.edge.title}
@@ -438,13 +456,11 @@
             <path class={`graph-edge-underlay ${view.edge.underlayClass}`} d={view.d} />
           {/if}
           <path
+            {...(view.edge.data ?? {})}
             class={`graph-edge ${edgeClass}${view.edge.className ? " " + view.edge.className : ""}${activeEdgeId === view.edge.id ? " is-active" : ""}`}
             d={view.d}
             marker-end={view.edge.directed === false ? undefined : view.marker}
             style={view.edge.style}
-            data-from={view.edge.dataFrom ?? view.edge.from}
-            data-to={view.edge.dataTo ?? view.edge.to}
-            data-route={view.edge.dataRoute}
           />
           {#if view.edge.label !== undefined && view.edge.label !== ""}
             <text
@@ -467,8 +483,12 @@
                 onEdgeClick(view.edge.id);
               }}
               onkeydown={(event) => selectEdgeOnKey(event, view.edge.id)}
-              onfocus={() => onEdgeFocus?.(view.edge.id)}
-              onblur={() => onEdgeBlur?.(view.edge.id)}
+              onfocus={() => {
+                if (view.edge.interactive !== false) edgeHoverFocus = view.edge.id;
+              }}
+              onblur={() => {
+                if (edgeHoverFocus === view.edge.id) edgeHoverFocus = null;
+              }}
             />
           {/if}
         </g>
@@ -488,18 +508,25 @@
         <g
           class={`graph-node ${nodeClass}${node.className ? " " + node.className : ""}${connectAnchor === node.id ? " is-connect-source" : ""}${currentNodeId === node.id ? " is-current" : ""}${node.accepting ? " is-accepting" : ""}${interactiveNodes ? "" : " is-static"}`}
           transform={`translate(${node.x} ${node.y})`}
-          role={draggable || allowConnect || onNodeClick ? "button" : interactiveNodes ? "img" : undefined}
+          role={draggable || allowConnect ? "button" : interactiveNodes ? "img" : undefined}
           tabindex={interactiveNodes ? 0 : undefined}
           aria-label={node.ariaLabel ?? `Вершина ${node.label ?? node.id}`}
           data-node-id={node.id}
           data-focus-key={node.focusKey}
           onpointerdown={draggable || allowConnect ? (event) => beginNodeDrag(event, node) : undefined}
           onkeydown={interactiveNodes ? (event) => moveNodeByKey(event, node) : undefined}
-          onpointerenter={interactiveNodes ? () => onNodeEnter?.(node.id) : undefined}
-          onpointerleave={interactiveNodes ? (event) => onNodeLeave?.(node.id, event) : undefined}
-          onfocus={interactiveNodes ? (event) => onNodeFocus?.(node.id, event) : undefined}
-          onblur={interactiveNodes ? (event) => onNodeBlur?.(node.id, event) : undefined}
-          onclick={onNodeClick ? () => onNodeClick(node.id) : undefined}
+          onpointerenter={() => {
+            nodeHoverPointer = node.id;
+          }}
+          onpointerleave={() => {
+            if (nodeHoverPointer === node.id) nodeHoverPointer = null;
+          }}
+          onfocus={() => {
+            nodeHoverFocus = node.id;
+          }}
+          onblur={() => {
+            if (nodeHoverFocus === node.id) nodeHoverFocus = null;
+          }}
         >
           {#if node.title}
             <title>{node.title}</title>

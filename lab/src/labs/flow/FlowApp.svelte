@@ -838,17 +838,8 @@
             backdrop={matchBackdrop}
             svgAriaLabel="Двудольный граф с паросочетанием, покрытием Кёнига и свидетелем Холла"
             onEdgeClick={(id) => handleMatchEdgeClick(id)}
-            onEdgeEnter={(id) => {
-              if (id !== "__preview") matchHover = id;
-            }}
-            onEdgeLeave={(id) => {
-              if (matchHover === id) matchHover = "";
-            }}
-            onEdgeFocus={(id) => {
-              if (id !== "__preview") matchHover = id;
-            }}
-            onEdgeBlur={(id) => {
-              if (matchHover === id) matchHover = "";
+            onEdgeHover={(id) => {
+              matchHover = id ?? "";
             }}
           />
         </div>

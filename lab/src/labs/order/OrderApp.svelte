@@ -158,9 +158,11 @@
         to: String(edge.to),
         path: edgePath(trimEdge(edge.points, 23)),
         directed: false,
-        dataFrom: edge.from + 1,
-        dataTo: edge.to + 1,
-        dataRoute: edge.points.length,
+        data: {
+          "data-from": edge.from + 1,
+          "data-to": edge.to + 1,
+          "data-route": edge.points.length,
+        },
         style: `stroke:${touches ? "var(--accent)" : idleStroke};stroke-width:${touches ? 2.6 : 1.6};opacity:${edgeOpacity}`,
       };
     });
@@ -483,12 +485,9 @@
               svgClass="ord-hasse-svg"
               backdrop={hasseBackdrop}
               svgAriaLabel="Диаграмма Хассе"
-              onNodeEnter={(id) => (focus = Number(id))}
-              onNodeLeave={(id, event) => {
-                if (document.activeElement !== event.currentTarget) focus = null;
+              onNodeHover={(id) => {
+                focus = id === null ? null : Number(id);
               }}
-              onNodeFocus={(id) => (focus = Number(id))}
-              onNodeBlur={() => (focus = null)}
             />
           {/if}
         </div>
