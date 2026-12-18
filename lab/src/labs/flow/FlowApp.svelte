@@ -6,6 +6,7 @@
   import Panel from "../shared/Panel.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import { initialTab, listenTabHash, setTabHash } from "../shared/tabs";
+  import FlowPresetPicker from "./FlowPresetPicker.svelte";
   import {
     bipartiteMatching,
     bipartiteNames,
@@ -46,6 +47,9 @@
   let n = $state(initial.n);
   let edges = $state(initial.edges.map((edge) => ({ ...edge })));
   let presetId = $state("book");
+  let basePresetId = $state(initial.id);
+  let flowBendEpoch = $state(0);
+  let flowPresetPickerOpen = $state(false);
   let step = $state(0);
   let decompIndex = $state(-1);
   let addNotice = $state("");
@@ -57,11 +61,16 @@
   let flowEdgeEdit = $state(null);
 
   let matchPresetId = $state(initialMatch.id);
+  let baseMatchPresetId = $state(initialMatch.id);
+  let matchPresetPickerOpen = $state(false);
   let matchLeft = $state(initialMatch.left);
   let matchRight = $state(initialMatch.right);
   let matchEdges = $state(initialMatch.edges.map((edge) => ({ ...edge })));
   let matchWitnessKey = $state("");
   let matchHover = $state("");
+
+  const flowPresetLabel = $derived(presetById(presetId)?.label ?? "Своя сеть");
+  const matchPresetLabel = $derived(matchingPresetById(matchPresetId)?.label ?? "Свой граф");
 
   const names = $derived(vertexNames(n));
   const positions = $derived(flowLayout(n));
@@ -88,7 +97,7 @@
   const nOptions = [3, 4, 5, 6, 7, 8].map((value) => ({ id: String(value), label: String(value) }));
   const flowCapacityOptions = [1, 2, 3, 4, 5].map((value) => ({ id: String(value), label: String(value) }));
   const hasCustomFlowPositions = $derived(Object.keys(flowPositions).length > 0);
-  const flowBendKey = $derived(`${n}:${edges.map((edge) => `${edge.from}-${edge.to}`).join(",")}`);
+  const flowBendKey = $derived(`${n}:${edges.map((edge) => `${edge.from}-${edge.to}`).join(",")}:${flowBendEpoch}`);
 
   const flowGraphNodes = $derived(
     positions.map(([baseX, baseY], index) => {
@@ -410,13 +419,18 @@
   }
 
   function chooseMatchPreset(id) {
-    matchPresetId = id;
     const preset = matchingPresetById(id);
     if (!preset) return;
+    matchPresetId = id;
+    baseMatchPresetId = id;
     matchLeft = preset.left;
     matchRight = preset.right;
     matchEdges = preset.edges.map((edge) => ({ ...edge }));
     resetMatchSelection();
+  }
+
+  function resetMatchExample() {
+    chooseMatchPreset(matchingPresetById(matchPresetId) ? matchPresetId : baseMatchPresetId);
   }
 
   function setMatchLeft(value) {
@@ -560,15 +574,26 @@
     decompIndex = -1;
   }
 
+  function resetFlowLayout() {
+    flowPositions = {};
+    flowBendEpoch += 1;
+    resetFlowSelection();
+  }
+
   function choosePreset(id) {
-    presetId = id;
     const preset = presetById(id);
     if (!preset) return;
+    presetId = id;
+    basePresetId = id;
     n = preset.n;
     edges = preset.edges.map((edge) => ({ ...edge }));
-    flowPositions = {};
-    resetFlowSelection();
+    showResidual = false;
+    resetFlowLayout();
     resetStep();
+  }
+
+  function resetFlowExample() {
+    choosePreset(presetById(presetId) ? presetId : basePresetId);
   }
 
   function setN(value) {
@@ -576,8 +601,7 @@
     n = next;
     edges = edges.filter((edge) => edge.from < next && edge.to < next);
     presetId = "custom";
-    flowPositions = {};
-    resetFlowSelection();
+    resetFlowLayout();
     resetStep();
   }
 
@@ -663,15 +687,28 @@
         <Segmented options={modeOptions} value={mode} onChange={changeMode} label="Режим лаборатории" />
       </div>
       {#if mode === "flow"}
-        <label class="flow-field flow-preset-control">
+        <div class="flow-field flow-preset-control">
           <span class="control-label">Пресет</span>
-          <select value={presetId} onchange={(event) => choosePreset(event.currentTarget.value)}>
-            {#each FLOW_PRESETS as preset}
-              <option value={preset.id}>{preset.label}</option>
-            {/each}
-            <option value="custom">своя сеть</option>
-          </select>
-        </label>
+          <div class="flow-preset-row">
+            <button
+              type="button"
+              class={`flow-preset-button${presetId === "custom" ? " is-custom" : ""}`}
+              aria-haspopup="dialog"
+              onclick={() => (flowPresetPickerOpen = true)}
+            >
+              <span class="flow-preset-name">{flowPresetLabel}</span>
+              <span class="flow-preset-caret" aria-hidden="true">▾</span>
+            </button>
+            <button
+              type="button"
+              class="flow-reset-button"
+              title="Вернуть пресет, раскладку и шаги"
+              onclick={resetFlowExample}
+            >
+              Сбросить
+            </button>
+          </div>
+        </div>
         <div class="control-group">
           <span class="control-label">Вершин</span>
           <Segmented options={nOptions} value={String(n)} onChange={setN} label="Число вершин" />
@@ -683,15 +720,28 @@
           <button type="button" onclick={resetStep} disabled={step === 0}>Сброс</button>
         </div>
       {:else}
-        <label class="flow-field flow-preset-control match-preset-control">
+        <div class="flow-field flow-preset-control match-preset-control">
           <span class="control-label">Пресет</span>
-          <select value={matchPresetId} onchange={(event) => chooseMatchPreset(event.currentTarget.value)}>
-            {#each MATCHING_PRESETS as preset}
-              <option value={preset.id}>{preset.label}</option>
-            {/each}
-            <option value="custom">свой граф</option>
-          </select>
-        </label>
+          <div class="flow-preset-row">
+            <button
+              type="button"
+              class={`flow-preset-button${matchPresetId === "custom" ? " is-custom" : ""}`}
+              aria-haspopup="dialog"
+              onclick={() => (matchPresetPickerOpen = true)}
+            >
+              <span class="flow-preset-name">{matchPresetLabel}</span>
+              <span class="flow-preset-caret" aria-hidden="true">▾</span>
+            </button>
+            <button
+              type="button"
+              class="flow-reset-button"
+              title="Вернуть пресет и граф"
+              onclick={resetMatchExample}
+            >
+              Сбросить
+            </button>
+          </div>
+        </div>
         <div class="control-group">
           <span class="control-label">Доля X</span>
           <Segmented options={matchSizeOptions} value={String(matchLeft)} onChange={setMatchLeft} label="Вершин в доле X" />
@@ -770,14 +820,7 @@
           {showResidual ? "Показать поток f/c" : "Остаточная сеть"}
         </button>
         {#if hasCustomFlowPositions}
-          <button
-            type="button"
-            class="flow-tool-button"
-            onclick={() => {
-              flowPositions = {};
-              resetFlowSelection();
-            }}
-          >
+          <button type="button" class="flow-tool-button" onclick={resetFlowLayout}>
             Сбросить вершины
           </button>
         {/if}
@@ -1297,5 +1340,27 @@
         <button type="button" class="active" onclick={saveFlowEdgeEdit}>Сохранить</button>
       {/snippet}
     </Modal>
+  {/if}
+  {#if flowPresetPickerOpen}
+    <FlowPresetPicker
+      mode="flow"
+      currentId={presetId}
+      onChoose={(id) => {
+        choosePreset(id);
+        flowPresetPickerOpen = false;
+      }}
+      onClose={() => (flowPresetPickerOpen = false)}
+    />
+  {/if}
+  {#if matchPresetPickerOpen}
+    <FlowPresetPicker
+      mode="matching"
+      currentId={matchPresetId}
+      onChoose={(id) => {
+        chooseMatchPreset(id);
+        matchPresetPickerOpen = false;
+      }}
+      onClose={() => (matchPresetPickerOpen = false)}
+    />
   {/if}
 </div>

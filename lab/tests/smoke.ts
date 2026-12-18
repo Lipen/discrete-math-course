@@ -402,8 +402,21 @@ for (const page of pages) {
         await tab.getByRole("button", { name: "Отмена" }).click();
         await tab.waitForTimeout(80);
       }
-      await tab.locator(".flow-preset-control select").selectOption("trace");
+      await tab.locator(".flow-preset-control .flow-preset-button").click();
+      await tab.waitForSelector(".modal-panel");
+      if ((await tab.locator(".flow-preset-card").count()) !== 5)
+        failures.push(`${page}: в окне выбора пресетов не 5 карточек`);
+      if ((await tab.locator(".flow-preset-preview svg").count()) !== 5)
+        failures.push(`${page}: у пресетов нет превью`);
+      if ((await tab.locator(".flow-preset-meta").count()) !== 5)
+        failures.push(`${page}: у пресетов нет характеристик`);
+      await tab.locator('.flow-preset-card[data-preset-id="trace"]').click();
       await tab.waitForTimeout(100);
+      const tracePresetLabel = (await tab.locator(".flow-preset-control .flow-preset-button").textContent()) ?? "";
+      if (!tracePresetLabel.includes("Трассировка"))
+        failures.push(`${page}: кнопка пресета не обновилась после выбора`);
+      if ((await tab.locator(".flow-preset-control .flow-reset-button").count()) !== 1)
+        failures.push(`${page}: рядом с пресетом нет кнопки сброса`);
       await tab.getByRole("button", { name: "В конец" }).click();
       await tab.waitForTimeout(100);
       const traceFlow = (await tab.locator(".flow-max-value").textContent()) ?? "";
@@ -422,6 +435,10 @@ for (const page of pages) {
         if ((await tab.locator(".flow-decomp-row.is-active").count()) !== 1)
           failures.push(`${page}: путь разложения не выделился`);
       }
+      await tab.locator(".flow-preset-control .flow-reset-button").click();
+      await tab.waitForTimeout(80);
+      const resetStepText = (await tab.locator(".flow-step-indicator").textContent()) ?? "";
+      if (!resetStepText.includes("шаг 0")) failures.push(`${page}: кнопка сброса рядом с пресетом не вернула шаг 0`);
     }
 
     if (page === "rsa.html") {
