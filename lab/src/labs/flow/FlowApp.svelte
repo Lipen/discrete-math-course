@@ -63,6 +63,7 @@
   let matchPresetId = $state(initialMatch.id);
   let baseMatchPresetId = $state(initialMatch.id);
   let matchPresetPickerOpen = $state(false);
+  let matchBendEpoch = $state(0);
   let matchLeft = $state(initialMatch.left);
   let matchRight = $state(initialMatch.right);
   let matchEdges = $state(initialMatch.edges.map((edge) => ({ ...edge })));
@@ -416,6 +417,7 @@
   function resetMatchSelection() {
     matchWitnessKey = "";
     matchHover = "";
+    matchBendEpoch += 1;
   }
 
   function chooseMatchPreset(id) {
@@ -1100,7 +1102,7 @@
             draggable={false}
             backdrop={matchBackdrop}
             svgAriaLabel="Двудольный граф с паросочетанием, покрытием Кёнига и свидетелем Холла"
-            bendResetKey={matchPresetId}
+            bendResetKey={`${matchPresetId}:${matchBendEpoch}`}
             onEdgeClick={(id) => handleMatchEdgeClick(id)}
             onEdgeHover={(id) => {
               matchHover = id ?? "";
