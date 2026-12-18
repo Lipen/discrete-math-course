@@ -360,6 +360,20 @@ for (const page of pages) {
       if (!maxFlow.includes("7")) failures.push(`${page}: max-flow не 7`);
       const cutValue = (await tab.locator(".flow-cut-value").textContent()) ?? "";
       if (!cutValue.includes("7")) failures.push(`${page}: min-cut не 7`);
+      if ((await tab.locator(".flow-node.is-cut-left").count()) !== 3)
+        failures.push(`${page}: разрез A не подсвечен на графе`);
+      if ((await tab.locator(".flow-node.is-cut-right").count()) !== 1)
+        failures.push(`${page}: разрез B не подсвечен на графе`);
+      if ((await tab.locator(".flow-edge.is-cut").count()) !== 2)
+        failures.push(`${page}: рёбра разреза A → B не подсвечены`);
+      await tab.getByRole("button", { name: "Остаточная сеть" }).click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".flow-edge.is-residual").count()) < 1)
+        failures.push(`${page}: остаточная сеть не показана на графе`);
+      if ((await tab.locator(".flow-node.is-reachable").count()) !== 3)
+        failures.push(`${page}: достижимые из s вершины не обведены`);
+      await tab.getByRole("button", { name: "Показать поток f/c" }).click();
+      await tab.waitForTimeout(100);
       await tab.locator(".flow-preset-control select").selectOption("trace");
       await tab.waitForTimeout(100);
       await tab.getByRole("button", { name: "В конец" }).click();
@@ -819,7 +833,12 @@ for (const page of pages) {
         })
         .filter((node) => {
           const rect = node.getBoundingClientRect();
-          return rect.width < 24 || rect.height < 24;
+          const style = getComputedStyle(node);
+          const stroke =
+            node instanceof SVGElement && style.pointerEvents.includes("stroke")
+              ? Number.parseFloat(style.strokeWidth) || 0
+              : 0;
+          return rect.width + stroke < 24 || rect.height + stroke < 24;
         })
         .map((node) => `${node.tagName}:${(node.textContent || "").trim().slice(0, 20)}`),
     );

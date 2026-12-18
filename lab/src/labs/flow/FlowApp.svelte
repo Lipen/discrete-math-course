@@ -48,6 +48,11 @@
   let step = $state(0);
   let decompIndex = $state(-1);
   let addNotice = $state("");
+  let flowPositions = $state.raw({});
+  let flowSelectedEdge = $state(null);
+  let flowHoverEdge = $state(null);
+  let flowHoverNode = $state(null);
+  let showResidual = $state(false);
 
   let matchPresetId = $state(initialMatch.id);
   let matchLeft = $state(initialMatch.left);
@@ -73,24 +78,125 @@
   const selectedDecomp = $derived(decompIndex >= 0 ? (decomp.paths[decompIndex] ?? null) : null);
   const decompEdges = $derived(new Set(selectedDecomp ? selectedDecomp.edges : []));
   const pathEdges = $derived(new Set(currentStep ? currentStep.pathEdges : []));
-  const cutEdges = $derived(new Set(atEnd ? result.cut.edges : []));
-  const cutLeft = $derived(new Set(atEnd ? result.cut.left : []));
+  const cutEdges = $derived(new Set(atEnd && result.ok ? result.cut.edges : []));
+  const cutLeft = $derived(new Set(atEnd && result.ok ? result.cut.left : []));
+  const cutRight = $derived(new Set(atEnd && result.ok ? result.cut.right : []));
   const certificate = $derived(atEnd && result.ok ? cutCertificate(n, edges, result.flows) : null);
+  const cutBackEdges = $derived(new Set(atEnd && certificate ? certificate.backward.map((witness) => witness.edge) : []));
   const nOptions = [3, 4, 5, 6, 7, 8].map((value) => ({ id: String(value), label: String(value) }));
-  const geometries = $derived(edges.map((edge, index) => edgeGeometry(edge, index, edges, positions)));
-  const edgeClasses = $derived(
-    edges.map((_, index) =>
-      [
-        "flow-edge",
-        pathEdges.has(index) ? "is-path" : "",
-        cutEdges.has(index) ? "is-cut" : "",
-        decompEdges.has(index) ? "is-decomp" : "",
-        currentFlows[index] > 0 ? "has-flow" : "",
+  const flowCapacityOptions = [1, 2, 3, 4, 5].map((value) => ({ id: String(value), label: String(value) }));
+  const hasCustomFlowPositions = $derived(Object.keys(flowPositions).length > 0);
+
+  const flowGraphNodes = $derived(
+    positions.map(([baseX, baseY], index) => {
+      const stored = flowPositions[String(index)];
+      const isLeft = cutLeft.has(index);
+      const isRight = cutRight.has(index);
+      const classes = [
+        index === 0 ? "is-source" : "",
+        index === n - 1 ? "is-sink" : "",
+        isLeft ? "is-cut-left" : "",
+        isRight ? "is-cut-right" : "",
+        showResidual && currentReachable.includes(index) ? "is-reachable" : "",
       ]
         .filter(Boolean)
-        .join(" "),
-    ),
+        .join(" ");
+      const rings = [];
+      if (showResidual && currentReachable.includes(index)) {
+        rings.push({ className: "flow-reach-ring", radius: 30 });
+      }
+      return {
+        id: String(index),
+        x: stored?.x ?? baseX,
+        y: stored?.y ?? baseY,
+        label: nodeLabel(index),
+        className: classes,
+        subLabel: atEnd && result.ok ? (isLeft ? "A" : "B") : undefined,
+        subLabelClass: "flow-cut-side",
+        rings,
+        ariaLabel: `Вершина ${nodeLabel(index)}${isLeft ? " в доле A разреза" : isRight ? " в доле B разреза" : ""}`,
+      };
+    }),
   );
+
+  const flowGraphEdges = $derived.by(() => {
+    if (showResidual) {
+      return currentResidual.map((arc) => {
+        const reverse = arc.direction === -1;
+        const className = [
+          "flow-edge",
+          "is-residual",
+          reverse ? "is-reverse" : "",
+          flowSelectedEdge === arc.edge ? "is-selected" : "",
+          flowHoverEdge === arc.edge ? "is-hover" : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        return {
+          id: `res-${arc.edge}-${arc.direction}`,
+          from: String(arc.from),
+          to: String(arc.to),
+          directed: true,
+          label: String(arc.residual),
+          labelClass: `flow-edge-label is-residual${reverse ? " is-reverse" : ""}`,
+          className,
+          arrowClass: reverse ? "flow-arrow-head is-residual is-reverse" : "flow-arrow-head is-residual",
+          data: {
+            "data-edge": arc.edge,
+            "data-direction": arc.direction,
+            "data-residual": arc.residual,
+          },
+          ariaLabel: `Остаточная дуга ${nodeLabel(arc.from)} → ${nodeLabel(arc.to)}: запас ${arc.residual}`,
+          title: `Остаточный запас ${nodeLabel(arc.from)} → ${nodeLabel(arc.to)}: ${arc.residual}`,
+          interactive: true,
+        };
+      });
+    }
+    return edges.map((edge, index) => {
+      const isCut = cutEdges.has(index);
+      const isCutBack = cutBackEdges.has(index);
+      const selected = flowSelectedEdge === index;
+      const hovered = flowHoverEdge === index;
+      const incident = flowHoverNode !== null && (edge.from === flowHoverNode || edge.to === flowHoverNode);
+      const flow = currentFlows[index] ?? 0;
+      const labelClass = [
+        "flow-edge-label",
+        isCut ? "is-cut" : "",
+        isCutBack ? "is-cut-back" : "",
+        pathEdges.has(index) ? "is-path" : "",
+        decompEdges.has(index) ? "is-decomp" : "",
+        selected ? "is-selected" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      return {
+        id: `e${index}`,
+        from: String(edge.from),
+        to: String(edge.to),
+        directed: true,
+        label: `${flow}/${edge.cap}`,
+        labelClass,
+        className: [
+          "flow-edge",
+          pathEdges.has(index) ? "is-path" : "",
+          isCut ? "is-cut" : "",
+          isCutBack ? "is-cut-back" : "",
+          decompEdges.has(index) ? "is-decomp" : "",
+          flow > 0 ? "has-flow" : "",
+          selected ? "is-selected" : "",
+          hovered ? "is-hover" : "",
+          incident ? "is-incident" : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
+        arrowClass: isCut ? "flow-arrow-head is-cut" : isCutBack ? "flow-arrow-head is-cut-back" : "flow-arrow-head",
+        data: { "data-edge": index },
+        ariaLabel: `Ребро ${nodeLabel(edge.from)} → ${nodeLabel(edge.to)}: поток ${flow}, пропускная способность ${edge.cap}`,
+        title: `${nodeLabel(edge.from)} → ${nodeLabel(edge.to)}: f = ${flow}, c = ${edge.cap}`,
+        interactive: true,
+      };
+    });
+  });
 
   const matchNames = $derived(bipartiteNames(matchLeft, matchRight));
   const matchResult = $derived(bipartiteMatching(matchLeft, matchRight, matchEdges));
@@ -363,6 +469,54 @@
     toggleBipartiteEdge(left, right);
   }
 
+  function resetFlowSelection() {
+    flowSelectedEdge = null;
+    flowHoverEdge = null;
+    flowHoverNode = null;
+  }
+
+  function updateFlowPositions(next) {
+    const mapped = {};
+    for (const node of next) mapped[String(node.id)] = { x: node.x, y: node.y };
+    flowPositions = mapped;
+  }
+
+  function flowEdgeIndexFromId(id) {
+    if (!id) return null;
+    let raw = id;
+    if (id.startsWith("res-")) raw = id.split("-")[1];
+    else if (id.startsWith("e")) raw = id.slice(1);
+    const index = Number(raw);
+    return Number.isInteger(index) && index >= 0 && index < edges.length ? index : null;
+  }
+
+  function handleFlowEdgeClick(id) {
+    const index = flowEdgeIndexFromId(id);
+    if (index === null) return;
+    flowSelectedEdge = flowSelectedEdge === index ? null : index;
+  }
+
+  function handleFlowEdgeHover(id) {
+    flowHoverEdge = id ? flowEdgeIndexFromId(id) : null;
+  }
+
+  function handleFlowNodeHover(id) {
+    flowHoverNode = id === null ? null : Number(id);
+  }
+
+  function addFlowEdgeBetween(from, to, cap) {
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from === to) {
+      addNotice = "Петля в сети потока не нужна: выберите две разные вершины.";
+      return;
+    }
+    const clamped = Math.max(1, Math.min(999, Number.isFinite(cap) ? Math.round(cap) : 1));
+    edges = [...edges, { from, to, cap: clamped }];
+    presetId = "custom";
+    resetStep();
+    resetFlowSelection();
+    addNotice = "";
+  }
+
   function resetStep() {
     step = 0;
     decompIndex = -1;
@@ -380,6 +534,8 @@
     if (!preset) return;
     n = preset.n;
     edges = preset.edges.map((edge) => ({ ...edge }));
+    flowPositions = {};
+    resetFlowSelection();
     resetStep();
   }
 
@@ -388,12 +544,15 @@
     n = next;
     edges = edges.filter((edge) => edge.from < next && edge.to < next);
     presetId = "custom";
+    flowPositions = {};
+    resetFlowSelection();
     resetStep();
   }
 
   function updateEdge(index, patch) {
     edges = edges.map((edge, row) => (row === index ? { ...edge, ...patch } : edge));
     presetId = "custom";
+    resetFlowSelection();
     resetStep();
   }
 
@@ -410,6 +569,7 @@
   function removeEdge(index) {
     edges = edges.filter((_, row) => row !== index);
     presetId = "custom";
+    resetFlowSelection();
     resetStep();
   }
 
@@ -421,6 +581,7 @@
     }
     edges = [...edges, candidate];
     presetId = "custom";
+    resetFlowSelection();
     resetStep();
   }
 
@@ -438,51 +599,6 @@
 
   function chooseDecomp(index) {
     decompIndex = decompIndex === index ? -1 : index;
-  }
-
-  function edgeGeometry(edge, index, allEdges, points) {
-    const from = points[edge.from] ?? [60, 160];
-    const to = points[edge.to] ?? [530, 160];
-    const dx = to[0] - from[0];
-    const dy = to[1] - from[1];
-    const length = Math.hypot(dx, dy) || 1;
-    const pad = 28;
-    const x1 = from[0] + (dx / length) * pad;
-    const y1 = from[1] + (dy / length) * pad;
-    const x2 = to[0] - (dx / length) * pad;
-    const y2 = to[1] - (dy / length) * pad;
-    const low = Math.min(edge.from, edge.to);
-    const high = Math.max(edge.from, edge.to);
-    const group = allEdges
-      .map((item, row) => ({ item, row }))
-      .filter(({ item }) => Math.min(item.from, item.to) === low && Math.max(item.from, item.to) === high);
-    const count = group.length;
-    const slot = group.findIndex(({ row }) => row === index);
-    const mx = (x1 + x2) / 2;
-    const my = (y1 + y2) / 2;
-    if (count <= 1) {
-      return { x1, y1, x2, y2, lx: mx, ly: my - 7, d: "", curved: false };
-    }
-    const a = points[low] ?? from;
-    const b = points[high] ?? to;
-    const cdx = b[0] - a[0];
-    const cdy = b[1] - a[1];
-    const clen = Math.hypot(cdx, cdy) || 1;
-    const perpX = -cdy / clen;
-    const perpY = cdx / clen;
-    const offset = (slot - (count - 1) / 2) * 24;
-    const cx = mx + perpX * offset * 2;
-    const cy = my + perpY * offset * 2;
-    return {
-      x1,
-      y1,
-      x2,
-      y2,
-      lx: mx + perpX * offset,
-      ly: my + perpY * offset - 7,
-      d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
-      curved: true,
-    };
   }
 
   function pathText(path) {
@@ -580,51 +696,103 @@
         <Formula tex={"c = \\sum_{e \\in \\delta^+(A)} c(e)"} />
       </div>
       <div class="flow-canvas">
-        <svg class="flow-svg" viewBox="0 0 590 320" role="img" aria-label="Ориентированная сеть с потоком и пропускными способностями">
-          <defs>
-            <marker id="flow-arrow" viewBox="0 0 9 7" refX="8" refY="3.5" markerWidth="8" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L9,3.5 L0,7 z" />
-            </marker>
-          </defs>
-          {#each edges as edge, index (index)}
-            {@const p = geometries[index] ?? edgeGeometry(edge, index, edges, positions)}
-            {#if p.curved}
-              <path class={edgeClasses[index]} d={p.d} marker-end="url(#flow-arrow)" />
-            {:else}
-              <line
-                class={edgeClasses[index]}
-                x1={p.x1}
-                y1={p.y1}
-                x2={p.x2}
-                y2={p.y2}
-                marker-end="url(#flow-arrow)"
-              />
-            {/if}
-            <text class={`flow-edge-label${cutEdges.has(index) ? " is-cut" : ""}`} x={p.lx} y={p.ly} text-anchor="middle">
-              {currentFlows[index] ?? 0}/{edge.cap}
-            </text>
-          {/each}
-          {#each positions as [x, y], index (index)}
-            <g class={`flow-node${index === 0 ? " is-source" : index === n - 1 ? " is-sink" : ""}${cutLeft.has(index) ? " is-left" : ""}`}>
-              <circle cx={x} cy={y} r="24" />
-              <text x={x} y={y + 1} text-anchor="middle" dominant-baseline="middle">{nodeLabel(index)}</text>
-            </g>
-          {/each}
-        </svg>
+        <GraphEditor
+          nodes={flowGraphNodes}
+          edges={flowGraphEdges}
+          width={590}
+          height={320}
+          nodeRadius={24}
+          nodeClass="flow-node"
+          labelClass="flow-node-label"
+          subLabelClass="flow-cut-side"
+          edgePadding={4}
+          svgClass="flow-svg"
+          layoutEnabled={true}
+          allowAddNodes={false}
+          allowConnect={true}
+          draggable={true}
+          edgeOptions={flowCapacityOptions}
+          edgeModalTitle="Новое ребро сети"
+          edgeModalDescription="Выберите начальную пропускную способность; потом её можно изменить в редакторе."
+          svgAriaLabel="Ориентированная сеть с потоком и пропускными способностями"
+          onNodesChange={updateFlowPositions}
+          onCreateEdge={(from, to, option) => addFlowEdgeBetween(Number(from), Number(to), Number(option))}
+          onEdgeClick={handleFlowEdgeClick}
+          onEdgeHover={handleFlowEdgeHover}
+          onNodeHover={handleFlowNodeHover}
+        />
+      </div>
+      <div class="flow-graph-tools">
+        <button
+          type="button"
+          class={`flow-tool-toggle${showResidual ? " is-active" : ""}`}
+          aria-pressed={showResidual}
+          onclick={() => {
+            showResidual = !showResidual;
+            resetFlowSelection();
+          }}
+        >
+          {showResidual ? "Показать поток f/c" : "Остаточная сеть"}
+        </button>
+        {#if hasCustomFlowPositions}
+          <button
+            type="button"
+            class="flow-tool-button"
+            onclick={() => {
+              flowPositions = {};
+              resetFlowSelection();
+            }}
+          >
+            Сбросить вершины
+          </button>
+        {/if}
+        <span class="flow-tool-note">
+          {showResidual
+            ? "На графе остаточные дуги с запасом; обведённые вершины достижимы из s."
+            : "Вершины можно перетаскивать; «соединить» добавляет ребро кликами по двум вершинам."}
+        </span>
       </div>
       <div class="flow-legend">
-        <span><i class="flow-swatch flow-swatch-edge"></i>f / c</span>
-        <span><i class="flow-swatch flow-swatch-path"></i>текущий путь</span>
-        <span><i class="flow-swatch flow-swatch-cut"></i>ребро минимального разреза</span>
-        <span><i class="flow-swatch flow-swatch-decomp"></i>путь разложения</span>
+        {#if showResidual}
+          <span><i class="flow-swatch flow-swatch-residual"></i>остаточная дуга вперёд</span>
+          <span><i class="flow-swatch flow-swatch-residual is-reverse"></i>обратная дуга: можно уменьшить поток</span>
+          <span><i class="flow-swatch flow-swatch-reach"></i>вершина достижима из s</span>
+        {:else}
+          <span><i class="flow-swatch flow-swatch-edge"></i>f / c</span>
+          <span><i class="flow-swatch flow-swatch-path"></i>текущий путь</span>
+          <span><i class="flow-swatch flow-swatch-cut"></i>ребро разреза A → B</span>
+          {#if cutBackEdges.size > 0}
+            <span><i class="flow-swatch flow-swatch-cut-back"></i>обратное ребро B → A</span>
+          {/if}
+          <span><i class="flow-swatch flow-swatch-decomp"></i>путь разложения</span>
+        {/if}
       </div>
       <div class="flow-current-path">
-        {#if currentStep}
+        {#if showResidual}
+          Остаточная сеть для шага {step}: дуги подписаны остаточным запасом; достижимые из s вершины обведены.
+          {#if result.ok && !sinkReachable}
+            Вершина t недостижима — перед вами разрез A / B.
+          {/if}
+        {:else if currentStep}
           Путь: <b>{pathText(currentStep.path)}</b>, пропущено Δ = <b>{currentStep.bottleneck}</b>.
         {:else}
           Текущий поток нулевой; нажмите «Следующий шаг», чтобы найти увеличивающий путь.
         {/if}
       </div>
+      {#if flowSelectedEdge !== null && edges[flowSelectedEdge]}
+        {@const selectedEdge = edges[flowSelectedEdge]}
+        {@const selectedFlow = currentFlows[flowSelectedEdge] ?? 0}
+        <div class="flow-selected-edge">
+          Выбрано ребро <b>{nodeLabel(selectedEdge.from)} → {nodeLabel(selectedEdge.to)}</b>: поток <b>{selectedFlow}</b> /
+          <b>{selectedEdge.cap}</b>; остаток <b>{selectedEdge.cap - selectedFlow}</b>.
+        </div>
+      {/if}
+      {#if atEnd && result.ok && certificate && !showResidual}
+        <div class="flow-cut-graph-note">
+          Разрез на графе: <b>A</b> — синие вершины с подписью A, <b>B</b> — янтарные с подписью B; рёбра A → B красные
+          и насыщены, рёбра B → A пунктирные с нулевым потоком.
+        </div>
+      {/if}
     </Panel>
 
     <div class="flow-side">
@@ -637,7 +805,13 @@
         </div>
         <div class="flow-edge-list">
           {#each edges as edge, index (index)}
-            <div class="flow-edge-row">
+            <div
+              class={`flow-edge-row${flowSelectedEdge === index ? " is-selected" : ""}${flowHoverEdge === index ? " is-hover" : ""}`}
+              onmouseenter={() => (flowHoverEdge = index)}
+              onmouseleave={() => {
+                if (flowHoverEdge === index) flowHoverEdge = null;
+              }}
+            >
               <select class="flow-edge-from" aria-label={`Откуда ребро ${index + 1}`} value={edge.from.toString()} onchange={(event) => setEdgeEndpoint(index, "from", event.currentTarget.value)}>
                 {#each names as name, value}
                   <option value={value.toString()}>{name}</option>
@@ -799,6 +973,11 @@
               : "Сертификат не сходится: проверьте поток и разрез."}
           </p>
           <div class="flow-verdict is-ok">Max-flow = min-cut: пропускная способность разреза совпадает с потоком.</div>
+          <p class="flow-cut-guide">
+            На графе: <b>A</b> — синие вершины с подписью A, <b>B</b> — янтарные с подписью B. Прямые рёбра A → B
+            выделены красным и насыщены, обратные B → A — янтарным пунктиром и несут нулевой поток. Включите
+            «Остаточная сеть», чтобы увидеть, почему из A невозможно добраться до t.
+          </p>
         {:else if !result.ok}
           <p class="flow-muted">Сначала исправьте сеть.</p>
         {:else}

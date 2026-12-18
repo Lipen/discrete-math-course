@@ -765,3 +765,183 @@
   stroke-width: 14;
   opacity: 0.55;
 }
+
+/* Network graph inside GraphEditor: flow states, cut partition and residual overlay. */
+.lab-app .flow-canvas .graph-editor {
+  gap: 0;
+}
+.lab-app .flow-canvas .graph-canvas {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.lab-app .flow-node .graph-node-circle {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.lab-app .flow-node.is-source .graph-node-circle {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.lab-app .flow-node.is-sink .graph-node-circle {
+  fill: var(--green-soft);
+  stroke: var(--green);
+}
+.lab-app .flow-node.is-cut-left .graph-node-circle {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.lab-app .flow-node.is-cut-right .graph-node-circle {
+  fill: var(--amber-soft);
+  stroke: var(--amber);
+  stroke-width: 3;
+}
+.lab-app .flow-node.is-hover .graph-node-circle,
+.lab-app .flow-node.is-reachable .graph-node-circle {
+  stroke-width: 2.6;
+}
+.lab-app .flow-cut-side {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.lab-app .flow-node.is-cut-left .flow-cut-side {
+  fill: var(--accent);
+}
+.lab-app .flow-node.is-cut-right .flow-cut-side {
+  fill: var(--amber);
+}
+.lab-app .flow-reach-ring {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 1.8;
+  stroke-dasharray: 5 3;
+}
+.lab-app .flow-edge.is-cut-back {
+  stroke: var(--amber);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
+}
+.lab-app .flow-edge.is-selected {
+  stroke-width: 4;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 70%, transparent));
+}
+.lab-app .flow-edge.is-hover {
+  stroke-width: 3.6;
+}
+.lab-app .flow-edge.is-incident {
+  stroke-width: 3.4;
+}
+.lab-app .flow-edge.is-residual {
+  stroke: var(--muted);
+  stroke-width: 2.2;
+}
+.lab-app .flow-edge.is-residual.is-reverse {
+  stroke: var(--amber);
+  stroke-dasharray: 5 4;
+}
+.lab-app .flow-edge-label.is-cut {
+  fill: var(--red);
+}
+.lab-app .flow-edge-label.is-cut-back {
+  fill: var(--amber);
+}
+.lab-app .flow-edge-label.is-residual {
+  fill: var(--muted);
+}
+.lab-app .flow-edge-label.is-residual.is-reverse {
+  fill: var(--amber);
+}
+.lab-app .flow-edge-label.is-selected {
+  fill: var(--ink);
+  font-weight: 800;
+}
+.lab-app .graph-arrow-head.flow-arrow-head.is-cut {
+  fill: var(--red);
+}
+.lab-app .graph-arrow-head.flow-arrow-head.is-cut-back {
+  fill: var(--amber);
+}
+.lab-app .graph-arrow-head.flow-arrow-head.is-residual {
+  fill: var(--muted);
+}
+.lab-app .graph-arrow-head.flow-arrow-head.is-residual.is-reverse {
+  fill: var(--amber);
+}
+.lab-app .flow-graph-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 2px 0 8px;
+}
+.lab-app .flow-tool-toggle,
+.lab-app .flow-tool-button {
+  min-height: 28px;
+  padding: 5px 10px;
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.lab-app .flow-tool-toggle.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.lab-app .flow-tool-note {
+  flex: 1 1 240px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.lab-app .flow-legend .flow-swatch-cut-back {
+  background: repeating-linear-gradient(90deg, var(--amber) 0 5px, transparent 5px 8px);
+}
+.lab-app .flow-legend .flow-swatch-residual {
+  background: var(--muted);
+}
+.lab-app .flow-legend .flow-swatch-residual.is-reverse {
+  background: repeating-linear-gradient(90deg, var(--amber) 0 5px, transparent 5px 8px);
+}
+.lab-app .flow-legend .flow-swatch-reach {
+  background: var(--green);
+}
+.lab-app .flow-selected-edge,
+.lab-app .flow-cut-graph-note {
+  margin-top: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.lab-app .flow-selected-edge b,
+.lab-app .flow-cut-graph-note b {
+  color: var(--ink);
+  font-family: var(--mono);
+}
+.lab-app .flow-edge-row.is-selected {
+  border-radius: 2px;
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.lab-app .flow-edge-row.is-hover {
+  border-radius: 2px;
+  background: var(--surface-2);
+}
+.lab-app .flow-cut-guide {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.lab-app .flow-cut-guide b {
+  color: var(--ink);
+}
