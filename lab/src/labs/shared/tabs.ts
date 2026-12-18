@@ -6,9 +6,21 @@ export function initialTab(ids: readonly string[], fallback: string): string {
 }
 
 export function setTabHash(id: string): void {
-  if (typeof window === "undefined" || typeof window.history === "undefined") return;
+  if (typeof window === "undefined") return;
   const next = `#${id}`;
-  if (window.location.hash !== next) window.history.replaceState(null, "", next);
+  if (window.location.hash === next) return;
+  try {
+    window.history.replaceState(null, "", next);
+  } catch {
+    // file:// can have an opaque origin; keep the tab switch working without scrolling.
+    if (!document.getElementById(id)) {
+      try {
+        window.location.hash = id;
+      } catch {
+        // Hash updates are best-effort; the tab state has already changed.
+      }
+    }
+  }
 }
 
 export function listenTabHash(ids: readonly string[], onChange: (id: string) => void): () => void {
