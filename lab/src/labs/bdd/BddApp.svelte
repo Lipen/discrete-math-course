@@ -238,7 +238,7 @@
     </label>
     <div class="metric" style="min-width:160px">
       <span class="k">функция</span>
-      <span class="v" id="formula" style="font-size:13px;font-weight:600;line-height:1.35">
+      <span class="v" id="formula" style="font-size: 13px;font-weight:600;line-height:1.35">
         <Formula tex={preset.formula} />
       </span>
     </div>
@@ -386,7 +386,7 @@
     {/if}
     <div class="metric bdd-apply-formula" style="min-width:160px">
       <span class="k">результат</span>
-      <span class="v" id="apply-formula" style="font-size:13px;font-weight:600;line-height:1.35">
+      <span class="v" id="apply-formula" style="font-size: 13px;font-weight:600;line-height:1.35">
         <Formula tex={applyFormulaTex} />
       </span>
     </div>

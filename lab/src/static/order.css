@@ -22,7 +22,7 @@
   background: var(--card);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -41,7 +41,7 @@
   background: #fff;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -59,7 +59,7 @@
   width: clamp(28px, 3.4vw, 38px);
   height: clamp(27px, 3.2vw, 35px);
   border-radius: 2px;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .lab-app .toggle-chip {
@@ -68,7 +68,7 @@
   border-radius: 2px;
   background: #fff;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
@@ -99,7 +99,7 @@
 
 @media (max-width: 620px) {
   .lab-app .ord-rook {
-    font-size: 11px;
+    font-size: 12.5px;
   }
 }
 
@@ -131,7 +131,7 @@
 .lab-app .ord-extrema-table thead th {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -167,7 +167,7 @@
 .lab-app .ord-lattice-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -186,7 +186,7 @@
   background: var(--paper-deep);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -238,7 +238,7 @@
   background: var(--paper-deep);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 
@@ -258,7 +258,7 @@
 
 .lab-app .ord-law-head b {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -268,7 +268,7 @@
 }
 
 .lab-app .ord-lattice-missing {
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 
@@ -276,7 +276,7 @@
   display: block;
   margin-bottom: 4px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }

@@ -95,7 +95,7 @@
   display: block;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 12.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -129,7 +129,7 @@
 }
 .lab-app .sat-controls-note {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-control-row {
   display: flex;
@@ -181,7 +181,7 @@
   background: var(--surface-soft);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.02em;
 }
@@ -228,7 +228,7 @@
   color: #fff;
 }
 .lab-app .sat-bit-name {
-  font-size: 9.5px;
+  font-size: 12.5px;
   opacity: 0.72;
 }
 .lab-app .sat-bit-value {
@@ -245,7 +245,7 @@
   justify-content: space-between;
   gap: 6px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-bit-count {
   color: var(--ink);
@@ -287,7 +287,7 @@
 }
 .lab-app .sat-muted {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-pigeon {
   display: grid;
@@ -301,7 +301,7 @@
   justify-content: center;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .lab-app .sat-pigeon-cell {
   display: grid;
@@ -344,7 +344,7 @@
 .lab-app .sat-graph-label {
   fill: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 650;
 }
 .lab-app .sat-graph-label.is-colored {
@@ -361,7 +361,7 @@
   align-items: center;
   gap: 5px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .sat-dot {
   display: inline-block;
@@ -446,12 +446,12 @@
 .lab-app .sat-enc-aux {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 12.5px;
 }
 .lab-app .sat-enc-short {
   min-height: 28px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.3;
 }
 .lab-app .sat-enc-stats {
@@ -460,7 +460,7 @@
   gap: 8px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .lab-app .sat-enc-bar {
   display: block;
@@ -485,12 +485,12 @@
 }
 .lab-app .sat-formula-head b {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   letter-spacing: 0.04em;
 }
 .lab-app .sat-formula-head span {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .lab-app .sat-groups {
   display: grid;
@@ -510,18 +510,18 @@
   gap: 8px;
 }
 .lab-app .sat-group-head b {
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-count {
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .sat-group-rule {
   margin: 3px 0 6px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 .lab-app .sat-clauses {
@@ -537,7 +537,7 @@
   background: var(--card);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -551,7 +551,7 @@
   background: transparent;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .lab-app .sat-more:hover {
   border-color: var(--accent);
@@ -570,7 +570,7 @@
   margin: 10px 0 6px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -584,7 +584,7 @@
 .lab-app .sat-raw summary {
   cursor: pointer;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 650;
 }
 .lab-app .sat-raw pre {
@@ -596,13 +596,13 @@
   border-radius: 2px;
   background: var(--surface-soft);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.5;
 }
 .lab-app .sat-empty {
   margin: 8px 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-solver-toolbar {
   display: flex;
@@ -612,7 +612,7 @@
 }
 .lab-app .sat-solver-toolbar button {
   padding: 5px 10px;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-solver-grid {
   display: grid;
@@ -645,7 +645,7 @@
   min-height: 30px;
   margin: 4px 0 8px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 .lab-app .sat-solver-metrics {
@@ -662,7 +662,7 @@
   display: block;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 12.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -690,13 +690,13 @@
 .lab-app .sat-spark-empty {
   fill: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .lab-app .sat-spark-label {
   margin: 2px 0 0;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 12.5px;
 }
 .lab-app .sat-verdict {
   margin-top: 10px;
@@ -720,7 +720,7 @@
   margin: 8px 0 4px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 .lab-app .sat-trace-list {
   max-height: 320px;
@@ -734,7 +734,7 @@
   gap: 6px;
   padding: 4px 8px;
   border-bottom: 1px solid var(--line-soft);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .sat-trace-item:last-child {
   border-bottom: 0;
@@ -746,7 +746,7 @@
 }
 .lab-app .sat-trace-type {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .sat-trace-item.decision .sat-trace-type {
@@ -767,7 +767,7 @@
 .lab-app .sat-trace-text {
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 .sat-page .sat-theory p {
@@ -775,7 +775,7 @@
 }
 .sat-page .sat-theory code {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 @media (max-width: 1080px) {
@@ -855,7 +855,7 @@
   font-size: 13px;
 }
 .lab-app .sat-pipe-kicker {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .sat-pipe-value {
   font-size: 13.5px;
@@ -871,10 +871,10 @@
   font-size: 12.5px;
 }
 .lab-app .sat-enc-aux {
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 .lab-app .sat-enc-stats {
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .lab-app .sat-formula-head b {
   font-size: 13px;
@@ -897,13 +897,13 @@
   font-size: 1em;
 }
 .lab-app .sat-metric-k {
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 .lab-app .sat-metric-v {
   font-size: 14.5px;
 }
 .lab-app .sat-solver-note {
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-solver-toolbar button {
   font-size: 13px;
@@ -914,7 +914,7 @@
   height: 48px;
 }
 .lab-app .sat-bit-name {
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 .lab-app .sat-bit-value {
   font-size: 15px;
@@ -923,7 +923,7 @@
   font-size: 13px;
 }
 .lab-app .sat-pigeon-head {
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .lab-app .sat-pigeon-cell {
   min-height: 38px;
@@ -933,16 +933,16 @@
   font-size: 13px;
 }
 .lab-app .sat-trace-item {
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-trace-text {
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .lab-app .sat-trace-type {
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 .lab-app .sat-trace-level {
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 .sat-page .sat-cross {
   margin-top: 14px;
@@ -1008,14 +1008,14 @@
   font-family: var(--mono);
 }
 .lab-app .sat-bit-name {
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .lab-app .sat-metric-k {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .sat-enc-stats,
 .lab-app .sat-enc-aux {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .sat-clause {
   max-width: 100%;
@@ -1027,18 +1027,18 @@
   line-height: 24px;
 }
 .lab-app .sat-metric-k {
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-enc-stats,
 .lab-app .sat-enc-aux {
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-spark-label,
 .lab-app .sat-trace-summary {
   font-size: 12.5px;
 }
 .lab-app .sat-trace-type {
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-trace-text {
   font-size: 12.5px;
@@ -1064,10 +1064,10 @@
   border-color: var(--accent);
 }
 .lab-app .sat-pill {
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-trace-level {
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-bit-name {
   font-size: 12.5px;
@@ -1118,7 +1118,7 @@
 }
 .lab-app .sat-cost-block .sat-muted {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-cost-list {
   border-top: 1px solid var(--line-soft);
@@ -1143,7 +1143,7 @@
   font-size: 14px;
 }
 .lab-app .sat-cost-row-head .sat-pill {
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .lab-app .sat-cost-formula {
   display: grid;
@@ -1151,7 +1151,7 @@
   margin-top: 4px;
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -1159,7 +1159,7 @@
   margin-top: 3px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 .lab-app .sat-cost-block .hint {
@@ -1205,7 +1205,7 @@
 .lab-app .sat-strategy-short {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .lab-app .sat-strategy-tag {
   display: inline-flex;
@@ -1216,7 +1216,7 @@
   background: var(--surface-soft);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 650;
 }
 .lab-app .sat-strategy-tag.best {
@@ -1230,7 +1230,7 @@
   gap: 4px 12px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-strategy-metrics b {
   color: var(--ink);
@@ -1238,14 +1238,14 @@
 }
 .lab-app .sat-strategy-witness {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 .lab-app .sat-strategy-witness code {
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .sat-strategy-witness em {
   color: var(--amber);
@@ -1330,7 +1330,7 @@
   display: block;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.03em;
 }
 .lab-app .twosat-contrast-card h3 {
@@ -1371,7 +1371,7 @@
 }
 .lab-app button.twosat-preset span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 .lab-app button.twosat-preset.active {
@@ -1390,7 +1390,7 @@
   margin-bottom: 5px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   letter-spacing: 0.02em;
 }
 .lab-app textarea.twosat-input {
@@ -1410,7 +1410,7 @@
 .lab-app .twosat-syntax-hint code {
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .twosat-parse-error {
   margin: 10px 0 0;
@@ -1474,7 +1474,7 @@
   color: var(--on-accent);
 }
 .lab-app .twosat-bit-name {
-  font-size: 11px;
+  font-size: 12.5px;
   opacity: 0.78;
 }
 .lab-app .twosat-bit-value {
@@ -1515,7 +1515,7 @@
 .lab-app .twosat-witness-tag {
   color: var(--red);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1530,7 +1530,7 @@
 .lab-app .twosat-witness-clauses {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .lab-app .twosat-clause-list {
   display: grid;
@@ -1562,7 +1562,7 @@
 .lab-app .twosat-clause-index {
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .twosat-clause-text {
@@ -1574,7 +1574,7 @@
 .lab-app .twosat-clause-imps {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 .lab-app button.twosat-clause.is-active {
@@ -1696,7 +1696,7 @@
 .lab-app .twosat-node-comp {
   fill: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   pointer-events: none;
 }
@@ -1714,7 +1714,7 @@
   align-items: center;
   gap: 5px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .twosat-swatch {
   display: inline-block;
@@ -1799,7 +1799,7 @@
 }
 .lab-app .twosat-component-rank {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .twosat-component.is-unsafe .twosat-component-rank {
@@ -1814,7 +1814,7 @@
   margin: 8px 0 0;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -1840,7 +1840,7 @@
   color: var(--muted);
   background: var(--surface-soft);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -1880,13 +1880,13 @@
     padding: 10px 12px;
   }
   .lab-app .sat-mode-note {
-    font-size: 12px;
+    font-size: 12.5px;
   }
   .lab-app .twosat-clause-text {
     font-size: 12.5px;
   }
   .lab-app .twosat-table {
-    font-size: 12px;
+    font-size: 12.5px;
   }
   .lab-app .twosat-bits .twosat-bit {
     min-width: 34px;

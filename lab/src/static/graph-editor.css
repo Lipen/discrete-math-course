@@ -24,7 +24,7 @@
   background: transparent;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 .lab-app .graph-mode button + button {
   border-left: 1px solid var(--line);
@@ -40,13 +40,13 @@
 .lab-app .graph-relayout {
   min-height: 26px;
   padding: 4px 9px;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .graph-hint {
   margin-left: auto;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .lab-app .graph-canvas {
   padding: 6px;
@@ -73,7 +73,7 @@
 .lab-app .graph-start-label {
   fill: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .lab-app .graph-edge {
   fill: none;
@@ -87,7 +87,7 @@
 .lab-app .graph-edge-label {
   fill: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   paint-order: stroke;
   stroke: var(--surface);

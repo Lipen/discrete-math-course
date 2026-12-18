@@ -249,7 +249,9 @@ export function hotelSvg(state: HotelState, reduceMotion: boolean): string {
   parts.push(
     '<rect x="16" y="12" width="888" height="100" rx="14" fill="#fcfbf8" stroke="#d9d3c6" stroke-width="1.2"></rect>',
   );
-  parts.push('<text x="30" y="31" font-size="10" font-weight="700" letter-spacing=".12em" fill="#5e6a75">ОТЕЛЬ</text>');
+  parts.push(
+    '<text x="30" y="31" font-size="12.5" font-weight="700" letter-spacing=".12em" fill="#4c5764">ОТЕЛЬ</text>',
+  );
 
   for (let i = 0; i < state.rooms.length; i++) {
     const room = state.rooms[i];
@@ -278,14 +280,14 @@ export function hotelSvg(state: HotelState, reduceMotion: boolean): string {
     parts.push(
       '<text x="' +
         (x + 37) +
-        '" y="57" text-anchor="middle" font-size="9" fill="#5e6a75">комната ' +
+        '" y="57" text-anchor="middle" font-size="12.5" fill="#4c5764">комната ' +
         (i + 1) +
         "</text>",
     );
     parts.push(
       '<text x="' +
         (x + 37) +
-        '" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="' +
+        '" y="80" text-anchor="middle" font-size="12.5" font-weight="700" fill="' +
         (isFree ? COLORS.free : "#18222d") +
         '">' +
         (isFree ? "пусто" : room.guest) +
@@ -316,7 +318,7 @@ export function hotelSvg(state: HotelState, reduceMotion: boolean): string {
   for (const rowName of externalRows) {
     const y = sourceY(rowName);
     const label = rowName === "bus" ? "автобус" : "снаружи";
-    sourceParts.push('<text x="14" y="' + (y + 21) + '" font-size="10" fill="#5e6a75">' + label + "</text>");
+    sourceParts.push('<text x="14" y="' + (y + 21) + '" font-size="12.5" fill="#4c5764">' + label + "</text>");
     (rows[rowName] || []).forEach((source, index) => {
       const x = sourceX(index);
       const fill = rowName === "bus" ? "#faeed9" : "#e3f2eb";
@@ -337,7 +339,7 @@ export function hotelSvg(state: HotelState, reduceMotion: boolean): string {
           (x + 36) +
           '" y="' +
           (y + 21) +
-          '" text-anchor="middle" font-size="11" font-weight="700" fill="#18222d">' +
+          '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#18222d">' +
           source.label +
           "</text>",
       );
@@ -360,7 +362,7 @@ export function hotelSvg(state: HotelState, reduceMotion: boolean): string {
           (x + 36) +
           '" y="' +
           (y + 21) +
-          '" text-anchor="middle" font-size="10" fill="#5e6a75">вход</text>',
+          '" text-anchor="middle" font-size="12.5" fill="#4c5764">вход</text>',
       );
     }
   }
@@ -382,7 +384,7 @@ export function hotelSvg(state: HotelState, reduceMotion: boolean): string {
       arrowParts.push(
         '<g class="hotel-token" aria-hidden="true"><circle r="8" fill="' +
           COLORS[kind] +
-          '"></circle><text x="0" y="3" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">' +
+          '"></circle><text x="0" y="3" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">' +
           token +
           '</text><animateMotion dur="0.9s" begin="0s" fill="freeze" path="' +
           path +
@@ -404,7 +406,7 @@ export function hotelSvg(state: HotelState, reduceMotion: boolean): string {
         (x1 + x2) / 2 +
         '" y="' +
         (lane - 7) +
-        '" text-anchor="middle" font-size="10" fill="#5e6a75">' +
+        '" text-anchor="middle" font-size="12.5" fill="#4c5764">' +
         summaryLabel(oldArrows) +
         "</text>",
     );
@@ -424,7 +426,7 @@ export function hotelSvg(state: HotelState, reduceMotion: boolean): string {
     addArrow(path, arrow.kind, token, "hotel-input-arrow");
   }
 
-  parts.push('<text x="900" y="80" text-anchor="middle" font-size="20" fill="#5e6a75">…</text>');
+  parts.push('<text x="900" y="80" text-anchor="middle" font-size="20" fill="#4c5764">…</text>');
   parts.push(arrowParts.join(""));
   parts.push(sourceParts.join(""));
   parts.push("</svg>");

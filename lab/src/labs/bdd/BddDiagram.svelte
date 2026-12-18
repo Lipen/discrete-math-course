@@ -54,7 +54,7 @@
         data-from={edge.from}
         data-to={edge.to}
       />
-      <text x={edge.labelX} y={edge.labelY} text-anchor="middle" font-size="10" fill="#6b6558">{edge.label}</text>
+      <text x={edge.labelX} y={edge.labelY} text-anchor="middle" font-size="12.5" fill="#4f4a42">{edge.label}</text>
     {/each}
 
     {#each layout.nodes as node (node.id)}
@@ -75,16 +75,16 @@
           y={node.y - 2}
           text-anchor="middle"
           font-family="var(--mono)"
-          font-size="12"
+          font-size="12.5"
           font-weight="650"
           fill="#1d2733"
-        >{#if node.prefix !== null}{node.prefix}<tspan baseline-shift="sub" font-size="9">{node.suffix}</tspan>{:else}{node.name}{/if}</text>
+        >{#if node.prefix !== null}{node.prefix}<tspan baseline-shift="sub" font-size="12.5">{node.suffix}</tspan>{:else}{node.name}{/if}</text>
         <text
           x={node.x}
           y={node.y + 13}
           text-anchor="middle"
           font-family="var(--mono)"
-          font-size="8.5"
+          font-size="12.5"
           font-weight="600"
           fill="#5f6d7c"
         >{node.count}</text>

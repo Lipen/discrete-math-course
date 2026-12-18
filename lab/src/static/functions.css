@@ -44,7 +44,7 @@ html[data-theme="dark"] .lab-app .ip-selector {
 .lab-app .ip-selector-note {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.04em;
 }
 
@@ -59,7 +59,7 @@ html[data-theme="dark"] .lab-app .ip-selector {
 .lab-app .ip-subset-label {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -79,7 +79,7 @@ html[data-theme="dark"] .lab-app .ip-selector {
   background: var(--card);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1;
 }
@@ -97,7 +97,7 @@ html[data-theme="dark"] .lab-app .ip-selector {
   margin: 10px 0 0;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.03em;
 }
 
@@ -171,20 +171,20 @@ html[data-theme="dark"] .lab-app .ip-selector {
   background: var(--card);
   color: var(--ink);
   text-align: left;
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.3;
 }
 
 .lab-app .ip-set-expr {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
 .lab-app .ip-set-value {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -253,7 +253,7 @@ html[data-theme="dark"] .lab-app .ip-selector {
 .lab-app .ip-check-detail {
   margin: 6px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.5;
 }
 
@@ -266,7 +266,7 @@ html[data-theme="dark"] .lab-app .ip-selector {
 .lab-app .ip-check-note {
   margin: 6px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 
@@ -283,7 +283,7 @@ html[data-theme="dark"] .lab-app .ip-selector {
   background: var(--card);
   color: var(--ink);
   text-align: left;
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 
@@ -362,7 +362,7 @@ html[data-theme="dark"] .lab-app .ip-selector {
 .lab-app .ip-pairs {
   margin: 0;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.55;
   overflow-wrap: anywhere;
   white-space: normal;
@@ -382,7 +382,7 @@ html[data-theme="dark"] .lab-app .ip-selector {
 
 .lab-app .ip-kernel-block > .hint {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 /* Subset rings and focused algebra highlight on the main diagram. */
@@ -472,6 +472,6 @@ html[data-theme="dark"] .lab-app .fun-node.is-ip-focus .fun-body {
   }
 
   .lab-app .ip-check-head .formula {
-    font-size: 12px;
+    font-size: 12.5px;
   }
 }

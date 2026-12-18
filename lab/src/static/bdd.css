@@ -3,7 +3,7 @@
   height: 28px;
   padding: 0;
   border-radius: 2px;
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1;
 }
 
@@ -14,7 +14,7 @@
 .lab-app .bdd-inspect {
   margin: 8px 0 0;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.45;
   color: var(--muted);
 }
@@ -29,12 +29,12 @@
   border: 1px solid var(--line-soft);
   border-radius: 2px;
   background: #fbfaf7;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .bdd-scan-label {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 12.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -48,7 +48,7 @@
 .lab-app .bdd-scan-row button {
   margin-left: auto;
   padding: 4px 9px;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .compare th, .lab-app .compare td {
@@ -119,7 +119,7 @@ html[data-theme="dark"] .bdd-scan-row {
 
 .lab-app .bdd-eq-witness {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--red);
 }
 
@@ -151,7 +151,7 @@ html[data-theme="dark"] .bdd-scan-row {
 
 .lab-app .bdd-identity-note {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 

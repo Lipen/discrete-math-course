@@ -25,7 +25,7 @@
 .lab-app .proof-count {
   padding-bottom: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -46,7 +46,7 @@
 .lab-app .goal-label {
   flex: 0 0 auto;
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 750;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -87,7 +87,7 @@
   border-radius: 2px 2px 0 0;
   background: #f7f4ee;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -133,7 +133,7 @@
   padding-top: 2px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -187,7 +187,7 @@
   background: var(--violet-soft);
   color: var(--violet);
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 650;
   line-height: 1.45;
   overflow: hidden;
@@ -208,7 +208,7 @@
   background: #f4f0e8;
   color: #4f5a64;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -222,7 +222,7 @@
   padding: 4px 2px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 
@@ -242,7 +242,7 @@
   background: #f8f6f1;
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.05em;
   line-height: 1.2;
@@ -271,7 +271,7 @@
 .lab-app .fitch-error,
 .lab-app .fitch-warning {
   margin: 4px 4px 0;
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 
@@ -300,7 +300,7 @@
 .lab-app .fitch-raw {
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 650;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -360,7 +360,7 @@
   background: transparent;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.05em;
 }
@@ -388,7 +388,7 @@
 .lab-app .composer-field > span,
 .lab-app .composer-fixed > span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -428,14 +428,14 @@
 
 .lab-app .composer-fixed b {
   color: var(--ink);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 650;
 }
 
 .lab-app .composer-note {
   margin: 8px 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 
@@ -454,7 +454,7 @@
   margin-right: 8px;
   color: var(--muted);
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -472,7 +472,7 @@
 
 .lab-app .composer-msg {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 
@@ -491,7 +491,7 @@
 .lab-app .composer-raw {
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 650;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -662,7 +662,7 @@
   min-width: 12px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -812,7 +812,7 @@
   padding: 0 4px;
   border-radius: 999px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 750;
   line-height: 1;
 }
@@ -853,7 +853,7 @@
 .lab-app .semantic-kicker {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -873,14 +873,14 @@
   min-width: 0;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .lab-app .semantic-scope-label {
   margin-left: 4px;
   color: var(--muted);
   font-family: var(--sans);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -942,7 +942,7 @@
   margin-bottom: 5px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -961,7 +961,7 @@
   border: 1px solid var(--line);
   border-radius: 2px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1;
 }
 
@@ -984,7 +984,7 @@
 
 .lab-app .semantic-muted {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .semantic-table-wrap {
@@ -996,7 +996,7 @@
 .lab-app .semantic-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .semantic-table th {
@@ -1004,7 +1004,7 @@
   background: #f7f4ee;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-align: left;
@@ -1035,7 +1035,7 @@
 .lab-app .semantic-num {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 
@@ -1049,7 +1049,7 @@
 
 .lab-app .semantic-value {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 
@@ -1061,7 +1061,7 @@
   gap: 6px 12px;
   margin-top: 9px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 
@@ -1081,7 +1081,7 @@
   background: #fff;
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1;
   box-shadow: none;
 }
@@ -1099,7 +1099,7 @@
 .lab-app .semantic-detail {
   margin: 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 
 .lab-app .semantic-detail.bad {
@@ -1152,7 +1152,7 @@
   .lab-app .fitch-refs-cell::before {
     color: var(--muted);
     font-family: var(--sans);
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -1269,7 +1269,7 @@
 }
 
 html[data-theme="dark"] .lab-app {
-  --muted: #9fadbc;
+  --muted: #b6c2ce;
 }
 
 html[data-theme="dark"] .lab-app .fitch-board {

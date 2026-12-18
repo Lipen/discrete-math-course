@@ -125,7 +125,7 @@
 .lab-app .eyebrow {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-bottom: 6px;
@@ -156,7 +156,7 @@
 .lab-app .control-label {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -209,7 +209,7 @@
   color: var(--paper);
   padding: 2px 8px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.5;
   white-space: nowrap;
 }
@@ -253,7 +253,7 @@
   background: var(--surface);
   color: var(--ink);
   font: inherit;
-  font-size: 12px;
+  font-size: 12.5px;
   cursor: pointer;
 }
 .lab-app .ghost-btn:hover {
@@ -341,7 +341,7 @@ html[data-theme="dark"] .lab-app .tag-alt {
   padding: 12px 24px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .btn-row {
   display: flex;

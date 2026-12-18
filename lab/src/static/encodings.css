@@ -13,7 +13,7 @@
   background: transparent;
   padding: 6px 9px;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -45,7 +45,7 @@ border: 1px solid var(--line-soft);
 display: block;
   margin-bottom: 2px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -72,7 +72,7 @@ display: flex; align-items: center; justify-content: space-between; gap: 12px; m
 margin: 0;
 }
 .lab-app .enc-preset {
-display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; white-space: nowrap;
+display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; white-space: nowrap;
 }
 .lab-app .enc-preset select {
 min-width: 0; max-width: 230px; font-size: 12.5px; padding: 5px 7px;
@@ -99,7 +99,7 @@ display: flex; align-items: center; gap: 3px;
 width: 24px;
   text-align: right;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 650;
   color: var(--muted);
 }
@@ -109,7 +109,7 @@ width: 26px;
   padding: 0;
   border-radius: 2px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--muted);
   background: var(--card);
@@ -148,7 +148,7 @@ fill: var(--ink); font-family: var(--mono); font-size: 13px; font-weight: 700;
 fill: #fff;
 }
 .lab-app .enc-node-sub {
-fill: var(--muted); font-family: var(--mono); font-size: 10px;
+fill: var(--muted); font-family: var(--mono); font-size: 12.5px;
 }
 .lab-app .enc-order {
 font-family: var(--mono); font-size: 13px; margin: 4px 0;
@@ -194,7 +194,7 @@ width: 62px; padding: 5px 7px; font-family: var(--mono);
 }
 .lab-app .enc-degree-chip {
 font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   border: 1px solid var(--line-soft);
   border-radius: 2px;
   padding: 3px 7px;
@@ -232,11 +232,11 @@ display: inline-grid;
   background: var(--accent-soft);
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .enc-count {
-margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted);
+margin-left: auto; font-family: var(--mono); font-size: 12.5px; color: var(--muted);
 }
 .lab-app .enc-rule {
 margin: 4px 0 6px; color: var(--muted); font-size: 12.5px;
@@ -245,7 +245,7 @@ margin: 4px 0 6px; color: var(--muted); font-size: 12.5px;
 display: flex; flex-wrap: wrap; gap: 4px;
 }
 .lab-app .enc-clause {
-font-size: 11.5px;
+font-size: 12.5px;
   background: var(--card);
   border: 1px solid var(--line-soft);
   border-radius: 2px;
@@ -253,7 +253,7 @@ font-size: 11.5px;
   color: var(--ink);
 }
 .lab-app .enc-more {
-align-self: center; font-family: var(--mono); font-size: 11px; color: var(--muted);
+align-self: center; font-family: var(--mono); font-size: 12.5px; color: var(--muted);
 }
 .lab-app .enc-raw {
 margin-top: 14px;
@@ -270,7 +270,7 @@ margin: 8px 0 0;
   border-radius: 2px;
   padding: 10px 12px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.5;
 }
 .lab-app .enc-legend {
@@ -304,7 +304,7 @@ fill: var(--accent);
 fill: none; stroke: var(--line); stroke-width: 1.5;
 }
 .lab-app .enc-dfa-label {
-fill: var(--muted); font-family: var(--mono); font-size: 12px; font-weight: 700;
+fill: var(--muted); font-family: var(--mono); font-size: 12.5px; font-weight: 700;
 }
 .lab-app .enc-dfa-node {
 fill: var(--card); stroke: var(--ink); stroke-width: 1.8;
@@ -313,7 +313,7 @@ fill: var(--card); stroke: var(--ink); stroke-width: 1.8;
 fill: none; stroke: var(--ink); stroke-width: 1.2;
 }
 .lab-app .enc-dfa-node-label {
-fill: var(--ink); font-family: var(--mono); font-size: 12px; font-weight: 700;
+fill: var(--ink); font-family: var(--mono); font-size: 12.5px; font-weight: 700;
 }
 .lab-app .enc-dfa .is-unreachable {
 opacity: .45;
@@ -340,7 +340,7 @@ fill: var(--ink); font-family: var(--mono); font-size: 12.5px; font-weight: 700;
 display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0;
 }
 .lab-app .enc-row-btn {
-padding: 4px 8px; border-radius: 2px; font-family: var(--mono); font-size: 11.5px;
+padding: 4px 8px; border-radius: 2px; font-family: var(--mono); font-size: 12.5px;
 }
 .lab-app .enc-row-btn.active {
 background: var(--accent); border-color: var(--accent); color: #fff;
@@ -349,7 +349,7 @@ background: var(--accent); border-color: var(--accent); color: #fff;
 fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4;
 }
 .lab-app .enc-input-label {
-fill: var(--ink); font-family: var(--mono); font-size: 12px; font-weight: 700;
+fill: var(--ink); font-family: var(--mono); font-size: 12.5px; font-weight: 700;
 }
 .lab-app .enc-wire {
 fill: none; stroke: var(--line); stroke-width: 1.5;
@@ -364,10 +364,10 @@ fill: var(--card); stroke: var(--ink); stroke-width: 1.7;
 fill: var(--ink); font-family: var(--mono); font-size: 16px; font-weight: 700;
 }
 .lab-app .enc-gate-label {
-fill: var(--muted); font-family: var(--mono); font-size: 9px;
+fill: var(--muted); font-family: var(--mono); font-size: 12.5px;
 }
 .lab-app .enc-output-label {
-fill: var(--accent); font-family: var(--mono); font-size: 11px; font-weight: 700;
+fill: var(--accent); font-family: var(--mono); font-size: 12.5px; font-weight: 700;
 }
 .lab-app .enc-program {
 margin: 8px 0;
@@ -412,7 +412,7 @@ display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0;
 }
 .lab-app .enc-stat {
 font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--muted);
   border: 1px solid var(--line-soft);
   border-radius: 2px;
@@ -468,7 +468,7 @@ color: var(--amber);
 display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 8px;
 }
 .lab-app .enc-word-filter .field-label {
-font-size: 11px;
+font-size: 12.5px;
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -496,7 +496,7 @@ box-shadow: inset 3px 0 var(--red);
 min-width: 104px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .enc-word-state.accept {
@@ -572,7 +572,7 @@ opacity: .55;
 .lab-app .enc-pipe-kicker {
 display: block;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -598,7 +598,7 @@ align-self: center;
   border-radius: 2px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app #solve.is-stale {
 box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
@@ -631,16 +631,16 @@ display: flex;
   margin: 6px 0;
 }
 .lab-app .enc-word-sort {
-display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; white-space: nowrap;
+display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; white-space: nowrap;
 }
 .lab-app .enc-word-sort select {
-min-width: 120px; font-size: 12px; padding: 4px 6px;
+min-width: 120px; font-size: 12.5px; padding: 4px 6px;
 }
 .lab-app .enc-word-bulk {
 gap: 4px;
 }
 .lab-app .enc-word-bulk button {
-padding: 4px 9px; font-size: 12px;
+padding: 4px 9px; font-size: 12.5px;
 }
 .lab-app .enc-word-bar {
 display: flex;
@@ -695,7 +695,7 @@ display: none;
 opacity: .8; font-weight: 700;
 }
 .lab-app .enc-node-label-sm {
-font-size: 11.5px;
+font-size: 12.5px;
 }
 .lab-app {
 font-size: 17px;
@@ -710,16 +710,16 @@ font-size: 14px; line-height: 1.5;
 font-size: 15px; line-height: 1.55;
 }
 .lab-app .enc-clause {
-font-size: 12px;
+font-size: 12.5px;
 }
 .lab-app .enc-legend-item {
 font-size: 12.5px;
 }
 .lab-app .enc-clause {
-font-size: 12px;
+font-size: 12.5px;
 }
 .lab-app .enc-kicker {
-font-size: 11px;
+font-size: 12.5px;
 }
 .lab-app .controls .field-label, .lab-app .field > span {
 font-size: 12.5px;
@@ -737,10 +737,10 @@ font-size: 13px;
 font-size: 15px !important;
 }
 .lab-app .enc-pipe-kicker, .lab-app .enc-stat, .lab-app .enc-kicker, .lab-app .enc-rule {
-font-size: 12px; text-transform: none;
+font-size: 12.5px; text-transform: none;
 }
 .lab-app .enc-rule {
-font-size: 12px;
+font-size: 12.5px;
 }
 .lab-app .enc-node-fill + .enc-node-label {
 fill: var(--on-accent);
@@ -749,7 +749,7 @@ fill: var(--on-accent);
 color: var(--on-accent);
 }
 .lab-app .enc-gate-label {
-font-size: 11.5px;
+font-size: 12.5px;
 }
 .lab-app .enc-clause {
 max-width: 100%;
@@ -771,7 +771,7 @@ border: 1px solid var(--line-soft);
 border-radius: 2px;
 background: transparent;
 font-family: var(--mono);
-font-size: 12px;
+font-size: 12.5px;
 color: var(--muted);
 }
 .lab-app .enc-more:hover {
@@ -783,7 +783,7 @@ display: block;
 margin: 10px 0 6px;
 color: var(--muted);
 font-family: var(--mono);
-font-size: 10px;
+font-size: 12.5px;
 letter-spacing: 0.05em;
 text-transform: uppercase;
 }
@@ -909,7 +909,7 @@ html[data-theme="dark"] .lab-app .enc-lit {
 }
 .lab-app .enc-lit-mark {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--muted);
@@ -931,7 +931,7 @@ html[data-theme="dark"] .lab-app .enc-lit {
 .lab-app .enc-fact dt {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 .lab-app .enc-fact dd {
@@ -1065,7 +1065,7 @@ html[data-theme="dark"] .lab-app .enc-lit {
   padding: 5px 0;
   border-top: 1px solid var(--line-soft);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .enc-miter-gate:first-of-type {
   border-top: 0;
@@ -1085,7 +1085,7 @@ html[data-theme="dark"] .lab-app .enc-lit {
   min-width: 0;
   padding: 3px 5px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   border-radius: 2px;
 }
 .lab-app .enc-miter-actions {
@@ -1096,7 +1096,7 @@ html[data-theme="dark"] .lab-app .enc-lit {
 }
 .lab-app .enc-miter-actions button {
   padding: 4px 8px;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .enc-miter-line {
   display: flex;
@@ -1105,7 +1105,7 @@ html[data-theme="dark"] .lab-app .enc-lit {
   padding: 3px 6px;
   border-left: 2px solid transparent;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 .lab-app .enc-miter-line.is-inspected {
@@ -1131,7 +1131,7 @@ html[data-theme="dark"] .lab-app .enc-lit {
   padding-top: 5px;
   border-top: 1px solid var(--line-soft);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 .lab-app .enc-miter-output b {
@@ -1160,7 +1160,7 @@ html[data-theme="dark"] .lab-app .enc-lit {
   color: var(--accent);
 }
 .lab-app .enc-miter-mname {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .enc-miter-witness {
@@ -1185,7 +1185,7 @@ html[data-theme="dark"] .lab-app .enc-lit {
 .lab-app .enc-miter-witness-out {
   margin-left: auto;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 .lab-app .enc-miter-table-wrap {

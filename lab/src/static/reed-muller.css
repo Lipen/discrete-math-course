@@ -36,7 +36,7 @@ display: flex;
 .lab-app .rm-metric span {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -50,7 +50,7 @@ color: var(--red);
 }
 .lab-app .rm-metric small {
 color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 .lab-app .rm-work {
 display: grid;
@@ -66,7 +66,7 @@ display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .rm-legend i {
 width: 12px;
@@ -93,7 +93,7 @@ display: flex;
 }
 .lab-app .rm-formula > span {
 color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .rm-formula .formula {
 overflow-x: auto;
@@ -130,7 +130,7 @@ min-height: 36px;
   padding: 3px 2px;
 }
 .lab-app .rm-cells.is-dense .rm-x {
-font-size: 7.5px;
+font-size: 12.5px;
   letter-spacing: -0.02em;
 }
 .lab-app .rm-cells.is-dense .rm-bit {
@@ -177,7 +177,7 @@ color: var(--red);
 .lab-app .rm-x {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 12.5px;
   line-height: 1;
 }
 .lab-app .rm-bit {
@@ -222,7 +222,7 @@ font-family: var(--mono);
 margin-left: auto;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .rm-vote-track {
 display: flex;
@@ -252,7 +252,7 @@ display: inline-flex;
   border: 1px solid var(--line-soft);
   border-radius: 2px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1;
 }
 .lab-app .rm-vote.is-zero {
@@ -298,7 +298,7 @@ display: grid;
   border: 1px solid transparent;
   border-radius: 2px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .rm-basis-row.is-on {
 border-color: color-mix(in srgb, var(--accent) 35%, var(--line-soft));
@@ -309,7 +309,7 @@ color: var(--accent);
   font-weight: 700;
 }
 .lab-app .rm-basis-label {
-font-size: 12px;
+font-size: 12.5px;
 }
 .lab-app .rm-basis-word {
 min-width: 0;
@@ -320,7 +320,7 @@ min-width: 0;
 }
 .lab-app .rm-basis-weight {
 color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 .lab-app .rm-monomials {
@@ -337,13 +337,13 @@ display: inline-flex;
   border: 1px solid var(--line-soft);
   border-radius: 2px;
   background: var(--surface-2);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app button.rm-monomial {
 cursor: pointer;
   color: var(--ink);
   font: inherit;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app button.rm-monomial:hover {
 border-color: var(--accent);
@@ -356,7 +356,7 @@ border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
 .lab-app .rm-monomial-coef {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .rm-monomial.is-on .rm-monomial-coef {
@@ -415,7 +415,7 @@ min-height: 38px;
   padding: 3px 2px;
 }
 .lab-app .rm-gen-cells.is-dense .rm-x {
-font-size: 8px;
+font-size: 12.5px;
   letter-spacing: -0.02em;
 }
 .lab-app .rm-gen-cells.is-dense .rm-bit {
@@ -457,7 +457,7 @@ margin: 0;
 .lab-app .rm-g-dims {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .rm-msg-strip {
 display: flex;
@@ -472,7 +472,7 @@ display: flex;
 }
 .lab-app .rm-msg-label {
 color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .rm-msg-bits {
 display: flex;
@@ -486,14 +486,14 @@ min-width: 24px;
   padding: 2px 4px;
   border-radius: 2px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 650;
   line-height: 1;
 }
 .lab-app .rm-msg-arrow {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 .lab-app .rm-g-scroll {
@@ -507,7 +507,7 @@ overflow-x: auto;
 width: 100%;
   border-collapse: collapse;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .rm-g-matrix th, .lab-app .rm-g-matrix td {
 padding: 2px 4px;
@@ -529,13 +529,13 @@ border-top: 0;
 margin-right: 8px;
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .rm-g-layer-meta {
 color: var(--muted);
   font-family: var(--sans);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 500;
 }
 .lab-app .rm-g-row.is-on {
@@ -552,7 +552,7 @@ min-width: 24px;
   padding: 1px 4px;
   border-radius: 2px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 650;
   line-height: 1;
 }
@@ -561,7 +561,7 @@ padding: 2px 8px 2px 2px;
   white-space: nowrap;
 }
 .lab-app .rm-g-monomial .formula {
-font-size: 12px;
+font-size: 12.5px;
 }
 .lab-app .rm-g-bits {
 padding: 2px 6px;
@@ -584,14 +584,14 @@ background: var(--accent-soft);
 .lab-app .rm-g-weight {
 padding: 2px 7px 2px 4px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12.5px;
   white-space: nowrap;
   text-align: right;
 }
 .lab-app .rm-g-matrix.is-dense .rm-g-bit {
 width: 12px;
   height: 16px;
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .lab-app .rm-g-matrix.is-dense .rm-g-bits {
 padding: 2px 4px;
@@ -627,13 +627,13 @@ display: flex;
   border-radius: 2px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .rm-witness-word {
 min-width: 0;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
   word-break: break-all;
 }
@@ -664,7 +664,7 @@ border-color: var(--accent);
 .lab-app .rm-weight-label {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 .lab-app .rm-weight-bucket.is-current .rm-weight-label {
 color: var(--accent);
@@ -673,7 +673,7 @@ color: var(--accent);
 .lab-app .rm-weight-count {
 overflow: hidden;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   text-align: right;
   text-overflow: ellipsis;
 }
@@ -709,7 +709,7 @@ display: inline-flex;
   border-radius: 2px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.25;
 }
 .lab-app .rm-badge.is-on {
@@ -744,7 +744,7 @@ padding: 4px 8px;
   border-radius: 2px;
   background: var(--surface-2);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .rm-hm-pill.is-accent {
 border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
@@ -755,7 +755,7 @@ border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
 .lab-app .rm-hm-arrow, .lab-app .rm-hm-eq {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .rm-hm-preview {
 display: grid;
@@ -776,7 +776,7 @@ display: flex;
 }
 .lab-app .rm-hm-preview-label {
 color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .rm-hm-word-wrap {
 display: grid;
@@ -788,7 +788,7 @@ display: grid;
 .lab-app .rm-hm-word-label {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   text-align: right;
 }
 .lab-app .rm-hm-word {
@@ -818,7 +818,7 @@ border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
 .lab-app .rm-hm-coord {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 12.5px;
   line-height: 1;
 }
 .lab-app .rm-hm-bit {
@@ -844,7 +844,7 @@ display: inline-flex;
   border-radius: 2px;
   background: var(--surface);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 .lab-app .rm-check-chip.is-ok {
 border-color: color-mix(in srgb, var(--green) 35%, var(--line));
@@ -852,11 +852,11 @@ border-color: color-mix(in srgb, var(--green) 35%, var(--line));
   color: var(--green);
 }
 .lab-app .rm-check-chip .formula {
-font-size: 11px;
+font-size: 12.5px;
 }
 .lab-app .rm-hm-check-note {
 color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .rm-hm-table-scroll {
 overflow-x: auto;
@@ -868,7 +868,7 @@ overflow-x: auto;
 width: 100%;
   border-collapse: collapse;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .rm-hm-table th {
 padding: 5px 7px;
@@ -876,7 +876,7 @@ padding: 5px 7px;
   background: var(--surface-2);
   color: var(--muted);
   font-family: var(--sans);
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 650;
   text-align: left;
   white-space: nowrap;
@@ -900,7 +900,7 @@ min-height: 28px;
   border-radius: 2px;
   background: transparent;
   font-family: var(--serif);
-  font-size: 12px;
+  font-size: 12.5px;
   text-align: left;
 }
 .lab-app .rm-hm-wt {
@@ -925,7 +925,7 @@ padding-top: 14px;
 grid-template-columns: 18px 56px minmax(0, 1fr) auto;
   }
   .lab-app .rm-basis-weight {
-font-size: 10px;
+font-size: 12.5px;
   }
   .lab-app .rm-cells {
 grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));

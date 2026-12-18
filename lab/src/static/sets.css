@@ -28,7 +28,7 @@
   border-radius: 2px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .lab-app button.sets-case:hover {
@@ -109,7 +109,7 @@
   border-radius: 2px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .lab-app button.sets-model-preset:hover {
@@ -146,7 +146,7 @@
 .lab-app .sets-venn-set-label {
   fill: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -198,7 +198,7 @@
 .lab-app .sets-venn-count {
   fill: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   pointer-events: none;
 }
@@ -211,14 +211,14 @@
 .lab-app .sets-model-region-note {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.4;
   text-align: center;
 }
 
 .lab-app .sets-model-region-note .mono {
   color: var(--ink);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -271,7 +271,7 @@
 .lab-app .sets-chip-bits {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
 }
 
 .lab-app .sets-chip.is-mismatch .sets-chip-bits {
@@ -299,13 +299,13 @@
 
 .lab-app .sets-model-editor-head .pill {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .lab-app .sets-model-membership {
   margin: 4px 0 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .sets-model-toggles {
@@ -326,7 +326,7 @@
   background: var(--surface);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app button.sets-bit-toggle:hover {
@@ -352,13 +352,13 @@
   flex-wrap: wrap;
   gap: 4px 8px;
   min-width: 0;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .sets-model-set b {
   min-width: 56px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
@@ -403,7 +403,7 @@
   border-radius: 2px;
   background: var(--surface-soft, #f7f4ec);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.2;
 }
 
@@ -423,7 +423,7 @@
 
 .lab-app .sets-model-stale {
   margin: 0;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 @media (max-width: 820px) {
@@ -474,7 +474,7 @@
   border: 1px solid var(--line-soft);
   border-radius: 2px;
   background: var(--surface-soft, #f7f4ec);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .sets-ext-formula .katex {
@@ -490,14 +490,14 @@
 
 .lab-app .sets-ext-copy .mono {
   color: var(--ink);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
 .lab-app .sets-ext-label {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -527,14 +527,14 @@
 
 .lab-app button.sets-layer b {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app button.sets-layer span,
 .lab-app button.sets-layer small {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .lab-app button.sets-layer.is-active {
@@ -580,7 +580,7 @@
   border-radius: 2px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.2;
 }
 
@@ -647,7 +647,7 @@
   background: var(--surface);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 650;
   line-height: 1.1;
 }
@@ -671,7 +671,7 @@
   background: var(--surface);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -755,7 +755,7 @@
   padding-left: 8px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   text-align: left;
   white-space: nowrap;
 }
@@ -805,7 +805,7 @@
   background: var(--surface-soft, #f7f4ec);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app button.sets-mask-op.is-active {
@@ -838,7 +838,7 @@
 
 .lab-app .sets-mask-result-head .pill {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .lab-app .sets-mask-code {
@@ -850,7 +850,7 @@
   background: var(--surface);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 

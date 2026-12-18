@@ -54,7 +54,7 @@
 .lab-app .rel-witness-prop {
   color: var(--red);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -63,7 +63,7 @@
 .lab-app .rel-witness-count {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 
@@ -149,13 +149,13 @@
 }
 
 .lab-app .rel-matrix-compact .bit-matrix th {
-  font-size: 8px;
+  font-size: 12.5px;
 }
 
 .lab-app .rel-matrix-compact .bit-matrix button {
   width: 28px;
   height: 28px;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .rel-pairs-inline {
@@ -166,7 +166,7 @@
   border-radius: 2px;
   background: var(--card);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   overflow-x: auto;
 }
 
@@ -284,7 +284,7 @@
 .lab-app #compose-clear {
   min-height: 24px;
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .lab-app #compose-witness {
@@ -329,7 +329,7 @@
 .lab-app .rel-compose-detail .status {
   margin-top: 10px;
   padding: 8px 10px;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .rel-compose-checks {
@@ -356,12 +356,12 @@
 .lab-app .rel-compose-check .formula-box {
   margin: 0 0 8px;
   padding: 7px 10px;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .rel-compose-check .status {
   padding: 8px 10px;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .rel-compose-note {

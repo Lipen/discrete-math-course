@@ -56,13 +56,13 @@
   background: var(--paper-deep);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.25;
 }
 
 .lab-app .hm-badge .formula {
   color: var(--ink);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 
 .lab-app .hm-badge.ok {
@@ -123,13 +123,13 @@
 .lab-app .hm-matrix-dims {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .lab-app .hm-matrix-caption {
   margin-left: auto;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .lab-app .hm-matrix-scroll {
@@ -143,7 +143,7 @@
   margin: 0 auto;
   border-collapse: collapse;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -156,7 +156,7 @@
 
 .lab-app .hm-matrix th {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
   text-transform: none;
@@ -182,7 +182,7 @@
 }
 
 .lab-app .hm-matrix th.hm-row-head .formula {
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .hm-matrix th.col-active {
@@ -230,14 +230,14 @@
 
 .lab-app .hm-pnum {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1.05;
 }
 
 .lab-app .hm-prole {
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 12.5px;
   line-height: 1.05;
   color: var(--muted);
   text-transform: uppercase;
@@ -339,7 +339,7 @@
   flex: 0 0 104px;
   min-width: 104px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
@@ -371,7 +371,7 @@
 
 .lab-app .hm-vec-bit small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 12.5px;
   line-height: 1;
 }
 
@@ -415,7 +415,7 @@
 .lab-app .hm-lookup-title {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 12.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -447,7 +447,7 @@
 .lab-app .hm-metric span {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -460,7 +460,7 @@
 
 .lab-app .hm-metric small {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12.5px;
   line-height: 1.25;
 }
 
@@ -506,7 +506,7 @@
   border-radius: 2px;
   background: var(--paper-deep);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .lab-app .hm-chip b {
@@ -531,7 +531,7 @@
   width: 100%;
   margin-top: 8px;
   border-collapse: collapse;
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 
 .lab-app .hm-outcomes th,
@@ -545,7 +545,7 @@
 .lab-app .hm-outcomes th {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--line);
@@ -597,7 +597,7 @@
 .lab-app .hm-codebook {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -615,7 +615,7 @@
   background: var(--paper-deep);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -628,12 +628,12 @@
 
 .lab-app .hm-codebook .mono {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 
 .lab-app .hm-word-bits {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   letter-spacing: 1.5px;
 }
 
@@ -691,7 +691,7 @@
 .lab-app .hm-nearest-word small {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -719,7 +719,7 @@
   border-radius: 2px;
   background: var(--card);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .lab-app .hm-nearest-item span:last-child {
@@ -772,7 +772,7 @@
   .lab-app .hm-vector-label {
     flex-basis: 78px;
     min-width: 78px;
-    font-size: 11px;
+    font-size: 12.5px;
   }
 
   .lab-app .hm-vec-bit {
@@ -787,10 +787,10 @@
 
   .lab-app .hm-word-bits {
     letter-spacing: 0.8px;
-    font-size: 11px;
+    font-size: 12.5px;
   }
 
   .lab-app .hm-outcomes {
-    font-size: 11px;
+    font-size: 12.5px;
   }
 }

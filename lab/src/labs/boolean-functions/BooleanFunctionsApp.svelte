@@ -660,14 +660,14 @@
                   y={vertex.y - 2}
                   text-anchor="middle"
                   font-family="var(--mono)"
-                  font-size="11"
+                  font-size="12.5"
                   fill="#1d2733"
                 >{vertex.bits}</text>
                 <text
                   x={vertex.x}
                   y={vertex.y + 13}
                   text-anchor="middle"
-                  font-size="11"
+                  font-size="12.5"
                   font-weight="700"
                   fill={bit ? "#2d5fa8" : "#8c8374"}
                 >{bit}</text>

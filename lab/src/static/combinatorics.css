@@ -11,7 +11,7 @@
   gap: 8px 14px;
   margin-left: auto;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .lab-app .tw-legend span {
   display: inline-flex;
@@ -40,7 +40,7 @@
 .lab-app .tw-shape {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 .lab-app .tw-table-wrap {
@@ -51,7 +51,7 @@
   width: 100%;
   min-width: 720px;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .tw-table th,
 .lab-app .tw-table td {
@@ -62,7 +62,7 @@
 .lab-app .tw-table thead th {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -71,7 +71,7 @@
   width: 220px;
   padding-top: 12px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -108,7 +108,7 @@
 }
 .lab-app .tw-cell-label {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 .lab-app .tw-detail-head {
   display: flex;
@@ -136,7 +136,7 @@
   border-radius: 2px;
   background: var(--surface);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .tw-selected-count {
   max-width: 100%;
@@ -160,7 +160,7 @@
 .lab-app .tw-formula-label {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -198,10 +198,10 @@
 .lab-app .tw-configs-count {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .tw-configs-head button {
-  font-size: 12px;
+  font-size: 12.5px;
   padding: 5px 10px;
 }
 .lab-app .tw-config-grid {
@@ -223,7 +223,7 @@
 .lab-app .tw-config-no {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .lab-app .tw-boxes {
   display: flex;
@@ -250,7 +250,7 @@
 .lab-app .tw-box-label {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 650;
   line-height: 1;
 }
@@ -271,7 +271,7 @@
   border: 1px solid var(--accent);
   color: var(--accent);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1;
 }
@@ -284,7 +284,7 @@
 .lab-app .tw-box-empty {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
 }
 .lab-app .tw-boxes-unlabeled .tw-box {
   border-color: var(--line);
@@ -330,7 +330,7 @@
   min-width: 0;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .tw-witness-size b {
   color: var(--ink);
@@ -339,7 +339,7 @@
 .lab-app .tw-witness-tag {
   color: var(--muted);
   font-family: var(--sans);
-  font-size: 10.5px;
+  font-size: 12.5px;
   line-height: 1.3;
 }
 .lab-app .tw-witness-count {
@@ -356,7 +356,7 @@
 .lab-app .tw-witness-meta {
   min-width: 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 .lab-app .tw-witness-zero {
@@ -364,7 +364,7 @@
 }
 .lab-app .tw-witness-apply {
   padding: 5px 10px;
-  font-size: 12px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 .lab-app .tw-witness-apply.is-active {
@@ -386,7 +386,7 @@
   border-radius: 2px;
   background: var(--surface);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .ie-hero-count {
   max-width: 100%;
@@ -442,7 +442,7 @@
 .lab-app .ie-metric-label {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -455,7 +455,7 @@
 }
 .lab-app .ie-metric-note {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 .lab-app .ie-metric.is-good {
@@ -486,13 +486,13 @@
 .lab-app .ie-mono {
   font-family: var(--mono);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .ie-terms-table tfoot th {
   padding: 7px 5px;
   border-top: 1px solid var(--line);
   color: var(--ink);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   text-align: right !important;
 }
@@ -521,7 +521,7 @@
   padding-top: 2px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .lab-app .ie-map {
   display: flex;
@@ -539,7 +539,7 @@
   background: var(--paper);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -567,7 +567,7 @@
   width: auto;
   padding: 5px;
   color: var(--ink);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 400;
 }
 .lab-app .ie-compare-table tbody tr.is-active {
@@ -586,7 +586,7 @@
   background: var(--surface);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .ie-n-jump.is-active {
   border-color: var(--ink);
@@ -605,7 +605,7 @@
 }
 .lab-app .ie-verdict b {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .lab-app .ie-verdict b.is-ok {
   color: var(--green);

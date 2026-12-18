@@ -94,7 +94,7 @@
   margin-left: auto;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 .lab-app .theory-warning {
@@ -119,14 +119,14 @@
 .lab-app .theory-formula {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .theory-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 14px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .lab-app .theory-legend span {
   display: inline-flex;
@@ -176,12 +176,12 @@
 .lab-app .dfa-start-label {
   fill: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .lab-app .dfa-edge-label {
   fill: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   paint-order: stroke;
   stroke: var(--surface);
@@ -222,13 +222,13 @@
 }
 .lab-app .dfa-trace b {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 .lab-app .theory-k {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -236,7 +236,7 @@
 .lab-app .tm-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .dfa-table th,
 .lab-app .dfa-table td,
@@ -250,7 +250,7 @@
 .lab-app .tm-table thead th {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -274,7 +274,7 @@
   min-width: 58px;
   padding: 4px 5px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .dfa-accept-toggle {
   width: 24px;
@@ -313,7 +313,7 @@
 }
 .lab-app .tm-head-note {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .tm-head-note b {
   color: var(--ink);
@@ -325,7 +325,7 @@
   border-left: 3px solid var(--line);
   border-radius: 0 2px 2px 0;
   background: var(--surface);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -348,7 +348,7 @@
   background: transparent;
   text-align: left;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .tm-trace-row.is-current {
   border-color: var(--accent);
@@ -371,17 +371,17 @@
 }
 .lab-app .tm-table td {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 .lab-app .tm-edit-toggle {
-  font-size: 12px;
+  font-size: 12.5px;
   padding: 5px 10px;
 }
 .lab-app .tm-edit-badge {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -401,7 +401,7 @@
   min-width: 0;
   width: 100%;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .tm-state-add {
   display: flex;
@@ -413,10 +413,10 @@
   flex: 1 1 120px;
   min-width: 0;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .tm-state-add button {
-  font-size: 12px;
+  font-size: 12.5px;
   padding: 5px 9px;
 }
 .lab-app .tm-edit-error {
@@ -426,7 +426,7 @@
   border-radius: 0 2px 2px 0;
   background: var(--red-soft);
   color: var(--red);
-  font-size: 12px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 .lab-app .tm-issues {
@@ -438,7 +438,7 @@
   border-radius: 0 2px 2px 0;
   background: var(--red-soft);
   color: var(--red);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -453,7 +453,7 @@
   background: transparent;
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 650;
   cursor: pointer;
   text-align: left;
@@ -487,7 +487,7 @@
   max-width: 160px;
   margin-top: 3px;
   color: var(--red);
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 400;
   line-height: 1.3;
   white-space: normal;
@@ -501,7 +501,7 @@
   background: var(--surface);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .tm-transition-input:focus-visible {
   outline: 2px solid var(--acid);
@@ -538,7 +538,7 @@
   padding: 2px 4px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 .lab-app .lang-panel .panel-head {
   align-items: flex-start;
@@ -546,7 +546,7 @@
 .lab-app .lang-score {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 .lab-app .lang-score.is-perfect {
@@ -595,7 +595,7 @@
 }
 .lab-app .lang-verdict {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   text-transform: uppercase;
 }
 .lab-app .lang-verdict.is-ok { color: var(--green); }
@@ -609,7 +609,7 @@
   min-height: 28px;
   padding: 5px 8px;
   border-radius: 2px;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.25;
   text-align: left;
 }
@@ -621,7 +621,7 @@
 .lab-app .lang-why {
   padding: 7px 8px;
   border-radius: 2px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 .lab-app .lang-why.is-ok {
@@ -723,12 +723,12 @@
 .lab-app .nfa-start-label {
   fill: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
 }
 .lab-app .nfa-edge-label {
   fill: var(--ink);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   paint-order: stroke;
   stroke: var(--surface);
@@ -756,7 +756,7 @@
 .lab-app .nfa-node-label {
   fill: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .nfa-legend-dash {
@@ -784,7 +784,7 @@
 .lab-app .nfa-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .nfa-edit-table {
   min-width: 390px;
@@ -804,7 +804,7 @@
 .lab-app .nfa-table thead th {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -825,7 +825,7 @@
   min-width: 62px;
   padding: 4px 5px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.25;
 }
 .lab-app .nfa-edit-table td.has-error {
@@ -838,7 +838,7 @@
   display: block;
   margin-top: 3px;
   color: var(--red);
-  font-size: 10.5px;
+  font-size: 12.5px;
   line-height: 1.3;
 }
 .lab-app .nfa-state-cell {
@@ -848,7 +848,7 @@
 }
 .lab-app .nfa-state-name {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 650;
 }
 .lab-app .nfa-start-radio {
@@ -876,7 +876,7 @@
   line-height: 1;
 }
 .lab-app .nfa-add-state {
-  font-size: 12px;
+  font-size: 12.5px;
   padding: 5px 9px;
 }
 .lab-app .nfa-sim-summary {
@@ -890,13 +890,13 @@
 }
 .lab-app .nfa-sim-summary b {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 .lab-app .nfa-trace-table td,
 .lab-app .nfa-trace-table th[scope="row"] {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .nfa-closures {
   display: grid;
@@ -907,7 +907,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .nfa-state-chip {
   display: inline-block;
@@ -917,18 +917,18 @@
   border-radius: 2px;
   background: var(--paper-deep);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 650;
   text-align: center;
 }
 .lab-app .nfa-closure-arrow {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .lab-app .nfa-mono {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 .lab-app .nfa-diagnostics {
@@ -943,12 +943,12 @@
   border-left: 3px solid var(--line);
   border-radius: 0 2px 2px 0;
   background: var(--surface);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 .lab-app .nfa-diag b {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .lab-app .nfa-diag span {
   color: var(--muted);
@@ -1014,7 +1014,7 @@
   border-radius: 0 2px 2px 0;
   background: var(--green-soft);
   color: var(--green);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 .lab-app .nfa-check.is-bad {
@@ -1024,7 +1024,7 @@
 }
 .lab-app .nfa-subset-table td {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .nfa-subset-table tbody tr.is-accepting td:last-child {
   color: var(--green);

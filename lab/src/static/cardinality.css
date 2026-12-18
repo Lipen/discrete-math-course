@@ -38,7 +38,7 @@
   background: var(--card);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 650;
   line-height: 1.2;
   text-align: center;
@@ -50,7 +50,7 @@
 
 .lab-app .pair-row-label {
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .lab-app .pair-cell {
@@ -71,14 +71,14 @@
 
 .lab-app .pair-cell b {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
 .lab-app .pair-cell small {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 12.5px;
 }
 
 .lab-app .pair-cell:hover {
@@ -135,13 +135,13 @@
 
 .lab-app .pair-ribbon-item b {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .lab-app .pair-ribbon-item small {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 12.5px;
 }
 
 .lab-app .pair-ribbon-item:hover {
@@ -182,7 +182,7 @@
 .lab-app .pair-kicker {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -207,7 +207,7 @@
 .lab-app .pair-facts dt {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -215,7 +215,7 @@
 .lab-app .pair-facts dd {
   margin: 0;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 
@@ -240,7 +240,7 @@
 .lab-app .pair-integer-note {
   margin: 8px 0 0;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .lab-app .pair-actions {
@@ -249,7 +249,7 @@
 
 .lab-app .pair-actions button {
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .pair-query {
@@ -262,7 +262,7 @@
 
 .lab-app .pair-query label {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .pair-query input {
@@ -279,7 +279,7 @@
 
 .lab-app .pair-query button {
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .pair-query input:focus-visible {
@@ -307,7 +307,7 @@
 .lab-app .pair-probe-head span {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 
 .lab-app .pair-members {
@@ -323,7 +323,7 @@
   border-radius: 2px;
   background: var(--paper-deep);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 .lab-app .pair-member.is-current {
@@ -390,7 +390,7 @@
 .lab-app .rational-table thead th {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.02em;
   text-transform: none;
@@ -402,7 +402,7 @@
   background: var(--paper-deep);
   color: var(--muted);
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0;
   text-transform: none;
   white-space: normal;
@@ -412,14 +412,14 @@
   display: block;
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .rational-table th[scope="row"] small {
   display: block;
   margin-top: 2px;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 500;
 }
 
@@ -458,7 +458,7 @@
 .lab-app .rational-chip b,
 .lab-app .rational-ribbon-item b {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -466,7 +466,7 @@
 .lab-app .rational-ribbon-item small {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 12.5px;
 }
 
 .lab-app .rational-chip.is-current,
@@ -491,7 +491,7 @@
   margin: 6px 0 0;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.5;
 }
 
@@ -502,7 +502,7 @@
 .lab-app .rational-fraction-line {
   margin: 0 0 8px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 /* Decimal diagonal, ambiguity trap and line-interval bijection. */
@@ -539,7 +539,7 @@
 .lab-app .decimal-trap p b {
   color: var(--amber);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .decimal-interval .formula-box {
@@ -563,7 +563,7 @@
   background: var(--card);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 
 @media (max-width: 620px) {
@@ -573,7 +573,7 @@
 
   .lab-app .pair-corner,
   .lab-app .pair-head {
-    font-size: 8px;
+    font-size: 12.5px;
   }
 
   .lab-app .pair-query {

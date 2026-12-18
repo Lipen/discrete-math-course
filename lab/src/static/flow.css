@@ -58,7 +58,7 @@
   margin-left: auto;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .flow-error {
   margin-top: 8px;
@@ -116,7 +116,7 @@
 .lab-app .flow-edge-label {
   fill: var(--ink);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 650;
   paint-order: stroke;
   stroke: var(--surface);
@@ -155,7 +155,7 @@
   flex-wrap: wrap;
   gap: 8px 14px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .lab-app .flow-legend span {
   display: inline-flex;
@@ -198,7 +198,7 @@
   width: 100%;
   padding: 5px 6px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .flow-arrow-symbol {
   color: var(--muted);
@@ -218,7 +218,7 @@
 .lab-app .flow-editor-note {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 .lab-app .flow-steps {
@@ -251,23 +251,23 @@
   background: var(--surface-2);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .lab-app .flow-step-path {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 .lab-app .flow-step-delta {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 .lab-app .flow-algo-tag {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -298,13 +298,13 @@
 }
 .lab-app .flow-decomp-path {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 .lab-app .flow-decomp-note {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 .lab-app .flow-decomp-note b {
@@ -321,7 +321,7 @@
 .lab-app .flow-reach-label {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -332,7 +332,7 @@
   background: var(--surface);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   opacity: 0.65;
 }
 .lab-app .flow-reach-chip.is-on {
@@ -345,7 +345,7 @@
   margin-left: auto;
   padding: 2px 7px;
   border-radius: 2px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 .lab-app .flow-reach-status.is-open {
@@ -373,7 +373,7 @@
   border-radius: 2px;
   background: var(--surface);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .flow-residual-arc.is-reverse {
   border-style: dashed;
@@ -394,7 +394,7 @@
   border-radius: 2px;
   background: var(--surface);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .flow-cut-list {
   display: flex;
@@ -405,7 +405,7 @@
 .lab-app .flow-cut-sub {
   margin: 8px 0 4px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 .lab-app .flow-cut-edge,
@@ -415,7 +415,7 @@
   border-radius: 2px;
   background: var(--surface);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .flow-cut-edge.is-tight {
   border-color: var(--green);
@@ -435,7 +435,7 @@
 .lab-app .flow-cert-line {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 .lab-app .flow-cut-total {
@@ -459,7 +459,7 @@
 .lab-app .match-part-label {
   fill: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -557,11 +557,11 @@
 .lab-app .match-matrix-head {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   text-align: center;
 }
 .lab-app .match-matrix-corner {
-  font-size: 9px;
+  font-size: 12.5px;
   letter-spacing: 0.04em;
 }
 .lab-app .match-cell {
@@ -572,7 +572,7 @@
   background: var(--surface);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   text-align: center;
 }
 .lab-app .match-cell.is-on {
@@ -613,7 +613,7 @@
   border-radius: 2px;
   background: var(--surface);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 .lab-app .match-chip.is-matched {
@@ -633,7 +633,7 @@
 }
 .lab-app .match-set-line b {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
 }
 .lab-app .match-hall-ineq {
   margin: 8px 0;
@@ -642,7 +642,7 @@
   border-radius: 0 2px 2px 0;
   background: var(--violet-soft);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 .lab-app .match-hall-ineq b {
@@ -663,11 +663,11 @@
   border: 1px solid var(--line-soft);
   border-radius: 2px;
   background: var(--surface);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .match-hall-row > span:first-child {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 .lab-app .match-hall-row.is-active {
@@ -682,7 +682,7 @@
 .lab-app .match-hall-meta {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 .lab-app .match-hall-tag {
@@ -693,7 +693,7 @@
   border-radius: 2px;
   background: var(--violet-soft);
   color: var(--violet);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .lab-app .match-flow-grid {
   display: flex;
@@ -707,7 +707,7 @@
   border-radius: 2px;
   background: var(--surface);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .match-flow-stat b {
   color: var(--ink);

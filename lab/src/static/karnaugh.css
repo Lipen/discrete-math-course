@@ -23,7 +23,7 @@ display: flex;
   justify-content: center;
   gap: 2px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12.5px;
   padding: 4px 2px;
 }
 .lab-app .axis-sep {
@@ -36,7 +36,7 @@ display: flex;
   justify-content: center;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   padding: 4px 2px;
 }
 .lab-app .kmap-col-axis {
@@ -83,7 +83,7 @@ position: absolute;
   bottom: 4px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 500;
   line-height: 1;
   opacity: 0.7;
@@ -112,7 +112,7 @@ display: flex;
   gap: 8px 14px;
   margin-top: 10px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .kmap-legend > span {
 display: inline-flex;
@@ -140,7 +140,7 @@ background: var(--x-soft);
 .lab-app .legend-hint {
 margin-left: auto;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .workbench {
 display: grid; gap: 16px;
@@ -178,7 +178,7 @@ margin-top: 12px;
 width: 100%;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -205,7 +205,7 @@ border-color: var(--accent);
 margin-left: auto;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .prime-row.is-active .prime-covers {
 color: var(--accent);
@@ -227,7 +227,7 @@ grid-template-columns: 30px repeat(var(--cols), minmax(0, 1fr));
     gap: 3px;
 }
 .lab-app .kmap-corner, .lab-app .kmap-axis {
-font-size: 9px;
+font-size: 12.5px;
     padding: 2px 1px;
 }
 .lab-app .kmap-cell {
@@ -236,7 +236,7 @@ font-size: 18px;
 .lab-app .cell-minterm {
 left: 3px;
     bottom: 3px;
-    font-size: 8px;
+    font-size: 12.5px;
 }
 .lab-app .legend-hint {
 width: 100%;
@@ -254,7 +254,7 @@ display: flex;
 margin-right: 2px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -265,7 +265,7 @@ padding: 5px 9px;
   background: var(--surface);
   color: var(--muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 12.5px;
   cursor: pointer;
 }
 .lab-app .layer-btn:hover {
@@ -315,7 +315,7 @@ max-width: 100%;
 .lab-app .sample-open {
 color: var(--accent);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.03em;
 }
 .lab-app .sample-group + .sample-group {
@@ -325,7 +325,7 @@ margin-top: 20px;
 margin: 0 0 8px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -369,7 +369,7 @@ font-size: 15px;
 .lab-app .sample-n {
 color: var(--accent);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .sample-desc {
@@ -396,7 +396,7 @@ display: grid;
 .lab-app .sample-label {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 12.5px;
   letter-spacing: 0.04em;
 }
 .lab-app .sample-line > .formula {
@@ -413,13 +413,13 @@ display: flex;
   overflow: auto;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 .lab-app .sample-foot {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 @media (max-width: 720px) {
@@ -481,7 +481,7 @@ fill: var(--term-color); opacity: .82;
 .lab-app .k-badge-text {
 fill: var(--surface);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   text-anchor: middle;
   opacity: .82;
@@ -496,7 +496,7 @@ top: 4px;
   padding: 1px 4px;
   border-radius: 2px;
   background: color-mix(in srgb, var(--ink) 7%, transparent);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 650;
   opacity: .9;
 }
@@ -514,7 +514,7 @@ display: inline-flex;
   background: var(--term-color);
   color: var(--surface);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1;
 }
@@ -539,7 +539,7 @@ display: flex; align-items: center; gap: 8px; margin-left: auto;
 margin-left: 0;
 }
 .lab-app .prime-lit {
-color: var(--muted); font-family: var(--mono); font-size: 10px;
+color: var(--muted); font-family: var(--mono); font-size: 12.5px;
 }
 .lab-app .prime-row.is-selected {
 box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--term-color) 35%, var(--line));
@@ -598,7 +598,7 @@ display: inline-flex;
   background: var(--term-color);
   color: var(--surface);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1;
 }
@@ -609,7 +609,7 @@ color: var(--muted);
 border: 1px solid var(--line); border-radius: 2px;
 }
 .lab-app .truth-table {
-width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px;
+width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12.5px;
 }
 .lab-app .truth-table th {
 padding: 6px 8px; color: var(--muted); font-weight: 650; text-align: center; border-bottom: 1px solid var(--line);
@@ -622,7 +622,7 @@ min-width: 30px;
   padding: 3px 8px;
   border-radius: 2px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .truth-bit.v1 {
@@ -632,7 +632,7 @@ background: #f6d2a8; border-color: #d79a62; color: #7c2d12;
 background: var(--x-soft); border-color: #cdb9f5; color: var(--x);
 }
 .lab-app .kmap-note {
-margin: 7px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45;
+margin: 7px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.45;
 }
 .lab-app .action-control .seg button {
 min-width: 46px;
@@ -682,7 +682,7 @@ fill: var(--term-color); opacity: 1;
 .lab-app .k-badge-text {
 fill: var(--surface);
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   text-anchor: middle;
   opacity: 1;
@@ -696,7 +696,7 @@ z-index: 6;
   color: var(--ink);
   background: var(--surface);
   border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 650;
   opacity: .96;
 }
@@ -723,7 +723,7 @@ position: static;
   background: transparent;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 600;
   line-height: 1;
   opacity: .82;
@@ -848,7 +848,7 @@ display: flex;
 .lab-app .solution-label {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -920,10 +920,10 @@ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--mute
 width: 170px; accent-color: var(--accent);
 }
 .lab-app .cube-twist-value {
-min-width: 38px; font-family: var(--mono); font-size: 12px; color: var(--ink);
+min-width: 38px; font-family: var(--mono); font-size: 12.5px; color: var(--ink);
 }
 .lab-app .cube-note {
-margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5;
+margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5;
 }
 .lab-app .primes-panel .panel-head {
 margin-bottom: 8px;
@@ -1034,13 +1034,13 @@ margin: 0;
 .lab-app .qm-metric {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 .lab-app .qm-subhead {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -1065,7 +1065,7 @@ display: flex;
 .lab-app .qm-round-title {
 color: var(--ink);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1090,7 +1090,7 @@ flex: none;
   padding-top: 3px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -1109,7 +1109,7 @@ display: inline-flex;
   border-radius: 2px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 .lab-app .qm-term code,
@@ -1117,7 +1117,7 @@ display: inline-flex;
 .lab-app .qm-row-bits,
 .lab-app .qm-survivor code {
 font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .qm-term.is-used {
 color: var(--muted);
@@ -1139,7 +1139,7 @@ border-style: dotted;
 .lab-app .qm-term-mark {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 12.5px;
 }
 .lab-app .qm-term.is-prime .qm-term-mark {
 color: var(--ink);
@@ -1152,7 +1152,7 @@ border-top: 1px solid var(--line-soft);
 cursor: pointer;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 .lab-app .qm-glues-box summary:hover,
 .lab-app .qm-glues-box summary:focus-visible {
@@ -1173,7 +1173,7 @@ display: inline-flex;
   border-radius: 2px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 .lab-app .qm-glue-op {
@@ -1195,12 +1195,12 @@ display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 4px 7px;
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .qm-survivor-label {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .qm-survivor.is-active {
@@ -1224,7 +1224,7 @@ width: max-content;
   min-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .lab-app .qm-coverage th,
 .lab-app .qm-coverage td {
@@ -1246,7 +1246,7 @@ padding: 5px 6px;
   background: var(--paper-deep);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 650;
   white-space: nowrap;
   vertical-align: bottom;
@@ -1290,7 +1290,7 @@ display: flex;
   background: transparent;
   color: var(--ink);
   text-align: left;
-  font-size: 12px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 .lab-app .qm-row-head.is-active {
@@ -1305,7 +1305,7 @@ color: var(--term-ink);
 .lab-app .qm-row-label {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .qm-row-bits {
@@ -1382,7 +1382,7 @@ display: grid;
 display: flex;
   align-items: flex-start;
   gap: 6px;
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.4;
 }
 .lab-app .qm-step-no {
@@ -1396,7 +1396,7 @@ display: inline-flex;
   border-radius: 2px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .lab-app .qm-step-body {
@@ -1413,13 +1413,13 @@ display: inline-flex;
 .lab-app .qm-step-meta {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 .lab-app .qm-step-empty {
 margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .lab-app .qm-expression-line {
 display: flex;
@@ -1437,7 +1437,7 @@ display: block;
   background: var(--paper-deep);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }

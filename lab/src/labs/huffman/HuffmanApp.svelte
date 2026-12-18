@@ -248,8 +248,8 @@
                 y={edge.labelY}
                 text-anchor="middle"
                 font-family="var(--mono)"
-                font-size="10"
-                fill="#6b6558">{edge.bit}</text>
+                font-size="12.5"
+                fill="#4f4a42">{edge.bit}</text>
             {/each}
             {#each layout.nodes as node}
               {#if node.isLeaf}
@@ -268,7 +268,7 @@
                   y={node.y - 3}
                   text-anchor="middle"
                   font-family="var(--mono)"
-                  font-size="12"
+                  font-size="12.5"
                   font-weight="700"
                   fill="#1d2733">{node.symbol}</text>
                 <text
@@ -276,7 +276,7 @@
                   y={node.y + 13}
                   text-anchor="middle"
                   font-family="var(--mono)"
-                  font-size="10"
+                  font-size="12.5"
                   fill="#7c5210">{node.weight} · {node.code}</text>
               {:else}
                 <circle
@@ -292,7 +292,7 @@
                   y={node.y + 5}
                   text-anchor="middle"
                   font-family="var(--mono)"
-                  font-size="11"
+                  font-size="12.5"
                   font-weight="650"
                   fill="#1d2733">{node.weight}</text>
               {/if}
@@ -638,7 +638,7 @@
               y="56"
               text-anchor="middle"
               font-family="var(--mono)"
-              font-size="11"
+              font-size="12.5"
               font-weight="700"
               fill={selectedSymbol === item.symbol ? "#101216" : "var(--ink)"}
               style="pointer-events: none">{item.code}</text>
@@ -650,7 +650,7 @@
               y="92"
               text-anchor="start"
               font-family="var(--mono)"
-              font-size="10"
+              font-size="12.5"
               fill="var(--muted)">{fixed(item.start, 4)}</text>
           {/if}
           <text
@@ -658,12 +658,12 @@
             y="116"
             text-anchor="middle"
             font-family="var(--mono)"
-            font-size="10"
+            font-size="12.5"
             fill="var(--muted)"
             style="pointer-events: none">{item.symbol}</text>
         {/each}
         <line x1="696" y1="72" x2="696" y2="78" stroke="var(--line)" />
-        <text x="696" y="92" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--muted)">1</text>
+        <text x="696" y="92" text-anchor="end" font-family="var(--mono)" font-size="12.5" fill="var(--muted)">1</text>
       </svg>
     {:else}
       <p class="muted" style="margin: 0">Нет кодовых слов.</p>
@@ -704,7 +704,7 @@
           <tr>
             <td class="left" colspan="3">Σ 2<sup>−l</sup></td>
             <td class="mono">{fixed(kraft.kraftSum, 4)}</td>
-            <td class="left muted" style="font-size: 12px">
+            <td class="left muted" style="font-size: 12.5px">
               {#if kraft.kraftComplete}
                 = 1: отрезки заполняют [0, 1)
               {:else if kraft.kraftHolds}

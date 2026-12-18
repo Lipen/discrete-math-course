@@ -111,7 +111,7 @@
   background: var(--card);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: .05em;
   text-transform: none;
@@ -140,7 +140,7 @@
   background: var(--card);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: .05em;
   text-transform: none;
@@ -198,7 +198,7 @@
 .lab-app .fol-scope-caption {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: .05em;
   text-transform: uppercase;
@@ -211,7 +211,7 @@
   background: var(--card);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 650;
   line-height: 1.35;
 }
@@ -338,7 +338,7 @@
   margin: 7px 0 0;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -422,7 +422,7 @@ html[data-theme="dark"] .lab-app .fol-scope-all[aria-pressed="true"] {
   gap: 6px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -478,7 +478,7 @@ html[data-theme="dark"] .lab-app .fol-scope-all[aria-pressed="true"] {
 .lab-app .fol-panel-note {
   margin: 3px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 
@@ -533,7 +533,7 @@ html[data-theme="dark"] .lab-app .fol-scope-all[aria-pressed="true"] {
   border: 1px solid currentColor;
   border-radius: 2px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   opacity: 0.78;
 }
@@ -553,7 +553,7 @@ html[data-theme="dark"] .lab-app .fol-scope-all[aria-pressed="true"] {
 .lab-app .fol-step-detail {
   color: inherit;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.4;
   opacity: 0.72;
   overflow-wrap: anywhere;
@@ -565,7 +565,7 @@ html[data-theme="dark"] .lab-app .fol-scope-all[aria-pressed="true"] {
   border: 1px solid currentColor;
   border-radius: 2px;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
   letter-spacing: 0.05em;
   opacity: 0.68;
   text-transform: uppercase;
@@ -597,14 +597,14 @@ html[data-theme="dark"] .lab-app .fol-scope-all[aria-pressed="true"] {
   border-radius: 2px;
   background: var(--paper-deep);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.5;
 }
 
 .lab-app .fol-preprocess-active-note {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -639,7 +639,7 @@ html[data-theme="dark"] .lab-app .fol-scope-all[aria-pressed="true"] {
 .lab-app .fol-summary-label {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1.35;
@@ -649,7 +649,7 @@ html[data-theme="dark"] .lab-app .fol-scope-all[aria-pressed="true"] {
 .lab-app .fol-summary-value {
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -683,13 +683,13 @@ html[data-theme="dark"] .lab-app .fol-scope-all[aria-pressed="true"] {
   border-radius: 2px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12.5px;
 }
 
 .lab-app .fol-clause-formula {
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -711,7 +711,7 @@ html[data-theme="dark"] .lab-app .fol-scope-all[aria-pressed="true"] {
   border-radius: 2px;
   background: var(--paper-deep);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .fol-skolem-from {
@@ -731,7 +731,7 @@ html[data-theme="dark"] .lab-app .fol-scope-all[aria-pressed="true"] {
 .lab-app .fol-skolem-note {
   margin-left: auto;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12.5px;
 }
 
 .lab-app .fol-f-quant {
@@ -759,7 +759,7 @@ html[data-theme="dark"] .lab-app .fol-scope-all[aria-pressed="true"] {
 .lab-app .fol-caveat {
   margin-top: 12px;
   border-radius: 2px;
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.5;
 }
 

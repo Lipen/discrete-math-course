@@ -47,14 +47,14 @@
   gap: 3px 10px;
   margin-bottom: 7px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.35;
 }
 
 .lab-app .sem-layer-head b {
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -79,7 +79,7 @@
   background: var(--card);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 0;
   text-align: left;
@@ -101,7 +101,7 @@
 .lab-app .sem-evidence-reason {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 
@@ -169,7 +169,7 @@
   background: var(--card);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -201,7 +201,7 @@
   border-radius: 2px;
   background: var(--card);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -225,7 +225,7 @@
   background: var(--card);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: none;
@@ -233,7 +233,7 @@
 }
 
 .lab-app button.sem-alt {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .lab-app button.sem-pick:hover,
@@ -294,7 +294,7 @@
   border-radius: 2px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -319,7 +319,7 @@
 .lab-app .sem-dual-equiv {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .sem-dual-core,
@@ -356,13 +356,13 @@
   border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--card);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .sem-core-chip-label {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -390,7 +390,7 @@
 .lab-app .sem-dual-probe b {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12.5px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -399,7 +399,7 @@
   cursor: pointer;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 
 .lab-app .models-details > summary:hover {
