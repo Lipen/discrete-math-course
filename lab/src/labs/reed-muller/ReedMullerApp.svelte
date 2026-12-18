@@ -353,7 +353,7 @@
           {#if !decoded.tie && !equal} Восстановленная функция отличается от исходной.{/if}
           {#if !decoded.tie && errorCount > t && equal} В этом случае декодер всё же угадал слово.{/if}
         </div>
-        <p class="rm-note">Для a_i голосуют пары входов, различающихся только координатой i. Для a_0 голосуют все входы после вычитания восстановленной линейной части.</p>
+        <p class="rm-note">Для <Formula tex="a_i" /> голосуют пары входов, различающихся только координатой <Formula tex="i" />. Для <Formula tex="a_0" /> голосуют все входы после вычитания восстановленной линейной части.</p>
       </Panel>
     </div>
   </Panel>
@@ -427,7 +427,7 @@
       {:else if explorerR === explorerM}
         RM({explorerM}, {explorerM}) содержит все булевы функции от {explorerM} переменных; расстояние равно 1.
       {:else}
-        RM({explorerR}, {explorerM}) строится из мономов степени не выше {explorerR}; расстояние равно 2^(m - r) = {familyParams.d}.
+        <Formula tex={`\\mathrm{RM}(${explorerR},${explorerM})`} /> строится из мономов степени не выше {explorerR}; расстояние равно <Formula tex={`2^{${explorerM}-${explorerR}} = ${familyParams.d}`} />.
       {/if}
     </p>
     <div class="rm-monomials" aria-label="Коэффициенты при мономах">
@@ -564,7 +564,7 @@
           <Formula tex={`d = 2^{${explorerM}-${familyOrder}} = ${familyParams.d}`} />
         </div>
         <p class="rm-note rm-proof-note">
-          Почему меньше нельзя: разложение f = h ⊕ x_m g с deg h ≤ {familyOrder} и deg g ≤ {familyOrder} − 1 сводит оценку к индукции по m и r; ненулевая функция даёт не меньше 2<sup>m−r</sup> единиц. Моном <Formula tex={familyWitness.tex} /> имеет вес {familyWitness.weight} = d, поэтому минимум достигается.
+          Почему меньше нельзя: разложение <Formula tex={"f = h \\oplus x_m g"} /> с <Formula tex={`\\deg h \\le ${familyOrder}`} /> и <Formula tex={`\\deg g \\le ${familyOrder} - 1`} /> сводит оценку к индукции по <Formula tex="m" /> и <Formula tex="r" />; ненулевая функция даёт не меньше <Formula tex={`2^{${explorerM}-${familyOrder}}`} /> единиц. Моном <Formula tex={familyWitness.tex} /> имеет вес {familyWitness.weight} = d, поэтому минимум достигается.
         </p>
         <div class="rm-witness">
           <span>Свидетель веса d:</span>
