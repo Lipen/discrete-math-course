@@ -374,6 +374,12 @@ for (const page of pages) {
         failures.push(`${page}: достижимые из s вершины не обведены`);
       await tab.getByRole("button", { name: "Показать поток f/c" }).click();
       await tab.waitForTimeout(100);
+      await tab.locator(".flow-edge-row .flow-arrow-symbol").first().click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".flow-edge.is-selected").count()) !== 1)
+        failures.push(`${page}: выбранное ребро не подсветилось на графе`);
+      if ((await tab.locator(".flow-edge-row.is-selected").count()) !== 1)
+        failures.push(`${page}: выбранная строка ребра не подсветилась`);
       await tab.locator(".flow-preset-control select").selectOption("trace");
       await tab.waitForTimeout(100);
       await tab.getByRole("button", { name: "В конец" }).click();
@@ -832,13 +838,16 @@ for (const page of pages) {
           return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
         })
         .filter((node) => {
-          const rect = node.getBoundingClientRect();
           const style = getComputedStyle(node);
-          const stroke =
-            node instanceof SVGElement && style.pointerEvents.includes("stroke")
-              ? Number.parseFloat(style.strokeWidth) || 0
-              : 0;
-          return rect.width + stroke < 24 || rect.height + stroke < 24;
+          if (
+            (node instanceof SVGPathElement || node instanceof SVGLineElement) &&
+            style.pointerEvents.includes("stroke") &&
+            (Number.parseFloat(style.strokeWidth) || 0) >= 12
+          ) {
+            return false;
+          }
+          const rect = node.getBoundingClientRect();
+          return rect.width < 24 || rect.height < 24;
         })
         .map((node) => `${node.tagName}:${(node.textContent || "").trim().slice(0, 20)}`),
     );

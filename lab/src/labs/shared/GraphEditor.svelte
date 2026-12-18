@@ -123,7 +123,12 @@
 
   function edgeGeometry(edge, curve) {
     if (typeof edge.path === "string") {
-      return { d: edge.path, labelX: 0, labelY: 0 };
+      const from = nodeById.get(edge.from);
+      const to = nodeById.get(edge.to);
+      const point =
+        edge.labelPoint ??
+        (from && to ? { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 } : { x: 0, y: 0 });
+      return { d: edge.path, labelX: point.x, labelY: point.y };
     }
     const from = nodeById.get(edge.from);
     const to = nodeById.get(edge.to);

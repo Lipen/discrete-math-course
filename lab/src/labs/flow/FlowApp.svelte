@@ -811,6 +811,12 @@
               onmouseleave={() => {
                 if (flowHoverEdge === index) flowHoverEdge = null;
               }}
+              onclick={(event) => {
+                const target = event.target;
+                if (target instanceof Element && target.closest("button, select, input")) return;
+                flowSelectedEdge = index;
+              }}
+              onfocusin={() => (flowSelectedEdge = index)}
             >
               <select class="flow-edge-from" aria-label={`Откуда ребро ${index + 1}`} value={edge.from.toString()} onchange={(event) => setEdgeEndpoint(index, "from", event.currentTarget.value)}>
                 {#each names as name, value}
