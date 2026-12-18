@@ -88,6 +88,7 @@
   const nOptions = [3, 4, 5, 6, 7, 8].map((value) => ({ id: String(value), label: String(value) }));
   const flowCapacityOptions = [1, 2, 3, 4, 5].map((value) => ({ id: String(value), label: String(value) }));
   const hasCustomFlowPositions = $derived(Object.keys(flowPositions).length > 0);
+  const flowBendKey = $derived(`${n}:${edges.map((edge) => `${edge.from}-${edge.to}`).join(",")}`);
 
   const flowGraphNodes = $derived(
     positions.map(([baseX, baseY], index) => {
@@ -742,6 +743,7 @@
           allowAddNodes={false}
           allowConnect={true}
           draggable={true}
+          edgeDraggable={true}
           edgeOptions={flowCapacityOptions}
           edgeModalTitle="Новое ребро сети"
           edgeModalDescription="Выберите начальную пропускную способность; потом её можно изменить в редакторе."
@@ -752,7 +754,7 @@
           onEdgeHover={handleFlowEdgeHover}
           onNodeHover={handleFlowNodeHover}
           onEdgeDoubleClick={(id) => openFlowEdgeEdit(id)}
-          bendResetKey={`${presetId}:${n}`}
+          bendResetKey={flowBendKey}
         />
       </div>
       <div class="flow-graph-tools">

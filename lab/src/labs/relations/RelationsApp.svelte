@@ -697,6 +697,7 @@
             edgeClass="rel-edge"
             arrowClass="rel-arrow-head"
             edgePadding={4}
+            bendResetKey={`${n}`}
             layoutEnabled={true}
             allowAddNodes={false}
             allowConnect={false}
@@ -724,6 +725,7 @@
             edgeClass="rel-edge"
             arrowClass="rel-arrow-head"
             edgePadding={4}
+            bendResetKey={`${n}`}
             layoutEnabled={true}
             allowAddNodes={false}
             allowConnect={false}

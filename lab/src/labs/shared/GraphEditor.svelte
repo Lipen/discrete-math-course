@@ -39,7 +39,7 @@
     onEdgeClick = null,
     onEdgeDoubleClick = null,
     onEdgeLabelChange = null,
-    edgeDraggable = null,
+    edgeDraggable = false,
     bendResetKey = null,
     edgeEditTitle = "Редактировать ребро",
     edgeEditDescription = "Измените подпись ребра.",
@@ -79,7 +79,7 @@
     return id !== null && edges.some((edge) => edge.id === id && edge.interactive !== false) ? id : null;
   });
   const edgeHitInteractive = $derived(Boolean(onEdgeClick || onEdgeDoubleClick || onEdgeLabelChange));
-  const edgeDragEnabled = $derived(edgeDraggable ?? Boolean(onEdgeClick || onEdgeDoubleClick || onEdgeLabelChange));
+  const edgeDragEnabled = $derived(Boolean(edgeDraggable));
 
   $effect(() => {
     if (bendResetKey !== lastBendResetKey) {
@@ -272,7 +272,8 @@
 
   function startEdgeDrag(event, edge) {
     if (event.button !== undefined && event.button !== 0) return;
-    if (connectMode || !edgeDragEnabled) return;
+    if (dragCleanup || connectMode || !edgeDragEnabled) return;
+    if (typeof edge.path === "string") return;
     event.stopPropagation();
     cancelBendAnimation(edge.id);
     const start = toPoint(event);
@@ -339,6 +340,7 @@
 
   function beginNodeDrag(event, node) {
     if (event.button !== undefined && event.button !== 0) return;
+    if (dragCleanup) return;
     if (connectMode) {
       event.preventDefault();
       event.stopPropagation();
@@ -384,7 +386,7 @@
   }
 
   function beginConnect(event, node) {
-    if (!allowConnect || !onCreateEdge) return;
+    if (dragCleanup || !allowConnect || !onCreateEdge) return;
     event.preventDefault();
     event.stopPropagation();
     const start = toPoint(event);
@@ -628,7 +630,7 @@
               text-anchor="middle"
             >{view.edge.label}</text>
           {/if}
-          {#if view.edge.id !== undefined && view.edge.interactive !== false && (edgeHitInteractive || edgeDragEnabled)}
+          {#if view.edge.id !== undefined && view.edge.interactive !== false && (edgeHitInteractive || (edgeDragEnabled && typeof view.edge.path !== "string"))}
             <path
               class={`graph-edge-hit${view.edge.hitClass ? " " + view.edge.hitClass : ""}`}
               d={view.d}
@@ -637,7 +639,7 @@
               tabindex={edgeHitInteractive ? 0 : undefined}
               aria-label={view.edge.ariaLabel || view.edge.label || "Ребро"}
               aria-pressed={edgeHitInteractive ? (view.edge.pressed ?? activeEdgeId === view.edge.id) ? "true" : "false" : undefined}
-              onpointerdown={edgeDragEnabled ? (event) => startEdgeDrag(event, view.edge) : undefined}
+              onpointerdown={edgeDragEnabled && typeof view.edge.path !== "string" ? (event) => startEdgeDrag(event, view.edge) : undefined}
               ondblclick={edgeHitInteractive ? (event) => {
                 event.stopPropagation();
                 openEdgeEditor(view.edge);
