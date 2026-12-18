@@ -28,10 +28,21 @@
     edgePadding = 0,
     singleEdgeCurve = 0.7,
     arrowClass = "",
+    svgClass = "",
+    backdrop = null,
     svgAriaLabel = "Редактор графа",
     onNodesChange = () => {},
     onAddNode = () => {},
     onCreateEdge = () => {},
+    onNodeEnter = null,
+    onNodeLeave = null,
+    onNodeFocus = null,
+    onNodeBlur = null,
+    onNodeClick = null,
+    onEdgeEnter = null,
+    onEdgeLeave = null,
+    onEdgeFocus = null,
+    onEdgeBlur = null,
     onEdgeClick = null,
   } = $props();
 
@@ -47,7 +58,9 @@
   const nodeById = $derived(new Map(nodes.map((node) => [node.id, node])));
   const draftFrom = $derived(dragging?.kind === "connect" ? (nodeById.get(dragging.from) ?? null) : null);
   const startNode = $derived(startNodeId === null ? null : (nodeById.get(startNodeId) ?? null));
-  const interactiveNodes = $derived(Boolean(draggable || allowConnect));
+  const interactiveNodes = $derived(
+    Boolean(draggable || allowConnect || onNodeEnter || onNodeLeave || onNodeFocus || onNodeBlur || onNodeClick),
+  );
   const arrowClasses = $derived.by(() => {
     const map = new Map([["", `${markerId}-0`]]);
     for (const edge of edges) {
@@ -91,6 +104,9 @@
   });
 
   function edgeGeometry(edge, curve) {
+    if (typeof edge.path === "string") {
+      return { d: edge.path, labelX: 0, labelY: 0 };
+    }
     const from = nodeById.get(edge.from);
     const to = nodeById.get(edge.to);
     if (!from || !to) return null;
@@ -377,7 +393,7 @@
   <div class="graph-canvas">
     <svg
       bind:this={svgEl}
-      class="graph-editor-svg"
+      class={`graph-editor-svg${svgClass ? " " + svgClass : ""}`}
       viewBox={`0 0 ${width} ${height}`}
       role={interactiveNodes || onEdgeClick ? "group" : "img"}
       aria-label={svgAriaLabel}
@@ -391,6 +407,9 @@
           </marker>
         {/each}
       </defs>
+      {#if backdrop}
+        {@render backdrop()}
+      {/if}
       {#if startNode}
         <line
           class={`graph-start-arrow ${startArrowClass}`}
@@ -403,14 +422,29 @@
         <text class={`graph-start-label ${startLabelClass}`} x={startNode.x - nodeRadius - 72} y={startNode.y - 9}>старт</text>
       {/if}
       {#each edgeViews as view (view.edge.id)}
-        <g class={`graph-edge-group${view.edge.groupClass ? " " + view.edge.groupClass : ""}`}>
+        <g
+          class={`graph-edge-group${view.edge.groupClass ? " " + view.edge.groupClass : ""}`}
+          onpointerenter={() => {
+            if (view.edge.interactive !== false) onEdgeEnter?.(view.edge.id);
+          }}
+          onpointerleave={() => {
+            if (view.edge.interactive !== false) onEdgeLeave?.(view.edge.id);
+          }}
+        >
           {#if view.edge.title}
             <title>{view.edge.title}</title>
+          {/if}
+          {#if view.edge.underlayClass}
+            <path class={`graph-edge-underlay ${view.edge.underlayClass}`} d={view.d} />
           {/if}
           <path
             class={`graph-edge ${edgeClass}${view.edge.className ? " " + view.edge.className : ""}${activeEdgeId === view.edge.id ? " is-active" : ""}`}
             d={view.d}
-            marker-end={view.marker}
+            marker-end={view.edge.directed === false ? undefined : view.marker}
+            style={view.edge.style}
+            data-from={view.edge.dataFrom ?? view.edge.from}
+            data-to={view.edge.dataTo ?? view.edge.to}
+            data-route={view.edge.dataRoute}
           />
           {#if view.edge.label !== undefined && view.edge.label !== ""}
             <text
@@ -420,7 +454,7 @@
               text-anchor="middle"
             >{view.edge.label}</text>
           {/if}
-          {#if onEdgeClick && view.edge.id !== undefined}
+          {#if onEdgeClick && view.edge.id !== undefined && view.edge.interactive !== false}
             <path
               class={`graph-edge-hit${view.edge.hitClass ? " " + view.edge.hitClass : ""}`}
               d={view.d}
@@ -433,6 +467,8 @@
                 onEdgeClick(view.edge.id);
               }}
               onkeydown={(event) => selectEdgeOnKey(event, view.edge.id)}
+              onfocus={() => onEdgeFocus?.(view.edge.id)}
+              onblur={() => onEdgeBlur?.(view.edge.id)}
             />
           {/if}
         </g>
@@ -452,11 +488,18 @@
         <g
           class={`graph-node ${nodeClass}${node.className ? " " + node.className : ""}${connectAnchor === node.id ? " is-connect-source" : ""}${currentNodeId === node.id ? " is-current" : ""}${node.accepting ? " is-accepting" : ""}${interactiveNodes ? "" : " is-static"}`}
           transform={`translate(${node.x} ${node.y})`}
-          role={interactiveNodes ? "button" : undefined}
+          role={draggable || allowConnect || onNodeClick ? "button" : interactiveNodes ? "img" : undefined}
           tabindex={interactiveNodes ? 0 : undefined}
-          aria-label={`Вершина ${node.label ?? node.id}`}
-          onpointerdown={interactiveNodes ? (event) => beginNodeDrag(event, node) : undefined}
+          aria-label={node.ariaLabel ?? `Вершина ${node.label ?? node.id}`}
+          data-node-id={node.id}
+          data-focus-key={node.focusKey}
+          onpointerdown={draggable || allowConnect ? (event) => beginNodeDrag(event, node) : undefined}
           onkeydown={interactiveNodes ? (event) => moveNodeByKey(event, node) : undefined}
+          onpointerenter={interactiveNodes ? () => onNodeEnter?.(node.id) : undefined}
+          onpointerleave={interactiveNodes ? (event) => onNodeLeave?.(node.id, event) : undefined}
+          onfocus={interactiveNodes ? (event) => onNodeFocus?.(node.id, event) : undefined}
+          onblur={interactiveNodes ? (event) => onNodeBlur?.(node.id, event) : undefined}
+          onclick={onNodeClick ? () => onNodeClick(node.id) : undefined}
         >
           {#if node.title}
             <title>{node.title}</title>
@@ -464,9 +507,13 @@
           {#if node.accepting}
             <circle class="graph-accept-ring" r={nodeRadius + 6} />
           {/if}
+          {#each node.rings ?? [] as ring, index (index)}
+            <circle class={`graph-node-ring ${ring.className ?? ""}`} r={ring.radius ?? nodeRadius + 6} />
+          {/each}
           <circle
             class={`graph-node-circle${node.circleClass ? " " + node.circleClass : ""}${node.className ? " " + node.className : ""}`}
             r={nodeRadius}
+            style={node.circleStyle}
           />
           <text
             class={`graph-node-label ${labelClass}`}
@@ -474,7 +521,7 @@
             y="1"
             text-anchor="middle"
             dominant-baseline="middle"
-            style={node.fontSize ? `font-size: ${node.fontSize}px` : undefined}
+            style={[node.fontSize ? `font-size: ${node.fontSize}px` : "", node.labelStyle ?? ""].filter(Boolean).join("; ") || undefined}
           >{node.label ?? node.id}</text>
           {#if node.subLabel}
             <text
@@ -483,6 +530,17 @@
               y={nodeRadius + 15}
               text-anchor="middle"
             >{node.subLabel}</text>
+          {/if}
+          {#if node.underline}
+            <rect
+              class={`graph-node-underline ${node.underlineClass ?? ""}`}
+              x="-7"
+              y={nodeRadius - 9}
+              width="14"
+              height="2.6"
+              rx="1.3"
+              aria-hidden="true"
+            />
           {/if}
         </g>
       {/each}

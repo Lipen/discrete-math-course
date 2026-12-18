@@ -229,3 +229,8 @@
   stroke: var(--accent);
   stroke-width: 3;
 }
+
+.lab-app .graph-node-ring,
+.lab-app .graph-node-underline {
+  pointer-events: none;
+}
