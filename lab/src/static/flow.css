@@ -740,3 +740,9 @@
     white-space: normal;
   }
 }
+
+@media (max-width: 620px) {
+  .lab-app .flow-svg .flow-node text { font-size: 18px; }
+  .lab-app .flow-svg .flow-edge-label, .lab-app .flow-svg .match-part-label { font-size: 17.5px; }
+  .lab-app .flow-svg .match-node text { font-size: 18px; }
+}

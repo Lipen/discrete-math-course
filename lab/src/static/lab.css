@@ -752,7 +752,7 @@ border-left: 3px solid var(--accent);
   font-size: 14px;
 }
 code {
-font-family: var(--mono); font-size: .92em; background: #f4f1ea; padding: 1px 4px; border-radius: 4px;
+font-family: var(--mono); font-size: 1em; background: #f4f1ea; padding: 1px 4px; border-radius: 4px;
 }
 pre.code {
 font-family: var(--mono);
@@ -6008,4 +6008,9 @@ font-size: 12.5px; text-transform: none;
   .lab-top {
     display: none;
   }
+}
+
+@media (max-width: 620px) {
+  .lab-app .tree-wrap svg { min-width: 560px; }
+  .lab-app #kraft-intervals svg text { font-size: 16px; }
 }

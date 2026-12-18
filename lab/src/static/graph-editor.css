@@ -162,3 +162,8 @@
     margin-left: 0;
   }
 }
+
+@media (max-width: 620px) {
+  .lab-app .graph-node-label { font-size: 19px; }
+  .lab-app .graph-edge-label, .lab-app .graph-start-label { font-size: 18px; }
+}

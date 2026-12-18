@@ -617,3 +617,7 @@ font-size: 14px;
     padding: 10px;
   }
 }
+
+@media (max-width: 620px) {
+  .lab-app .cube-wrap svg text { font-size: 18px; }
+}

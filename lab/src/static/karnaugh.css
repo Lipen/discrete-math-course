@@ -402,7 +402,7 @@ color: var(--muted);
 .lab-app .sample-line > .formula {
 min-width: 0;
   overflow-x: auto;
-  font-size: 0.9em;
+  font-size: 1em;
   white-space: nowrap;
 }
 .lab-app .sample-meta {
@@ -1461,6 +1461,6 @@ min-width: 100%;
 padding: 9px 10px;
 }
 .lab-app .qm-row-term .formula {
-font-size: 0.95em;
+font-size: 1em;
 }
 }
