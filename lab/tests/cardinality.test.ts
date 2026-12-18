@@ -173,7 +173,7 @@ describe("Cantor pairing window", () => {
     const witness = witnessFor(9);
     expect(witness.pairLabel).toBe("B2·2");
     expect(witness.sumLine).toBe("s = b + n − 1 = 2 + 2 − 1 = 3");
-    expect(witness.formulaLine).toBe("T_3 + b + 1 = 6 + 2 + 1 = 9");
+    expect(witness.formulaLine).toBe("T₃ + b + 1 = 6 + 2 + 1 = 9");
     expect(witness.beforeLine).toBe("Перед диагональю уже 6 пар: комнаты 1–6.");
     expect(witness.diagonalLine).toBe("На диагонали s = 3 ровно 4 пары: комнаты 7–10 подряд.");
     expect(witness.nextLine).toBe("Следующая диагональ начинается с комнаты 11.");
@@ -444,11 +444,11 @@ describe("Decimal Cantor diagonal and interval", () => {
   test("witness lists differences and explains the 0.4999 trap", () => {
     const witness = decimalWitness(decimalDiagonal(sampleDecimalTable()));
     expect(witness.constructedLine).toBe("Построено число r = 0.44544….");
-    expect(witness.diagonalLine).toBe("Диагональные цифры d_ii: 5, 7, 4, 3, 5.");
-    expect(witness.ruleLine).toBe("Правило: e_i = 4, если d_ii ≠ 4, иначе e_i = 5.");
+    expect(witness.diagonalLine).toBe("Диагональные цифры dᵢᵢ: 5, 7, 4, 3, 5.");
+    expect(witness.ruleLine).toBe("Правило: eᵢ = 4, если dᵢᵢ ≠ 4, иначе eᵢ = 5.");
     expect(witness.differenceLines[0]).toBe("Строка 1: e₁ = 4 ≠ 5 = d₁₁");
     expect(witness.differenceLines[2]).toBe("Строка 3: e₃ = 5 ≠ 4 = d₃₃");
-    expect(witness.resultLine).toBe("r отличается от каждой строки списка в своём разряде: e_i ≠ d_ii.");
+    expect(witness.resultLine).toBe("r отличается от каждой строки списка в своём разряде: eᵢ ≠ dᵢᵢ.");
     expect(witness.trapLine).toContain("0.4999… = 0.5000…");
     expect(DECIMAL_TRAP.ambiguous).toBe("0.4999… = 0.5000…");
     expect(DECIMAL_TRAP.danger).toContain("хвостом девяток");

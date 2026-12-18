@@ -720,7 +720,7 @@ export function pairingWitness(state: PairingState): PairingWitness {
   const pairs = (n: number) => `${n} ${plural(n, "пара", "пары", "пар")}`;
   const pairLabel = `B${state.bus}·${state.seat}`;
   const sumLine = `s = b + n − 1 = ${state.bus} + ${state.seat} − 1 = ${state.sum}`;
-  const formulaLine = `T_${state.sum} + b + 1 = ${state.before} + ${state.bus} + 1 = ${state.room}`;
+  const formulaLine = `T${subscriptNumber(state.sum)} + b + 1 = ${state.before} + ${state.bus} + 1 = ${state.room}`;
   const beforeLine =
     state.before === 0
       ? "Перед диагональю пар нет: она первая."
@@ -1067,7 +1067,7 @@ export const DECIMAL_TRAP = {
   ambiguous: "0.4999… = 0.5000…",
   danger:
     "Если бы диагональная цифра могла быть 9 или 0, различие в одном разряде не гарантировало бы различие чисел: у записи с хвостом девяток есть вторая запись.",
-  safe: "Цифры только 4 и 5 не дают ни хвоста девяток, ни хвоста нулей, поэтому десятичная запись r единственна и отличие в разряде i означает r ≠ r_i.",
+  safe: "Цифры только 4 и 5 не дают ни хвоста девяток, ни хвоста нулей, поэтому десятичная запись r единственна и отличие в разряде i означает r ≠ rᵢ.",
 } as const;
 
 export const REAL_INTERVAL_FORWARD_TEX = "x \\mapsto \\dfrac{1}{1+e^{-x}}";
@@ -1172,9 +1172,9 @@ export function decimalWitness(data: DecimalDiagonalData): DecimalWitness {
   const suffix = data.colCount > data.size ? "…" : "";
   const constructedLine = `Построено число r = ${data.constructed}${suffix}.`;
   const diagonalLine = data.diagonalDigits.length
-    ? `Диагональные цифры d_ii: ${data.diagonalDigits.join(", ")}.`
+    ? `Диагональные цифры dᵢᵢ: ${data.diagonalDigits.join(", ")}.`
     : "Диагональных цифр нет.";
-  const ruleLine = "Правило: e_i = 4, если d_ii ≠ 4, иначе e_i = 5.";
+  const ruleLine = "Правило: eᵢ = 4, если dᵢᵢ ≠ 4, иначе eᵢ = 5.";
   const differenceLines = data.constructedDigits.map((digit, i) => {
     const sub = subscriptNumber(i + 1);
     const original = data.diagonalDigits[i];
@@ -1182,7 +1182,7 @@ export function decimalWitness(data: DecimalDiagonalData): DecimalWitness {
   });
   const resultLine =
     data.size > 0
-      ? "r отличается от каждой строки списка в своём разряде: e_i ≠ d_ii."
+      ? "r отличается от каждой строки списка в своём разряде: eᵢ ≠ dᵢᵢ."
       : "Список пуст: диагональ строить не из чего.";
   const trapLine =
     "В записи r только цифры 4 и 5, поэтому двусмысленности 0.4999… = 0.5000… у него нет: запись единственна.";
