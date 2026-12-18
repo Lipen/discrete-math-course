@@ -384,7 +384,7 @@
       {/if}
     </div>
     <p class="tw-note">
-      Выберите малое n и семейство событий A_i, которые нужно исключить. Для беспорядков n — число элементов и число событий «i на своём месте»; для сюръекций n — число шаров, а события «ящик j пуст» — их k. Доступно n ≤ {IE_LIMITS.maxN}, k ≤ {IE_LIMITS.maxK}; весь счёт идёт в BigInt.
+      Выберите малое n и семейство событий Aᵢ, которые нужно исключить. Для беспорядков n — число элементов и число событий «i на своём месте»; для сюръекций n — число шаров, а события «ящик j пуст» — их k. Доступно n ≤ {IE_LIMITS.maxN}, k ≤ {IE_LIMITS.maxK}; весь счёт идёт в BigInt.
     </p>
   </Panel>
 
@@ -424,12 +424,12 @@
         <span class="ie-metric-note">{iePresetId === "derangements" ? "все перестановки n!" : "все функции k^n"}</span>
       </div>
       <div class="ie-metric">
-        <span class="ie-metric-label">Наивно Σ|A_i|</span>
+        <span class="ie-metric-label">Наивно Σ|Aᵢ|</span>
         <b>{formatCount(ie.naiveSum)}</b>
         <span class="ie-metric-note">сумма без поправки на пересечения</span>
       </div>
       <div class="ie-metric">
-        <span class="ie-metric-label">IE |∪ A_i|</span>
+        <span class="ie-metric-label">IE |∪ Aᵢ|</span>
         <b>{formatCount(ie.union)}</b>
         <span class="ie-metric-note">хотя бы одно плохое свойство</span>
       </div>
@@ -465,7 +465,7 @@
               <th>k = |S|</th>
               <th>пример S</th>
               <th>C(m, k)</th>
-              <th>|∩ A_i|</th>
+              <th>|∩ Aᵢ|</th>
               <th>знак (−1)^(k+1)</th>
               <th>слагаемое</th>
               <th>накоплено</th>
@@ -486,7 +486,7 @@
           </tbody>
           <tfoot>
             <tr>
-              <th colspan="6">Итог: |A₁ ∪ … ∪ A_m|</th>
+              <th colspan="6">Итог: |A₁ ∪ … ∪ Aₘ|</th>
               <td class="ie-num ie-total">{formatCount(ie.union)}</td>
             </tr>
           </tfoot>
@@ -546,7 +546,7 @@
       <span class="tw-shape">{ieCompareShape}</span>
     </div>
     <p class="tw-note">
-      Наивная сумма Σ|A_i| считает объект с несколькими плохими свойствами несколько раз. Формула IE чередует знаки и исправляет переучёт; столбец «перебор» независимо перечисляет подходящие объекты для малых размеров. Нажмите на n в первой колонке, чтобы перенести его в панель.
+      Наивная сумма Σ|Aᵢ| считает объект с несколькими плохими свойствами несколько раз. Формула IE чередует знаки и исправляет переучёт; столбец «перебор» независимо перечисляет подходящие объекты для малых размеров. Нажмите на n в первой колонке, чтобы перенести его в панель.
     </p>
     <div class="tw-table-wrap">
       <table class="tw-table ie-compare-table">
@@ -554,8 +554,8 @@
           <tr>
             <th>n</th>
             <th>|Ω|</th>
-            <th>наивно Σ|A_i|</th>
-            <th>IE |∪ A_i|</th>
+            <th>наивно Σ|Aᵢ|</th>
+            <th>IE |∪ Aᵢ|</th>
             <th>{iePresetId === "derangements" ? "!n (IE)" : `onto(n, ${ieK}) (IE)`}</th>
             <th>перебор</th>
           </tr>
