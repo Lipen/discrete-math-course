@@ -74,7 +74,7 @@ export function forceLayout(nodes: GraphNode[], edges: GraphEdge[], options: Lay
     return result;
   }
   const index = new Map(result.map((node, position) => [node.id, position]));
-  const k = Math.sqrt((width * height) / count) * 0.92;
+  const k = Math.max(Math.sqrt((width * height) / count) * 0.92, (options.minDistance ?? 0) * 0.9);
   let temperature = Math.min(width, height) / 5;
 
   for (let iteration = 0; iteration < iterations; iteration++) {

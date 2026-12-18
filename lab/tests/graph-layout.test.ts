@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { FLOW_PRESETS, flowLayout } from "../src/labs/flow/model";
 import { circularLayout, forceLayout, type GraphEdge, type GraphNode } from "../src/labs/shared/graph-layout";
 
 const nodes: GraphNode[] = [
@@ -87,6 +88,53 @@ describe("force layout", () => {
     const ys = laid.map((node) => node.y);
     expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(250);
     expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(140);
+  });
+
+  test("spreads the dense layered flow network without collapsing", () => {
+    const preset = FLOW_PRESETS.find((item) => item.id === "layered");
+    expect(preset).toBeDefined();
+    if (!preset) return;
+    const width = 590;
+    const height = 320;
+    const padding = 38;
+    const minDistance = 78;
+    const flowNodes: GraphNode[] = flowLayout(preset.n).map(([x, y], index) => ({
+      id: String(index),
+      x,
+      y,
+      label: index === 0 ? "s" : index === preset.n - 1 ? "t" : String(index),
+    }));
+    const flowEdges: GraphEdge[] = preset.edges.map((edge, index) => ({
+      id: `e${index}`,
+      from: String(edge.from),
+      to: String(edge.to),
+      label: "0/1",
+    }));
+    const laid = forceLayout(flowNodes, flowEdges, {
+      width,
+      height,
+      padding,
+      iterations: 140,
+      minDistance,
+    });
+    for (let i = 0; i < laid.length; i++) {
+      for (let j = i + 1; j < laid.length; j++) {
+        expect(Math.hypot(laid[i].x - laid[j].x, laid[i].y - laid[j].y)).toBeGreaterThanOrEqual(minDistance - 1);
+      }
+    }
+    const xs = laid.map((node) => node.x);
+    const ys = laid.map((node) => node.y);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan((width - 2 * padding) * 0.7);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan((height - 2 * padding) * 0.7);
+    expect(
+      forceLayout(flowNodes, flowEdges, {
+        width,
+        height,
+        padding,
+        iterations: 140,
+        minDistance,
+      }),
+    ).toEqual(laid);
   });
 
   test("handles empty, single and disconnected graphs", () => {

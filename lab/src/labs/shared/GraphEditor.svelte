@@ -244,6 +244,18 @@
       [38, -20],
       [-38, 20],
       [38, 20],
+      [0, -45],
+      [0, 45],
+      [-48, 0],
+      [48, 0],
+      [-48, -28],
+      [48, -28],
+      [-48, 28],
+      [48, 28],
+      [0, -54],
+      [0, 54],
+      [-56, 0],
+      [56, 0],
     ];
     return views.map((view) => {
       if (view.edge.label === undefined || view.edge.label === "") return view;
@@ -603,8 +615,10 @@
     for (const edge of edges) {
       if (edge.label !== undefined && edge.label !== "") edgeChars = Math.max(edgeChars, String(edge.label).length);
     }
-    const nodeClearance = nodeRadius * 2 + 18 + Math.max(0, labelChars - 2) * 4;
-    const edgeClearance = edgeChars > 0 ? nodeRadius * 2 + 30 : nodeRadius * 2 + 14;
+    const hasSubLabel = nodes.some((node) => Boolean(node.subLabel));
+    const nodeClearance =
+      nodeRadius * 2 + (hasSubLabel ? 40 : 24) + Math.max(0, labelChars - 2) * 4;
+    const edgeClearance = edgeChars > 0 ? nodeRadius * 2 + 30 : 0;
     return Math.round(Math.max(nodeClearance, edgeClearance));
   }
 
