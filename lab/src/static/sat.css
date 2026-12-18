@@ -1660,7 +1660,7 @@
 .lab-app .twosat-edge-hit {
   fill: none;
   stroke: transparent;
-  stroke-width: 16;
+  stroke-width: 14;
   stroke-linecap: round;
   pointer-events: stroke;
   cursor: pointer;

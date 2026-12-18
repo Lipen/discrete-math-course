@@ -62,6 +62,37 @@
     }),
   );
 
+  const curveById = $derived.by(() => {
+    const byId = new Map(positions.map((node) => [node.id, node]));
+    const verticalGroups = new Map();
+    for (const edge of graph.edges) {
+      const from = byId.get(String(edge.from));
+      const to = byId.get(String(edge.to));
+      if (!from || !to || from.id === to.id || Math.abs(from.x - to.x) > 1) continue;
+      const key = from.id < to.id ? `${from.id}|${to.id}` : `${to.id}|${from.id}`;
+      if (!verticalGroups.has(key)) verticalGroups.set(key, []);
+      verticalGroups.get(key).push({ edge, from, to });
+    }
+    const curves = new Map();
+    for (const group of verticalGroups.values()) {
+      const skip = Math.abs(group[0].from.y - group[0].to.y) > 100;
+      if (skip) {
+        group.forEach((item, index) => {
+          const outward = item.from.x < width / 2 ? 1 : -1;
+          const vertical = item.from.y <= item.to.y ? 1 : -1;
+          const magnitude = group.length === 1 ? 3.8 : 3.4 + index * 2.2;
+          curves.set(item.edge.id, outward * vertical * magnitude);
+        });
+      } else if (group.length === 1) {
+        const item = group[0];
+        const inward = item.from.x < width / 2 ? -1 : 1;
+        const vertical = item.from.y <= item.to.y ? 1 : -1;
+        curves.set(item.edge.id, inward * vertical * 0.9);
+      }
+    }
+    return curves;
+  });
+
   const edges = $derived.by(() =>
     graph.edges.map((edge) => {
       const from = String(edge.from);
@@ -93,6 +124,7 @@
         title: `${label} · ${clausesText}`,
         ariaLabel: `Импликация ${label}, клаузы ${clausesText}`,
         pressed: active,
+        curve: curveById.get(edge.id),
       };
     }),
   );
@@ -117,6 +149,7 @@
         allowConnect={false}
         draggable={false}
         edgePadding={2}
+        singleEdgeCurve={1.2}
         svgAriaLabel="Граф импликаций 2-SAT"
         onEdgeClick={(id) => onEdgeSelect(id)}
       />

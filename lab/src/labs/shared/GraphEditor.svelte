@@ -26,6 +26,7 @@
     draggable = true,
     layoutEnabled = true,
     edgePadding = 0,
+    singleEdgeCurve = 0.7,
     arrowClass = "",
     svgAriaLabel = "Редактор графа",
     onNodesChange = () => {},
@@ -73,8 +74,15 @@
     }
     for (const group of groups.values()) {
       group.forEach((edge, index) => {
-        if (group.length === 1) result.set(edge.id, 0.7);
-        else result.set(edge.id, (index - (group.length - 1) / 2) * 1.4);
+        const canonical =
+          group.length === 1
+            ? singleEdgeCurve
+            : group.length === 2
+              ? (index === 0 ? -1.2 : 1.2)
+              : (index - (group.length - 1) / 2) * 1.4;
+        // Normal flips for a reversed edge; use canonical orientation so opposite edges land on opposite sides.
+        const orientation = String(edge.from) <= String(edge.to) ? 1 : -1;
+        result.set(edge.id, canonical * orientation);
       });
     }
     return result;
