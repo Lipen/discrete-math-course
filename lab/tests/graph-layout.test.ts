@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { forceLayout, type GraphEdge, type GraphNode } from "../src/labs/shared/graph-layout";
+import { circularLayout, forceLayout, type GraphEdge, type GraphNode } from "../src/labs/shared/graph-layout";
 
 const nodes: GraphNode[] = [
   { id: "a", x: 20, y: 20, label: "A" },
@@ -24,6 +24,24 @@ describe("force layout", () => {
       expect(node.x).toBeLessThanOrEqual(592);
       expect(node.y).toBeLessThanOrEqual(292);
     }
+  });
+
+  test("places nodes evenly on a deterministic circle", () => {
+    const laid = circularLayout(nodes, { width: 600, height: 300, padding: 30 });
+    expect(laid.map((node) => node.id)).toEqual(["a", "b", "c"]);
+    expect(laid).toEqual(circularLayout(nodes, { width: 600, height: 300, padding: 30 }));
+    const radius = Math.min(600, 300) / 2 - 30;
+    for (const node of laid) {
+      expect(Math.hypot(node.x - 300, node.y - 150)).toBeCloseTo(radius, 5);
+      expect(node.x).toBeGreaterThanOrEqual(30);
+      expect(node.x).toBeLessThanOrEqual(570);
+      expect(node.y).toBeGreaterThanOrEqual(30);
+      expect(node.y).toBeLessThanOrEqual(270);
+    }
+    const one = circularLayout([{ id: "solo", x: 10, y: 10 }], { width: 600, height: 300 });
+    expect(one[0].x).toBe(300);
+    expect(one[0].y).toBe(150);
+    expect(circularLayout([], { width: 600, height: 300 })).toEqual([]);
   });
 
   test("separates overlapping nodes and is deterministic", () => {

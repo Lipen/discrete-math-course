@@ -195,3 +195,38 @@
 .lab-app .graph-node.is-static {
   cursor: default;
 }
+
+.lab-app .graph-tool {
+  min-height: 26px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.lab-app .graph-tool:hover {
+  border-color: var(--ink);
+  background: var(--acid);
+  color: #101216;
+}
+.lab-app .graph-tool.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.lab-app .graph-editor.is-connecting .graph-node,
+.lab-app .graph-editor.is-connecting .graph-editor-svg {
+  cursor: crosshair;
+}
+.lab-app .graph-node {
+  touch-action: none;
+}
+.lab-app .graph-node.is-static {
+  touch-action: auto;
+}
+.lab-app .graph-node.is-connect-source .graph-node-circle {
+  stroke: var(--accent);
+  stroke-width: 3;
+}

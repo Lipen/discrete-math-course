@@ -26,6 +26,40 @@ export interface LayoutOptions {
   minDistance?: number;
 }
 
+export interface CircularLayoutOptions {
+  width: number;
+  height: number;
+  padding?: number;
+  startAngle?: number;
+}
+
+/** Places nodes evenly on a circle, deterministically ordered by their input position. */
+export function circularLayout(nodes: GraphNode[], options: CircularLayoutOptions): GraphNode[] {
+  const width = Math.max(1, options.width);
+  const height = Math.max(1, options.height);
+  const padding = Math.max(8, options.padding ?? 36);
+  const startAngle = options.startAngle ?? -Math.PI / 2;
+  const result = nodes.map((node) => ({ ...node }));
+  if (result.length === 0) return result;
+  if (result.length === 1) {
+    result[0] = { ...result[0], x: width / 2, y: height / 2 };
+    return result;
+  }
+  const radius = Math.max(1, Math.min(width, height) / 2 - padding);
+  const cx = width / 2;
+  const cy = height / 2;
+  const step = (Math.PI * 2) / result.length;
+  result.forEach((node, index) => {
+    const angle = startAngle + step * index;
+    result[index] = {
+      ...node,
+      x: Math.max(padding, Math.min(width - padding, cx + Math.cos(angle) * radius)),
+      y: Math.max(padding, Math.min(height - padding, cy + Math.sin(angle) * radius)),
+    };
+  });
+  return result;
+}
+
 /** Fruchterman-Reingold style layout with deterministic tie-breaking and clamped bounds. */
 export function forceLayout(nodes: GraphNode[], edges: GraphEdge[], options: LayoutOptions): GraphNode[] {
   const width = Math.max(1, options.width);

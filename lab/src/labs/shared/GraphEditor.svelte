@@ -1,7 +1,7 @@
 <script>
   import { onDestroy } from "svelte";
   import Modal from "./Modal.svelte";
-  import { forceLayout } from "./graph-layout";
+  import { circularLayout, forceLayout } from "./graph-layout";
 
   let {
     nodes = [],
@@ -38,6 +38,8 @@
   const markerId = "graph-arrow-" + Math.random().toString(36).slice(2, 8);
   let svgEl = $state(null);
   let layoutMode = $state("manual");
+  let connectMode = $state(false);
+  let connectAnchor = $state(null);
   let dragging = $state(null);
   let edgeDraft = $state(null);
   let dragCleanup = null;
@@ -150,6 +152,12 @@
 
   function beginNodeDrag(event, node) {
     if (event.button !== undefined && event.button !== 0) return;
+    if (connectMode) {
+      event.preventDefault();
+      event.stopPropagation();
+      chooseConnectNode(node);
+      return;
+    }
     if (event.ctrlKey || event.metaKey) {
       if (allowConnect) beginConnect(event, node);
       return;
@@ -240,12 +248,80 @@
     if (!edgeDraft) return;
     const draft = edgeDraft;
     edgeDraft = null;
+    connectMode = false;
+    connectAnchor = null;
     if (onCreateEdge) onCreateEdge(draft.from, draft.to, option.id);
+  }
+
+  function toggleConnectMode() {
+    if (!allowConnect) return;
+    connectMode = !connectMode;
+    connectAnchor = null;
+  }
+
+  function cancelConnect() {
+    connectMode = false;
+    connectAnchor = null;
+  }
+
+  function chooseConnectNode(node) {
+    if (!connectMode || !allowConnect) return;
+    if (connectAnchor === null) {
+      connectAnchor = node.id;
+      return;
+    }
+    const from = connectAnchor;
+    connectAnchor = null;
+    connectMode = false;
+    edgeDraft = { from, to: node.id };
+  }
+
+  function moveNodeByKey(event, node) {
+    if (event.key === "Escape") {
+      cancelConnect();
+      return;
+    }
+    if (connectMode) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        event.stopPropagation();
+        chooseConnectNode(node);
+      }
+      return;
+    }
+    if (!draggable) return;
+    const step = event.shiftKey ? 16 : 6;
+    let dx = 0;
+    let dy = 0;
+    if (event.key === "ArrowLeft") dx = -step;
+    else if (event.key === "ArrowRight") dx = step;
+    else if (event.key === "ArrowUp") dy = -step;
+    else if (event.key === "ArrowDown") dy = step;
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+    const next = nodes.map((item) => {
+      if (item.id !== node.id) return item;
+      return { ...item, ...clampPoint(item.x + dx, item.y + dy) };
+    });
+    onNodesChange(next);
+  }
+
+  function onCanvasClick(event) {
+    if (!connectMode) return;
+    if (event.target instanceof Element && event.target.closest(".graph-node")) return;
+    connectAnchor = null;
   }
 
   function setLayoutMode(mode) {
     layoutMode = mode;
     if (mode === "force") applyForceLayout();
+    else if (mode === "circle") applyCircularLayout();
+  }
+
+  function applyLayout() {
+    if (layoutMode === "force") applyForceLayout();
+    else if (layoutMode === "circle") applyCircularLayout();
   }
 
   function applyForceLayout() {
@@ -253,23 +329,48 @@
     onNodesChange(forceLayout(nodes, edges, { width, height, padding: nodeRadius + 12, iterations: 90, minDistance: nodeRadius * 2 + 14 }));
   }
 
+  function applyCircularLayout() {
+    if (!onNodesChange) return;
+    onNodesChange(circularLayout(nodes, { width, height, padding: nodeRadius + 12 }));
+  }
+
   onDestroy(() => finishDrag());
 </script>
 
-<div class="graph-editor">
+<div
+  class={`graph-editor${connectMode ? " is-connecting" : ""}`}
+  onkeydown={(event) => {
+    if (event.key === "Escape" && connectMode) {
+      event.preventDefault();
+      cancelConnect();
+    }
+  }}
+>
   {#if layoutEnabled}
     <div class="graph-toolbar">
       <div class="graph-mode" role="group" aria-label="Режим раскладки графа">
         <button type="button" class={layoutMode === "manual" ? "active" : ""} aria-pressed={layoutMode === "manual"} onclick={() => setLayoutMode("manual")}>вручную</button>
         <button type="button" class={layoutMode === "force" ? "active" : ""} aria-pressed={layoutMode === "force"} onclick={() => setLayoutMode("force")}>пружины</button>
+        <button type="button" class={layoutMode === "circle" ? "active" : ""} aria-pressed={layoutMode === "circle"} onclick={() => setLayoutMode("circle")}>круг</button>
       </div>
-      {#if layoutMode === "force"}
-        <button type="button" class="graph-relayout" onclick={applyForceLayout}>разложить</button>
+      {#if layoutMode === "force" || layoutMode === "circle"}
+        <button type="button" class="graph-relayout" onclick={applyLayout}>разложить</button>
+      {/if}
+      {#if allowConnect}
+        <button type="button" class={`graph-tool${connectMode ? " active" : ""}`} aria-pressed={connectMode} onclick={toggleConnectMode}>
+          {connectMode ? "отменить" : "соединить"}
+        </button>
       {/if}
       <span class="graph-hint">
-        {#if allowAddNodes}двойной клик — вершина{/if}
-        {#if allowAddNodes && allowConnect} · {/if}
-        {#if allowConnect}Ctrl-протяжка — ребро{/if}
+        {#if connectMode}
+          {connectAnchor === null ? "кликните первую вершину" : "кликните вторую вершину · Esc отменить"}
+        {:else}
+          {#if allowAddNodes}двойной клик — вершина{/if}
+          {#if allowAddNodes && (allowConnect || draggable)} · {/if}
+          {#if allowConnect}Ctrl-протяжка — ребро{/if}
+          {#if allowConnect && draggable} · {/if}
+          {#if draggable}перетаскивание / стрелки{/if}
+        {/if}
       </span>
     </div>
   {/if}
@@ -281,6 +382,7 @@
       role={interactiveNodes || onEdgeClick ? "group" : "img"}
       aria-label={svgAriaLabel}
       ondblclick={onCanvasDblClick}
+      onclick={onCanvasClick}
     >
       <defs>
         {#each [...arrowClasses.entries()] as [cls, id] (id)}
@@ -348,12 +450,13 @@
       {/if}
       {#each nodes as node (node.id)}
         <g
-          class={`graph-node ${nodeClass}${node.className ? " " + node.className : ""}${currentNodeId === node.id ? " is-current" : ""}${node.accepting ? " is-accepting" : ""}${interactiveNodes ? "" : " is-static"}`}
+          class={`graph-node ${nodeClass}${node.className ? " " + node.className : ""}${connectAnchor === node.id ? " is-connect-source" : ""}${currentNodeId === node.id ? " is-current" : ""}${node.accepting ? " is-accepting" : ""}${interactiveNodes ? "" : " is-static"}`}
           transform={`translate(${node.x} ${node.y})`}
           role={interactiveNodes ? "button" : undefined}
           tabindex={interactiveNodes ? 0 : undefined}
           aria-label={`Вершина ${node.label ?? node.id}`}
           onpointerdown={interactiveNodes ? (event) => beginNodeDrag(event, node) : undefined}
+          onkeydown={interactiveNodes ? (event) => moveNodeByKey(event, node) : undefined}
         >
           {#if node.title}
             <title>{node.title}</title>
