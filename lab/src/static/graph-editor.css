@@ -109,8 +109,8 @@
 .lab-app .graph-node:active {
   cursor: grabbing;
 }
-.lab-app .graph-node:hover .graph-node-circle,
-.lab-app .graph-node:focus-visible .graph-node-circle {
+.lab-app .graph-node:not(.is-static):hover .graph-node-circle,
+.lab-app .graph-node:not(.is-static):focus-visible .graph-node-circle {
   stroke: var(--ink);
   stroke-width: 2.4;
   filter: drop-shadow(0 0 4px var(--acid));
@@ -166,4 +166,32 @@
 @media (max-width: 620px) {
   .lab-app .graph-node-label { font-size: 19px; }
   .lab-app .graph-edge-label, .lab-app .graph-start-label { font-size: 18px; }
+}
+
+.lab-app .graph-arrow-head.is-active {
+  fill: var(--accent);
+}
+.lab-app .graph-arrow-head.is-conflict {
+  fill: var(--red);
+}
+.lab-app .graph-edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.lab-app .graph-edge-group:focus-within .graph-edge {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.lab-app .graph-node-sub {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.lab-app .graph-node.is-static {
+  cursor: default;
 }

@@ -1897,3 +1897,19 @@
     transition: none;
   }
 }
+
+/* Shared graph editor inside 2-SAT: keep the implication-graph canvas. */
+.lab-app .twosat-graph-wrap .graph-editor {
+  gap: 0;
+}
+.lab-app .twosat-graph-wrap .graph-canvas {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.lab-app .twosat-graph-wrap .graph-editor-svg {
+  max-width: 460px;
+  margin: 0 auto;
+  overflow: visible;
+}

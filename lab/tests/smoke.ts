@@ -21,10 +21,18 @@ if (labCss.includes("@@")) failures.push("lab.css: найден сломанны
 async function arrowGaps(tab: Page, root: string, node: string, edge: string): Promise<number[]> {
   return tab.evaluate(
     ({ root, node, edge }) => {
-      const nodes = Array.from(document.querySelectorAll(`${root} ${node}`)).map((element) => ({
-        x: Number(element.getAttribute("cx")),
-        y: Number(element.getAttribute("cy")),
-      }));
+      const nodes = Array.from(document.querySelectorAll(`${root} ${node}`)).map((element) => {
+        let x = Number(element.getAttribute("cx"));
+        let y = Number(element.getAttribute("cy"));
+        if (element.getAttribute("cx") === null) {
+          const match = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(element.getAttribute("transform") ?? "");
+          if (match) {
+            x = Number(match[1]);
+            y = Number(match[2]);
+          }
+        }
+        return { x, y };
+      });
       return Array.from(document.querySelectorAll(`${root} ${edge}`)).map((element) => {
         let endX = Number(element.getAttribute("x2"));
         let endY = Number(element.getAttribute("y2"));
@@ -740,7 +748,7 @@ for (const page of pages) {
       if (!(await tab.locator("#step-next").isDisabled())) failures.push(`${page}: шаги не дошли до конца`);
       await tab.click("#step-exit");
 
-      const relationGaps = await arrowGaps(tab, "#graph", ".rel-node", ".rel-edge");
+      const relationGaps = await arrowGaps(tab, "#graph", ".graph-node", ".rel-edge");
       if (!relationGaps.length || relationGaps.some((gap) => !(gap >= 25)))
         failures.push(`${page}: наконечники рёбер графа спрятаны под узлами`);
     }

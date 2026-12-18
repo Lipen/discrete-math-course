@@ -420,3 +420,33 @@
     border-left: 0;
   }
 }
+
+/* Shared graph editor inside relations: preserve the paper-graph look. */
+.lab-app .rel-graph .graph-editor {
+  gap: 0;
+}
+.lab-app .rel-graph .graph-canvas {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.lab-app .rel-node {
+  fill: var(--card);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.lab-app .rel-node-label {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+.lab-app .rel-edge {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.lab-app .graph-arrow-head.rel-arrow-head {
+  fill: var(--accent);
+}

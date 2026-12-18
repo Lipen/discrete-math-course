@@ -1,5 +1,6 @@
 <script>
   import Formula from "../shared/Formula.svelte";
+  import GraphEditor from "../shared/GraphEditor.svelte";
   import * as Sets from "../../domain/sets";
   import {
     addedPairs,
@@ -162,6 +163,62 @@
     ),
   );
   const sGraphLayout = $derived(graphLayout(S, EMPTY_KEYS, compositionHighlight.sPairKeys, "compose"));
+  const rGraphNodes = $derived(
+    rGraphLayout.nodes.map((point, index) => ({
+      id: String(index),
+      x: point.x,
+      y: point.y,
+      label: String(index + 1),
+      circleClass: "rel-node",
+      className: compositionHighlight.active
+        ? compositionHighlight.nodes.has(index + 1)
+          ? "compose"
+          : ""
+        : witnessNodes.has(index + 1)
+          ? "witness"
+          : "",
+    })),
+  );
+  const sGraphNodes = $derived(
+    sGraphLayout.nodes.map((point, index) => ({
+      id: String(index),
+      x: point.x,
+      y: point.y,
+      label: String(index + 1),
+      circleClass: "rel-node",
+      className: compositionHighlight.active && compositionHighlight.nodes.has(index + 1) ? "compose" : "",
+    })),
+  );
+  function graphEdges(matrix, recentSet, highlightSet, highlightClass) {
+    const result = [];
+    for (let i = 0; i < matrix.length; i++) {
+      for (let j = 0; j < matrix.length; j++) {
+        if (!matrix[i][j]) continue;
+        const key = pairKey(i + 1, j + 1);
+        const classes = [];
+        if (i === j) classes.push("rel-loop");
+        if (recentSet.has(key)) classes.push("added");
+        if (highlightSet.has(key)) classes.push(highlightClass);
+        result.push({
+          id: `${i}-${j}`,
+          from: String(i),
+          to: String(j),
+          className: classes.join(" "),
+          arrowClass: "rel-arrow-head",
+        });
+      }
+    }
+    return result;
+  }
+  const rGraphEdges = $derived(
+    graphEdges(
+      R,
+      recent,
+      compositionHighlight.active ? compositionHighlight.rPairKeys : witnessPresent,
+      compositionHighlight.active ? "compose" : "witness",
+    ),
+  );
+  const sGraphEdges = $derived(graphEdges(S, EMPTY_KEYS, compositionHighlight.sPairKeys, "compose"));
   const currentStep = $derived(stepper && stepper.index > 0 ? stepper.steps[stepper.index - 1] : null);
   const stepCountText = $derived(
     stepper === null
@@ -622,39 +679,22 @@
           <span class="rel-hint">первое отношение</span>
         </div>
         <div class="graph-wrap rel-graph" id="graph">
-          <svg viewBox="0 0 520 470" role="img" aria-label="Граф отношения R">
-            <defs>
-              <marker
-                id="rel-arrow"
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="7"
-                markerHeight="7"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 0 L 10 5 L 0 10 z" class="rel-arrow-head" />
-              </marker>
-            </defs>
-            {#each rGraphLayout.edges as edge}
-              {#if edge.kind === "path"}
-                <path d={edge.d} fill="none" class={edge.cls} marker-end="url(#rel-arrow)" />
-              {:else}
-                <line x1={edge.x1} y1={edge.y1} x2={edge.x2} y2={edge.y2} class={edge.cls} marker-end="url(#rel-arrow)" />
-              {/if}
-            {/each}
-            {#each rGraphLayout.nodes as point, index}
-              <circle
-                cx={point.x}
-                cy={point.y}
-                r="24"
-                class="rel-node"
-                class:witness={!compositionHighlight.active && witnessNodes.has(index + 1)}
-                class:compose={compositionHighlight.active && compositionHighlight.nodes.has(index + 1)}
-              />
-              <text x={point.x} y={point.y + 5} text-anchor="middle" class="rel-node-label">{index + 1}</text>
-            {/each}
-          </svg>
+          <GraphEditor
+            nodes={rGraphNodes}
+            edges={rGraphEdges}
+            width={520}
+            height={470}
+            nodeRadius={24}
+            labelClass="rel-node-label"
+            edgeClass="rel-edge"
+            arrowClass="rel-arrow-head"
+            edgePadding={4}
+            layoutEnabled={false}
+            allowAddNodes={false}
+            allowConnect={false}
+            draggable={false}
+            svgAriaLabel="Граф отношения R"
+          />
         </div>
       </div>
       <div class="rel-graph-block">
@@ -663,38 +703,22 @@
           <span class="rel-hint">второе отношение</span>
         </div>
         <div class="graph-wrap rel-graph" id="graph-s">
-          <svg viewBox="0 0 520 470" role="img" aria-label="Граф отношения S">
-            <defs>
-              <marker
-                id="rel-arrow-s"
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="7"
-                markerHeight="7"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 0 L 10 5 L 0 10 z" class="rel-arrow-head" />
-              </marker>
-            </defs>
-            {#each sGraphLayout.edges as edge}
-              {#if edge.kind === "path"}
-                <path d={edge.d} fill="none" class={edge.cls} marker-end="url(#rel-arrow-s)" />
-              {:else}
-                <line x1={edge.x1} y1={edge.y1} x2={edge.x2} y2={edge.y2} class={edge.cls} marker-end="url(#rel-arrow-s)" />
-              {/if}
-            {/each}
-            {#each sGraphLayout.nodes as point, index}
-              <circle
-                cx={point.x}
-                cy={point.y}
-                r="24"
-                class="rel-node"
-                class:compose={compositionHighlight.active && compositionHighlight.nodes.has(index + 1)}
-              />
-              <text x={point.x} y={point.y + 5} text-anchor="middle" class="rel-node-label">{index + 1}</text>
-            {/each}
-          </svg>
+          <GraphEditor
+            nodes={sGraphNodes}
+            edges={sGraphEdges}
+            width={520}
+            height={470}
+            nodeRadius={24}
+            labelClass="rel-node-label"
+            edgeClass="rel-edge"
+            arrowClass="rel-arrow-head"
+            edgePadding={4}
+            layoutEnabled={false}
+            allowAddNodes={false}
+            allowConnect={false}
+            draggable={false}
+            svgAriaLabel="Граф отношения S"
+          />
         </div>
       </div>
       <div class="rel-legend">
