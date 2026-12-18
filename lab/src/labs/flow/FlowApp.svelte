@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import Formula from "../shared/Formula.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
+  import Modal from "../shared/Modal.svelte";
   import Panel from "../shared/Panel.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import { initialTab, listenTabHash, setTabHash } from "../shared/tabs";
@@ -53,6 +54,7 @@
   let flowHoverEdge = $state(null);
   let flowHoverNode = $state(null);
   let showResidual = $state(false);
+  let flowEdgeEdit = $state(null);
 
   let matchPresetId = $state(initialMatch.id);
   let matchLeft = $state(initialMatch.left);
@@ -473,6 +475,35 @@
     flowSelectedEdge = null;
     flowHoverEdge = null;
     flowHoverNode = null;
+    flowEdgeEdit = null;
+  }
+
+  function focusAndSelect(node) {
+    requestAnimationFrame(() => {
+      node.focus?.();
+      node.select?.();
+    });
+  }
+
+  function openFlowEdgeEdit(id) {
+    const index = flowEdgeIndexFromId(id);
+    if (index === null) return;
+    flowSelectedEdge = index;
+    flowEdgeEdit = { index, cap: String(edges[index].cap) };
+  }
+
+  function saveFlowEdgeEdit() {
+    if (!flowEdgeEdit) return;
+    const index = flowEdgeEdit.index;
+    if (!edges[index]) {
+      flowEdgeEdit = null;
+      return;
+    }
+    const parsed = Number.parseInt(flowEdgeEdit.cap, 10);
+    if (!Number.isFinite(parsed)) return;
+    flowEdgeEdit = null;
+    updateEdge(index, { cap: Math.max(0, Math.min(999, parsed)) });
+    flowSelectedEdge = index;
   }
 
   function updateFlowPositions(next) {
@@ -720,6 +751,8 @@
           onEdgeClick={handleFlowEdgeClick}
           onEdgeHover={handleFlowEdgeHover}
           onNodeHover={handleFlowNodeHover}
+          onEdgeDoubleClick={(id) => openFlowEdgeEdit(id)}
+          bendResetKey={`${presetId}:${n}`}
         />
       </div>
       <div class="flow-graph-tools">
@@ -749,7 +782,7 @@
         <span class="flow-tool-note">
           {showResidual
             ? "На графе остаточные дуги с запасом; обведённые вершины достижимы из s."
-            : "Вершины можно перетаскивать; «соединить» добавляет ребро кликами по двум вершинам."}
+            : "Вершины и рёбра можно перетаскивать; двойной клик по ребру меняет пропускную способность; «соединить» добавляет ребро."}
         </span>
       </div>
       <div class="flow-legend">
@@ -1022,6 +1055,7 @@
             draggable={false}
             backdrop={matchBackdrop}
             svgAriaLabel="Двудольный граф с паросочетанием, покрытием Кёнига и свидетелем Холла"
+            bendResetKey={matchPresetId}
             onEdgeClick={(id) => handleMatchEdgeClick(id)}
             onEdgeHover={(id) => {
               matchHover = id ?? "";
@@ -1230,5 +1264,36 @@
         </Panel>
       </div>
     </div>
+  {/if}
+  {#if flowEdgeEdit && edges[flowEdgeEdit.index]}
+    {@const editEdge = edges[flowEdgeEdit.index]}
+    <Modal
+      eyebrow="Ребро сети"
+      title={`${nodeLabel(editEdge.from)} → ${nodeLabel(editEdge.to)}`}
+      description={`Поток f = ${currentFlows[flowEdgeEdit.index] ?? 0}. Изменение c сбрасывает проход алгоритма.`}
+      onClose={() => (flowEdgeEdit = null)}
+    >
+      <label class="graph-edit-field">
+        <span>Пропускная способность c</span>
+        <input
+          type="number"
+          min="0"
+          max="999"
+          value={flowEdgeEdit.cap}
+          use:focusAndSelect
+          oninput={(event) => (flowEdgeEdit.cap = event.currentTarget.value)}
+          onkeydown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              saveFlowEdgeEdit();
+            }
+          }}
+        />
+      </label>
+      {#snippet footer()}
+        <button type="button" onclick={() => (flowEdgeEdit = null)}>Отмена</button>
+        <button type="button" class="active" onclick={saveFlowEdgeEdit}>Сохранить</button>
+      {/snippet}
+    </Modal>
   {/if}
 </div>

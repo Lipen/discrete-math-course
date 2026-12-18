@@ -380,6 +380,28 @@ for (const page of pages) {
         failures.push(`${page}: выбранное ребро не подсветилось на графе`);
       if ((await tab.locator(".flow-edge-row.is-selected").count()) !== 1)
         failures.push(`${page}: выбранная строка ребра не подсветилась`);
+      const flowHitPoint = await tab
+        .locator(".flow-svg .graph-edge-hit")
+        .first()
+        .evaluate((el) => {
+          const path = el as SVGPathElement;
+          const point = path.getPointAtLength(path.getTotalLength() / 2);
+          const matrix = path.getScreenCTM();
+          return matrix
+            ? {
+                x: point.x * matrix.a + point.y * matrix.c + matrix.e,
+                y: point.x * matrix.b + point.y * matrix.d + matrix.f,
+              }
+            : null;
+        });
+      if (flowHitPoint) await tab.mouse.dblclick(flowHitPoint.x, flowHitPoint.y);
+      await tab.waitForTimeout(120);
+      if ((await tab.locator(".modal-panel .graph-edit-field input").count()) !== 1)
+        failures.push(`${page}: двойной клик по ребру не открыл редактор`);
+      if ((await tab.locator(".modal-panel").count()) === 1) {
+        await tab.getByRole("button", { name: "Отмена" }).click();
+        await tab.waitForTimeout(80);
+      }
       await tab.locator(".flow-preset-control select").selectOption("trace");
       await tab.waitForTimeout(100);
       await tab.getByRole("button", { name: "В конец" }).click();
