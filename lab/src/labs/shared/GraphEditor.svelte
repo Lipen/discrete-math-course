@@ -191,13 +191,91 @@
     return { x: bend.x ?? 0, y: bend.y ?? 0 };
   }
 
+  function labelBox(x, y, text) {
+    const w = Math.max(20, String(text).length * 9 + 8);
+    const h = 18;
+    return { left: x - w / 2, right: x + w / 2, top: y - h / 2, bottom: y + h / 2 };
+  }
+
+  function boxesOverlap(a, b, pad = 4) {
+    return a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
+  }
+
+  function resolveEdgeLabels(views) {
+    const placed = [];
+    const nodeBoxes = [];
+    for (const node of nodes) {
+      const r = nodeRadius + 4;
+      nodeBoxes.push({ left: node.x - r, right: node.x + r, top: node.y - r, bottom: node.y + r });
+      if (node.subLabel) {
+        nodeBoxes.push({
+          left: node.x - 16,
+          right: node.x + 16,
+          top: node.y + nodeRadius + 2,
+          bottom: node.y + nodeRadius + 24,
+        });
+      }
+    }
+    const offsets = [
+      [0, 0],
+      [0, -10],
+      [0, 10],
+      [-14, 0],
+      [14, 0],
+      [0, -19],
+      [0, 19],
+      [-20, -10],
+      [20, -10],
+      [-20, 10],
+      [20, 10],
+      [0, -27],
+      [0, 27],
+      [-28, 0],
+      [28, 0],
+      [-28, -20],
+      [28, -20],
+      [-28, 20],
+      [28, 20],
+      [0, -36],
+      [0, 36],
+      [-38, 0],
+      [38, 0],
+      [-38, -20],
+      [38, -20],
+      [-38, 20],
+      [38, 20],
+    ];
+    return views.map((view) => {
+      if (view.edge.label === undefined || view.edge.label === "") return view;
+      const text = String(view.edge.label);
+      let best = null;
+      for (const [dx, dy] of offsets) {
+        const x = view.labelX + dx;
+        const y = view.labelY + dy;
+        if (x < 14 || x > width - 14 || y < 12 || y > height - 12) continue;
+        const box = labelBox(x, y, text);
+        let hits = 0;
+        for (const nodeBox of nodeBoxes) if (boxesOverlap(box, nodeBox, 2)) hits += 2;
+        for (const other of placed) if (boxesOverlap(box, other, 4)) hits += 1;
+        const score = hits * 100 + Math.hypot(dx, dy);
+        if (!best || score < best.score) best = { x, y, box, score };
+        if (hits === 0) break;
+      }
+      if (!best) return view;
+      placed.push(best.box);
+      return { ...view, labelX: best.x, labelY: best.y };
+    });
+  }
+
   const edgeViews = $derived.by(() =>
-    edges
-      .map((edge) => {
-        const geometry = edgeGeometry(edge, edgeCurves.get(edge.id), validBend(edge));
-        return geometry ? { edge, ...geometry, marker: markerFor(edge) } : null;
-      })
-      .filter(Boolean),
+    resolveEdgeLabels(
+      edges
+        .map((edge) => {
+          const geometry = edgeGeometry(edge, edgeCurves.get(edge.id), validBend(edge));
+          return geometry ? { edge, ...geometry, marker: markerFor(edge) } : null;
+        })
+        .filter(Boolean),
+    ),
   );
 
   function toPoint(event) {
@@ -515,9 +593,32 @@
     else if (layoutMode === "circle") applyCircularLayout();
   }
 
+  function forceMinDistance() {
+    let labelChars = 2;
+    let edgeChars = 0;
+    for (const node of nodes) {
+      labelChars = Math.max(labelChars, String(node.label ?? node.id).length);
+      if (node.subLabel) labelChars = Math.max(labelChars, String(node.subLabel).length);
+    }
+    for (const edge of edges) {
+      if (edge.label !== undefined && edge.label !== "") edgeChars = Math.max(edgeChars, String(edge.label).length);
+    }
+    const nodeClearance = nodeRadius * 2 + 18 + Math.max(0, labelChars - 2) * 4;
+    const edgeClearance = edgeChars > 0 ? nodeRadius * 2 + 30 : nodeRadius * 2 + 14;
+    return Math.round(Math.max(nodeClearance, edgeClearance));
+  }
+
   function applyForceLayout() {
     if (!onNodesChange) return;
-    onNodesChange(forceLayout(nodes, edges, { width, height, padding: nodeRadius + 12, iterations: 90, minDistance: nodeRadius * 2 + 14 }));
+    onNodesChange(
+      forceLayout(nodes, edges, {
+        width,
+        height,
+        padding: nodeRadius + 14,
+        iterations: 140,
+        minDistance: forceMinDistance(),
+      }),
+    );
   }
 
   function applyCircularLayout() {

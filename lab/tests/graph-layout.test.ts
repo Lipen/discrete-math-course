@@ -53,6 +53,42 @@ describe("force layout", () => {
     expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(25);
   });
 
+  test("spreads a flow network across the canvas with label clearance", () => {
+    const flowNodes: GraphNode[] = [
+      { id: "s", x: 70, y: 160, label: "s" },
+      { id: "a", x: 260, y: 70, label: "a" },
+      { id: "b", x: 260, y: 250, label: "b" },
+      { id: "t", x: 500, y: 160, label: "t" },
+    ];
+    const flowEdges: GraphEdge[] = [
+      { id: "sa", from: "s", to: "a", label: "0/5" },
+      { id: "sb", from: "s", to: "b", label: "0/3" },
+      { id: "at", from: "a", to: "t", label: "0/3" },
+      { id: "bt", from: "b", to: "t", label: "0/4" },
+      { id: "ab", from: "a", to: "b", label: "0/2" },
+    ];
+    const laid = forceLayout(flowNodes, flowEdges, {
+      width: 590,
+      height: 320,
+      padding: 38,
+      iterations: 140,
+      minDistance: 78,
+    });
+    for (let i = 0; i < laid.length; i++) {
+      for (let j = i + 1; j < laid.length; j++) {
+        expect(Math.hypot(laid[i].x - laid[j].x, laid[i].y - laid[j].y)).toBeGreaterThanOrEqual(77);
+      }
+      expect(laid[i].x).toBeGreaterThanOrEqual(38);
+      expect(laid[i].x).toBeLessThanOrEqual(552);
+      expect(laid[i].y).toBeGreaterThanOrEqual(38);
+      expect(laid[i].y).toBeLessThanOrEqual(282);
+    }
+    const xs = laid.map((node) => node.x);
+    const ys = laid.map((node) => node.y);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(250);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(140);
+  });
+
   test("handles empty, single and disconnected graphs", () => {
     expect(forceLayout([], [], { width: 600, height: 300 })).toEqual([]);
     const one = forceLayout([{ id: "solo", x: 10, y: 10 }], [], { width: 600, height: 300 });

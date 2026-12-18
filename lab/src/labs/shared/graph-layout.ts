@@ -60,24 +60,22 @@ export function circularLayout(nodes: GraphNode[], options: CircularLayoutOption
   return result;
 }
 
-/** Fruchterman-Reingold style layout with deterministic tie-breaking and clamped bounds. */
+/** Fruchterman-Reingold style layout with deterministic tie-breaking, spacing and canvas fitting. */
 export function forceLayout(nodes: GraphNode[], edges: GraphEdge[], options: LayoutOptions): GraphNode[] {
   const width = Math.max(1, options.width);
   const height = Math.max(1, options.height);
   const padding = Math.max(8, options.padding ?? 36);
-  const iterations = Math.max(1, options.iterations ?? 90);
+  const iterations = Math.max(1, options.iterations ?? 120);
   const minDistance = Math.max(0, options.minDistance ?? 0);
   const result = nodes.map((node) => ({ ...node }));
   const count = result.length;
   if (count <= 1) {
-    if (count === 1) {
-      result[0] = { ...result[0], x: width / 2, y: height / 2 };
-    }
+    if (count === 1) result[0] = { ...result[0], x: width / 2, y: height / 2 };
     return result;
   }
   const index = new Map(result.map((node, position) => [node.id, position]));
-  const k = Math.sqrt((width * height) / count) * 0.72;
-  let temperature = Math.min(width, height) / 6;
+  const k = Math.sqrt((width * height) / count) * 0.92;
+  let temperature = Math.min(width, height) / 5;
 
   for (let iteration = 0; iteration < iterations; iteration++) {
     const displacement = Array.from({ length: count }, () => ({ x: 0, y: 0 }));
@@ -126,21 +124,64 @@ export function forceLayout(nodes: GraphNode[], edges: GraphEdge[], options: Lay
         result[i].y += (dy / length) * step;
       }
       // Mild gravity keeps disconnected components on the canvas.
-      result[i].x += (width / 2 - result[i].x) * 0.025;
-      result[i].y += (height / 2 - result[i].y) * 0.025;
+      result[i].x += (width / 2 - result[i].x) * 0.015;
+      result[i].y += (height / 2 - result[i].y) * 0.015;
       result[i].x = Math.max(padding, Math.min(width - padding, result[i].x));
       result[i].y = Math.max(padding, Math.min(height - padding, result[i].y));
     }
-    temperature *= 0.94;
+    temperature *= 0.935;
   }
+
+  // Fit the settled cloud to the canvas so sparse graphs do not collapse around the center.
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const node of result) {
+    minX = Math.min(minX, node.x);
+    maxX = Math.max(maxX, node.x);
+    minY = Math.min(minY, node.y);
+    maxY = Math.max(maxY, node.y);
+  }
+  const spanX = maxX - minX;
+  const spanY = maxY - minY;
+  const availableX = Math.max(1, width - 2 * padding);
+  const availableY = Math.max(1, height - 2 * padding);
+  const scaleX = spanX > 0.5 ? availableX / spanX : Infinity;
+  const scaleY = spanY > 0.5 ? availableY / spanY : Infinity;
+  const fit = Math.min(scaleX, scaleY);
+  if (Number.isFinite(fit) && fit > 1.02) {
+    const clamped = Math.min(3, fit);
+    const centerX = (minX + maxX) / 2;
+    const centerY = (minY + maxY) / 2;
+    for (const node of result) {
+      node.x = Math.max(padding, Math.min(width - padding, width / 2 + (node.x - centerX) * clamped));
+      node.y = Math.max(padding, Math.min(height - padding, height / 2 + (node.y - centerY) * clamped));
+    }
+  } else if (spanX <= 0.5 && spanY <= 0.5) {
+    result.forEach((node, i) => {
+      const angle = (i / count) * Math.PI * 2;
+      node.x = Math.max(
+        padding,
+        Math.min(width - padding, width / 2 + Math.cos(angle) * Math.min(availableX, availableY) * 0.4),
+      );
+      node.y = Math.max(
+        padding,
+        Math.min(height - padding, height / 2 + Math.sin(angle) * Math.min(availableX, availableY) * 0.4),
+      );
+    });
+  }
+
   if (minDistance > 0) {
-    for (let pass = 0; pass < 8; pass++) {
+    for (let pass = 0; pass < 40; pass++) {
+      let moved = false;
       for (let i = 0; i < count; i++) {
         for (let j = i + 1; j < count; j++) {
           let dx = result[j].x - result[i].x;
           let dy = result[j].y - result[i].y;
           let distance = Math.hypot(dx, dy);
           if (distance >= minDistance) continue;
+          moved = true;
           if (distance < 0.001) {
             const angle = (i * 37 + j * 101) * 0.017;
             dx = Math.cos(angle);
@@ -156,6 +197,7 @@ export function forceLayout(nodes: GraphNode[], edges: GraphEdge[], options: Lay
           result[j].y = Math.max(padding, Math.min(height - padding, result[j].y + uy * push));
         }
       }
+      if (!moved) break;
     }
   }
   return result;
