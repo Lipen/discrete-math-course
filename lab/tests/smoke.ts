@@ -981,6 +981,81 @@ for (const page of pages) {
         .map((node) => `${node.tagName}:${(node.textContent || "").trim().slice(0, 20)}`),
     );
     if (tinyTargets.length) failures.push(`${page}: цели меньше 24px: ${tinyTargets.slice(0, 5).join(", ")}`);
+    const checkStateOverflow = async (label: string): Promise<void> => {
+      const extra = await tab.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      if (extra > 1) failures.push(`${page}: переполнение на 390px в состоянии «${label}» (${extra}px)`);
+    };
+    if (page === "rsa.html") {
+      await tab
+        .locator("[role='tab']")
+        .filter({ hasText: "Диффи" })
+        .click({ timeout: 1500 })
+        .catch(() => {});
+      await tab.waitForTimeout(60);
+      await checkStateOverflow("Диффи — Хеллман");
+    }
+    if (page === "computation.html") {
+      await tab
+        .getByRole("button", { name: "Неразрешимость", exact: true })
+        .click({ timeout: 1500 })
+        .catch(() => {});
+      await tab.waitForTimeout(60);
+      await checkStateOverflow("Неразрешимость");
+    }
+    if (page === "hamming.html") {
+      await tab
+        .getByRole("button", { name: "(8,4,4)", exact: true })
+        .click({ timeout: 1500 })
+        .catch(() => {});
+      await tab.waitForTimeout(60);
+      await checkStateOverflow("расширенный код");
+    }
+    if (page === "reed-muller.html") {
+      await tab
+        .getByRole("button", { name: "Семейство RM(r,m)", exact: true })
+        .click({ timeout: 1500 })
+        .catch(() => {});
+      await tab.waitForTimeout(60);
+      await checkStateOverflow("семейство RM(r,m)");
+    }
+    if (page === "encodings.html") {
+      for (const name of ["Цикл", "Автомат", "Дерево", "Схема", "Граф", "Митер"]) {
+        await tab
+          .getByRole("button", { name, exact: true })
+          .click({ timeout: 1500 })
+          .catch(() => {});
+        await tab.waitForTimeout(40);
+        await checkStateOverflow(name);
+      }
+    }
+    if (page === "functions.html") {
+      await tab
+        .getByRole("button", { name: "Сузить кодомен до образа", exact: true })
+        .click({ timeout: 1500 })
+        .catch(() => {});
+      await tab.waitForTimeout(60);
+      await checkStateOverflow("кодомен сужен");
+    }
+    if (page === "minimization.html") {
+      for (const name of ["Таблица", "Куб"]) {
+        await tab
+          .getByRole("button", { name, exact: true })
+          .click({ timeout: 1500 })
+          .catch(() => {});
+        await tab.waitForTimeout(50);
+        await checkStateOverflow(name);
+      }
+    }
+    if (page === "sat.html") {
+      await tab
+        .getByText("2-SAT: граф импликаций", { exact: true })
+        .click({ timeout: 1500 })
+        .catch(() => {});
+      await tab.waitForTimeout(60);
+      await checkStateOverflow("2-SAT");
+    }
   } catch (error) {
     failures.push(`${page} (390px): ${String(error)}`);
   } finally {
