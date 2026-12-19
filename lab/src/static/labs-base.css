@@ -459,8 +459,7 @@ html[data-theme="dark"] .lab-app .tag-alt {
 .lab-app .preset-picker-button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex: 1 1 auto;
   min-width: 0;
   min-height: 38px;
@@ -486,19 +485,6 @@ html[data-theme="dark"] .lab-app .tag-alt {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.lab-app .preset-picker-action {
-  flex: none;
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-.lab-app .preset-picker-button:hover .preset-picker-action {
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 .lab-app .preset-picker-native {
   flex: 1 1 auto;
@@ -624,15 +610,5 @@ html[data-theme="dark"] .lab-app .tag-alt {
   .lab-app .preset-picker-reset {
     padding-left: 6px;
     padding-right: 6px;
-  }
-  .lab-app .preset-picker-button {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 2px;
-    min-height: 46px;
-  }
-  .lab-app .preset-picker-name {
-    width: 100%;
   }
 }

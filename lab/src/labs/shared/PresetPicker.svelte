@@ -7,8 +7,6 @@
     value = "",
     groups = [],
     customLabel = "Свой вариант",
-    actionLabel = "сменить",
-    customActionLabel = "выбрать",
     resetLabel = "Сбросить",
     resetTitle = "Вернуть исходный пример",
     modalEyebrow = "примеры",
@@ -32,7 +30,6 @@
   const current = $derived(items.find((item) => item.id === value) ?? null);
   const isCustom = $derived(current === null);
   const triggerLabel = $derived(current?.label ?? customLabel);
-  const actionText = $derived(isCustom ? customActionLabel : actionLabel);
   const activeFooter = $derived(isCustom ? customFooterNote || footerNote : footerNote);
 
   function closePicker() {
@@ -87,9 +84,6 @@
         onclick={() => (open = true)}
       >
         <span class="preset-picker-name">{triggerLabel}</span>
-        {#if actionText}
-          <span class="preset-picker-action">{actionText}</span>
-        {/if}
       </button>
     {/if}
     {#if onReset}

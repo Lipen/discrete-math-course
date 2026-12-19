@@ -56,7 +56,6 @@
     value={state.preset}
     groups={sampleGroups}
     customLabel="Выбрать готовую"
-    customActionLabel=""
     modalEyebrow="образцы"
     modalTitle="Выбрать образец"
     modalDescription="3–6 переменных: функция, минимальные ДНФ и КНФ, единицы и безразличные наборы."
