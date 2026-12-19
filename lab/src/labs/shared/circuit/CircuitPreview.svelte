@@ -1,0 +1,107 @@
+<script>
+  import {
+    defaultInputs,
+    nodePorts,
+    nodeValue,
+    portKey,
+    resetState,
+    settle,
+  } from "../../../domain/circuit/netlist";
+  import Block from "./Block.svelte";
+  import Gate from "./Gate.svelte";
+  import { wirePath } from "./geometry";
+  import { nodeGeometry, wireRoute } from "./node-geometry";
+
+  let { circuit } = $props();
+
+  const values = $derived(settle(circuit, defaultInputs(circuit), resetState(circuit)).values);
+  const nodeValues = $derived.by(() => {
+    const map = {};
+    for (const node of circuit.nodes) {
+      if (node.kind === "input" || node.kind === "output") {
+        map[node.id] = nodeValue(circuit, values, node.id);
+      }
+    }
+    return map;
+  });
+
+  const layout = $derived(
+    circuit.nodes.map((node) => ({
+      node,
+      geometry: nodeGeometry(node, nodeValues[node.id]),
+    })),
+  );
+
+  const portPositions = $derived.by(() => {
+    const positions = {};
+    for (const { node, geometry } of layout) {
+      const ports = nodePorts(node.kind);
+      ports.inputs.forEach((port, index) => {
+        const point = geometry.inputs[index];
+        if (point) positions[portKey(node.id, port.id)] = point;
+      });
+      ports.outputs.forEach((port, index) => {
+        const point = geometry.outputs[index];
+        if (point) positions[portKey(node.id, port.id)] = point;
+      });
+    }
+    return positions;
+  });
+
+  const wireViews = $derived(
+    circuit.wires.map((wire) => {
+      const from = portPositions[portKey(wire.from.node, wire.from.port)];
+      const to = portPositions[portKey(wire.to.node, wire.to.port)];
+      return {
+        wire,
+        points: from && to ? wireRoute(from, to) : [],
+        value: values[portKey(wire.from.node, wire.from.port)] ?? 0,
+      };
+    }),
+  );
+
+  const bounds = $derived.by(() => {
+    if (layout.length === 0) return { x: 0, y: 0, w: 300, h: 180 };
+    const minX = Math.min(...layout.map(({ geometry }) => geometry.x));
+    const minY = Math.min(...layout.map(({ geometry }) => geometry.y));
+    const maxX = Math.max(...layout.map(({ geometry }) => geometry.x + geometry.w));
+    const maxY = Math.max(...layout.map(({ geometry }) => geometry.y + geometry.h));
+    return { x: minX - 16, y: minY - 16, w: maxX - minX + 32, h: maxY - minY + 32 };
+  });
+</script>
+
+<svg
+  class="circ-preview"
+  viewBox={`${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`}
+  role="img"
+  aria-label="Превью схемы"
+>
+  {#each wireViews as view (view.wire.id)}
+    <path class={`circ-wire ${view.value === 1 ? "is-on" : "is-off"}`} d={wirePath(view.points)} />
+  {/each}
+  {#each layout as { node, geometry } (node.id)}
+    {#if geometry.render === "gate"}
+      <Gate
+        kind={geometry.gateKind}
+        x={node.x}
+        y={node.y}
+        w={geometry.w}
+        h={geometry.h}
+        label={node.label}
+      />
+    {:else}
+      <Block
+        x={node.x}
+        y={node.y}
+        w={geometry.w}
+        h={geometry.h}
+        title={geometry.title}
+        sub={geometry.sub}
+        inputs={geometry.inputs}
+        outputs={geometry.outputs}
+        inputLabels={geometry.inputLabels}
+        outputLabels={geometry.outputLabels}
+      />
+    {/if}
+  {/each}
+</svg>

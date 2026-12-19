@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Редактор схем · лаборатория</title>
+  <!-- @head -->
+  <link rel="stylesheet" href="labs-base.css">
+  <link rel="stylesheet" href="circuit.css">
+  <link rel="stylesheet" href="circuit-lab.css">
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html"><- Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Схемы</span>
+  </nav>
+  <h1>Редактор схем</h1>
+  <p class="lead">
+    Собирайте логические схемы из вентилей и высокоуровневых блоков, переключайте входы и наблюдайте,
+    как меняются провода, таблица истинности и временная диаграмма. Комбинационные схемы считаются сразу,
+    последовательные — по фронту такта.
+  </p>
+</header>
+<main class="lab-main">
+  <div id="circuit-app" class="lab-app"></div>
+  <section class="card">
+    <h2>Что внутри</h2>
+    <p>Схема — это узлы с типизированными портами и провода. Вентили <span data-tex="\mathrm{AND}, \mathrm{OR}, \mathrm{NOT}, \mathrm{XOR}, \mathrm{NAND}, \mathrm{NOR}"></span> дают булеву логику, блоки MUX, HA, FA, D-LATCH и DFF добавляют высокоуровневые и последовательные компоненты.</p>
+    <p>Для комбинационной схемы строится таблица истинности по всем <span data-tex="2^n"></span> наборам; клик по строке выставляет входы. Для схемы с памятью таблица истинности неоднозначна, зато временная диаграмма показывает состояние после каждого события, а D-триггер захватывает <span data-tex="D"></span> только на фронте <span data-tex="C: 0 \to 1"></span>.</p>
+    <p class="hint">Модель: до 8 входов для таблицы истинности, до 64 итераций сходимости комбинационной части; незамкнутые входы читаются как 0. Редактор сохраняет схему в текущем состоянии сессии.</p>
+  </section>
+</main>
+<footer class="footer">Лаборатория · Схемы и симулятор</footer>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="site.js"></script>
+<script src="circuit.js"></script>
+</body>
+</html>

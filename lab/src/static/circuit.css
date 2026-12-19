@@ -93,6 +93,12 @@
   stroke-width: 1.4;
 }
 
+.circ-pin-label {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
 .circ-term {
   fill: var(--ink);
   font-family: var(--mono);
@@ -104,4 +110,285 @@
   fill: var(--muted);
   font-family: var(--mono);
   font-size: 11.5px;
+}
+
+/* Editable schematic */
+
+.circ-editor-wrap {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.circ-editor-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 720px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+  touch-action: none;
+  outline: none;
+}
+
+.circ-editor-svg:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.circ-editor-grid {
+  fill: none;
+  stroke: var(--line-soft);
+  stroke-width: 1;
+}
+
+.circ-node {
+  cursor: grab;
+}
+
+.circ-node:active {
+  cursor: grabbing;
+}
+
+.circ-node-outline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  opacity: 0;
+}
+
+.circ-node.is-selected .circ-node-outline {
+  opacity: 1;
+}
+
+.circ-port-hit {
+  fill: transparent;
+  stroke: transparent;
+  cursor: crosshair;
+  outline: none;
+}
+
+.circ-port {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  pointer-events: none;
+}
+
+.circ-port-hit:hover + .circ-port,
+.circ-port-hit:focus-visible + .circ-port {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.circ-port-in.is-ready {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.circ-port-out.is-pending {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.circ-wire-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.circ-editor-svg .circ-wire {
+  pointer-events: none;
+}
+
+.circ-wire.is-selected {
+  stroke: var(--amber);
+  stroke-width: 3;
+  opacity: 1;
+}
+
+.circ-editor-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* Truth table */
+
+.circ-truth-wrap,
+.circ-wave-wrap {
+  min-width: 0;
+}
+
+.circ-truth-scroll,
+.circ-wave-scroll {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.circ-truth-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.circ-truth-table th,
+.circ-truth-table td {
+  padding: 5px 9px;
+  border: 0;
+  text-align: center;
+}
+
+.circ-truth-table thead th {
+  color: var(--muted);
+  font-weight: 650;
+  border-bottom: 1px solid var(--line);
+}
+
+.circ-truth-table td {
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.circ-truth-table td.is-one {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.circ-truth-table td.is-output {
+  background: var(--surface);
+}
+
+.circ-truth-table td.is-output.is-one {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.circ-truth-table tbody tr.is-clickable {
+  cursor: pointer;
+}
+
+.circ-truth-table tbody tr.is-clickable:hover {
+  background: var(--line-soft);
+}
+
+.circ-truth-table tbody tr.is-active {
+  background: var(--accent-soft);
+}
+
+.circ-truth-table tbody tr.is-active td {
+  border-bottom-color: var(--accent);
+}
+
+.circ-truth-no {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.circ-truth-hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.circ-blocked-note {
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Timing waveform */
+
+.circ-wave-svg {
+  display: block;
+  min-width: 480px;
+  height: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+}
+
+.circ-wave-current {
+  fill: var(--accent-soft);
+}
+
+.circ-wave-rail {
+  stroke: var(--line-soft);
+  stroke-width: 1;
+}
+
+.circ-wave-label {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.circ-wave-label.is-input {
+  fill: var(--accent);
+}
+
+.circ-wave-signal {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.circ-wave-signal.is-input {
+  stroke: var(--accent);
+}
+
+.circ-wave-signal.is-output {
+  stroke: var(--green);
+}
+
+.circ-wave-time {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.circ-wave-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.circ-wave-key {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  margin-right: 4px;
+  vertical-align: middle;
+  border-top: 2px solid var(--accent);
+}
+
+.circ-wave-key.is-output {
+  border-color: var(--green);
+}
+
+.circ-wave-note {
+  color: var(--muted);
+}
+
+/* Preset previews */
+
+.circ-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 128px;
 }

@@ -74,6 +74,7 @@ for (const page of pages) {
     if (page === "graph-traversal.html") await tab.waitForSelector(".graph-node");
     if (page === "bridges.html") await tab.waitForSelector(".graph-node");
     if (page === "latches.html") await tab.waitForSelector(".seq-app");
+    if (page === "circuit.html") await tab.waitForSelector(".circ-editor-svg");
     if (page === "hamming.html") await tab.waitForSelector(".pos");
     if (page === "reed-muller.html") await tab.waitForSelector(".rm-received");
     if (page === "reed-solomon.html") await tab.waitForSelector(".rs-slot");
@@ -448,6 +449,47 @@ for (const page of pages) {
       if ((await qValue()) !== "1") failures.push(`${page}: D-триггер изменил Q при C=0`);
       await tab.getByRole("button", { name: "Импульс такта 0→1→0", exact: true }).click();
       if ((await qValue()) !== "0") failures.push(`${page}: D-триггер не захватил 0 по следующему фронту`);
+    }
+
+    if (page === "circuit.html") {
+      if ((await tab.locator(".circ-truth-table tbody tr").count()) !== 4)
+        failures.push(`${page}: таблица истинности полусумматора не из 4 строк`);
+      await tab.locator(".circ-input-btn").first().click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".circ-truth-table tbody tr.is-active").count()) !== 1)
+        failures.push(`${page}: переключение входа не подсветило строку таблицы`);
+      if ((await tab.locator(".circ-wave-time").count()) < 2)
+        failures.push(`${page}: переключение входа не добавило событие в волну`);
+      await tab.locator(".circ-preset-control .preset-picker-button").click();
+      await tab.locator('[data-preset-id="dff"]').click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".circ-blocked-note").count()) !== 1)
+        failures.push(`${page}: для DFF не скрыта таблица истинности`);
+      if ((await tab.locator(".circ-pulse-btn").count()) !== 1)
+        failures.push(`${page}: для DFF нет кнопки импульса такта`);
+      await tab.locator(".circ-input-btn").first().click();
+      await tab.waitForTimeout(60);
+      await tab.locator(".circ-pulse-btn").click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".circ-wave-time").count()) < 4)
+        failures.push(`${page}: импульс такта не добавил фронт и спад в волну`);
+      const nodesBefore = await tab.locator(".circ-node").count();
+      await tab.getByRole("button", { name: "AND", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".circ-node").count()) !== nodesBefore + 1)
+        failures.push(`${page}: палитра не добавила вентиль`);
+      const wiresBefore = await tab.locator(".circ-wire-hit").count();
+      await tab.locator(".circ-port-hit.circ-port-out").first().click();
+      await tab.locator(".circ-port-hit.circ-port-in").last().click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".circ-wire-hit").count()) !== wiresBefore + 1)
+        failures.push(`${page}: соединение портов не создало провод`);
+      if ((await tab.locator(".circ-wire.is-selected").count()) !== 1)
+        failures.push(`${page}: новый провод не выделился`);
+      await tab.locator(".circ-editor-actions button").click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".circ-wire-hit").count()) !== wiresBefore)
+        failures.push(`${page}: удаление выбранного провода не сработало`);
     }
 
     if (page === "computation.html") {
@@ -1165,6 +1207,10 @@ for (const page of pages) {
     if (page === "latches.html") {
       await activateState(tab.getByRole("button", { name: "D-триггер", exact: true }), "D-триггер");
       await activateState(tab.getByRole("button", { name: "Импульс такта 0→1→0", exact: true }), "импульс такта");
+    }
+    if (page === "circuit.html") {
+      await activateState(tab.getByRole("button", { name: "AND", exact: true }), "добавление AND");
+      await activateState(tab.locator(".circ-input-btn").first(), "переключение входа");
     }
     if (page === "functions.html") {
       await activateState(tab.getByRole("button", { name: "Сузить кодомен до образа", exact: true }), "кодомен сужен");
