@@ -71,6 +71,7 @@ for (const page of pages) {
     if (page === "flow.html") await tab.waitForSelector(".flow-svg");
     if (page === "computation.html") await tab.waitForSelector(".theory-app");
     if (page === "combinatorics.html") await tab.waitForSelector(".tw-table");
+    if (page === "graph-traversal.html") await tab.waitForSelector(".graph-node");
     if (page === "hamming.html") await tab.waitForSelector(".pos");
     if (page === "reed-muller.html") await tab.waitForSelector(".rm-received");
     if (page === "reed-solomon.html") await tab.waitForSelector(".rs-slot");
@@ -332,6 +333,39 @@ for (const page of pages) {
         failures.push(`${page}: прямой перебор не совпал с формулой`);
       await tab.locator(".ie-preset-control select").selectOption("derangements");
       await tab.waitForTimeout(80);
+    }
+
+    if (page === "graph-traversal.html") {
+      if ((await tab.locator(".graph-node").count()) !== 6) failures.push(`${page}: стартовый граф не из 6 вершин`);
+      if ((await tab.locator(".gt-edge").count()) !== 7) failures.push(`${page}: стартовый граф не из 7 рёбер`);
+      const firstStep = (await tab.locator(".gt-step-indicator").textContent()) ?? "";
+      if (!firstStep.includes("шаг 0 из")) failures.push(`${page}: стартовый шаг не 0`);
+      await tab.getByRole("button", { name: "Следующий шаг", exact: true }).click();
+      await tab.getByRole("button", { name: "Следующий шаг", exact: true }).click();
+      await tab.waitForTimeout(60);
+      const bfsMid = (await tab.locator(".gt-message").textContent()) ?? "";
+      if (!bfsMid.includes("дерево BFS")) failures.push(`${page}: шаг BFS не открыл вершину`);
+      if ((await tab.locator(".gt-edge.is-tree").count()) === 0) failures.push(`${page}: дерево BFS не подсвечено`);
+      await tab.getByRole("button", { name: "В конец", exact: true }).click();
+      await tab.waitForTimeout(60);
+      const bfsVerdict = (await tab.locator(".gt-verdict").textContent()) ?? "";
+      if (!bfsVerdict.includes("открыто 6 из 6")) failures.push(`${page}: итог BFS не совпал`);
+      await tab.getByRole("button", { name: "DFS · рекурсия", exact: true }).click();
+      await tab.waitForTimeout(60);
+      await tab.getByRole("button", { name: "В конец", exact: true }).click();
+      await tab.waitForTimeout(60);
+      const dfsVerdict = (await tab.locator(".gt-verdict").textContent()) ?? "";
+      if (!dfsVerdict.includes("цикл")) failures.push(`${page}: DFS не нашёл цикл`);
+      if ((await tab.locator(".gt-edge.is-back").count()) !== 2)
+        failures.push(`${page}: обратные рёбра DFS не подсвечены`);
+      await tab.locator(".gt-preset-control .preset-picker-button").click();
+      await tab.locator('[data-preset-id="dag"]').click();
+      await tab.waitForTimeout(80);
+      await tab.getByRole("button", { name: "В конец", exact: true }).click();
+      await tab.waitForTimeout(60);
+      const dagVerdict = (await tab.locator(".gt-verdict").textContent()) ?? "";
+      if (!dagVerdict.includes("Топологический порядок"))
+        failures.push(`${page}: DFS не выдал топологический порядок для DAG`);
     }
 
     if (page === "computation.html") {
@@ -1037,6 +1071,10 @@ for (const page of pages) {
       await tab.locator(".ie-preset-control select").selectOption("surjections");
       await tab.waitForTimeout(80);
       await checkStateOverflow("сюръекции");
+    }
+    if (page === "graph-traversal.html") {
+      await activateState(tab.getByRole("button", { name: "DFS · рекурсия", exact: true }), "DFS");
+      await activateState(tab.getByRole("button", { name: "В конец", exact: true }), "DFS в конце");
     }
     if (page === "functions.html") {
       await activateState(tab.getByRole("button", { name: "Сузить кодомен до образа", exact: true }), "кодомен сужен");

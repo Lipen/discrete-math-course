@@ -87,7 +87,8 @@ const modules: ModuleEntry[] = [
     short: "Графы",
     accent: "#0369a1",
     soft: "#e0f2fe",
-    blurb: "Сети, потоки и разрезы: остаточная сеть, теорема max-flow = min-cut, паросочетания.",
+    blurb:
+      "Обходы графа, сети, потоки и разрезы: волна BFS, рекурсия DFS, остаточная сеть, max-flow = min-cut и паросочетания.",
   },
   {
     id: "computation",
@@ -148,6 +149,17 @@ const labs: LabEntry[] = [
     title: "Поток и разрез",
     blurb: "Редактируемая сеть, шаги Эдмондса - Карпа, остаточная сеть и минимальный разрез той же ёмкости.",
     tags: { object: "сеть", lever: "пропускные способности", check: "max-flow = min-cut" },
+  },
+  {
+    id: "graph-traversal",
+    file: "graph-traversal.html",
+    module: "graphs",
+    mark: "BFS",
+    topic: "Графы",
+    title: "Обходы графа",
+    blurb:
+      "BFS и DFS на одном редактируемом графе: слои, дерево, времена входа и выхода, классификация рёбер и топологический порядок.",
+    tags: { object: "граф", lever: "BFS и DFS", check: "слои и циклы" },
   },
   {
     id: "sets",

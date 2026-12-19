@@ -1,0 +1,466 @@
+.lab-app .gt-app {
+  display: grid;
+  gap: 16px;
+}
+.lab-app .gt-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 16px;
+  align-items: start;
+}
+.lab-app .gt-side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.lab-app .gt-controls {
+  align-items: flex-end;
+}
+.lab-app .gt-preset-desc,
+.lab-app .gt-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.lab-app .gt-note {
+  margin-top: 10px;
+}
+.lab-app .gt-notice {
+  margin: 8px 0 0;
+  color: var(--red);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.lab-app .gt-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.lab-app .gt-shape {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.lab-app .gt-stepbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+.lab-app .gt-step-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lab-app .gt-step-next {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.lab-app .gt-step-indicator,
+.lab-app .gt-phase {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.lab-app .gt-phase {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.lab-app .gt-canvas {
+  min-width: 0;
+}
+.lab-app .gt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.lab-app .gt-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.lab-app .gt-swatch {
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  border-top: 2.5px solid var(--line);
+  vertical-align: middle;
+}
+.lab-app .gt-swatch-tree {
+  border-top-color: var(--accent);
+}
+.lab-app .gt-swatch-extra,
+.lab-app .gt-swatch-cross {
+  border-top-color: var(--amber);
+  border-top-style: dashed;
+}
+.lab-app .gt-swatch-back {
+  border-top-color: var(--red);
+}
+.lab-app .gt-swatch-forward {
+  border-top-color: var(--green);
+}
+.lab-app .gt-swatch-source {
+  width: 11px;
+  height: 11px;
+  border: 1.5px dashed var(--accent);
+  border-radius: 50%;
+}
+.lab-app .gt-swatch-stack {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--amber);
+  border-radius: 50%;
+  background: var(--amber-soft);
+}
+.lab-app .gt-swatch-done {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--green);
+  border-radius: 50%;
+  background: var(--green-soft);
+}
+
+/* GraphEditor node and edge states for traversal. */
+.lab-app .graph-node-ring.gt-source-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.lab-app .gt-node.is-unreached .graph-node-circle {
+  fill: var(--surface);
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+.lab-app .gt-node.is-queued .graph-node-circle {
+  fill: var(--amber-soft);
+  stroke: var(--amber);
+  stroke-width: 2.2;
+}
+.lab-app .gt-node.is-stack .graph-node-circle {
+  fill: var(--amber-soft);
+  stroke: var(--amber);
+  stroke-width: 2.6;
+}
+.lab-app .gt-node.is-done .graph-node-circle {
+  fill: var(--green-soft);
+  stroke: var(--green);
+  stroke-width: 2.2;
+}
+.lab-app .gt-node.is-current .graph-node-circle {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.lab-app .gt-node.is-source .graph-node-circle {
+  stroke-width: 2.6;
+}
+.lab-app .graph-node-sub.gt-node-sub {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.lab-app .gt-edge {
+  stroke: var(--line);
+  stroke-width: 1.8;
+}
+.lab-app .gt-edge.is-tree {
+  stroke: var(--accent);
+  stroke-width: 3.2;
+}
+.lab-app .gt-edge.is-extra {
+  stroke: var(--amber);
+  stroke-width: 2.4;
+  stroke-dasharray: 6 4;
+}
+.lab-app .gt-edge.is-back {
+  stroke: var(--red);
+  stroke-width: 2.8;
+}
+.lab-app .gt-edge.is-forward {
+  stroke: var(--green);
+  stroke-width: 2.6;
+}
+.lab-app .gt-edge.is-cross {
+  stroke: var(--amber);
+  stroke-width: 2.4;
+  stroke-dasharray: 7 4;
+}
+.lab-app .gt-edge.is-active {
+  stroke-width: 3.8;
+}
+.lab-app .gt-edge.is-selected {
+  stroke-width: 4;
+  filter: drop-shadow(0 0 3px var(--accent));
+}
+.lab-app .graph-arrow-head.is-tree {
+  fill: var(--accent);
+}
+.lab-app .graph-arrow-head.is-extra,
+.lab-app .graph-arrow-head.is-cross {
+  fill: var(--amber);
+}
+.lab-app .graph-arrow-head.is-back {
+  fill: var(--red);
+}
+.lab-app .graph-arrow-head.is-forward {
+  fill: var(--green);
+}
+
+/* Trace panel. */
+.lab-app .gt-message {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 2px 2px 0;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.45;
+  min-height: 44px;
+}
+.lab-app .gt-chips-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.lab-app .gt-chips-second {
+  margin-top: 12px;
+}
+.lab-app .gt-panel-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lab-app .gt-chips-count {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .gt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 24px;
+}
+.lab-app .gt-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  min-height: 24px;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+.lab-app .gt-chip.is-queue {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+.lab-app .gt-chip.is-stack {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.lab-app .gt-muted {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* Diagnostics table and verdict. */
+.lab-app .gt-table-wrap {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+}
+.lab-app .gt-table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.lab-app .gt-table th,
+.lab-app .gt-table td {
+  padding: 4px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line-soft);
+}
+.lab-app .gt-table thead th {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lab-app .gt-table tbody tr:last-child th,
+.lab-app .gt-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.lab-app .gt-table tbody th {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.lab-app .gt-table tr.is-gray {
+  background: var(--amber-soft);
+}
+.lab-app .gt-table tr.is-black {
+  background: var(--green-soft);
+}
+.lab-app .gt-table tr.is-current {
+  background: var(--accent-soft);
+}
+.lab-app .gt-num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.lab-app .gt-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.lab-app .gt-count-card {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+}
+.lab-app .gt-count-card b {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+.lab-app .gt-count-card.is-back {
+  border-color: var(--red);
+  color: var(--red);
+}
+.lab-app .gt-count-card.is-forward {
+  border-color: var(--green);
+  color: var(--green);
+}
+.lab-app .gt-count-card.is-cross {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.lab-app .gt-levels {
+  margin-top: 10px;
+}
+.lab-app .gt-levels-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+.lab-app .gt-level {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 7px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .gt-level b {
+  color: var(--accent);
+}
+.lab-app .gt-verdict {
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 2px 2px 0;
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.lab-app .gt-verdict.is-ok {
+  border-left-color: var(--green);
+  background: var(--green-soft);
+}
+.lab-app .gt-preset-preview {
+  display: block;
+  width: 100%;
+  height: 120px;
+}
+.lab-app .gt-pv-edge {
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.lab-app .gt-pv-node {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.lab-app .gt-pv-node.gt-pv-source {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.lab-app .gt-table .katex,
+.lab-app .gt-shape .katex {
+  text-transform: none;
+  letter-spacing: 0;
+}
+@media (max-width: 900px) {
+  .lab-app .gt-work {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .lab-app .gt-head-actions {
+    justify-content: flex-start;
+  }
+  .lab-app .gt-stepbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .lab-app .gt-table {
+    min-width: 240px;
+  }
+  .lab-app .graph-node-sub.gt-node-sub {
+    font-size: 12px;
+  }
+}
