@@ -1,6 +1,7 @@
 <script>
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
+  import PresetPicker from "../shared/PresetPicker.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import {
     binomialCoefficient,
@@ -229,19 +230,20 @@
           label="Метод декодирования"
         />
       </div>
-      <div class="control-group rs-preset-control">
-        <span class="control-label">Пресет</span>
-        <select
-          value={presetId}
-          onchange={(event) => choosePreset(event.currentTarget.value)}
-          aria-label="Пресет"
-        >
-          {#each fieldPresets as item}
-            <option value={item.id}>{item.label}</option>
-          {/each}
-          <option value="custom">своя конфигурация</option>
-        </select>
-      </div>
+      <PresetPicker
+        mode="select"
+        label="Пресет"
+        className="control-group rs-preset-control"
+        selectAriaLabel="Пресет"
+        value={presetId}
+        groups={[{
+          items: [
+            ...fieldPresets.map((item) => ({ id: item.id, label: item.label })),
+            { id: "custom", label: "своя конфигурация" },
+          ],
+        }]}
+        onChoose={choosePreset}
+      />
       <div class="btn-row">
         <button type="button" onclick={randomMessage}>Случайное сообщение</button>
         <button type="button" onclick={randomError}>Ошибка</button>

@@ -72,7 +72,10 @@ display: flex; align-items: center; justify-content: space-between; gap: 12px; m
 margin: 0;
 }
 .lab-app .enc-preset {
-display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; white-space: nowrap;
+  display: flex; flex-direction: row; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; white-space: nowrap;
+}
+.lab-app .enc-preset .preset-picker-row {
+  flex: 1 1 auto; min-width: 0;
 }
 .lab-app .enc-preset select {
 min-width: 0; max-width: 230px; font-size: 12.5px; padding: 5px 7px;

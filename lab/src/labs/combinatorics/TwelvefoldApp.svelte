@@ -1,6 +1,7 @@
 <script>
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
+  import PresetPicker from "../shared/PresetPicker.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import {
     CASE_ROWS,
@@ -368,10 +369,14 @@
       <span class="tw-shape">m = {ie.eventCount} · n = {ie.n}{ie.k !== null ? `, k = ${ie.k}` : ""}</span>
     </div>
     <div class="controls ie-controls">
-      <div class="control-group">
-        <span class="control-label">Семейство «плохих» свойств</span>
-        <Segmented options={iePresetOptions} value={iePresetId} onChange={setIePreset} label="Семейство событий" />
-      </div>
+      <PresetPicker
+        mode="select"
+        label="Семейство «плохих» свойств"
+        className="control-group ie-preset-control"
+        value={iePresetId}
+        groups={[{ items: iePresetOptions }]}
+        onChoose={setIePreset}
+      />
       <div class="control-group">
         <span class="control-label">{iePresetId === "derangements" ? "Элементов n" : "Шаров n"}</span>
         <Segmented options={ieNOptions} value={String(ieN)} onChange={setIeN} label="Малое n" />

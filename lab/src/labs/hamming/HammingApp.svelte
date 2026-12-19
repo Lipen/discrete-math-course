@@ -25,6 +25,7 @@
   } from "./code";
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
+  import PresetPicker from "../shared/PresetPicker.svelte";
   import Segmented from "../shared/Segmented.svelte";
 
   let data = $state([1, 0, 1, 1]);
@@ -400,10 +401,15 @@
         {/each}
       </div>
     </div>
-    <div class="control-group">
-      <span class="control-label">Пресет</span>
-      <Segmented options={presets} value={data.join("")} onChange={setPreset} label="Данные" />
-    </div>
+    <PresetPicker
+      mode="select"
+      label="Пресет"
+      className="control-group hamming-preset-control"
+      value={data.join("")}
+      groups={[{ items: presets }]}
+      customLabel="своя"
+      onChoose={setPreset}
+    />
     <div class="btn-row">
       <button type="button" onclick={randomError}>Случайная ошибка</button>
       <button type="button" onclick={randomTwoErrors}>Две ошибки</button>

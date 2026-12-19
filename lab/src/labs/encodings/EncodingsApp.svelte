@@ -15,6 +15,7 @@
   import DfaWitness from "./DfaWitness.svelte";
   import EdgeList from "./EdgeList.svelte";
   import FormulaSection from "./FormulaSection.svelte";
+  import PresetPicker from "../shared/PresetPicker.svelte";
   import GraphPreview from "./GraphPreview.svelte";
   import GraphWitness from "./GraphWitness.svelte";
   import { bitAt, clone, gateValue, plural, randomEdges, timeLabel, toggleEdge, trimEdges } from "./geometry";
@@ -912,14 +913,20 @@
     <div>
       <div class="enc-panel-head">
         <h3>Данные</h3>
-        <label class="enc-preset">Экземпляр
-          <select id="preset" value={chosen[mode]} onchange={(event) => applyPreset(event.currentTarget.value)}>
-            <option value="custom">своя</option>
-            {#each presets as item (item.id)}
-              <option value={item.id}>{item.text}</option>
-            {/each}
-          </select>
-        </label>
+        <PresetPicker
+          mode="select"
+          label="Экземпляр"
+          className="enc-preset"
+          selectId="preset"
+          value={chosen[mode]}
+          groups={[{
+            items: [
+              { id: "custom", label: "своя" },
+              ...presets.map((item) => ({ id: item.id, label: item.text })),
+            ],
+          }]}
+          onChoose={applyPreset}
+        />
       </div>
 
       <div id="editor">

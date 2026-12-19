@@ -292,6 +292,12 @@ for (const page of pages) {
         failures.push(`${page}: панель крупных размеров не показана`);
       if ((await tab.locator(".tw-witness-size").count()) < 1)
         failures.push(`${page}: в панели крупных размеров нет строк`);
+      await tab.locator(".ie-preset-control select").selectOption("surjections");
+      await tab.waitForTimeout(80);
+      if (!(await tab.locator(".ie-controls").textContent())?.includes("Ящиков k"))
+        failures.push(`${page}: выбор семейства сюръекций не показал параметр k`);
+      await tab.locator(".ie-preset-control select").selectOption("derangements");
+      await tab.waitForTimeout(80);
       await tab.locator(".tw-controls .seg").nth(0).locator("button").last().click();
       await tab.locator(".tw-controls .seg").nth(1).locator("button").last().click();
       await tab.waitForTimeout(180);
@@ -547,6 +553,12 @@ for (const page of pages) {
     }
 
     if (page === "hamming.html") {
+      await tab.locator(".hamming-preset-control select").selectOption("0000");
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".bit.on").count()) !== 0) failures.push(`${page}: пресет 0000 не обнулил данные`);
+      await tab.locator(".hamming-preset-control select").selectOption("1011");
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".bit.on").count()) !== 3) failures.push(`${page}: пресет 1011 не вернул три единицы`);
       await tab.getByRole("button", { name: "(8,4,4)", exact: true }).click();
       await tab.waitForTimeout(100);
       if ((await tab.locator(".pos").count()) !== 32) failures.push(`${page}: расширенный код не дал 8 позиций`);

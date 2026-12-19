@@ -1,6 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import { parse, toTex } from "../../domain/logic";
+  import PresetPicker from "../shared/PresetPicker.svelte";
   import MathTex from "./MathTex.svelte";
   import ProofComposer from "./ProofComposer.svelte";
   import ProofRow from "./ProofRow.svelte";
@@ -424,14 +425,20 @@
 
 <section class="card proof-card">
   <div class="proof-top">
-    <label class="field proof-exercise">
-      Упражнение
-      <select id="exercise" value={String(exerciseIndex)} onchange={(event) => loadExercise(Number(event.currentTarget.value))}>
-        {#each exercises as exercise, index}
-          <option value={String(index)}>{exercise.title + "   ⊢ " + exercise.goal}</option>
-        {/each}
-      </select>
-    </label>
+    <PresetPicker
+      mode="select"
+      label="Упражнение"
+      className="field proof-exercise"
+      selectId="exercise"
+      value={String(exerciseIndex)}
+      groups={[{
+        items: exercises.map((exercise, index) => ({
+          id: String(index),
+          label: exercise.title + "   ⊢ " + exercise.goal,
+        })),
+      }]}
+      onChoose={(id) => loadExercise(Number(id))}
+    />
     <div class="proof-count" id="proof-count" aria-live="polite">{stateInfo.countText}</div>
   </div>
   <div class="goal-strip" id="goal">
