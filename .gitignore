@@ -8,9 +8,7 @@ _*
 *.cmd
 
 ## Agent docs
-# Shared AGENTS.md canon is tracked; personal Claude overlays stay local.
-CLAUDE.md
-CLAUDE.local.md
+# Shared AGENTS.md canon is tracked; personal overlays live in machine-local excludes.
 !AGENTS.md
 
 ## Course build artifacts and tool state
