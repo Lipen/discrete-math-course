@@ -1,5 +1,6 @@
 <script>
   import Formula from "../shared/Formula.svelte";
+  import MathText from "../shared/MathText.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import Segmented from "../shared/Segmented.svelte";
@@ -110,9 +111,9 @@
   );
   const ieEmptyNote = $derived(
     iePresetId === "derangements"
-      ? "При n = 1 единственная перестановка оставляет элемент на месте, поэтому беспорядков нет."
+      ? "При $n=1$ единственная перестановка оставляет элемент на месте, поэтому беспорядков нет."
       : ieN < ieK
-        ? `Сюръекция невозможна: шаров меньше, чем ящиков (n = ${ieN} < k = ${ieK}).`
+        ? `Сюръекция невозможна: шаров меньше, чем ящиков ($n = ${ieN} < k = ${ieK}$).`
         : "Подходящих объектов нет.",
   );
 
@@ -251,7 +252,7 @@
     <div class="tw-detail-head">
       <div>
         <div class="eyebrow">Выбранный случай</div>
-        <h2>{selected.title}</h2>
+        <h2><MathText text={selected.title} /></h2>
         <p class="tw-detail-sub">{CASE_ROWS.find((row) => row.balls === selected.balls && row.boxes === selected.boxes)?.label} · {RESTRICTIONS.find((r) => r.id === selected.restriction)?.label}</p>
       </div>
       <div class="tw-selected-result">
@@ -273,7 +274,7 @@
       <span>Классов в таблице: <b>{formatCount(total)}</b>.</span>
       <span>Карточка с пометкой ×N склеивает N размеченных функций в одну орбиту.</span>
     </div>
-    <p class="tw-why">{selected.why}</p>
+    <p class="tw-why"><MathText text={selected.why} /></p>
     {#if total === 0}
       <div class="tw-empty-note">При <Formula tex={`n = ${n}`} /> и <Formula tex={`k = ${k}`} /> таких конфигураций нет: {impossible ?? "ограничение невыполнимо"}.</div>
     {:else}
@@ -417,9 +418,9 @@
       </div>
     </div>
     <p class="ie-event-line">
-      Плохое свойство: {iePreset.property}. Событие: <Formula tex={iePreset.event} />.
+      Плохое свойство: <MathText text={iePreset.property} />. Событие: <Formula tex={iePreset.event} />.
     </p>
-    <p class="tw-why">{iePreset.why}</p>
+    <p class="tw-why"><MathText text={iePreset.why} /></p>
     <div class="ie-metrics">
       <div class="ie-metric">
         <span class="ie-metric-label"><Formula tex={"|\\Omega|"} /></span>
@@ -461,7 +462,7 @@
       </div>
     </div>
     {#if ie.terms.length === 0}
-      <div class="tw-empty-note">Событий нет: объединение пусто, поэтому дополнение совпадает с Ω.</div>
+      <div class="tw-empty-note">Событий нет: объединение пусто, поэтому дополнение совпадает с <Formula tex="\Omega" />.</div>
     {:else}
       <div class="tw-table-wrap">
         <table class="tw-table ie-terms-table">
@@ -509,7 +510,7 @@
       <span class="tw-shape">показано {ieWitnesses.length} из {formatCount(ie.good)}</span>
     </div>
     {#if ie.good === 0n}
-      <div class="tw-empty-note">{ieEmptyNote}</div>
+      <div class="tw-empty-note"><MathText text={ieEmptyNote} /></div>
     {:else}
       <p class="tw-note">
         {#if iePresetId === "derangements"}
