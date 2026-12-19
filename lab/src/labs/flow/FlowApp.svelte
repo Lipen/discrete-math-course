@@ -816,6 +816,7 @@
           labelClass="flow-node-label"
           subLabelClass="flow-cut-side"
           edgePadding={4}
+          singleEdgeCurve={0}
           svgClass="flow-svg"
           layoutEnabled={true}
           allowAddNodes={false}

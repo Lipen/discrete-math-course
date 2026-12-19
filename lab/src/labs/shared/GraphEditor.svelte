@@ -179,10 +179,12 @@
     const curveValue = curve ?? 0.7;
     const cx = (from.x + to.x) / 2 + (-dy / length) * 15 * curveValue + bx * 2;
     const cy = (from.y + to.y) / 2 + (dx / length) * 15 * curveValue + by * 2;
+    const orientation = String(edge.from) <= String(edge.to) ? 1 : -1;
+    const labelShift = curveValue === 0 ? 9 * orientation : 13 * curveValue;
     return {
       d: `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`,
-      labelX: (from.x + to.x) / 2 + (-dy / length) * 13 * curveValue + bx,
-      labelY: (from.y + to.y) / 2 + (dx / length) * 13 * curveValue + by,
+      labelX: (from.x + to.x) / 2 + (-dy / length) * labelShift + bx,
+      labelY: (from.y + to.y) / 2 + (dx / length) * labelShift + by,
     };
   }
 
@@ -627,8 +629,14 @@
     return Math.round(Math.max(nodeClearance, edgeClearance));
   }
 
+  function clearEdgeBends() {
+    cancelAllBendAnimations();
+    edgeBends = {};
+  }
+
   function applyForceLayout() {
     if (!onNodesChange) return;
+    clearEdgeBends();
     onNodesChange(
       forceLayout(nodes, edges, {
         width,
@@ -642,6 +650,7 @@
 
   function applyCircularLayout() {
     if (!onNodesChange) return;
+    clearEdgeBends();
     onNodesChange(circularLayout(nodes, { width, height, padding: nodeRadius + 12 }));
   }
 
