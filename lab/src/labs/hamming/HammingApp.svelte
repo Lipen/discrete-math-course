@@ -63,12 +63,14 @@
   const P = $derived(systematicP(extended));
 
   function roleOf(pos) {
-    if (pos === 1 || pos === 2 || pos === 4) return { cls: "parity", label: "p" + pos };
-    if (extended && pos === 8) return { cls: "parity", label: "p0" };
-    if (pos === 3) return { cls: "data", label: "d1" };
-    if (pos === 5) return { cls: "data", label: "d2" };
-    if (pos === 6) return { cls: "data", label: "d3" };
-    return { cls: "data", label: "d4" };
+    if (pos === 1 || pos === 2 || pos === 4) {
+      return { cls: "parity", label: "p" + pos, tex: "p_" + pos };
+    }
+    if (extended && pos === 8) return { cls: "parity", label: "p0", tex: "p_0" };
+    if (pos === 3) return { cls: "data", label: "d1", tex: "d_1" };
+    if (pos === 5) return { cls: "data", label: "d2", tex: "d_2" };
+    if (pos === 6) return { cls: "data", label: "d3", tex: "d_3" };
+    return { cls: "data", label: "d4", tex: "d_4" };
   }
 
   const code = $derived(extended ? extendedCodeword(data) : codeword(data));
@@ -271,8 +273,8 @@
   const displayFixedValid = $derived(
     gf2MatVec(displayH, displayFixed).every((bit) => bit === 0),
   );
-  const naturalRoleLabels = $derived(positions.map((pos) => roleOf(pos).label));
-  const dataFirstLabels = $derived(dataFirstPositions.map((pos) => roleOf(pos).label));
+  const naturalRoleTex = $derived(positions.map((pos) => roleOf(pos).tex));
+  const dataFirstRoleTex = $derived(dataFirstPositions.map((pos) => roleOf(pos).tex));
 
   /* ---------- codebook, distance and packing ---------- */
   const codeEntries = $derived(codewordDistances(row, extended));
@@ -396,7 +398,7 @@
             title={`d${index + 1}`}
             onclick={() => toggleData(index)}
           >{bit}</button>
-          <span class="small muted">d{index + 1}</span>
+          <span class="small muted"><Formula tex={`d_${index + 1}`} /></span>
         {/each}
       </div>
     </div>
@@ -422,7 +424,7 @@
       <div class="anf"><Formula tex={formulas} display /></div>
       {#if extended}
         <p class="hint">
-          Расширенный код (8,4,4) добавляет к слову (7,4) бит общей чётности
+          Расширенный код <Formula tex="(8,4,4)" /> добавляет к слову <Formula tex="(7,4)" /> бит общей чётности
           <Formula tex={"p_0 = c_1 \\oplus \\dots \\oplus c_7"} />, поэтому всё слово содержит
           чётное число единиц. Это SECDED (single-error correction, double-error detection):
           одну ошибку код исправляет, две обнаруживает, но <strong>не исправляет</strong>.
@@ -452,7 +454,7 @@
                 }}
               >
                 <span class="pnum">{pos}</span>
-                <span class="prole">{role.label}</span>
+                <span class="prole"><Formula tex={role.tex} /></span>
               </div>
             {/each}
           </div>
@@ -583,7 +585,7 @@
       <Formula tex={"H \\hat c^T = 0"} /> {displayFixedValid ? "✓" : "≠ 0"}
     </span>
     <span class="hm-badge neutral">
-      <Formula tex={"s = H r^T"} /> = ({displaySyndrome.join(" ")})₂
+      <Formula tex={`s = H r^T = (${displaySyndrome.join(" ")})_2`} />
     </span>
   </div>
 
@@ -600,7 +602,7 @@
     {#each matrixViews as view (view.id)}
       <div class="hm-matrix-card">
         <div class="hm-matrix-head">
-          <span class="hm-matrix-title">{view.title}</span>
+          <span class="hm-matrix-title"><Formula tex={view.title} /></span>
           <span class="hm-matrix-dims">{view.matrix.length} × {view.matrix[0].length}</span>
           <span class="hm-matrix-caption">
             {#if view.captionTex}
@@ -631,7 +633,7 @@
                       onmouseleave={() => clearHover(pos)}
                     >
                       <span class="hm-pnum">{pos}</span>
-                      <span class="hm-prole">{role.label}</span>
+                      <span class="hm-prole"><Formula tex={role.tex} /></span>
                     </button>
                   </th>
                 {/each}
@@ -683,8 +685,8 @@
         <h3>Систематическая форма</h3>
         <p class="hint">
           Перестановка координат ставит данные первыми:
-          <span class="mono">({naturalRoleLabels.join(", ")}) → ({dataFirstLabels.join(", ")})</span>,
-          то есть позиции <span class="mono">({positions.join(", ")}) → ({dataFirstPositions.join(", ")})</span>.
+          <Formula tex={`(${naturalRoleTex.join(", ")}) \\to (${dataFirstRoleTex.join(", ")})`} />,
+          то есть позиции <Formula tex={`(${positions.join(", ")}) \\to (${dataFirstPositions.join(", ")})`} />.
           После неё <Formula tex={"G' = (I_4 \\mid P)"} /> и
           <Formula tex={extended ? "H' = (P^T \\mid I_4)" : "H' = (P^T \\mid I_3)"} />.
           {#if extended}
@@ -699,7 +701,7 @@
       </div>
       <div class="hm-p-card">
         <div class="hm-matrix-head">
-          <span class="hm-matrix-title">P</span>
+          <span class="hm-matrix-title"><Formula tex="P" /></span>
           <span class="hm-matrix-dims">{P.length} × {P[0].length}</span>
           <span class="hm-matrix-caption">блок проверочных столбцов</span>
         </div>
@@ -715,7 +717,7 @@
                   >
                     <span class="hm-col-label">
                       <span class="hm-pnum">{pos}</span>
-                      <span class="hm-prole">{role.label}</span>
+                      <span class="hm-prole"><Formula tex={role.tex} /></span>
                     </span>
                   </th>
                 {/each}
@@ -790,7 +792,7 @@
           столбец <b>{matchColumn}</b>
           {#if matrixOrder === "systematic"}в упорядоченной <Formula tex="H" />{/if}
           → позиция <b>{matchPosition}</b>
-          ({roleOf(matchPosition).label})
+          (<Formula tex={roleOf(matchPosition).tex} />)
         </span>
       {/if}
     </div>
@@ -835,7 +837,7 @@
     <div class="hm-metric">
       <span>минимум веса</span>
       <b><Formula tex={`d = ${minDistance}`} /></b>
-      <small>wt ненулевого слова</small>
+      <small><Formula tex={"\\operatorname{wt}"} /> ненулевого слова</small>
     </div>
     <div class="hm-metric">
       <span>скорость</span>
@@ -862,7 +864,7 @@
         <Formula tex={"d(x, y) = \\operatorname{wt}(x \\oplus y)"} />.
         Это не равенство <Formula tex={"\\operatorname{wt}(x \\oplus y) = \\operatorname{wt}(x) + \\operatorname{wt}(y)"} />:
         общие единицы при XOR взаимно уничтожаются.
-        Код линеен, поэтому <Formula tex="x \\oplus y" /> двух кодовых слов снова лежит в коде, и минимальное
+        Код линеен, поэтому <Formula tex={"x \\oplus y"} /> двух кодовых слов снова лежит в коде, и минимальное
         расстояние равно минимальному весу ненулевого кодового слова. Здесь <Formula tex={`d = ${minDistance}`} />:
         {#if extended}
           код исправляет одну ошибку и обнаруживает две (SECDED); шары радиуса 1
@@ -909,17 +911,17 @@
     <div>
       <h3>Таблица кодовых слов</h3>
       <p class="hint">
-        Строки отсортированы по сообщению m. Красным отмечены позиции, где слово отличается
-        от текущего принятого r; число таких позиций — столбец d(r, ·).
+        Строки отсортированы по сообщению <Formula tex="m" />. Красным отмечены позиции, где слово отличается
+        от текущего принятого <Formula tex="r" />; число таких позиций — столбец <Formula tex={"d(r, \\cdot)"} />.
       </p>
       <div class="hm-codebook-wrap">
         <table class="hm-codebook">
           <thead>
             <tr>
-              <th>m</th>
+              <th><Formula tex="m" /></th>
               <th>кодовое слово</th>
-              <th>wt</th>
-              <th>d(r, ·)</th>
+              <th><Formula tex={"\\operatorname{wt}"} /></th>
+              <th><Formula tex={"d(r, \\cdot)"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -941,16 +943,16 @@
         </table>
       </div>
       <p class="hint hm-codebook-legend">
-        Рамка — ближайшее к r слово (минимум d(r, ·) = {nearestMin}); зелёная метка — переданное c.
+        Рамка — ближайшее к <Formula tex="r" /> слово (минимум <Formula tex={`d(r, \\cdot) = ${nearestMin}`} />); зелёная метка — переданное <Formula tex="c" />.
       </p>
     </div>
     <div class="hm-nearest-box">
       <h3>Ближайшее кодовое слово</h3>
       <div class="hm-nearest-word">
-        <div><small>m</small><b class="mono">{data.join("")}</b></div>
-        <div><small>c</small><b class="mono">{code.join("")}</b></div>
-        <div><small>r</small><b class="mono">{row.join("")}</b></div>
-        <div><small>ĉ</small><b class="mono">{fixed.join("")}</b></div>
+        <div><small><Formula tex="m" /></small><b class="mono">{data.join("")}</b></div>
+        <div><small><Formula tex="c" /></small><b class="mono">{code.join("")}</b></div>
+        <div><small><Formula tex="r" /></small><b class="mono">{row.join("")}</b></div>
+        <div><small><Formula tex={"\\hat c"} /></small><b class="mono">{fixed.join("")}</b></div>
       </div>
       <div class={`hm-lesson ${nearestInfo.kind}`}>{nearestInfo.text}</div>
       <div class="hm-nearest-list">
@@ -959,18 +961,18 @@
           <div class="hm-nearest-item">
             <span class="mono">{entry.message.join("")}</span>
             <span class="mono">{entry.word.join("")}</span>
-            <span>wt {entry.weight}</span>
+            <span><Formula tex={`\\operatorname{wt} = ${entry.weight}`} /></span>
           </div>
         {/each}
       </div>
       <p class="hint">
-        Декодер ищет ближайшее кодовое слово в метрике Хэмминга. При d = {minDistance}
-        шары радиуса t = 1 не пересекаются, поэтому одна ошибка исправляется однозначно.
+        Декодер ищет ближайшее кодовое слово в метрике Хэмминга. При <Formula tex={`d = ${minDistance}`} />
+        шары радиуса <Formula tex="t = 1" /> не пересекаются, поэтому одна ошибка исправляется однозначно.
         {#if extended}
           Две ошибки дают одинаковое расстояние до нескольких слов — SECDED только
-          обнаруживает их и оставляет r без исправления.
+          обнаруживает их и оставляет <Formula tex="r" /> без исправления.
         {:else}
-          Две ошибки для (7,4) замаскированы под одну: ближайшее слово — не переданное c.
+          Две ошибки для <Formula tex="(7,4)" /> замаскированы под одну: ближайшее слово — не переданное <Formula tex="c" />.
         {/if}
       </p>
     </div>
