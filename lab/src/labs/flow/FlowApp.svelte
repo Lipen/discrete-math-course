@@ -732,12 +732,6 @@
           <span class="control-label">Вершин</span>
           <Segmented options={nOptions} value={String(n)} onChange={setN} label="Число вершин" />
         </div>
-        <div class="flow-step-buttons">
-          <button type="button" onclick={prevStep} disabled={step === 0}>Назад</button>
-          <button type="button" onclick={nextStep} disabled={!result.ok || step >= stepCount}>Следующий шаг</button>
-          <button type="button" onclick={runAll} disabled={!result.ok || step >= stepCount}>В конец</button>
-          <button type="button" onclick={resetStep} disabled={step === 0}>Сброс</button>
-        </div>
       {:else}
         <div class="flow-field flow-preset-control match-preset-control">
           <span class="control-label">Пресет</span>
@@ -775,7 +769,6 @@
       <p class="flow-preset-desc">{presetId === "custom" ? "Своя сеть: 3-8 вершин, пропускные способности 0-999, параллельные рёбра считаются отдельно." : presetById(presetId)?.description}</p>
       <div class={`flow-verdict ${atEnd && result.ok ? "is-ok" : ""}`} role="status">
         {statusText}
-        <span class="flow-step-indicator">шаг {step} из {stepCount}</span>
       </div>
     {:else}
       <p class="flow-preset-desc">{matchPresetId === "custom" ? "Свой двудольный граф: доли X и Y по 1-3 вершины; сведение к потоку укладывается в 8 вершин." : matchingPresetById(matchPresetId)?.description}</p>
@@ -795,6 +788,22 @@
           <h2>Поток и остаточные пути</h2>
         </div>
         <Formula tex={"c = \\sum_{e \\in \\delta^+(A)} c(e)"} />
+      </div>
+      <div class="flow-graph-steps">
+        <div class="flow-step-buttons" role="group" aria-label="Шаги алгоритма">
+          <button type="button" onclick={prevStep} disabled={step === 0}>Назад</button>
+          <button
+            type="button"
+            class="flow-step-next"
+            onclick={nextStep}
+            disabled={!result.ok || step >= stepCount}
+          >
+            Следующий шаг
+          </button>
+          <button type="button" onclick={runAll} disabled={!result.ok || step >= stepCount}>В конец</button>
+          <button type="button" onclick={resetStep} disabled={step === 0}>Сброс</button>
+        </div>
+        <span class="flow-step-indicator">шаг {step} из {stepCount}</span>
       </div>
       <div class="flow-canvas">
         <GraphEditor

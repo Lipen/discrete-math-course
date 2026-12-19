@@ -66,15 +66,31 @@
   border-radius: 7px;
   white-space: nowrap;
 }
+.lab-app .flow-graph-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
 .lab-app .flow-step-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-left: auto;
 }
+.lab-app .flow-graph-steps .flow-step-buttons {
+  margin-left: 0;
+}
 .lab-app .flow-step-buttons button {
   font-size: 13px;
   padding: 6px 11px;
+}
+.lab-app .flow-step-next:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
 }
 .lab-app .flow-preset-desc {
   margin: 8px 0 0;
