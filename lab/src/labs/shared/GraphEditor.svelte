@@ -39,6 +39,7 @@
     onEdgeClick = null,
     onEdgeDoubleClick = null,
     onEdgeLabelChange = null,
+    onBackgroundClick = null,
     edgeDraggable = false,
     bendResetKey = null,
     edgeEditTitle = "Редактировать ребро",
@@ -589,8 +590,12 @@
   }
 
   function onCanvasClick(event) {
+    const target = event.target instanceof Element ? event.target : null;
+    const onNode = Boolean(target?.closest(".graph-node"));
+    const onEdge = Boolean(target?.closest(".graph-edge-group"));
+    if (!onNode && !onEdge) onBackgroundClick?.(event);
     if (!connectMode) return;
-    if (event.target instanceof Element && event.target.closest(".graph-node")) return;
+    if (onNode) return;
     connectAnchor = null;
   }
 
@@ -768,8 +773,13 @@
                 onEdgeClick(view.edge.id);
               } : undefined}
               onkeydown={edgeHitInteractive ? (event) => activateEdgeByKey(event, view.edge) : undefined}
-              onfocus={() => {
-                if (view.edge.interactive !== false) edgeHoverFocus = view.edge.id;
+              onfocus={(event) => {
+                if (
+                  view.edge.interactive !== false &&
+                  event.currentTarget?.matches?.(":focus-visible")
+                ) {
+                  edgeHoverFocus = view.edge.id;
+                }
               }}
               onblur={() => {
                 if (edgeHoverFocus === view.edge.id) edgeHoverFocus = null;
@@ -806,13 +816,13 @@
           onpointerleave={() => {
             if (nodeHoverPointer === node.id) nodeHoverPointer = null;
           }}
-          onfocus={() => {
-            nodeHoverFocus = node.id;
-          }}
-          onblur={() => {
-            if (nodeHoverFocus === node.id) nodeHoverFocus = null;
-          }}
-        >
+      onfocus={(event) => {
+        if (event.currentTarget?.matches?.(":focus-visible")) nodeHoverFocus = node.id;
+      }}
+      onblur={() => {
+        if (nodeHoverFocus === node.id) nodeHoverFocus = null;
+      }}
+      >
           {#if node.title}
             <title>{node.title}</title>
           {/if}

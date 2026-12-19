@@ -806,6 +806,7 @@
           onEdgeHover={handleFlowEdgeHover}
           onNodeHover={handleFlowNodeHover}
           onEdgeDoubleClick={(id) => openFlowEdgeEdit(id)}
+          onBackgroundClick={resetFlowSelection}
           bendResetKey={flowBendKey}
         />
       </div>
