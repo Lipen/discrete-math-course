@@ -269,6 +269,7 @@
 
 .lab-app .seq-wave {
   display: block;
+  max-width: none;
 }
 
 .lab-app .seq-wave-label {

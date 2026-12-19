@@ -316,6 +316,7 @@
 
 .circ-wave-svg {
   display: block;
+  max-width: none;
   border: 1px solid var(--line-soft);
   border-radius: 2px;
   background: var(--surface);
