@@ -824,17 +824,17 @@
     <div class="hm-metric">
       <span>кодовых слов</span>
       <b>16</b>
-      <small>2<sup>4</sup></small>
+      <small><Formula tex="2^4" /></small>
     </div>
     <div class="hm-metric">
       <span>минимум веса</span>
-      <b>d = {minDistance}</b>
+      <b><Formula tex={`d = ${minDistance}`} /></b>
       <small>wt ненулевого слова</small>
     </div>
     <div class="hm-metric">
       <span>скорость</span>
       <b>{rate.toFixed(2)}</b>
-      <small>R = 4/{packing.n}</small>
+      <small><Formula tex={`R = 4/${packing.n}`} /></small>
     </div>
   </div>
 
@@ -852,13 +852,13 @@
       </div>
       <p class="hint">
         Код линеен, поэтому расстояние между словами равно весу их XOR, а минимальное
-        расстояние — минимальному весу ненулевого слова. Здесь d = {minDistance}:
+        расстояние — минимальному весу ненулевого слова. Здесь <Formula tex={`d = ${minDistance}`} />:
         {#if extended}
           код исправляет одну ошибку и обнаруживает две (SECDED); шары радиуса 1
           не пересекаются, но и не покрывают всё пространство.
         {:else}
-          код исправляет одну ошибку (2·1 + 1 ≤ 3), а две ошибки только обнаруживает.
-          Шары радиуса 1 вокруг 16 слов покрывают всё пространство 2<sup>7</sup> без
+          код исправляет одну ошибку (<Formula tex={"2 \\cdot 1 + 1 \\le 3"} />), а две ошибки только обнаруживает.
+          Шары радиуса 1 вокруг 16 слов покрывают всё пространство <Formula tex="2^7" /> без
           остатка.
         {/if}
       </p>
@@ -867,22 +867,22 @@
       <h3>Граница Хэмминга</h3>
       <div class="hm-formula"><Formula tex={packingTex} display /></div>
       <p class="hint">
-        В шаре радиуса 1 вокруг слова длины n лежит 1 + n строк. Всего слов 2<sup>4</sup> = 16.
+        В шаре радиуса 1 вокруг слова длины <Formula tex="n" /> лежит <Formula tex="1 + n" /> строк. Всего слов <Formula tex="2^4 = 16" />.
       </p>
       {#if extended}
         <p class="hint">
-          Базовый код (7,4,3) совершенен: 16 · (1 + 7) = 128 = 2<sup>7</sup>.
-          Добавление p0 увеличивает расстояние до 4, но совершенность теряется.
+          Базовый код <Formula tex="(7,4,3)" /> совершенен: <Formula tex="16 \\cdot (1 + 7) = 128 = 2^7" />.
+          Добавление <Formula tex="p_0" /> увеличивает расстояние до 4, но совершенность теряется.
         </p>
         <table class="hm-outcomes">
           <thead>
             <tr><th>синдром</th><th>чётность</th><th>решение декодера</th></tr>
           </thead>
           <tbody>
-            <tr><td>s = 0</td><td>сошлась</td><td>ошибок нет</td></tr>
-            <tr><td>s = 0</td><td>не сошлась</td><td>испорчен p0, позиция 8</td></tr>
-            <tr><td>s ≠ 0</td><td>не сошлась</td><td>одна ошибка, позиция s</td></tr>
-            <tr><td>s ≠ 0</td><td>сошлась</td><td>две ошибки — не исправлять</td></tr>
+            <tr><td><Formula tex="s = 0" /></td><td>сошлась</td><td>ошибок нет</td></tr>
+            <tr><td><Formula tex="s = 0" /></td><td>не сошлась</td><td>испорчен <Formula tex="p_0" />, позиция 8</td></tr>
+            <tr><td><Formula tex={"s \\neq 0"} /></td><td>не сошлась</td><td>одна ошибка, позиция <Formula tex="s" /></td></tr>
+            <tr><td><Formula tex={"s \\neq 0"} /></td><td>сошлась</td><td>две ошибки — не исправлять</td></tr>
           </tbody>
         </table>
       {:else}

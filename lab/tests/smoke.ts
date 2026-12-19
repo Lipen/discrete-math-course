@@ -80,6 +80,9 @@ for (const page of pages) {
       const count = (selector: string): number => document.querySelectorAll(selector).length;
       const text = (selector: string): string => (document.querySelector(selector)?.textContent || "").trim();
       const katexNodes = count("[data-tex]");
+      const unrenderedTex = Array.from(document.querySelectorAll<HTMLElement>("[data-tex]")).filter(
+        (node) => !node.querySelector(".katex"),
+      ).length;
       return {
         title: document.title,
         sitebar: count(".sitebar"),
@@ -87,6 +90,7 @@ for (const page of pages) {
         theme: document.documentElement.dataset.theme || null,
         katex: count(".katex"),
         katexNodes,
+        unrenderedTex,
         main: (document.querySelector("main")?.textContent || "").trim().length,
         cards: count(".lab-card"),
         modules: count(".module-block"),
@@ -113,6 +117,7 @@ for (const page of pages) {
     if (!assetGate.font) failures.push(`${page}: шрифт Golos Text не загружен`);
     if (state.katexNodes > 0 && state.katex === 0)
       failures.push(`${page}: KaTeX не отрендерил ${state.katexNodes} узлов`);
+    if (state.unrenderedTex > 0) failures.push(`${page}: ${state.unrenderedTex} узлов data-tex остались без KaTeX`);
     if (state.main < 200) failures.push(`${page}: пустое содержимое (${state.main})`);
     for (const group of state.segmented) {
       if (group.active !== 1) failures.push(`${page}: ${group.id} активных кнопок ${group.active}`);
