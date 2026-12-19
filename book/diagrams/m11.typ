@@ -1,31 +1,12 @@
 #import "../requirements.typ": *
 #import "../notation.typ": *
 #import "style.typ": *
+#import "circuits.typ": gate, ir, lj
 
 // cetz 0.3.4 --- та же версия, что внутри circuiteria 0.2.1: draw рисует в её canvas.
 #import "@preview/cetz:0.3.4" as ccetz
 #import ccetz: draw
 #import circuiteria: circuit, element, wire
-
-#let gw = 1
-
-#let gh = 1
-
-#let ir = 0.07
-
-#let lj(x, port) = (horizontal: (x, 0), vertical: port)
-
-// Логический вентиль в токенах дизайн-системы.
-#let gate(kind, x, y, id, ..args) = kind(
-  x: x,
-  y: y,
-  w: gw,
-  h: gh,
-  id: id,
-  fill: c-conn,
-  stroke: c-bd + t-bd,
-  ..args,
-)
 
 // ── Полусумматор ──
 #let half-adder = circuit({
@@ -478,47 +459,48 @@
 })
 
 // ── Мультиплексор 4 -> 1 ──
-#let multiplexer-4to1 = ccetz.canvas({
-  draw.line(
-    (0, 2.8),
-    (5, 1.4),
-    (5, -1.4),
-    (0, -2.8),
-    close: true,
-    fill: c-fl,
-    stroke: c-bd + t-bd,
+#let multiplexer-4to1 = circuit({
+  let bw = 1.2
+  let bh = 1.2
+  let ys = (4.5, 3.0, 1.5, 0.0)
+  let terms = (
+    ($overline(S_1)$, $overline(S_0)$),
+    ($overline(S_1)$, $S_0$),
+    ($S_1$, $overline(S_0)$),
+    ($S_1$, $S_0$),
   )
-
-  draw.content((2.5, 0.3), text(size: s-node, fill: c-ink)[MUX])
-  draw.content((2.5, -0.7), text(size: s-tiny, fill: c-muted)[$4 times 1$])
-
-  let dy = (2.1, 0.7, -0.7, -2.1)
-  for (i, y) in dy.enumerate() {
-    draw.line((-1.2, y), (0, y), stroke: c-edge + t-ed)
-    draw.content((-1.3, y), anchor: "east", text(
+  let stub(port, label) = {
+    wire.wire("stub-" + port, (lj(2.95, port), port), color: c-edge)
+    draw.content(lj(2.85, port), anchor: "east", text(
       size: s-cap,
       fill: c-ink,
-    )[$D_#i$])
+    )[#label])
   }
 
-  draw.line((5, 0), (6.2, 0), stroke: c-edge + t-ed)
-  draw.content((6.3, 0), anchor: "west", text(size: s-cap, fill: c-ink)[$Y$])
+  for (i, y) in ys.enumerate() {
+    gate(element.gate-and, 4.0, y, "and" + str(i), w: bw, h: bh, inputs: 3)
+    stub("and" + str(i) + "-port-in0", $D_#i$)
+    let (a, b) = terms.at(i)
+    stub("and" + str(i) + "-port-in1", a)
+    stub("and" + str(i) + "-port-in2", b)
+  }
 
-  let top-y(x) = 2.8 - 0.28 * x
-  draw.line((1.5, top-y(1.5)), (1.5, 3.4), stroke: c-edge + t-ed)
-  draw.content((1.5, 3.52), anchor: "south", text(
-    size: s-cap,
-    fill: c-ink,
-  )[$S_0$])
-  draw.line((3.5, top-y(3.5)), (3.5, 3.4), stroke: c-edge + t-ed)
-  draw.content((3.5, 3.52), anchor: "south", text(
-    size: s-cap,
-    fill: c-ink,
-  )[$S_1$])
+  gate(element.gate-or, 6.4, 0.6, "or", w: bw, h: 3.0, inputs: 4)
 
-  draw.content((2.5, -3.5), text(size: s-tiny, fill: c-muted)[
-    $Y = D_((S_1 S_0)_2)$
-  ])
+  for i in range(4) {
+    let and-port = "and" + str(i) + "-port-out"
+    let or-port = "or-port-in" + str(i)
+    let mid = if i in (0, 2) { 5.75 } else { 5.65 }
+    wire.wire("w" + str(i) + "a", (and-port, lj(mid, and-port)), color: c-edge)
+    wire.wire("w" + str(i) + "b", (lj(mid, and-port), lj(mid, or-port)), color: c-edge)
+    wire.wire("w" + str(i) + "c", (lj(mid, or-port), or-port), color: c-edge)
+  }
+
+  wire.wire("y-out", ("or-port-out", lj(8.55, "or-port-out")), color: c-edge)
+  draw.content(lj(8.65, "or-port-out"), anchor: "west", text(
+    size: s-node,
+    fill: c-ink,
+  )[$Y$])
 })
 
 // ── Функции vs схемы ──
