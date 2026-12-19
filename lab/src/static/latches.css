@@ -272,23 +272,6 @@
   line-height: 1.45;
 }
 
-.lab-app .seq-wave-empty {
-  display: grid;
-  gap: 4px;
-  padding: 16px 18px;
-  border: 1px dashed var(--line);
-  border-radius: 2px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.lab-app .seq-wave-empty b {
-  color: var(--ink);
-  font-size: 13.5px;
-}
-
 .lab-app .seq-compare-note {
   border-left: 3px solid var(--accent);
   border-radius: 0 2px 2px 0;
@@ -297,89 +280,6 @@
   color: var(--ink);
   font-size: 13px;
   line-height: 1.5;
-}
-
-.lab-app .seq-wave-scroll {
-  position: relative;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  padding: 8px 6px;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  background: var(--surface);
-}
-
-.lab-app .seq-wave {
-  display: block;
-  max-width: none;
-}
-
-.lab-app .seq-wave-label {
-  fill: var(--ink);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.lab-app .seq-wave-col {
-  fill: transparent;
-}
-
-.lab-app .seq-wave-col.is-current {
-  fill: var(--accent-soft);
-}
-
-.lab-app .seq-wave-line {
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.lab-app .seq-wave-line.is-high {
-  stroke: var(--accent);
-  stroke-width: 2.4;
-}
-
-.lab-app .seq-wave-line.is-low {
-  stroke: var(--muted);
-}
-
-.lab-app .seq-wave-line.is-x {
-  stroke: var(--amber);
-  stroke-dasharray: 5 4;
-}
-
-.lab-app .seq-wave-edge {
-  stroke: var(--ink);
-  stroke-width: 1.6;
-  opacity: 0.55;
-}
-
-.lab-app .seq-wave-edge.is-x {
-  stroke: var(--amber);
-  stroke-dasharray: 3 3;
-  opacity: 1;
-}
-
-.lab-app .seq-wave-x {
-  fill: var(--amber);
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 700;
-  text-anchor: middle;
-}
-
-.lab-app .seq-wave-tick {
-  fill: var(--muted);
-  font-family: var(--mono);
-  font-size: 10px;
-  text-anchor: middle;
-}
-
-.lab-app .seq-wave-tick.is-current {
-  fill: var(--accent);
-  font-weight: 700;
 }
 
 @media (max-width: 920px) {

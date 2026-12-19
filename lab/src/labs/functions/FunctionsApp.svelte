@@ -2,6 +2,7 @@
   import * as F from "../../domain/functions";
   import Formula from "../shared/Formula.svelte";
   import Tabs from "../shared/Tabs.svelte";
+  import { initialTab } from "../shared/tabs";
 
   const FUNCTION_VIEWS = [
     { id: "image", label: "Образ и прообраз" },
@@ -10,7 +11,7 @@
     { id: "counts", label: "Комбинаторика" },
   ];
 
-  let functionView = $state("image");
+  let functionView = $state(initialTab(FUNCTION_VIEWS.map((view) => view.id), "image"));
 
   const SUB = ["", "₁", "₂", "₃", "₄", "₅"];
   const SIZES = F.range(5);

@@ -147,11 +147,25 @@
     activeStep = Math.max(0, sequence.length - 1);
   }
 
+  function inputSignature(nextCircuit) {
+    return nextCircuit.nodes
+      .filter((node) => node.kind === "input")
+      .map((node) => node.id)
+      .sort()
+      .join("|");
+  }
+
   function replaceCircuit(nextCircuit, keepSelection = false) {
+    const keepSequence =
+      sequence.length > 0 && inputSignature(circuit) === inputSignature(nextCircuit);
     circuit = nextCircuit;
     presetId = "";
     if (!keepSelection) selected = null;
-    resetSequenceFor(nextCircuit, "");
+    if (keepSequence) {
+      activeStep = Math.min(activeStep, sequence.length - 1);
+    } else {
+      resetSequenceFor(nextCircuit, "");
+    }
   }
 
   function choosePreset(id) {

@@ -229,20 +229,12 @@
 
 /* Truth table */
 
-.circ-truth-wrap,
-.circ-wave-wrap {
+.circ-truth-wrap {
   min-width: 0;
 }
 
 .circ-truth-scroll {
   position: relative;
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-.circ-wave-scroll {
-  position: relative;
-  width: 100%;
   max-width: 100%;
   overflow-x: auto;
 }
@@ -321,94 +313,6 @@
 }
 
 /* Timing waveform */
-
-.circ-wave-svg {
-  display: block;
-  max-width: none;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  background: var(--surface);
-}
-
-.circ-wave-empty {
-  display: grid;
-  gap: 4px;
-  padding: 16px 18px;
-  border: 1px dashed var(--line);
-  border-radius: 2px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.circ-wave-empty b {
-  color: var(--ink);
-  font-size: 13.5px;
-}
-
-.circ-wave-current {
-  fill: var(--accent-soft);
-}
-
-.circ-wave-rail {
-  stroke: var(--line-soft);
-  stroke-width: 1;
-}
-
-.circ-wave-label {
-  fill: var(--ink);
-  font-family: var(--mono);
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
-.circ-wave-label.is-input {
-  fill: var(--accent);
-}
-
-.circ-wave-signal {
-  fill: none;
-  stroke-width: 2.2;
-  stroke-linejoin: round;
-}
-
-.circ-wave-signal.is-input {
-  stroke: var(--accent);
-}
-
-.circ-wave-signal.is-output {
-  stroke: var(--green);
-}
-
-.circ-wave-time {
-  fill: var(--muted);
-  font-family: var(--mono);
-  font-size: 10.5px;
-}
-
-.circ-wave-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.circ-wave-key {
-  display: inline-block;
-  width: 18px;
-  height: 0;
-  margin-right: 4px;
-  vertical-align: middle;
-  border-top: 2px solid var(--accent);
-}
-
-.circ-wave-key.is-output {
-  border-color: var(--green);
-}
 
 .circ-wave-note {
   color: var(--muted);

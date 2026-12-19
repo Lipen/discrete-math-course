@@ -83,6 +83,9 @@
   const stepCount = $derived(steps.length > 0 ? steps.length - 1 : 0);
   const safeStep = $derived(stepMode ? Math.min(step, stepCount) : stepCount);
   const currentStep = $derived(steps[safeStep] ?? null);
+  const resultOrder = $derived(
+    (algorithm === "bfs" ? bfsResult.order : dfsResult.order).map(vertexName).join(" → "),
+  );
   const atEnd = $derived(safeStep === stepCount);
   const activeEdgeId = $derived(currentStep?.activeEdge ?? selectedEdgeId);
   const currentPhase = $derived(PHASE_LABEL[currentStep?.phase ?? ""] ?? "");
@@ -507,7 +510,7 @@
           </div>
         {/if}
         <span class="gt-step-indicator">
-          {stepMode ? `шаг ${safeStep} из ${stepCount}` : `итог: ${currentStep?.phase === "done" ? "обход завершён" : "готово"}`}
+          {stepMode ? `шаг ${safeStep} из ${stepCount}` : `итог: ${resultOrder || "обход завершён"}`}
         </span>
       </div>
       <div class="gt-canvas">

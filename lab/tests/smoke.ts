@@ -518,6 +518,8 @@ for (const page of pages) {
       await tab.waitForTimeout(80);
       if ((await tab.locator(".circ-node").count()) !== nodesBefore + 1)
         failures.push(`${page}: палитра не добавила вентиль`);
+      if ((await tab.locator(".seq-step-btn").count()) !== 10)
+        failures.push(`${page}: добавление вентиля сбросило последовательность входов`);
       const wiresBefore = await tab.locator(".circ-wire-hit").count();
       await tab.locator(".circ-port-hit.circ-port-out").first().click();
       await tab.locator(".circ-port-hit.circ-port-in").last().click();

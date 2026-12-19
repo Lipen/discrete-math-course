@@ -23,6 +23,7 @@
   import Formula from "../shared/Formula.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import Tabs from "../shared/Tabs.svelte";
+  import { initialTab } from "../shared/tabs";
   import Hypercube4 from "./Hypercube4.svelte";
 
   const SINGLE_VIEWS = [
@@ -31,7 +32,7 @@
     { id: "canonical", label: "Канонические формы" },
   ];
 
-  let singleView = $state("function");
+  let singleView = $state(initialTab(SINGLE_VIEWS.map((view) => view.id), "function"));
 
   const ARITIES = ["2", "3", "4"];
   const FUNCTION_PICKER_GROUPS = [
