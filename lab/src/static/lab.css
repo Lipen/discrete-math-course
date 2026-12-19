@@ -1068,13 +1068,29 @@ display: grid;
 .lab-card .tags {
 display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px;
 }
-.lab-card .tag {
+.tag-legend {
+display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin: 0 0 18px;
+}
+.tag-legend-note {
+margin-left: 4px; color: var(--muted); font-size: 12.5px;
+}
+.lab-card .tag, .tag-legend .tag {
 padding: 2px 7px;
   border-radius: 999px;
   background: #f4f1ea;
   color: var(--muted);
   font-size: 12.5px;
   font-weight: 600;
+}
+.facet-glyph {
+font-size: 10px; line-height: 1; opacity: .75; margin-right: 1px;
+}
+.facet-lever .facet-glyph {
+color: var(--m, var(--accent)); opacity: 1;
+}
+.facet-check .facet-glyph {
+color: var(--green); opacity: 1;
 }
 .lab-card {
 border-top: 3px solid var(--m, var(--accent));
@@ -2815,7 +2831,7 @@ background: color-mix(in srgb, var(--m) 24%, var(--surface));
   color: color-mix(in srgb, var(--m) 62%, #ffffff);
   box-shadow: none;
 }
-html[data-theme="dark"] .lab-card .tag, html[data-theme="dark"] .pill:not(.ok):not(.no):not(.warn):not(.info):not(.top) {
+html[data-theme="dark"] .lab-card .tag, html[data-theme="dark"] .tag-legend .tag, html[data-theme="dark"] .pill:not(.ok):not(.no):not(.warn):not(.info):not(.top) {
 background: var(--surface-soft);
   color: var(--muted);
 }

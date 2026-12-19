@@ -1,7 +1,7 @@
 /* Hub page: catalog by module, filters, poster. */
 
 import type { ModuleEntry } from "../catalog";
-import { catalog } from "../catalog";
+import { catalog, FACETS } from "../catalog";
 import { el, must } from "../core/dom";
 
 const listNode = must<HTMLElement>("#module-list");
@@ -36,6 +36,10 @@ catalog.modules.forEach((moduleInfo, moduleIndex) => {
   const grid = block.querySelector<HTMLElement>(".module-grid");
   if (!grid) throw new Error("Нет сетки карточек для модуля " + moduleInfo.id);
   for (const lab of catalog.labsOf(moduleInfo.id)) {
+    const tagMarkup = FACETS.map(
+      (facet) =>
+        `<span class="tag facet-${facet.key}" title="${facet.label}: ${facet.hint}"><span class="facet-glyph" aria-hidden="true">${facet.glyph}</span>${lab.tags[facet.key]}</span>`,
+    ).join("");
     const card = el("a", { class: "lab-card" + (lab.top ? " is-top" : ""), href: lab.file });
     card.dataset.top = lab.top ? "1" : "0";
     card.style.cssText = moduleVars(moduleInfo);
@@ -45,7 +49,7 @@ catalog.modules.forEach((moduleInfo, moduleIndex) => {
       <span class="topic">${lab.topic}</span>
       <h4>${lab.title}</h4>
       <p>${lab.blurb}</p>
-      <div class="tags">${lab.tags.map((tag) => `<span class="tag">${tag}</span>`).join("")}</div>
+      <div class="tags">${tagMarkup}</div>
       <span class="go">Открыть →</span>
     `;
     grid.appendChild(card);

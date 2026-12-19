@@ -127,7 +127,16 @@ for (const page of pages) {
       );
       if (visible !== expectedLogic)
         failures.push(`${page}: фильтр логики показал ${visible} карточек, ожидалось ${expectedLogic}`);
+      const tagCount = await tab.locator(".lab-card .tag").count();
+      if (tagCount !== expectedLabs * 3)
+        failures.push(`${page}: бейджей на карточках ${tagCount}, ожидалось ${expectedLabs * 3}`);
+      const legendCount = await tab.locator(".tag-legend .tag").count();
+      if (legendCount !== 3) failures.push(`${page}: в легенде бейджей ${legendCount}, ожидалось 3`);
     } else {
+      const facetCount = await tab
+        .locator(".lab-meta .pill.facet-object, .lab-meta .pill.facet-lever, .lab-meta .pill.facet-check")
+        .count();
+      if (facetCount !== 3) failures.push(`${page}: бейджей-граней ${facetCount}, ожидалось 3`);
       if (state.pager !== 1) failures.push(`${page}: нет навигации по соседним лабораториям`);
     }
 

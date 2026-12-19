@@ -1,6 +1,7 @@
 /* Shared site bar, topic accent and previous/next navigation. */
 
 import type { Catalog, LabEntry } from "../catalog";
+import { FACETS } from "../catalog";
 import { $, $$, el } from "./dom";
 
 const THEME_ICONS = `
@@ -157,7 +158,15 @@ export function mountSiteBar(catalog: Catalog): void {
         else header.appendChild(meta);
       }
       if (!hadMeta) {
-        for (const tag of current.tags) meta.appendChild(el("span", { class: "pill", text: tag }));
+        for (const facet of FACETS) {
+          const pill = el("span", {
+            class: `pill facet-${facet.key}`,
+            title: `${facet.label}: ${facet.hint}`,
+          });
+          pill.setAttribute("aria-label", `${facet.label}: ${current.tags[facet.key]}`);
+          pill.innerHTML = `<span class="facet-glyph" aria-hidden="true">${facet.glyph}</span>${current.tags[facet.key]}`;
+          meta.appendChild(pill);
+        }
       }
       if (current.top && !meta.querySelector(".pill.top")) {
         const star = el("span", { class: "pill top" });

@@ -3,7 +3,7 @@
 import { describe, expect, test } from "bun:test";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { catalog } from "../src/catalog";
+import { catalog, FACETS } from "../src/catalog";
 
 const pagesDir = join(import.meta.dir, "..", "src", "pages");
 
@@ -19,7 +19,14 @@ describe("catalog", () => {
       ids.add(lab.id);
       expect(catalog.byId.get(lab.id)).toBe(lab);
       expect(catalog.modules.some((module) => module.id === lab.module)).toBe(true);
-      expect(lab.tags.length).toBeGreaterThan(0);
+      expect(Object.keys(lab.tags).sort()).toEqual(FACETS.map((facet) => facet.key).sort());
+      const labels = FACETS.map((facet) => lab.tags[facet.key]);
+      for (const label of labels) {
+        expect(label.trim()).toBe(label);
+        expect(label.length).toBeGreaterThan(0);
+        expect(label.length).toBeLessThanOrEqual(28);
+      }
+      expect(new Set(labels).size).toBe(FACETS.length);
     }
   });
 
