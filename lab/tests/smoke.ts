@@ -200,6 +200,20 @@ for (const page of pages) {
         failures.push(`${page}: свидетель канонического терма не показан`);
       if ((await tab.locator("#canon-metrics .metric").count()) !== 4)
         failures.push(`${page}: метрики канонических форм неполны`);
+      await tab.locator('#arity button[data-value="4"]').click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".hc4-node").count()) !== 16)
+        failures.push(`${page}: четырёхмерный гиперкуб не построен из 16 вершин`);
+      if ((await tab.locator(".hc4-edge").count()) !== 32)
+        failures.push(`${page}: четырёхмерный гиперкуб не построен из 32 рёбер`);
+      const vertex = tab.locator(".hc4-node").first();
+      const before = await vertex.getAttribute("aria-label");
+      await vertex.click();
+      await tab.waitForTimeout(60);
+      const after = await vertex.getAttribute("aria-label");
+      if (before === after) failures.push(`${page}: клик по вершине гиперкуба не переключил значение`);
+      if ((await tab.locator(".hc4-twist input").count()) !== 1)
+        failures.push(`${page}: нет управления 4D-поворотом гиперкуба`);
     }
 
     if (page === "reed-solomon.html") {
@@ -1221,6 +1235,9 @@ for (const page of pages) {
     }
     if (page === "functions.html") {
       await activateState(tab.getByRole("button", { name: "Сузить кодомен до образа", exact: true }), "кодомен сужен");
+    }
+    if (page === "boolean-functions.html") {
+      await activateState(tab.locator('#arity button[data-value="4"]'), "4 переменные");
     }
     if (page === "minimization.html") {
       for (const name of ["Таблица", "Куб"]) {

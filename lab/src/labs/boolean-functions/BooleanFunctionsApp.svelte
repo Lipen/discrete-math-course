@@ -22,6 +22,7 @@
   } from "./model";
   import Formula from "../shared/Formula.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
+  import Hypercube4 from "./Hypercube4.svelte";
 
   const ARITIES = ["2", "3", "4"];
   const FUNCTION_PICKER_GROUPS = [
@@ -103,7 +104,7 @@
 
   const cubeHint = $derived(
     n === 4
-      ? "Куб размерности 4 не помещается на лист. Карта справа показывает его раскладку, соседние края склеены."
+      ? "Шестнадцать вершин соединены рёбрами по одному биту. Четвёртая координата показана перспективой: тяните куб мышью, меняйте 4D-поворот, клик по вершине переключает значение."
       : "Вершина задаёт минтерм, нажатие переключает значение. Ребро соединяет наборы, различающиеся одним битом.",
   );
   const cube = $derived.by(() => {
@@ -634,7 +635,12 @@
       <h3>Гиперкуб</h3>
       <div class="cube-wrap" id="cube">
         {#if n === 4}
-          <p class="muted small">При n = 4 карта показывает раскладку четырёхмерного куба.</p>
+          <Hypercube4
+            {values}
+            witness={selection?.row ?? null}
+            {neighborSet}
+            onToggle={toggleMinterm}
+          />
         {:else}
           <svg viewBox="0 0 520 360" role="group" aria-label="Гиперкуб">
             {#each cube.edges as edge (edge.key)}

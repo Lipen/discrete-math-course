@@ -621,3 +621,113 @@ font-size: 14px;
 @media (max-width: 620px) {
   .lab-app .cube-wrap svg text { font-size: 18px; }
 }
+
+/* Interactive four-dimensional hypercube for the 4-variable function view. */
+.lab-app .hc4 {
+  display: grid;
+  gap: 6px;
+}
+.lab-app .hc4-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 2px 2px 4px;
+}
+.lab-app .hc4-twist {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.lab-app .hc4-twist input[type="range"] {
+  width: 150px;
+  accent-color: var(--accent);
+}
+.lab-app .hc4-twist output {
+  min-width: 38px;
+  text-align: right;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+.lab-app .hc4-svg {
+  display: block;
+  width: 100%;
+  min-width: 420px;
+  height: auto;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+.lab-app .hc4-svg:active {
+  cursor: grabbing;
+}
+.lab-app .hc4-svg:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.lab-app .hc4-edge {
+  stroke: var(--line);
+  stroke-width: 1.25;
+  opacity: 0.78;
+}
+.lab-app .hc4-edge.is-fourth {
+  stroke: var(--accent);
+  stroke-dasharray: 5 4;
+  opacity: 0.55;
+}
+.lab-app .hc4-node {
+  cursor: pointer;
+}
+.lab-app .hc4-vertex {
+  fill: var(--surface);
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  transition: stroke 0.12s, stroke-width 0.12s, fill 0.12s;
+}
+.lab-app .hc4-node:hover .hc4-vertex {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+.lab-app .hc4-node.is-one .hc4-vertex {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.lab-app .hc4-bits {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 600;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.lab-app .hc4-value {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.lab-app .hc4-node.is-one .hc4-value {
+  fill: var(--accent);
+}
+.lab-app .hc-node.is-witness .hc4-vertex {
+  stroke: var(--accent);
+  stroke-width: 3.4;
+}
+.lab-app .hc-node.is-neighbor .hc4-vertex {
+  stroke-dasharray: 4 3;
+  stroke-width: 2.4;
+}
+@media (max-width: 620px) {
+  .lab-app .hc4-svg .hc4-bits {
+    font-size: 8px;
+  }
+  .lab-app .hc4-svg .hc4-value {
+    font-size: 8.5px;
+  }
+}
