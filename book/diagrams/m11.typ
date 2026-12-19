@@ -574,7 +574,7 @@
   let label(cx, cy, body) = draw.content((cx, cy), text(
     size: s-node,
     fill: c-ink,
-  )[body])
+  )[#body])
 
   // Каждый внутренний узел --- середина своих двух детей.
   let leaf-x = range(8).map(i => i * step)
@@ -595,7 +595,7 @@
     let lo = 2 * i
     box("l1-" + str(i), l1-x.at(i), y.at(1), bw, c-conn)
     label(l1-x.at(i), y.at(1) + 0.18, [$G$, $P$])
-    label(l1-x.at(i), y.at(1) - 0.25, [$"#lo:#(lo + 1)"$])
+    label(l1-x.at(i), y.at(1) - 0.25, [#lo:#(lo + 1)])
   }
 
   // ── Уровень 2: блоки по 4 бита ──
@@ -603,13 +603,13 @@
     let lo = 4 * i
     box("l2-" + str(i), l2-x.at(i), y.at(2), bw, c-conn)
     label(l2-x.at(i), y.at(2) + 0.18, [$G$, $P$])
-    label(l2-x.at(i), y.at(2) - 0.25, [$"#lo:#(lo + 3)"$])
+    label(l2-x.at(i), y.at(2) - 0.25, [#lo:#(lo + 3)])
   }
 
   // ── Корень: весь байт [0:7] ──
   box("root", root-x, y.at(3), bw, c-conn)
   label(root-x, y.at(3) + 0.18, [$G$, $P$])
-  label(root-x, y.at(3) - 0.25, [$"0:7"$])
+  label(root-x, y.at(3) - 0.25, [0:7])
 
   // ── Рёбра ──
   for i in range(4) {
