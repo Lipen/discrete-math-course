@@ -330,6 +330,23 @@
   background: var(--surface);
 }
 
+.circ-wave-empty {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px dashed var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.circ-wave-empty b {
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
 .circ-wave-current {
   fill: var(--accent-soft);
 }

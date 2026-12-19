@@ -246,6 +246,23 @@
   line-height: 1.45;
 }
 
+.lab-app .seq-wave-empty {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px dashed var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.lab-app .seq-wave-empty b {
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
 .lab-app .seq-compare-note {
   border-left: 3px solid var(--accent);
   border-radius: 0 2px 2px 0;

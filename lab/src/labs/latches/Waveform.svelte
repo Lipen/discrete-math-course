@@ -49,7 +49,10 @@
     const el = scrollEl;
     if (!el) return;
     const update = () => {
-      available = el.clientWidth;
+      const style = getComputedStyle(el);
+      const horizontalPadding =
+        (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0);
+      available = Math.max(0, el.clientWidth - horizontalPadding);
     };
     update();
     const observer = new ResizeObserver(update);
@@ -61,7 +64,8 @@
     const count = history.length;
     const widthValue = available;
     if (!scrollEl || count === 0 || widthValue === 0) return;
-    scrollEl.scrollLeft = scrollEl.scrollWidth;
+    scrollEl.scrollLeft =
+      scrollEl.scrollWidth > scrollEl.clientWidth ? scrollEl.scrollWidth : 0;
   });
 
   function yAt(rowIndex, value) {
