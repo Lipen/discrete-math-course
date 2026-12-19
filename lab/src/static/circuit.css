@@ -1,0 +1,107 @@
+/* Shared schematic primitives: gates, macro blocks, wires, ports and labels. */
+
+.circ-schematic {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.circ-wire {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+
+.circ-wire.is-on {
+  stroke: var(--accent);
+  stroke-width: 2.8;
+  opacity: 1;
+}
+
+.circ-wire.is-x {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+  opacity: 1;
+}
+
+.circ-junction {
+  fill: var(--muted);
+  opacity: 0.6;
+}
+
+.circ-junction.is-on {
+  fill: var(--accent);
+  opacity: 1;
+}
+
+.circ-junction.is-x {
+  fill: var(--amber);
+  opacity: 1;
+}
+
+.circ-gate-body,
+.circ-block-body {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.circ-gate-extra {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.circ-gate-bubble {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+
+.circ-gate-name,
+.circ-block-title {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.circ-gate-name {
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+
+.circ-block-title {
+  font-size: 14px;
+}
+
+.circ-block-sub {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  text-anchor: middle;
+}
+
+.circ-block-port {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.circ-term {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.circ-small {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
