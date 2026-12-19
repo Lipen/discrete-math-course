@@ -662,7 +662,7 @@
   )
   draw.content(
     (3.78, -0.82),
-    text(size: s-cap, fill: c-muted)[все переносы из $g_i, p_i$ и $c_0$],
+    text(size: s-cap, fill: c-muted)[AND/OR-формулы для $c_1, dots.c, c_4$],
   )
 
   for (i, x) in centers.enumerate() {
