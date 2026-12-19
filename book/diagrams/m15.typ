@@ -55,7 +55,7 @@
   )[$T$-лемма])
 })
 
-// ── Отрицательный цикл разности ── x=0 фиксировано; z>=x+3, w>=z+1, w<=x+2 образуют цикл с суммой -2: при пробном z=3.5 требуется w>=4.5, а красная граница допускает только w<=2.
+// ── Отрицательный цикл разности ── x=0 фиксировано; z>=x+3, w>=z+1, w<=x+2 образуют цикл с суммой -2: при пробном целом z=3 требуется w>=4, а красная граница допускает только w<=2.
 #let dl-negative-cycle = canvas({
   let ax-y = 0
   let guide-stroke = (paint: c-muted, thickness: 0.5pt, dash: "dashed")
@@ -110,19 +110,19 @@
     size: s-tiny,
     fill: c-muted,
   )[разрешено $z >= 3$])
-  guide(3.5, 1.0)
-  vpoint((3.5, ax-y), $z?$, open: true)
+  guide(3.0, 1.0)
+  vpoint((3.0, ax-y), $z?$, open: true)
 
-  draw.line((3.5, 2.0), (4.5, 2.0), stroke: hi-stroke, mark: (
+  draw.line((3.0, 2.0), (4.0, 2.0), stroke: hi-stroke, mark: (
     end: "stealth",
     fill: c-edge,
   ))
-  draw.content((3.3, 2.35), anchor: "east", text(
+  draw.content((3.2, 2.35), anchor: "east", text(
     size: s-cap,
     fill: c-ink,
   )[$w >= z + 1$])
-  guide(4.5, 3.0, stroke: hot-guide)
-  vpoint((4.5, ax-y), $w?$, open: true)
+  guide(4.0, 3.0, stroke: hot-guide)
+  vpoint((4.0, ax-y), $w?$, open: true)
 
   draw.line((-2.0, 3.0), (2, 3.0), stroke: hot-stroke)
   draw.line((2, 2.82), (2, 3.18), stroke: hot-stroke)
@@ -147,7 +147,7 @@
   )[противоречие])
 
   draw.content((1.6, -1.5), text(size: s-cap, fill: c-hot, weight: "bold")[
-    требуется $w >= 4.5$, но разрешено $w <= 2$ => $-3 - 1 + 2 = -2 < 0$
+    требуется $w >= 4$, но разрешено $w <= 2$ => $-3 - 1 + 2 = -2 < 0$
   ])
 })
 
