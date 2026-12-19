@@ -228,7 +228,9 @@ for (const page of pages) {
       const worse = await tab.locator(".rm-verdict").textContent();
       if (!worse?.includes("Ничья") && !worse?.includes("гарантии нет"))
         failures.push(`${page}: вторая ошибка не вывела за t`);
-      await tab.locator(".rm-preset-control select").selectOption("mariner");
+      await tab.locator(".rm-preset-control .preset-picker-button").click();
+      await tab.waitForSelector(".preset-picker-card");
+      await tab.locator('.preset-picker-card[data-preset-id="mariner"]').click();
       await tab.waitForTimeout(100);
       if ((await tab.locator(".rm-received").count()) !== 32) failures.push(`${page}: Mariner RM(1,5) не построен`);
       const mariner = await tab.locator(".rm-verdict").textContent();

@@ -5,9 +5,15 @@ display: grid;
 .lab-app .rm-controls {
 align-items: flex-end;
 }
-.lab-app .rm-preset-control select {
-min-width: min(320px, 100%);
+.lab-app .rm-preset-control {
+  flex: 1 1 320px;
+  min-width: min(280px, 100%);
   max-width: 100%;
+}
+.lab-app .rm-preset-preview {
+  display: block;
+  padding: 2px 0;
+  font-size: 0.95em;
 }
 .lab-app .rm-actions {
 align-items: center;

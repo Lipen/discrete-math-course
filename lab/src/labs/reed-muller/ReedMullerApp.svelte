@@ -40,6 +40,24 @@
     { id: "family", label: "Семейство RM(r,m)" },
   ];
   let presetId = $state("book");
+  let basePresetId = $state("book");
+  const presetPickerGroups = [
+    {
+      id: "affine",
+      items: PRESETS.map((preset) => ({
+        id: preset.id,
+        label: preset.label,
+        description: preset.description,
+        preset,
+        meta: [
+          `m = ${preset.m}`,
+          `n = ${2 ** preset.m}`,
+          `ошибок: ${preset.errors.length}`,
+          `t = ${correctable(preset.m)}`,
+        ],
+      })),
+    },
+  ];
   let coeffs = $state([1, 1, 0, 0]);
   let errors = $state([4]);
   let explorerM = $state(3);
@@ -156,9 +174,14 @@
       return;
     }
     presetId = id;
+    basePresetId = id;
     m = preset.m;
     coeffs = preset.coeffs.slice();
     errors = preset.errors.slice();
+  }
+
+  function resetPreset() {
+    choosePreset(presetById(basePresetId) ? basePresetId : "book");
   }
 
   function toggleCoeff(index) {
@@ -251,19 +274,26 @@
         <Segmented options={mOptions} value={String(m)} onChange={setM} label="Число переменных" />
       </div>
       <PresetPicker
-        mode="select"
+        mode="cards"
         label="Аффинная функция"
         className="control-group rm-preset-control"
-        selectAriaLabel="Функция"
         value={presetId}
-        groups={[{
-          items: [
-            ...PRESETS.map((preset) => ({ id: preset.id, label: preset.label })),
-            { id: "custom", label: "своя функция" },
-          ],
-        }]}
+        groups={presetPickerGroups}
+        customLabel="Своя функция"
+        modalEyebrow="примеры"
+        modalTitle="Выбрать пример RM(1,m)"
+        modalDescription="Готовые аффинные функции с разным числом переменных и ошибками."
+        footerNote="Выбор примера заменит текущую функцию и ошибки."
+        customFooterNote="Сейчас задана своя функция; выбор примера заменит её."
         onChoose={choosePreset}
-      />
+        onReset={resetPreset}
+      >
+        {#snippet preview(item)}
+          <span class="rm-preset-preview">
+            <Formula tex={formulaTex(item.preset.coeffs, item.preset.m)} />
+          </span>
+        {/snippet}
+      </PresetPicker>
       <div class="btn-row rm-actions">
         <button type="button" onclick={randomFunction}>Случайная функция</button>
         <button type="button" onclick={randomError}>Случайная ошибка</button>
