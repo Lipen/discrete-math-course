@@ -152,3 +152,78 @@ describe("D flip-flop (master-slave)", () => {
     expect(MODE_INFO.dff.formula).toContain("0 \\to 1");
   });
 });
+
+describe("SR book table exhaustive and DFF invariants", () => {
+  test("every SR table row matches the book for Q_t in {0, 1}", () => {
+    for (const qPrev of [0, 1] as const) {
+      for (const s of [false, true]) {
+        for (const r of [false, true]) {
+          const state = {
+            mode: "sr" as const,
+            inputs: { s: !s, r: !r, d: false, c: false },
+            q: qPrev,
+            master: 0 as const,
+            invalid: false,
+            time: 0,
+            history: [],
+          };
+          const next = patchInput(state, { s, r });
+          const sample = next.history.at(-1);
+          if (s && r) {
+            expect(next.q).toBe(0);
+            expect(next.invalid).toBe(true);
+            expect(sample?.qbar).toBe(0);
+            expect(sample?.event).toBe("invalid");
+          } else if (s) {
+            expect(next.q).toBe(1);
+            expect(next.invalid).toBe(false);
+            expect(sample?.event).toBe("set");
+          } else if (r) {
+            expect(next.q).toBe(0);
+            expect(next.invalid).toBe(false);
+            expect(sample?.event).toBe("reset");
+          } else {
+            expect(next.q).toBe(qPrev);
+            expect(next.invalid).toBe(false);
+            expect(sample?.event).toBe("hold");
+          }
+        }
+      }
+    }
+  });
+
+  test("random DFF sequence: Q equals D captured on the last rising edge", () => {
+    let state = initialState("dff");
+    let expectedQ: 0 | 1 = 0;
+    let lastRisingD: 0 | 1 = 0;
+    let seed = 0x5eed1234;
+    for (let step = 0; step < 600; step++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const key = (seed & 1) === 0 ? "d" : "c";
+      const oldC = state.inputs.c;
+      state = toggleInput(state, key);
+      if (!oldC && state.inputs.c) {
+        lastRisingD = state.inputs.d ? 1 : 0;
+        expectedQ = lastRisingD;
+      }
+      expect(state.q).toBe(expectedQ);
+      if (!state.inputs.c) {
+        expect(state.master).toBe(state.inputs.d ? 1 : 0);
+      } else {
+        expect(state.master).toBe(lastRisingD);
+      }
+    }
+  });
+
+  test("pulseClock is exactly two C transitions through patchInput", () => {
+    let state = initialState("dff");
+    state = toggleInput(state, "d");
+    const expected = patchInput(patchInput(state, { c: true }), { c: false });
+    const actual = pulseClock(state);
+    expect(actual.q).toBe(expected.q);
+    expect(actual.master).toBe(expected.master);
+    expect(actual.inputs).toEqual(expected.inputs);
+    expect(actual.history.length).toBe(expected.history.length);
+    expect(actual.history.at(-1)?.event).toBe(expected.history.at(-1)?.event);
+  });
+});
