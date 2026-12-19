@@ -1148,7 +1148,10 @@ for (const page of pages) {
           const rect = node.getBoundingClientRect();
           return rect.width < 24 || rect.height < 24;
         })
-        .map((node) => `${node.tagName}:${(node.textContent || "").trim().slice(0, 20)}`),
+        .map(
+          (node) =>
+            `${node.tagName}:${(node.getAttribute("aria-label") || node.textContent || "").trim().slice(0, 20)}`,
+        ),
     );
     if (tinyTargets.length) failures.push(`${page}: цели меньше 24px: ${tinyTargets.slice(0, 5).join(", ")}`);
     const checkStateOverflow = async (label: string): Promise<void> => {

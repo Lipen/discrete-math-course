@@ -10,7 +10,7 @@
     <text class="circ-block-sub" x={cx} y={y + h / 2 + 14}>{sub}</text>
   {/if}
   {#each inputs as point, index (point.y)}
-    <circle class="circ-block-port" cx={point.x} cy={point.y} r="3.2" />
+    <circle class="circ-block-port" cx={point.x} cy={point.y} r="3.2" aria-hidden="true" />
     {#if inputLabels[index]}
       <text class="circ-pin-label" x={point.x + 8} y={point.y + 3.5} text-anchor="start">
         {inputLabels[index]}
@@ -18,7 +18,7 @@
     {/if}
   {/each}
   {#each outputs as point, index (point.y)}
-    <circle class="circ-block-port" cx={point.x} cy={point.y} r="3.2" />
+    <circle class="circ-block-port" cx={point.x} cy={point.y} r="3.2" aria-hidden="true" />
     {#if outputLabels[index]}
       <text class="circ-pin-label" x={point.x - 8} y={point.y + 3.5} text-anchor="end">
         {outputLabels[index]}
