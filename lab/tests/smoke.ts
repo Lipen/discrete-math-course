@@ -302,16 +302,10 @@ for (const page of pages) {
       await tab.waitForTimeout(100);
       const anyCount = (await tab.locator(".tw-selected-count").textContent()) ?? "";
       if (!anyCount.includes("81")) failures.push(`${page}: после выбора any счёт не 81`);
-      if ((await tab.locator(".tw-witness-panel").count()) !== 1)
-        failures.push(`${page}: панель крупных размеров не показана`);
-      if ((await tab.locator(".tw-witness-size").count()) < 1)
-        failures.push(`${page}: в панели крупных размеров нет строк`);
-      await tab.locator(".ie-preset-control select").selectOption("surjections");
-      await tab.waitForTimeout(80);
-      if (!(await tab.locator(".ie-controls").textContent())?.includes("Ящиков k"))
-        failures.push(`${page}: выбор семейства сюръекций не показал параметр k`);
-      await tab.locator(".ie-preset-control select").selectOption("derangements");
-      await tab.waitForTimeout(80);
+      await tab.locator(".tw-cell").nth(3).click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".tw-orbit-chip").count()) === 0)
+        failures.push(`${page}: для неразличимых шаров не показаны размеры орбит`);
       await tab.locator(".tw-controls .seg").nth(0).locator("button").last().click();
       await tab.locator(".tw-controls .seg").nth(1).locator("button").last().click();
       await tab.waitForTimeout(180);
@@ -320,6 +314,21 @@ for (const page of pages) {
         failures.push(`${page}: крупный счёт не посчитан точно`);
       if ((await tab.locator(".tw-table .tw-cell").count()) !== 12)
         failures.push(`${page}: таблица 12 клеток сломалась на n=9, k=7`);
+      const ieTab = tab.getByRole("button", { name: "Включения–исключения", exact: true });
+      if ((await ieTab.count()) !== 1) {
+        failures.push(`${page}: нет переключателя включений–исключений`);
+      } else {
+        await ieTab.click();
+        await tab.waitForTimeout(100);
+        if ((await tab.locator(".ie-preset-control select").count()) !== 1)
+          failures.push(`${page}: панель IE не открылась`);
+        await tab.locator(".ie-preset-control select").selectOption("surjections");
+        await tab.waitForTimeout(80);
+        if (!(await tab.locator(".ie-controls").textContent())?.includes("Ящиков"))
+          failures.push(`${page}: выбор семейства сюръекций не показал параметр k`);
+        await tab.locator(".ie-preset-control select").selectOption("derangements");
+        await tab.waitForTimeout(80);
+      }
     }
 
     if (page === "computation.html") {
@@ -1017,6 +1026,13 @@ for (const page of pages) {
       for (const name of ["Цикл", "Автомат", "Дерево", "Схема", "Граф", "Митер"]) {
         await activateState(tab.getByRole("button", { name, exact: true }), name, 40);
       }
+    }
+    if (page === "combinatorics.html") {
+      await activateState(tab.locator(".tw-cell").nth(3), "орбиты неразличимых шаров");
+      await activateState(
+        tab.getByRole("button", { name: "Включения–исключения", exact: true }),
+        "Включения–исключения",
+      );
     }
     if (page === "functions.html") {
       await activateState(tab.getByRole("button", { name: "Сузить кодомен до образа", exact: true }), "кодомен сужен");

@@ -30,6 +30,7 @@ import {
   onto,
   ontoBig,
   ontoWitnesses,
+  orbitSizeBig,
   partitionsAtMost,
   partitionsAtMostBig,
   partitionsExactly,
@@ -41,8 +42,6 @@ import {
   stirlingBig,
   TWELVE_CASES,
   validateSize,
-  WITNESS_SIZES,
-  witnessFor,
 } from "../src/labs/combinatorics/model";
 
 describe("twelvefold way", () => {
@@ -222,42 +221,43 @@ describe("twelvefold way", () => {
     expect(countCase("labeled", "labeled", "any", 9, 7)).toBeLessThan(Number.MAX_SAFE_INTEGER);
   });
 
-  test("large-size witness panel data respects the cap and selected case", () => {
-    expect(WITNESS_SIZES.length).toBeGreaterThan(0);
-    for (const size of WITNESS_SIZES) {
-      expect(validateSize(size.n, size.k).ok).toBe(true);
-    }
-    const capped = witnessFor("labeled", "labeled", "any", 9, 7, CONFIG_CAP);
-    expect(capped).toEqual({
-      n: 9,
-      k: 7,
-      total: 40353607n,
-      shown: 120,
-      capped: true,
-      impossible: null,
-    });
-    const complete = witnessFor("unlabeled", "unlabeled", "any", 9, 7, CONFIG_CAP);
-    expect(complete.total).toBe(28n);
-    expect(complete.shown).toBe(28);
-    expect(complete.capped).toBe(false);
-    const zero = witnessFor("labeled", "labeled", "injective", 9, 7, CONFIG_CAP);
-    expect(zero.total).toBe(0n);
-    expect(zero.shown).toBe(0);
-    expect(zero.capped).toBe(false);
-    expect(zero.impossible).toContain("n = 9 > k = 7");
-
-    for (const size of WITNESS_SIZES) {
+  test("orbit multiplicities partition labeled functions", () => {
+    const cases: Array<[number, number]> = [
+      [4, 3],
+      [3, 4],
+    ];
+    for (const [n, k] of cases) {
       for (const row of CASE_ROWS) {
         for (const restriction of RESTRICTIONS) {
-          const page = generateConfigs(row.balls, row.boxes, restriction.id, size.n, size.k, 8);
-          const witness = witnessFor(row.balls, row.boxes, restriction.id, size.n, size.k, 8);
-          expect(witness.total).toBe(countCaseBig(row.balls, row.boxes, restriction.id, size.n, size.k));
-          expect(witness.shown).toBe(page.configs.length);
-          expect(witness.capped).toBe(witness.total > 8n);
-          expect(witness.impossible).toBe(page.total === 0 ? impossibleReason(restriction.id, size.n, size.k) : null);
+          const labeledTotal = countCaseBig("labeled", "labeled", restriction.id, n, k);
+          const classes = countCaseBig(row.balls, row.boxes, restriction.id, n, k);
+          if (classes > BigInt(CONFIG_CAP)) continue;
+          const page = generateConfigs(row.balls, row.boxes, restriction.id, n, k, CONFIG_CAP);
+          let orbitSum = 0n;
+          for (const config of page.configs) {
+            orbitSum += orbitSizeBig(row.balls, row.boxes, n, k, config);
+          }
+          expect(orbitSum).toBe(labeledTotal);
         }
       }
     }
+
+    const compositions = generateConfigs("unlabeled", "labeled", "surjective", 4, 3, 100);
+    expect(compositions.configs.map((config) => orbitSizeBig("unlabeled", "labeled", 4, 3, config))).toEqual([
+      12n,
+      12n,
+      12n,
+    ]);
+    const partitions = generateConfigs("unlabeled", "unlabeled", "any", 4, 3, 100);
+    expect(partitions.configs.map((config) => orbitSizeBig("unlabeled", "unlabeled", 4, 3, config))).toEqual([
+      3n,
+      24n,
+      18n,
+      36n,
+    ]);
+    const oneOrbit = generateConfigs("labeled", "unlabeled", "injective", 3, 4, 100);
+    expect(oneOrbit.configs.length).toBe(1);
+    expect(orbitSizeBig("labeled", "unlabeled", 3, 4, oneOrbit.configs[0])).toBe(24n);
   });
 
   test("Russian pluralization and count formatting", () => {

@@ -2,6 +2,17 @@
   display: grid;
   gap: 16px;
 }
+.lab-app .tw-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lab-app .tw-mode-bar .seg {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 3px;
+}
 .lab-app .tw-controls {
   align-items: flex-end;
 }
@@ -44,6 +55,7 @@
   white-space: nowrap;
 }
 .lab-app .tw-table-wrap {
+  position: relative;
   overflow-x: auto;
   margin-top: 8px;
 }
@@ -165,8 +177,52 @@
   text-transform: uppercase;
 }
 .lab-app .tw-formula {
+  position: relative;
+  max-width: 100%;
+  min-width: 0;
   font-size: 16px;
   overflow-x: auto;
+}
+.lab-app .tw-orbit-row {
+  align-items: flex-start;
+}
+.lab-app .tw-orbit-note {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.lab-app .tw-orbit-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 8px 0 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.lab-app .tw-orbit-summary b {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.lab-app .tw-config-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lab-app .tw-orbit-chip {
+  padding: 2px 7px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 .lab-app .tw-why {
   margin: 0;
@@ -288,89 +344,6 @@
 }
 .lab-app .tw-boxes-unlabeled .tw-box {
   border-color: var(--line);
-}
-.lab-app .tw-witness-formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 10px;
-  max-width: 100%;
-  padding: 7px 10px;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  background: var(--surface);
-}
-.lab-app .tw-witness-formula .tw-formula {
-  font-size: 14px;
-}
-.lab-app .tw-witness-list {
-  display: grid;
-  gap: 8px;
-  margin-top: 10px;
-}
-.lab-app .tw-witness-row {
-  display: grid;
-  grid-template-columns: minmax(120px, 1fr) auto minmax(150px, 1.4fr) auto;
-  align-items: center;
-  gap: 8px 12px;
-  padding: 10px 11px;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  background: var(--surface);
-}
-.lab-app .tw-witness-row.is-active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-.lab-app .tw-witness-size {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-}
-.lab-app .tw-witness-size b {
-  color: var(--ink);
-  font-size: 13px;
-}
-.lab-app .tw-witness-tag {
-  color: var(--muted);
-  font-family: var(--sans);
-  font-size: 12.5px;
-  line-height: 1.3;
-}
-.lab-app .tw-witness-count {
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 20px;
-  line-height: 1;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-.lab-app .tw-witness-row.is-active .tw-witness-count {
-  color: var(--accent);
-}
-.lab-app .tw-witness-meta {
-  min-width: 0;
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.4;
-}
-.lab-app .tw-witness-zero {
-  color: var(--amber);
-}
-.lab-app .tw-witness-apply {
-  padding: 5px 10px;
-  font-size: 12.5px;
-  white-space: nowrap;
-}
-.lab-app .tw-witness-apply.is-active {
-  border-color: var(--accent);
-  background: var(--surface);
-  color: var(--accent);
 }
 .lab-app .ie-controls {
   align-items: flex-end;
@@ -641,31 +614,5 @@
   }
   .lab-app .tw-table {
     min-width: 660px;
-  }
-  .lab-app .tw-witness-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .lab-app .tw-witness-size {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .lab-app .tw-witness-count {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .lab-app .tw-witness-meta {
-    grid-column: 1 / -1;
-  }
-  .lab-app .tw-witness-apply {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-}
-@media (max-width: 420px) {
-  .lab-app .tw-witness-row {
-    padding: 8px 9px;
-  }
-  .lab-app .tw-witness-count {
-    font-size: 18px;
   }
 }

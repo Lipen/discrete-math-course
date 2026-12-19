@@ -21,11 +21,10 @@
     inclusionExclusion,
     LIMITS,
     ontoWitnesses,
+    orbitSizeBig,
     pluralRu,
     RESTRICTIONS,
     validateSize,
-    WITNESS_SIZES,
-    witnessFor,
   } from "./model";
 
   const nOptions = Array.from({ length: LIMITS.maxN - LIMITS.minN + 1 }, (_, index) => {
@@ -37,6 +36,10 @@
     return { id: String(value), label: String(value) };
   });
   const BOX_NAMES = "ABCDEFGHIJ";
+  const modeOptions = [
+    { id: "cases", label: "12 случаев" },
+    { id: "ie", label: "Включения–исключения" },
+  ];
 
   const iePresetOptions = IE_PRESETS.map((preset) => ({ id: preset.id, label: preset.label }));
   const ieNOptions = Array.from({ length: IE_LIMITS.maxN - IE_LIMITS.minN + 1 }, (_, index) => {
@@ -48,6 +51,7 @@
     return { id: String(value), label: String(value) };
   });
 
+  let view = $state("cases");
   let n = $state(4);
   let k = $state(3);
   let selectedId = $state("labeled-labeled-surjective");
@@ -66,18 +70,24 @@
   );
   const configs = $derived(page.configs);
   const canShowMore = $derived(configs.length < total && limit < CONFIG_CAP);
-  const witnessRows = $derived(
-    WITNESS_SIZES.map((size) => ({
-      ...size,
-      witness: witnessFor(
-        selected.balls,
-        selected.boxes,
-        selected.restriction,
-        size.n,
-        size.k,
-        CONFIG_CAP,
-      ),
-    })),
+  const labeledTotal = $derived(countCase("labeled", "labeled", selected.restriction, n, k));
+  const orbitTex = $derived(
+    selected.balls === "labeled" && selected.boxes === "labeled"
+      ? "1"
+      : selected.balls === "unlabeled" && selected.boxes === "labeled"
+        ? "\\frac{n!}{\\prod_j c_j!}"
+        : selected.balls === "labeled" && selected.boxes === "unlabeled"
+          ? "\\frac{k!}{(k-l)!}"
+          : "\\frac{n!}{\\prod_i \\lambda_i!}\\cdot\\frac{k!}{(k-l)!\\prod_r m_r!}",
+  );
+  const orbitNote = $derived(
+    selected.balls === "labeled" && selected.boxes === "labeled"
+      ? "Шары и ящики различимы: каждая конфигурация — отдельная функция, орбита ×1."
+      : selected.balls === "unlabeled" && selected.boxes === "labeled"
+        ? "Неразличимые шары склеивают n!/∏ c_j! перестановок шаров: c_j — число шаров в ящике j."
+        : selected.balls === "labeled" && selected.boxes === "unlabeled"
+          ? "Неразличимые ящики склеивают k!/(k−l)! назначений l непустых блоков по ящикам."
+          : "Забыты номера и шаров, и ящиков: конфигурация задаёт форму λ; орбита — все размеченные функции с такой формой.",
   );
 
   const iePreset = $derived(iePresetById(iePresetId));
@@ -90,10 +100,13 @@
   const ieComparisonRows = $derived(ieComparison(iePresetId, ieK, IE_LIMITS.compareMaxN));
   const ieDirectMatches = $derived(ie.direct !== null && ie.direct === ie.good);
   const ieExpandedCount = $derived(2 ** ie.eventCount - 1);
-  const ieCompareShape = $derived(
+  const ieShapeTex = $derived(
+    `m = ${ie.eventCount},\\quad n = ${ie.n}${ie.k !== null ? `,\\quad k = ${ie.k}` : ""}`,
+  );
+  const ieCompareShapeTex = $derived(
     iePresetId === "derangements"
-      ? `n = 1…${IE_LIMITS.compareMaxN}`
-      : `n = 1…${IE_LIMITS.compareMaxN}, k = ${ieK}`,
+      ? `n = 1 \\dots ${IE_LIMITS.compareMaxN}`
+      : `n = 1 \\dots ${IE_LIMITS.compareMaxN},\\quad k = ${ieK}`,
   );
   const ieEmptyNote = $derived(
     iePresetId === "derangements"
@@ -113,15 +126,17 @@
     limit = 12;
   }
 
-  function applySize(nextN, nextK) {
-    n = nextN;
-    k = nextK;
-    limit = 12;
-  }
-
   function chooseCase(id) {
     selectedId = id;
     limit = 12;
+  }
+
+  function setView(next) {
+    view = next;
+  }
+
+  function orbitFor(config) {
+    return orbitSizeBig(selected.balls, selected.boxes, n, k, config);
   }
 
   function showMore() {
@@ -164,14 +179,18 @@
 </script>
 
 <div class="tw-app">
+  <div class="tw-mode-bar">
+    <Segmented options={modeOptions} value={view} onChange={setView} label="Раздел лаборатории" />
+  </div>
+  {#if view === "cases"}
   <Panel class="tw-controls-panel">
     <div class="controls tw-controls">
       <div class="control-group">
-        <span class="control-label">Шаров n</span>
+        <span class="control-label">Шаров <Formula tex="n" /></span>
         <Segmented options={nOptions} value={String(n)} onChange={setN} label="Число шаров" />
       </div>
       <div class="control-group">
-        <span class="control-label">Ящиков k</span>
+        <span class="control-label">Ящиков <Formula tex="k" /></span>
         <Segmented options={kOptions} value={String(k)} onChange={setK} label="Число ящиков" />
       </div>
       <div class="tw-legend">
@@ -179,7 +198,11 @@
         <span><i class="tw-swatch tw-swatch-dot"></i>неразличимые - точки</span>
       </div>
     </div>
-    <p class="tw-note">Двенадцать случаев: 2 типа шаров × 2 типа ящиков × 3 ограничения. Выберите клетку таблицы, чтобы увидеть формулу и конкретные конфигурации. Доступно n ≤ {LIMITS.maxN} и k ≤ {LIMITS.maxK}; перечисление идёт до {CONFIG_CAP} конфигураций, а счёт всегда точный.</p>
+    <p class="tw-note">
+      Двенадцать случаев — это один вопрос о функциях из <Formula tex="n" /> шаров в <Formula tex="k" /> ящиков:
+      различаемость шаров и ящиков решает, какие переименования мы забываем, а таблица считает получившиеся орбиты.
+      Доступно <Formula tex={`n \\le ${LIMITS.maxN}`} /> и <Formula tex={`k \\le ${LIMITS.maxK}`} />; перечисление идёт до {CONFIG_CAP} конфигураций, а счёт всегда точный.
+    </p>
     {#if !validation.ok}
       <div class="tw-empty-note">{validation.errors.join(" · ")}</div>
     {/if}
@@ -191,7 +214,7 @@
         <div class="eyebrow">Таблица</div>
         <h2>Двенадцатеричный путь</h2>
       </div>
-      <span class="tw-shape">n = {n}, k = {k}</span>
+      <span class="tw-shape"><Formula tex={`n = ${n},\\ k = ${k}`} /></span>
     </div>
     <div class="tw-table-wrap">
       <table class="tw-table">
@@ -240,13 +263,23 @@
       <span class="tw-formula-label">Формула</span>
       <span class="tw-formula"><Formula tex={selected.formula} /></span>
     </div>
+    <div class="tw-formula-row tw-orbit-row">
+      <span class="tw-formula-label">Орбита</span>
+      <span class="tw-formula"><Formula tex={orbitTex} /></span>
+      <span class="tw-orbit-note">{orbitNote}</span>
+    </div>
+    <div class="tw-orbit-summary">
+      <span>Размеченных функций с тем же ограничением: <b>{formatCount(labeledTotal)}</b>.</span>
+      <span>Классов в таблице: <b>{formatCount(total)}</b>.</span>
+      <span>Карточка с пометкой ×N склеивает N размеченных функций в одну орбиту.</span>
+    </div>
     <p class="tw-why">{selected.why}</p>
     {#if total === 0}
-      <div class="tw-empty-note">При n = {n} и k = {k} таких конфигураций нет: {impossible ?? "ограничение невыполнимо"}.</div>
+      <div class="tw-empty-note">При <Formula tex={`n = ${n}`} /> и <Formula tex={`k = ${k}`} /> таких конфигураций нет: {impossible ?? "ограничение невыполнимо"}.</div>
     {:else}
       <div class="tw-configs-head">
         <div>
-          <h3>Конфигурации</h3>
+          <h3>Орбиты-представители</h3>
           <span class="tw-configs-count">показано {configs.length} из {formatCount(total)}</span>
         </div>
         {#if canShowMore}
@@ -255,8 +288,14 @@
       </div>
       <div class="tw-config-grid">
         {#each configs as config, index (index)}
+          {@const orbit = orbitFor(config)}
           <article class="tw-config">
-            <span class="tw-config-no">#{index + 1}</span>
+            <div class="tw-config-top">
+              <span class="tw-config-no">#{index + 1}</span>
+              {#if orbit > 1n}
+                <span class="tw-orbit-chip" title={`Орбита: ${formatCount(orbit)} размеченных функций`}>×{formatCount(orbit)}</span>
+              {/if}
+            </div>
             {#if selected.boxes === "labeled"}
               <div class="tw-boxes">
                 {#each Array(k) as _, boxIndex}
@@ -309,64 +348,18 @@
         {/each}
       </div>
       {#if total > CONFIG_CAP && limit >= CONFIG_CAP}
-        <p class="tw-note">Показаны первые {CONFIG_CAP} конфигураций из {formatCount(total)}; формула и счёт в таблице точны для всех.</p>
+        <p class="tw-note">Показаны первые {CONFIG_CAP} орбит из {formatCount(total)}; формула, счёт и размеры орбит точны для всех.</p>
       {/if}
     {/if}
   </Panel>
-
-  <Panel class="tw-witness-panel">
-    <div class="panel-head">
-      <div>
-        <div class="eyebrow">Крупные размеры</div>
-        <h2>Свидетель выбранной клетки</h2>
-      </div>
-      <div class="tw-witness-formula">
-        <span class="tw-formula-label">Формула</span>
-        <span class="tw-formula"><Formula tex={selected.formula} /></span>
-      </div>
-    </div>
-    <p class="tw-note">
-      Тот же случай «{selected.title}» на крупных n и k: счёт берётся точно по формуле, перечисление ограничено потолком {CONFIG_CAP}, а кнопка «в таблицу» переносит размер в таблицу, выбранную клетку и список конфигураций.
-    </p>
-    <div class="tw-witness-list">
-      {#each witnessRows as row}
-        {@const active = n === row.n && k === row.k}
-        <div class={`tw-witness-row${active ? " is-active" : ""}`}>
-          <div class="tw-witness-size">
-            <b>n = {row.n}, k = {row.k}</b>
-            <span class="tw-witness-tag">{row.label}</span>
-          </div>
-          <div class="tw-witness-count">{formatCount(row.witness.total)}</div>
-          <div class="tw-witness-meta">
-            {#if row.witness.impossible}
-              <span class="tw-witness-zero">{row.witness.impossible}.</span>
-            {:else if row.witness.capped}
-              <span>потолок {CONFIG_CAP}: показано {row.witness.shown} из {formatCount(row.witness.total)}.</span>
-            {:else}
-              <span>
-                {row.witness.shown} {pluralRu(row.witness.shown, "конфигурация", "конфигурации", "конфигураций")} из {formatCount(row.witness.total)}; потолок {CONFIG_CAP} не достигнут.
-              </span>
-            {/if}
-          </div>
-          <button
-            type="button"
-            class={`tw-witness-apply${active ? " is-active" : ""}`}
-            aria-pressed={active}
-            aria-label={`Применить n = ${row.n}, k = ${row.k} к таблице`}
-            onclick={() => applySize(row.n, row.k)}
-          >{active ? "размер в таблице" : "в таблицу"}</button>
-        </div>
-      {/each}
-    </div>
-  </Panel>
-
+  {:else}
   <Panel class="ie-controls-panel">
     <div class="panel-head">
       <div>
         <div class="eyebrow">Включения–исключения</div>
         <h2>Беспорядки и сюръекции</h2>
       </div>
-      <span class="tw-shape">m = {ie.eventCount} · n = {ie.n}{ie.k !== null ? `, k = ${ie.k}` : ""}</span>
+      <span class="tw-shape"><Formula tex={ieShapeTex} /></span>
     </div>
     <div class="controls ie-controls">
       <PresetPicker
@@ -378,18 +371,23 @@
         onChoose={setIePreset}
       />
       <div class="control-group">
-        <span class="control-label">{iePresetId === "derangements" ? "Элементов n" : "Шаров n"}</span>
+        <span class="control-label">
+          {iePresetId === "derangements" ? "Элементов" : "Шаров"} <Formula tex="n" />
+        </span>
         <Segmented options={ieNOptions} value={String(ieN)} onChange={setIeN} label="Малое n" />
       </div>
       {#if iePresetId === "surjections"}
         <div class="control-group">
-          <span class="control-label">Ящиков k</span>
+          <span class="control-label">Ящиков <Formula tex="k" /></span>
           <Segmented options={ieKOptions} value={String(ieK)} onChange={setIeK} label="Число ящиков" />
         </div>
       {/if}
     </div>
     <p class="tw-note">
-      Выберите малое n и семейство событий Aᵢ, которые нужно исключить. Для беспорядков n — число элементов и число событий «i на своём месте»; для сюръекций n — число шаров, а события «ящик j пуст» — их k. Доступно n ≤ {IE_LIMITS.maxN}, k ≤ {IE_LIMITS.maxK}; весь счёт идёт в BigInt.
+      Выберите малое <Formula tex="n" /> и семейство событий <Formula tex="A_i" />, которые нужно исключить.
+      Для беспорядков <Formula tex="n" /> — число элементов и число событий «<Formula tex="i" /> на своём месте»;
+      для сюръекций <Formula tex="n" /> — число шаров, а события «ящик <Formula tex="j" /> пуст» — их <Formula tex="k" />.
+      Доступно <Formula tex={`n \\le ${IE_LIMITS.maxN}`} /> и <Formula tex={`k \\le ${IE_LIMITS.maxK}`} />; весь счёт идёт в BigInt.
     </p>
   </Panel>
 
@@ -424,24 +422,26 @@
     <p class="tw-why">{iePreset.why}</p>
     <div class="ie-metrics">
       <div class="ie-metric">
-        <span class="ie-metric-label">|Ω|</span>
+        <span class="ie-metric-label"><Formula tex={"|\\Omega|"} /></span>
         <b>{formatCount(ie.universe)}</b>
-        <span class="ie-metric-note">{iePresetId === "derangements" ? "все перестановки n!" : "все функции k^n"}</span>
+        <span class="ie-metric-note">
+          {#if iePresetId === "derangements"}все перестановки <Formula tex="n!" />{:else}все функции <Formula tex="k^n" />{/if}
+        </span>
       </div>
       <div class="ie-metric">
-        <span class="ie-metric-label">Наивно Σ|Aᵢ|</span>
+        <span class="ie-metric-label">Наивно <Formula tex={"\\sum |A_i|"} /></span>
         <b>{formatCount(ie.naiveSum)}</b>
         <span class="ie-metric-note">сумма без поправки на пересечения</span>
       </div>
       <div class="ie-metric">
-        <span class="ie-metric-label">IE |∪ Aᵢ|</span>
+        <span class="ie-metric-label">IE <Formula tex={"\\left|\\bigcup A_i\\right|"} /></span>
         <b>{formatCount(ie.union)}</b>
         <span class="ie-metric-note">хотя бы одно плохое свойство</span>
       </div>
       <div class="ie-metric is-good">
         <span class="ie-metric-label">Дополнение</span>
         <b>{formatCount(ie.good)}</b>
-        <span class="ie-metric-note">ни одного плохого свойства · {iePreset.short}</span>
+        <span class="ie-metric-note">ни одного плохого свойства · <Formula tex={iePreset.short} /></span>
       </div>
     </div>
     {#if ie.naiveSum !== ie.union}
@@ -456,7 +456,7 @@
       <div>
         <h3>Слагаемые по размеру пересечения</h3>
         <span class="tw-configs-count">
-          событий m = {ie.eventCount}; в развёрнутой сумме {ieExpandedCount} {pluralRu(ieExpandedCount, "слагаемое", "слагаемых", "слагаемых")}; одинаковые k = |S| сгруппированы
+          событий <Formula tex={`m = ${ie.eventCount}`} />, в развёрнутой сумме {ieExpandedCount} {pluralRu(ieExpandedCount, "слагаемое", "слагаемых", "слагаемых")}, одинаковые <Formula tex="k = |S|" /> сгруппированы
         </span>
       </div>
     </div>
@@ -467,11 +467,11 @@
         <table class="tw-table ie-terms-table">
           <thead>
             <tr>
-              <th>k = |S|</th>
-              <th>пример S</th>
-              <th>C(m, k)</th>
-              <th>|∩ Aᵢ|</th>
-              <th>знак (−1)ᵏ⁺¹</th>
+              <th><Formula tex="k = |S|" /></th>
+              <th>пример <Formula tex="S" /></th>
+              <th><Formula tex={"\\binom{m}{k}"} /></th>
+              <th><Formula tex={"\\left|\\bigcap_{i \\in S} A_i\\right|"} /></th>
+              <th>знак <Formula tex={"(-1)^{k+1}"} /></th>
               <th>слагаемое</th>
               <th>накоплено</th>
             </tr>
@@ -491,7 +491,7 @@
           </tbody>
           <tfoot>
             <tr>
-              <th colspan="6">Итог: |A₁ ∪ … ∪ Aₘ|</th>
+              <th colspan="6">Итог: <Formula tex={"|A_1 \\cup \\dots \\cup A_m|"} /></th>
               <td class="ie-num ie-total">{formatCount(ie.union)}</td>
             </tr>
           </tfoot>
@@ -513,9 +513,9 @@
     {:else}
       <p class="tw-note">
         {#if iePresetId === "derangements"}
-          Каждая карточка — перестановка π: слева позиция i, справа π(i). Ни одна позиция не остаётся на месте.
+          Каждая карточка — перестановка <Formula tex="\pi" />: слева позиция <Formula tex="i" />, справа <Formula tex="\pi(i)" />. Ни одна позиция не остаётся на месте.
         {:else}
-          Каждая карточка — функция f: шар → ящик. Все {ieK} ящиков встречаются хотя бы раз.
+          Каждая карточка — функция <Formula tex="f" />: шар → ящик. Все <Formula tex={`k = ${ieK}`} /> ящиков встречаются хотя бы раз.
         {/if}
       </p>
       <div class="ie-witness-grid">
@@ -546,22 +546,30 @@
     <div class="panel-head">
       <div>
         <div class="eyebrow">Проверка</div>
-        <h2>Наивно против IE на малых n</h2>
+        <h2>Наивно против IE на малых <Formula tex="n" /></h2>
       </div>
-      <span class="tw-shape">{ieCompareShape}</span>
+      <span class="tw-shape"><Formula tex={ieCompareShapeTex} /></span>
     </div>
     <p class="tw-note">
-      Наивная сумма Σ|Aᵢ| считает объект с несколькими плохими свойствами несколько раз. Формула IE чередует знаки и исправляет переучёт; столбец «перебор» независимо перечисляет подходящие объекты для малых размеров. Нажмите на n в первой колонке, чтобы перенести его в панель.
+      Наивная сумма <Formula tex={"\\sum |A_i|"} /> считает объект с несколькими плохими свойствами несколько раз.
+      Формула IE чередует знаки и исправляет переучёт; столбец «перебор» независимо перечисляет подходящие объекты для малых размеров.
+      Нажмите на <Formula tex="n" /> в первой колонке, чтобы перенести его в панель.
     </p>
     <div class="tw-table-wrap">
       <table class="tw-table ie-compare-table">
         <thead>
           <tr>
-            <th>n</th>
-            <th>|Ω|</th>
-            <th>наивно Σ|Aᵢ|</th>
-            <th>IE |∪ Aᵢ|</th>
-            <th>{iePresetId === "derangements" ? "!n (IE)" : `onto(n, ${ieK}) (IE)`}</th>
+            <th><Formula tex="n" /></th>
+            <th><Formula tex={"|\\Omega|"} /></th>
+            <th>наивно <Formula tex={"\\sum |A_i|"} /></th>
+            <th>IE <Formula tex={"\\left|\\bigcup A_i\\right|"} /></th>
+            <th>
+              {#if iePresetId === "derangements"}
+                <Formula tex={"!n"} /> (IE)
+              {:else}
+                <Formula tex={`\\operatorname{onto}(n, ${ieK})`} /> (IE)
+              {/if}
+            </th>
             <th>перебор</th>
           </tr>
         </thead>
@@ -599,4 +607,5 @@
       </p>
     {/if}
   </Panel>
+  {/if}
 </div>

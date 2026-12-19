@@ -41,30 +41,9 @@ export const LIMITS = {
 
 export const CONFIG_CAP = LIMITS.configCap;
 
-export interface WitnessSize {
-  n: number;
-  k: number;
-  label: string;
-}
-
-export const WITNESS_SIZES: WitnessSize[] = [
-  { n: 9, k: 7, label: "предельные n и k" },
-  { n: 8, k: 5, label: "выше прежних границ" },
-  { n: 9, k: 2, label: "много шаров, мало ящиков" },
-];
-
 export interface SizeValidation {
   ok: boolean;
   errors: string[];
-}
-
-export interface LargeWitness {
-  n: number;
-  k: number;
-  total: bigint;
-  shown: number;
-  capped: boolean;
-  impossible: string | null;
 }
 
 export const RESTRICTIONS: Array<{ id: Restriction; label: string; short: string }> = [
@@ -347,27 +326,6 @@ export function countCase(balls: BallKind, boxes: BoxKind, restriction: Restrict
   return safeNumber(countCaseBig(balls, boxes, restriction, n, k));
 }
 
-export function witnessFor(
-  balls: BallKind,
-  boxes: BoxKind,
-  restriction: Restriction,
-  n: number,
-  k: number,
-  cap: number = CONFIG_CAP,
-): LargeWitness {
-  const safeCap = Number.isFinite(cap) ? Math.max(0, Math.floor(cap)) : 0;
-  const total = countCaseBig(balls, boxes, restriction, n, k);
-  const capped = total > BigInt(safeCap);
-  return {
-    n,
-    k,
-    total,
-    shown: capped ? safeCap : Number(total),
-    capped,
-    impossible: impossibleReason(restriction, n, k),
-  };
-}
-
 function genLabeledLabeled(n: number, k: number, restriction: Restriction, limit: number): Config[] {
   const total = countCaseBig("labeled", "labeled", restriction, n, k);
   if (total === 0n) return [];
@@ -524,6 +482,30 @@ export function generateConfigs(
           ? genLabeledUnlabeled(n, k, restriction, safeLimit)
           : genUnlabeledUnlabeled(n, k, restriction, safeLimit);
   return { configs, total, truncated: configs.length < total };
+}
+
+export function orbitSizeBig(balls: BallKind, boxes: BoxKind, n: number, k: number, config: Config): bigint {
+  if (balls === "labeled" && boxes === "labeled") return 1n;
+  if (balls === "unlabeled" && boxes === "labeled") {
+    let denominator = 1n;
+    for (const count of config.counts) denominator *= factorialBig(count);
+    return denominator === 0n ? 0n : factorialBig(n) / denominator;
+  }
+  if (balls === "labeled" && boxes === "unlabeled") {
+    return fallingBig(k, config.boxes.length);
+  }
+  const parts = config.counts.filter((count) => count > 0);
+  const blocks = parts.length;
+  let factorialParts = 1n;
+  const multiplicities = new Map<number, number>();
+  for (const part of parts) {
+    factorialParts *= factorialBig(part);
+    multiplicities.set(part, (multiplicities.get(part) ?? 0) + 1);
+  }
+  let symmetry = 1n;
+  for (const multiplicity of multiplicities.values()) symmetry *= factorialBig(multiplicity);
+  if (factorialParts === 0n || symmetry === 0n) return 0n;
+  return (factorialBig(n) / factorialParts) * (fallingBig(k, blocks) / symmetry);
 }
 
 /* Inclusion-exclusion: bad events, derangements, surjections, witnesses and comparison. */
