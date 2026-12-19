@@ -1092,6 +1092,11 @@ color: var(--m, var(--accent)); opacity: 1;
 .facet-check .facet-glyph {
 color: var(--green); opacity: 1;
 }
+@media (max-width: 620px) {
+  .facet-glyph {
+    display: none;
+  }
+}
 .lab-card {
 border-top: 3px solid var(--m, var(--accent));
 }

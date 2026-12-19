@@ -932,6 +932,12 @@ for (const page of pages) {
       return root.scrollWidth - root.clientWidth;
     });
     if (overflow > 1) failures.push(`${page}: горизонтальное переполнение на 390px (${overflow}px)`);
+    const glyphDisplay = await tab
+      .locator(".facet-glyph")
+      .first()
+      .evaluate((node) => getComputedStyle(node).display)
+      .catch(() => "none");
+    if (glyphDisplay !== "none") failures.push(`${page}: символ бейджа виден на 390px`);
     const tinyTargets = await tab.evaluate(() =>
       Array.from(document.querySelectorAll<HTMLElement>("button, a, select, input, [role='button']"))
         .filter((node) => {
