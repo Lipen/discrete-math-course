@@ -534,6 +534,56 @@
   }
 })
 
+// ── Шаг представимых чисел binary64 ──
+#let ieee754-scale = ccetz.canvas({
+  let ay = 1.15
+  let tick-h = 0.25
+  let edge = (paint: c-edge, thickness: t-ed)
+  let gap-stroke = (paint: c-muted, thickness: t-hr, dash: "dashed")
+
+  let segment(x0, x1, count) = {
+    draw.line((x0, ay), (x1, ay), stroke: edge)
+    for i in range(count + 1) {
+      let x = x0 + (x1 - x0) * i / count
+      draw.line((x, ay), (x, ay + tick-h), stroke: edge)
+    }
+  }
+
+  segment(0.3, 2.3, 10)
+  draw.line((2.3, ay), (2.9, ay), stroke: gap-stroke)
+  segment(2.9, 4.9, 10)
+  segment(4.9, 6.9, 5)
+  segment(6.9, 9.3, 3)
+  draw.line((9.3, ay), (9.9, ay), stroke: gap-stroke)
+
+  let label(x, y, anchor, size, fill, body) = draw.content(
+    (x, y),
+    anchor: anchor,
+    text(size: size, fill: fill)[#body],
+  )
+
+  label(1.3, 1.65, "south", s-tiny, c-ink, [$[0, 2^(-1022))$])
+  label(1.3, 2.25, "south", s-cap, c-ink, [субнормальные])
+  label(1.3, 0.72, "north", s-tiny, c-muted, [шаг $2^(-1074)$])
+
+  label(3.9, 1.65, "south", s-tiny, c-ink, [$[1, 2)$])
+  label(5.9, 1.65, "south", s-tiny, c-ink, [$[2, 4)$])
+  label(8.1, 1.65, "south", s-tiny, c-ink, [$[4, 8)$])
+  label(6.1, 2.25, "south", s-cap, c-ink, [нормализованные])
+  label(3.9, 0.72, "north", s-tiny, c-muted, [шаг $2^(-52)$])
+  label(5.9, 0.72, "north", s-tiny, c-muted, [шаг $2^(-51)$])
+  label(8.1, 0.72, "north", s-tiny, c-muted, [шаг $2^(-50)$])
+
+  label(2.6, 1.5, "south", s-tiny, c-muted, [$dots.c$])
+  label(9.6, 1.5, "south", s-tiny, c-muted, [$dots.c$])
+
+  draw.rect((9.9, 1.95), (12.9, 0.35), fill: c-conn, stroke: c-bd + t-bd, radius: 4pt)
+  label(11.4, 1.65, "south", s-cap, c-ink, [особые значения])
+  label(11.4, 1.22, "south", s-tiny, c-ink, [$plus.minus infinity$: переполнение])
+  label(11.4, 0.88, "south", s-tiny, c-ink, [`NaN`: недопустимая])
+  label(11.4, 0.62, "south", s-tiny, c-ink, [операция])
+})
+
 // ── Функции vs схемы ──
 #let functions-vs-circuits = ccetz.canvas({
   let w = 7.0
