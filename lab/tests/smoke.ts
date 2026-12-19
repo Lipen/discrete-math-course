@@ -445,6 +445,22 @@ for (const page of pages) {
       if ((await tab.locator(".seq-step-btn").count()) !== 8)
         failures.push(`${page}: стартовый пример SR не из 8 шагов`);
       if ((await tab.locator(".seq-bit").count()) !== 16) failures.push(`${page}: таблица входов SR не из 2×8 клеток`);
+      if ((await tab.locator(".seq-add-col").count()) !== 1)
+        failures.push(`${page}: в таблице последовательностей нет плюса добавления шага`);
+      const helpTrigger = tab.locator(".seq-sequence-panel .help-trigger");
+      await helpTrigger.hover();
+      await tab.waitForTimeout(60);
+      if ((await tab.locator(".help-tip").count()) !== 1)
+        failures.push(`${page}: при наведении на знак вопроса не появилась подсказка`);
+      await helpTrigger.click();
+      await tab.waitForSelector(".modal-panel");
+      const helpTitle = (await tab.locator("#lab-modal-title").textContent()) ?? "";
+      if (!helpTitle.includes("Последовательность входов"))
+        failures.push(`${page}: модалка справки открылась не для того блока`);
+      await tab.keyboard.press("Escape");
+      await tab.waitForTimeout(60);
+      if ((await tab.locator(".modal-panel").count()) !== 0)
+        failures.push(`${page}: модалка справки не закрывается по Escape`);
       await tab.getByRole("button", { name: "Показать состояние на шаге 1" }).click();
       await tab.waitForTimeout(60);
       if ((await qValue()) !== "1") failures.push(`${page}: на шаге 1 SR не установил Q=1`);
@@ -454,7 +470,7 @@ for (const page of pages) {
         failures.push(`${page}: клик по клетке последовательности не изменил вход`);
       if ((await qValue()) !== "1") failures.push(`${page}: выбранный шаг 0 не показал Q=1 после правки S`);
       const stepsBefore = await tab.locator(".seq-step-btn").count();
-      await tab.getByRole("button", { name: "Добавить шаг", exact: true }).click();
+      await tab.locator(".seq-add-col").click();
       await tab.waitForTimeout(60);
       if ((await tab.locator(".seq-step-btn").count()) !== stepsBefore + 1)
         failures.push(`${page}: не добавился шаг последовательности`);
@@ -640,7 +656,7 @@ for (const page of pages) {
         failures.push(`${page}: разрез B не подсвечен на графе`);
       if ((await tab.locator(".flow-edge.is-cut").count()) !== 2)
         failures.push(`${page}: рёбра разреза A → B не подсвечены`);
-      await tab.getByRole("button", { name: "Остаточная сеть" }).click();
+      await tab.getByRole("button", { name: "Остаточная сеть", exact: true }).click();
       await tab.waitForTimeout(100);
       if ((await tab.locator(".flow-edge.is-residual").count()) < 1)
         failures.push(`${page}: остаточная сеть не показана на графе`);

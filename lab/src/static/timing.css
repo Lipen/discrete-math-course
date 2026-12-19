@@ -192,3 +192,55 @@
     margin-left: 0;
   }
 }
+
+/* Explicit add-step affordance: top-right button and trailing grid column. */
+.seq-edit-actions .seq-add-btn {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.seq-edit-actions .seq-add-btn:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.seq-edit-actions .seq-add-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.seq-add-head,
+.seq-add-cell {
+  width: 38px;
+  border-left: 1px dashed var(--line-soft);
+  vertical-align: middle;
+}
+
+.seq-add-head {
+  padding: 2px 4px 4px;
+}
+
+.seq-add-col {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 1px dashed var(--accent);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--accent);
+  font: 700 17px/1 var(--mono);
+  cursor: pointer;
+}
+
+.seq-add-col:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-style: solid;
+}
+
+.seq-add-col:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

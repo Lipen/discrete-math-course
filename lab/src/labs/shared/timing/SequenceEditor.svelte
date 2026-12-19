@@ -63,10 +63,12 @@
     <div class="seq-edit-actions">
       <button
         type="button"
+        class="seq-add-btn"
         onclick={addStep}
         disabled={sequence.length >= maxSteps}
         aria-label="Добавить шаг"
-      >+ шаг</button>
+        title="Добавить шаг в конец последовательности"
+      >+ Добавить шаг</button>
     </div>
   </div>
 
@@ -97,6 +99,16 @@
               </div>
             </th>
           {/each}
+          <th class="seq-add-head">
+            <button
+              type="button"
+              class="seq-add-col"
+              onclick={addStep}
+              disabled={sequence.length >= maxSteps}
+              aria-label="Добавить шаг в конец"
+              title="Добавить шаг в конец"
+            >+</button>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -115,6 +127,7 @@
                 >{bit}</button>
               </td>
             {/each}
+            <td class="seq-add-cell" aria-hidden="true"></td>
           </tr>
         {/each}
       </tbody>

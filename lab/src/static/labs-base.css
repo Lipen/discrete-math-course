@@ -629,3 +629,105 @@ html[data-theme="dark"] .lab-app .tag-alt {
     padding-right: 6px;
   }
 }
+
+/* Contextual help: hover summary and click-through modal details. */
+.lab-app .panel.has-help {
+  position: relative;
+}
+
+.lab-app .panel.has-help > .panel-head,
+.lab-app .panel.has-help > .controls {
+  padding-right: 34px;
+}
+
+.lab-app .panel-help {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+}
+
+.lab-app .help {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.lab-app .help-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+}
+
+.lab-app .help-trigger:hover,
+.lab-app .help-trigger[aria-expanded="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lab-app .help-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  gap: 4px;
+  width: min(280px, 70vw);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  box-shadow: 4px 4px 0 rgba(16, 18, 22, 0.12);
+  pointer-events: none;
+}
+
+.lab-app .help-tip b {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.lab-app .help-tip small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.lab-app .help-details {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.lab-app .help-details li::marker {
+  color: var(--accent);
+}
+
+@media (max-width: 620px) {
+  .lab-app .panel.has-help > .panel-head,
+  .lab-app .panel.has-help > .controls {
+    padding-right: 34px;
+  }
+
+  .lab-app .panel-help {
+    top: 8px;
+    right: 8px;
+  }
+}
