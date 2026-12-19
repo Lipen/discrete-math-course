@@ -33,6 +33,7 @@ export function longPress(node: HTMLElement, initial: LongPressOptions) {
       delete node.dataset.longPressing;
       longPressed = true;
       suppressClick = true;
+      if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(15);
       options.onLongPress();
     }, options.delay ?? 450);
   }

@@ -910,8 +910,13 @@ for (const page of pages) {
       await tab.waitForTimeout(60);
       if (((await longCell.getAttribute("class")) ?? "").includes("v-x"))
         failures.push(`${page}: правый клик не снял X с клетки`);
-      await tab.locator(".kmap-cell").first().click();
+      const firstCell = tab.locator(".kmap-cell").first();
+      const firstBefore = (await firstCell.locator(".cell-value").textContent()) ?? "";
+      await firstCell.click();
       await tab.waitForTimeout(80);
+      const firstAfter = (await firstCell.locator(".cell-value").textContent()) ?? "";
+      if (firstAfter === firstBefore || firstAfter === "X")
+        failures.push(`${page}: обычный клик после долгого нажатия не переключил 0/1`);
       const customSampleText = (await tab.locator(".sample-picker-control .preset-picker-button").textContent()) ?? "";
       if (
         !customSampleText.includes("Выбрать готовую") ||
