@@ -1,8 +1,9 @@
 /* Hub page: catalog by module, filters, poster. */
 
 import type { ModuleEntry } from "../catalog";
-import { catalog, FACETS } from "../catalog";
+import { catalog } from "../catalog";
 import { el, must } from "../core/dom";
+import { FACETS } from "../core/tags";
 
 const listNode = must<HTMLElement>("#module-list");
 const filtersNode = must<HTMLElement>("#filters");

@@ -3,7 +3,8 @@
 import { describe, expect, test } from "bun:test";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { catalog, FACETS } from "../src/catalog";
+import { catalog } from "../src/catalog";
+import { FACETS } from "../src/core/tags";
 
 const pagesDir = join(import.meta.dir, "..", "src", "pages");
 
