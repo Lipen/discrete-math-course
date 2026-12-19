@@ -2547,7 +2547,7 @@ display: flex;
   gap: 7px;
   margin-left: auto;
 }
-.sitebar-gh, .sitebar-theme {
+.sitebar-gh, .sitebar-theme, .sitebar-motion {
 display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2563,13 +2563,22 @@ display: inline-flex;
 .sitebar-gh svg {
 width: 17px; height: 17px;
 }
-.sitebar-gh:hover, .sitebar-theme:hover {
+.sitebar-gh:hover, .sitebar-theme:hover, .sitebar-motion:hover {
 border-color: var(--line);
   background: var(--card);
   color: var(--accent);
 }
 .sitebar-theme {
 border-color: var(--line); background: var(--card);
+}
+.sitebar-motion {
+border-color: var(--line); background: var(--card);
+}
+.sitebar-motion svg {
+width: 17px; height: 17px;
+}
+.sitebar-motion[aria-pressed="false"] {
+opacity: .48;
 }
 .sitebar-theme svg {
 display: none; width: 17px; height: 17px;
@@ -2636,11 +2645,12 @@ html[data-theme="dark"] .sitebar-mark {
 background: var(--accent);
   color: var(--on-accent);
 }
-html[data-theme="dark"] .sitebar-gh:hover, html[data-theme="dark"] .sitebar-theme:hover {
+html[data-theme="dark"] .sitebar-gh:hover, html[data-theme="dark"] .sitebar-theme:hover, html[data-theme="dark"] .sitebar-motion:hover {
 border-color: var(--line);
   background: var(--surface-raised);
 }
-html[data-theme="dark"] .sitebar-theme {
+html[data-theme="dark"] .sitebar-theme,
+html[data-theme="dark"] .sitebar-motion {
 background: var(--card);
   border-color: var(--line);
 }
@@ -3026,7 +3036,7 @@ background: var(--surface-raised);
   .sitebar-actions {
 gap: 4px;
   }
-  .sitebar-gh, .sitebar-theme {
+  .sitebar-gh, .sitebar-theme, .sitebar-motion {
 width: 30px; height: 30px;
   }
 }
@@ -3150,7 +3160,7 @@ gap: 18px;
 .sitebar-nav a {
 font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase;
 }
-.sitebar-gh, .sitebar-theme {
+.sitebar-gh, .sitebar-theme, .sitebar-motion {
 border-radius: 2px;
 }
 .lab-header, .lab-main, .footer, .lab-pager, .hub-hero {
@@ -4227,7 +4237,7 @@ display: inline-flex;
 .lab-nav .sep {
 color: var(--muted);
 }
-.sitebar-gh, .sitebar-theme {
+.sitebar-gh, .sitebar-theme, .sitebar-motion {
 width: 36px;
   height: 36px;
 }
@@ -4278,7 +4288,7 @@ font-size: clamp(44px, 7vw, 64px);
   .hub-hero h1 {
 font-size: clamp(35px, 10vw, 52px);
   }
-  .sitebar-gh, .sitebar-theme {
+  .sitebar-gh, .sitebar-theme, .sitebar-motion {
 width: 34px;
     height: 34px;
   }

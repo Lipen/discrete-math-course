@@ -1,6 +1,7 @@
 <script>
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
+  import Segmented from "../shared/Segmented.svelte";
   import {
     addTmState,
     buildTmFromDraft,
@@ -27,6 +28,7 @@
   let machineId = $state("increment");
   let input = $state("101");
   let cursor = $state(0);
+  let stepMode = $state(false);
   let limitText = $state("300");
   let customDraft = $state(null);
   let newStateName = $state("");
@@ -42,7 +44,7 @@
   const isCustom = $derived(machineId === "custom" && Boolean(customDraft));
   const run = $derived(runTm(machine, input, hasErrors ? 0 : maxSteps));
   const frames = $derived(run.frames);
-  const safeCursor = $derived(Math.min(cursor, frames.length - 1));
+  const safeCursor = $derived(stepMode ? Math.min(cursor, frames.length - 1) : frames.length - 1);
   const current = $derived(frames[safeCursor] ?? frames[0]);
   const atEnd = $derived(safeCursor >= frames.length - 1);
   const statusLabel = $derived(hasErrors ? "ошибка программы" : STATUS_LABELS[current.status] ?? current.status);
@@ -131,15 +133,25 @@
     cursor = 0;
   }
 
+  function setMode(mode) {
+    stepMode = mode === "steps";
+    cursor = 0;
+  }
+
+  function selectFrame(index) {
+    stepMode = true;
+    cursor = Math.max(0, Math.min(index, frames.length - 1));
+  }
+
   function jumpToState(state) {
     const index = frames.findIndex((frame) => frame.state === state);
-    if (index >= 0) cursor = index;
+    if (index >= 0) selectFrame(index);
   }
 
   function jumpToTransition(state, symbol) {
     const key = `${state}|${symbol}`;
     const index = frames.findIndex((frame) => frame.transitionKey === key);
-    if (index >= 0) cursor = index;
+    if (index >= 0) selectFrame(index);
   }
 
   function transitionFor(state, symbol) {
@@ -238,18 +250,28 @@
           onblur={normalizeLimitInput}
         />
       </label>
-      <div class="theory-step-buttons">
-        <button type="button" onclick={resetStep} disabled={safeCursor === 0}>Сброс</button>
-        <button type="button" onclick={prevStep} disabled={safeCursor === 0}>Назад</button>
-        <button type="button" onclick={nextStep} disabled={atEnd}>Следующий шаг</button>
-        <button type="button" onclick={runAll} disabled={atEnd}>В конец</button>
+      <div class="theory-mode-switch">
+        <Segmented
+          options={[{ id: "result", label: "Результат" }, { id: "steps", label: "По шагам" }]}
+          value={stepMode ? "steps" : "result"}
+          onChange={setMode}
+          label="Режим разбора"
+        />
       </div>
+      {#if stepMode}
+        <div class="theory-step-buttons">
+          <button type="button" onclick={resetStep} disabled={safeCursor === 0}>Сброс</button>
+          <button type="button" onclick={prevStep} disabled={safeCursor === 0}>Назад</button>
+          <button type="button" onclick={nextStep} disabled={atEnd}>Следующий шаг</button>
+          <button type="button" onclick={runAll} disabled={atEnd}>В конец</button>
+        </div>
+      {/if}
     </div>
     <p class="theory-note">{description}</p>
     <p class="theory-note tm-limit-note">Шагов за запуск: {maxSteps}. Диапазон 1–5000, по умолчанию 300.</p>
     <div class={`theory-status tm-status is-${statusTone}`} role="status">
       <b>{statusLabel}</b>
-      <span>шаг {current.step} из {maxSteps}; состояние {current.state}</span>
+      <span>{stepMode ? `шаг ${current.step} из ${maxSteps}; состояние ${current.state}` : `итог: шаг ${current.step}; состояние ${current.state}`}</span>
       <span class="theory-step-indicator">лента {tapeText || "—"}</span>
     </div>
     {#if hasErrors}
@@ -282,7 +304,7 @@
           <div class="tm-trace-window-note">кадры {traceWindow.start}–{traceWindow.end - 1} из {frames.length}</div>
         {/if}
         {#each traceWindow.items as item (item.index)}
-          <button type="button" class={`tm-trace-row${item.index === safeCursor ? " is-current" : ""}`} onclick={() => (cursor = item.index)}>
+          <button type="button" class={`tm-trace-row${item.index === safeCursor ? " is-current" : ""}`} onclick={() => selectFrame(item.index)}>
             <span class="tm-trace-step">{item.frame.step}</span>
             <span class="tm-trace-state">{item.frame.state}</span>
             <span class="tm-trace-tape">{item.frame.tape.map((symbol) => (symbol === "_" ? "·" : symbol)).join("")}</span>

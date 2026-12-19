@@ -50,6 +50,7 @@
   let basePresetId = $state(initial.id);
   let flowBendEpoch = $state(0);
   let step = $state(0);
+  let stepMode = $state(false);
   let decompIndex = $state(-1);
   let addNotice = $state("");
   let flowPositions = $state.raw({});
@@ -117,8 +118,9 @@
   const positions = $derived(flowLayout(n));
   const result = $derived(maxFlow(n, edges));
   const stepCount = $derived(result.steps.length);
-  const atEnd = $derived(result.ok && step === stepCount);
-  const currentStep = $derived(step > 0 ? result.steps[step - 1] : null);
+  const effectiveStep = $derived(stepMode ? Math.min(step, stepCount) : stepCount);
+  const atEnd = $derived(result.ok && effectiveStep === stepCount);
+  const currentStep = $derived(effectiveStep > 0 ? result.steps[effectiveStep - 1] : null);
   const currentFlows = $derived(
     currentStep ? currentStep.flows : edges.map(() => 0),
   );
@@ -626,7 +628,14 @@
     addNotice = "";
   }
 
+  function setStepMode(mode) {
+    stepMode = mode === "steps";
+    step = 0;
+    decompIndex = -1;
+  }
+
   function goToStep(value) {
+    stepMode = true;
     step = value;
     decompIndex = -1;
   }
@@ -729,10 +738,10 @@
         ? "Увеличивающих путей нет: поток нулевой, разрез уже минимален."
         : `Максимальный поток = ${result.maxFlow}; минимальный разрез = ${result.cut.capacity}.`;
     }
-    if (step === 0) {
-      return `Сеть готова. Нажмите «Следующий шаг»: длина потока 0, впереди ${stepCount} увелич. путей.`;
+    if (effectiveStep === 0) {
+      return `Сеть готова. Включите «По шагам», чтобы пройти увеличивающие пути: длина потока 0.`;
     }
-    return `Шаг ${step} из ${stepCount}: поток увеличился на ${currentStep?.bottleneck ?? 0}, величина ${currentValue}.`;
+    return `Шаг ${effectiveStep} из ${stepCount}: поток увеличился на ${currentStep?.bottleneck ?? 0}, величина ${currentValue}.`;
   });
 </script>
 
@@ -854,20 +863,32 @@
         <Formula tex={"c = \\sum_{e \\in \\delta^+(A)} c(e)"} />
       </div>
       <div class="flow-graph-steps">
-        <div class="flow-step-buttons" role="group" aria-label="Шаги алгоритма">
-          <button type="button" onclick={prevStep} disabled={step === 0}>Назад</button>
-          <button
-            type="button"
-            class="flow-step-next"
-            onclick={nextStep}
-            disabled={!result.ok || step >= stepCount}
-          >
-            Следующий шаг
-          </button>
-          <button type="button" onclick={runAll} disabled={!result.ok || step >= stepCount}>В конец</button>
-          <button type="button" onclick={resetStep} disabled={step === 0}>Сброс</button>
+        <div class="flow-step-mode">
+          <Segmented
+            options={[{ id: "result", label: "Результат" }, { id: "steps", label: "По шагам" }]}
+            value={stepMode ? "steps" : "result"}
+            onChange={setStepMode}
+            label="Режим разбора"
+          />
         </div>
-        <span class="flow-step-indicator">шаг {step} из {stepCount}</span>
+        {#if stepMode}
+          <div class="flow-step-buttons" role="group" aria-label="Шаги алгоритма">
+            <button type="button" onclick={prevStep} disabled={step === 0}>Назад</button>
+            <button
+              type="button"
+              class="flow-step-next"
+              onclick={nextStep}
+              disabled={!result.ok || step >= stepCount}
+            >
+              Следующий шаг
+            </button>
+            <button type="button" onclick={runAll} disabled={!result.ok || step >= stepCount}>В конец</button>
+            <button type="button" onclick={resetStep} disabled={step === 0}>Сброс</button>
+          </div>
+        {/if}
+        <span class="flow-step-indicator">
+          {stepMode ? `шаг ${effectiveStep} из ${stepCount}` : `итог: поток ${result.ok ? result.maxFlow : 0}`}
+        </span>
       </div>
       <div class="flow-canvas">
         <GraphEditor
@@ -941,7 +962,7 @@
       </div>
       <div class="flow-current-path">
         {#if showResidual}
-          Остаточная сеть для шага {step}: дуги подписаны остаточным запасом; достижимые из s вершины обведены.
+          Остаточная сеть для шага {effectiveStep}: дуги подписаны остаточным запасом; достижимые из s вершины обведены.
           {#if result.ok && !sinkReachable}
             Вершина t недостижима — перед вами разрез A / B.
           {/if}
@@ -1035,7 +1056,7 @@
         {:else}
           <div class="flow-steps">
             {#each result.steps as item, index}
-              <button type="button" class={`flow-step-row${step === index + 1 ? " is-current" : ""}`} onclick={() => goToStep(index + 1)}>
+              <button type="button" class={`flow-step-row${effectiveStep === index + 1 ? " is-current" : ""}`} onclick={() => goToStep(index + 1)}>
                 <span class="flow-step-index">{index + 1}</span>
                 <span class="flow-step-path">{pathText(item.path)}</span>
                 <span class="flow-step-delta">Δ={item.bottleneck}</span>

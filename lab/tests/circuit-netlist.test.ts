@@ -6,11 +6,12 @@ import {
   nodeValue,
   resetState,
   settle,
+  simulateCircuitSequence,
   stepSequential,
   validateWire,
   type Wire,
 } from "../src/domain/circuit/netlist";
-import { presetById } from "../src/labs/circuit/presets";
+import { CIRCUIT_PRESETS, defaultCircuitSequence, presetById } from "../src/labs/circuit/presets";
 
 describe("combinational presets", () => {
   test("half-adder truth table computes XOR and AND", () => {
@@ -178,6 +179,54 @@ describe("sequential presets", () => {
     };
     const values = settlePresetValues(circuit, { a: 1 });
     expect(nodeValue(circuit, values, "y")).toBe(0);
+  });
+});
+
+describe("default circuit sequences", () => {
+  test("every preset simulates its ready stimulus sequence", () => {
+    for (const preset of CIRCUIT_PRESETS) {
+      const sequence = defaultCircuitSequence(preset);
+      expect(sequence.length).toBeGreaterThanOrEqual(4);
+      const result = simulateCircuitSequence(preset.circuit, sequence);
+      expect(result.steps).toHaveLength(sequence.length);
+      expect(result.steps.every((step) => step.converged)).toBe(true);
+    }
+  });
+
+  test("half-adder sequence covers all input combinations", () => {
+    const preset = presetById("half-adder");
+    const result = simulateCircuitSequence(preset.circuit, defaultCircuitSequence(preset));
+    const outputs = result.steps.map((step) => [
+      nodeValue(preset.circuit, step.values, "s"),
+      nodeValue(preset.circuit, step.values, "c"),
+    ]);
+    expect(outputs).toEqual([
+      [0, 0],
+      [1, 0],
+      [1, 0],
+      [0, 1],
+    ]);
+  });
+
+  test("flip-flop sequence produces captured high and low states", () => {
+    const preset = presetById("dff");
+    const result = simulateCircuitSequence(preset.circuit, defaultCircuitSequence(preset));
+    const qValues = result.steps.map((step) => nodeValue(preset.circuit, step.values, "q"));
+    expect(qValues).toContain(1);
+    expect(qValues).toContain(0);
+  });
+
+  test("shift sequence propagates a pulse through both flip-flops", () => {
+    const preset = presetById("shift");
+    const result = simulateCircuitSequence(preset.circuit, defaultCircuitSequence(preset));
+    const q0 = result.steps.map((step) => nodeValue(preset.circuit, step.values, "q0"));
+    const q1 = result.steps.map((step) => nodeValue(preset.circuit, step.values, "q1"));
+    expect(q0).toContain(1);
+    expect(q1).toContain(1);
+    const firstQ0 = q0.indexOf(1);
+    const firstQ1 = q1.indexOf(1);
+    expect(firstQ0).toBeGreaterThanOrEqual(0);
+    expect(firstQ1).toBeGreaterThan(firstQ0);
   });
 });
 

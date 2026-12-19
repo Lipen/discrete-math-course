@@ -422,3 +422,13 @@
   height: auto;
   max-height: 128px;
 }
+
+/* Motion preference: wires fade between signal levels instead of flipping instantly. */
+.circ-wire,
+.circ-junction {
+  transition: stroke 0.22s ease, fill 0.22s ease, opacity 0.22s ease, stroke-width 0.22s ease;
+}
+html[data-motion="off"] .circ-wire,
+html[data-motion="off"] .circ-junction {
+  transition: none;
+}

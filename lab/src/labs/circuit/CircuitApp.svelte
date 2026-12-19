@@ -1,14 +1,10 @@
 <script>
   import {
     buildTruthTable,
-    captureTraceSample,
     cloneCircuit,
     defaultInputs,
     nodeValue,
-    resetState,
-    settle,
-    stepSequential,
-    traceSignals,
+    simulateCircuitSequence,
     validateWire,
   } from "../../domain/circuit/netlist";
   import CircuitEditor from "../shared/circuit/CircuitEditor.svelte";
@@ -16,22 +12,23 @@
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import TruthTableView from "../shared/circuit/TruthTableView.svelte";
-  import WaveformView from "../shared/circuit/WaveformView.svelte";
+  import SequenceEditor from "../shared/timing/SequenceEditor.svelte";
+  import TimingDiagram from "../shared/timing/TimingDiagram.svelte";
   import { nodeGeometry } from "../shared/circuit/node-geometry";
   import { snapToGrid } from "../shared/circuit/wire-router";
-  import { CIRCUIT_PRESETS, presetById } from "./presets";
+  import { CIRCUIT_PRESETS, defaultCircuitSequence, presetById } from "./presets";
 
-  let presetId = $state(CIRCUIT_PRESETS[0].id);
-  let circuit = $state(cloneCircuit(presetById(presetId).circuit));
+  const initialPreset = presetById(CIRCUIT_PRESETS[0].id);
+
+  let presetId = $state(initialPreset.id);
+  let circuit = $state(cloneCircuit(initialPreset.circuit));
+  let sequence = $state(defaultCircuitSequence(initialPreset));
+  let activeStep = $state(sequence.length - 1);
   let selected = $state(null);
-  let inputs = $state(defaultInputs(circuit));
-  let simState = $state(resetState(circuit));
-  let values = $state(settle(circuit, inputs, simState).values);
-  let converged = $state(true);
-  let trace = $state([captureTraceSample(circuit, inputs, values, 0)]);
-  let stepCount = $state(0);
   let nodeCounter = $state(0);
   let wireCounter = $state(0);
+
+  const MAX_SEQUENCE_STEPS = 24;
 
   const presetOptions = CIRCUIT_PRESETS.map((preset) => ({
     id: preset.id,
@@ -74,7 +71,27 @@
 
   const inputNodes = $derived(circuit.nodes.filter((node) => node.kind === "input"));
   const outputNodes = $derived(circuit.nodes.filter((node) => node.kind === "output"));
-  const clockNode = $derived(inputNodes.find((node) => node.clock) ?? null);
+  const inputDefs = $derived(inputNodes.map((node) => ({ id: node.id, label: node.label })));
+  const editorSequence = $derived(
+    sequence.map((step) => {
+      const row = {};
+      for (const node of inputNodes) row[node.id] = step[node.id] === 1 ? 1 : 0;
+      return row;
+    }),
+  );
+
+  const simulation = $derived(simulateCircuitSequence(circuit, sequence));
+  const activeSimulation = $derived(
+    simulation.steps[Math.min(activeStep, simulation.steps.length - 1)] ?? {
+      inputs: defaultInputs(circuit),
+      values: {},
+      converged: true,
+    },
+  );
+  const activeInputs = $derived(activeSimulation.inputs);
+  const values = $derived(activeSimulation.values);
+  const converged = $derived(activeSimulation.converged);
+
   const nodeValues = $derived.by(() => {
     const map = {};
     for (const node of circuit.nodes) {
@@ -85,27 +102,56 @@
     return map;
   });
   const truth = $derived(buildTruthTable(circuit));
-  const signals = $derived(traceSignals(circuit));
-  const currentBits = $derived(truth.inputs.map((input) => inputs[input.id] ?? 0));
+  const currentBits = $derived(truth.inputs.map((input) => activeInputs[input.id] ?? 0));
+
+  const diagramSignals = $derived.by(() => {
+    const inputs = inputNodes.map((node) => ({
+      id: node.id,
+      label: node.label,
+      kind: "input",
+      samples: simulation.steps.map((step) => (step.inputs[node.id] ?? 0)),
+    }));
+    const outputs = outputNodes.map((node) => ({
+      id: node.id,
+      label: node.label,
+      kind: "output",
+      samples: simulation.steps.map((step) => {
+        const value = nodeValue(circuit, step.values, node.id);
+        return value === 1 ? 1 : 0;
+      }),
+    }));
+    return [...inputs, ...outputs];
+  });
+
   const currentPreset = $derived(CIRCUIT_PRESETS.find((preset) => preset.id === presetId) ?? null);
-  const labelFor = $derived(selected?.type === "node" ? "Удалить узел" : selected?.type === "wire" ? "Удалить провод" : "Удалить");
+  const labelFor = $derived(
+    selected?.type === "node" ? "Удалить узел" : selected?.type === "wire" ? "Удалить провод" : "Удалить",
+  );
   const canDelete = $derived(Boolean(selected));
 
-  function resetSimulation(nextCircuit = circuit) {
-    inputs = defaultInputs(nextCircuit);
-    simState = resetState(nextCircuit);
-    const settled = settle(nextCircuit, inputs, simState);
-    values = settled.values;
-    converged = settled.converged;
-    stepCount = 0;
-    trace = [captureTraceSample(nextCircuit, inputs, values, 0)];
+  function sequenceFor(nextCircuit, nextPresetId = "") {
+    const preset = CIRCUIT_PRESETS.find((item) => item.id === nextPresetId);
+    return defaultCircuitSequence(
+      preset ?? {
+        id: nextPresetId,
+        label: "",
+        description: "",
+        meta: [],
+        circuit: nextCircuit,
+      },
+    );
+  }
+
+  function resetSequenceFor(nextCircuit = circuit, nextPresetId = presetId) {
+    sequence = sequenceFor(nextCircuit, nextPresetId);
+    activeStep = Math.max(0, sequence.length - 1);
   }
 
   function replaceCircuit(nextCircuit, keepSelection = false) {
     circuit = nextCircuit;
     presetId = "";
     if (!keepSelection) selected = null;
-    resetSimulation(nextCircuit);
+    resetSequenceFor(nextCircuit, "");
   }
 
   function choosePreset(id) {
@@ -113,51 +159,46 @@
     presetId = preset.id;
     selected = null;
     circuit = cloneCircuit(preset.circuit);
-    resetSimulation(circuit);
+    resetSequenceFor(circuit, preset.id);
   }
 
   function resetPreset() {
     choosePreset(presetId || CIRCUIT_PRESETS[0].id);
   }
 
-  function resetStateOnly() {
-    resetSimulation(circuit);
+  function resetExample() {
+    resetSequenceFor(circuit, presetId);
   }
 
-  function applyInputs(nextInputs) {
-    const result = stepSequential(circuit, nextInputs, simState);
-    inputs = nextInputs;
-    simState = result.state;
-    values = result.values;
-    converged = result.converged;
-    stepCount += 1;
-    trace = [...trace, captureTraceSample(circuit, inputs, values, stepCount)];
+  function selectStep(index) {
+    activeStep = Math.max(0, Math.min(index, simulation.steps.length - 1));
   }
 
-  function toggleInput(nodeId) {
-    applyInputs({ ...inputs, [nodeId]: inputs[nodeId] === 1 ? 0 : 1 });
-  }
-
-  function pulseClock() {
-    if (!clockNode) return;
-    let next = inputs;
-    if (next[clockNode.id] === 1) {
-      next = { ...next, [clockNode.id]: 0 };
-      applyInputs(next);
-    }
-    next = { ...next, [clockNode.id]: 1 };
-    applyInputs(next);
-    next = { ...next, [clockNode.id]: 0 };
-    applyInputs(next);
+  function updateSequence(next) {
+    sequence = next.map((step) => {
+      const copy = {};
+      for (const node of inputNodes) copy[node.id] = step[node.id] === 1 ? 1 : 0;
+      return copy;
+    });
+    activeStep = Math.min(activeStep, sequence.length - 1);
   }
 
   function pickTruthRow(bits) {
     if (!truth.ok) return;
-    const next = { ...inputs };
+    const target = {};
     truth.inputs.forEach((input, index) => {
-      next[input.id] = bits[index];
+      target[input.id] = bits[index];
     });
-    applyInputs(next);
+    const match = sequence.findIndex((step) =>
+      truth.inputs.every((input) => (step[input.id] ?? 0) === target[input.id]),
+    );
+    if (match >= 0) {
+      activeStep = match;
+      return;
+    }
+    const next = sequence.map((step) => ({ ...step }));
+    next[activeStep] = { ...next[activeStep], ...target };
+    sequence = next;
   }
 
   function moveNode(id, x, y) {
@@ -207,9 +248,7 @@
         const y = snapToGrid(48 + row * 128);
         if (x + size.w > 920 || y + size.h > 448) continue;
         const occupied = circuit.nodes.some(
-          (node) =>
-            Math.abs(node.x - x) < 150 &&
-            Math.abs(node.y - y) < 95,
+          (node) => Math.abs(node.x - x) < 150 && Math.abs(node.y - y) < 95,
         );
         if (!occupied) return { x, y };
       }
@@ -268,10 +307,10 @@
 
   function statusText() {
     if (!converged) return "Схема не сошлась за 64 шага: проверьте обратные связи.";
-    if (converged && circuit.nodes.some((node) => node.kind === "dff" || node.kind === "dlatch")) {
-      return "Последовательная схема: переключайте входы и нажимайте «Импульс такта» на фронте.";
+    if (circuit.nodes.some((node) => node.kind === "dff" || node.kind === "dlatch")) {
+      return "Последовательная схема: типовой пример уже показан на диаграмме; меняйте шаги в таблице входов, чтобы увидеть другой сценарий.";
     }
-    return "Комбинационная схема: переключайте входы — таблица истинности и провода обновляются сразу.";
+    return "Комбинационная схема: провода, таблица истинности и временная диаграмма обновляются сразу.";
   }
 </script>
 
@@ -292,7 +331,7 @@
         modalEyebrow="примеры"
         modalTitle="Выбрать схему"
         modalDescription="Комбинационные и последовательные схемы: вентили, высокоуровневые блоки и память."
-        footerNote="Выбор пресета заменит текущую схему и сбросит состояние."
+        footerNote="Выбор пресета заменит текущую схему и сбросит последовательность."
         className="circ-preset-control"
         groups={[{ items: presetOptions }]}
         onChoose={choosePreset}
@@ -300,31 +339,11 @@
         preview={circuitPreview}
       />
       <div class="circ-inputs-block">
-        <span class="control-label">Входы</span>
-        <div class="circ-inputs">
-          {#each inputNodes as node (node.id)}
-            <button
-              type="button"
-              class={`circ-input-btn ${inputs[node.id] === 1 ? "is-on" : ""}`}
-              aria-pressed={inputs[node.id] === 1}
-              onclick={() => toggleInput(node.id)}
-            >
-              <span>{node.label}</span>
-              <b>{inputs[node.id] ?? 0}</b>
-            </button>
-          {/each}
-          {#if inputNodes.length === 0}
-            <span class="circ-muted">добавьте вход</span>
-          {/if}
-        </div>
+        <span class="control-label">Показанный шаг</span>
+        <span class="circ-step-chip">шаг {activeStep} из {sequence.length - 1}</span>
       </div>
       <div class="circ-top-actions">
-        {#if clockNode}
-          <button type="button" class="circ-pulse-btn" onclick={pulseClock}>
-            Импульс {clockNode.label}
-          </button>
-        {/if}
-        <button type="button" onclick={resetStateOnly}>Сброс состояния</button>
+        <button type="button" onclick={resetExample}>Сбросить пример</button>
       </div>
     </div>
     <p class="circ-hint">
@@ -383,7 +402,7 @@
       <span>проводов: {circuit.wires.length}</span>
       <span>входов: {inputNodes.length}</span>
       <span>выходов: {outputNodes.length}</span>
-      <span>событий: {trace.length}</span>
+      <span>шагов: {sequence.length}</span>
     </div>
   </Panel>
 
@@ -404,11 +423,43 @@
       <div class="panel-head">
         <div>
           <div class="eyebrow">Временная диаграмма</div>
-          <h2>События и сигналы</h2>
+          <h2>Сигналы по шагам</h2>
         </div>
-        <span class="circ-panel-note">шагов: {trace.length}</span>
+        <span class="circ-panel-note">шагов: {diagramSignals[0]?.samples.length ?? 0}</span>
       </div>
-      <WaveformView {trace} {signals} />
+      <TimingDiagram
+        signals={diagramSignals}
+        steps={simulation.steps.length}
+        {activeStep}
+        onSelectStep={selectStep}
+        ariaLabel="Временная диаграмма схемы"
+      />
+      <p class="circ-wave-note">
+        Типовой пример показан сразу. Клик по столбцу выбирает шаг на схеме; меняйте значения в таблице входов снизу.
+      </p>
     </Panel>
   </div>
+
+  <Panel class="circ-sequence-panel">
+    <div class="panel-head">
+      <div>
+        <div class="eyebrow">Стимулы</div>
+        <h2>Последовательность входов</h2>
+      </div>
+    </div>
+    {#if inputDefs.length}
+      <SequenceEditor
+        inputs={inputDefs}
+        sequence={editorSequence}
+        {activeStep}
+        onSelectStep={selectStep}
+        onChange={updateSequence}
+        maxSteps={MAX_SEQUENCE_STEPS}
+        label="Входные векторы"
+        hint="Клетки 0/1 задают значения входов по шагам. Новый шаг копирует последний вектор. Выберите шаг и удалите его крестиком."
+      />
+    {:else}
+      <p class="circ-muted">Добавьте вход (клемму «Вход») из палитры, чтобы задать последовательность.</p>
+    {/if}
+  </Panel>
 </div>

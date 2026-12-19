@@ -179,6 +179,14 @@ for (const page of pages) {
     }
 
     if (page === "functions.html") {
+      if ((await tab.locator(".fun-subtabs [role='tab']").count()) !== 4)
+        failures.push(`${page}: нет четырёх суб-табов отображения`);
+      if ((await tab.locator("#image-preimage").count()) !== 1)
+        failures.push(`${page}: стартовый суб-таб образа и прообраза не показан`);
+      if ((await tab.locator("#inverse-compose").count()) !== 0)
+        failures.push(`${page}: композиция видна вне своего суб-таба`);
+      await tab.getByRole("tab", { name: "Обратная и композиция", exact: true }).click();
+      await tab.waitForTimeout(60);
       if ((await tab.locator("#inverse-compose").count()) !== 1)
         failures.push(`${page}: блок обратной функции и композиции не показан`);
       if ((await tab.locator("#inverse-status").count()) !== 1) failures.push(`${page}: статус обратимости не показан`);
@@ -191,6 +199,12 @@ for (const page of pages) {
     }
 
     if (page === "boolean-functions.html") {
+      if ((await tab.locator(".bools-subtabs [role='tab']").count()) !== 3)
+        failures.push(`${page}: нет трёх суб-табов представлений функции`);
+      if ((await tab.locator("#canonical").count()) !== 0)
+        failures.push(`${page}: канонические формы видны вне своего суб-таба`);
+      await tab.getByRole("tab", { name: "Канонические формы", exact: true }).click();
+      await tab.waitForTimeout(60);
       if ((await tab.locator("#canonical").count()) !== 1) failures.push(`${page}: блок канонических форм не показан`);
       if ((await tab.locator(".canon-term").count()) < 1) failures.push(`${page}: нет термов канонических форм`);
       await tab.locator(".canon-term").first().click();
@@ -201,6 +215,7 @@ for (const page of pages) {
       if ((await tab.locator("#canon-metrics .metric").count()) !== 4)
         failures.push(`${page}: метрики канонических форм неполны`);
       await tab.locator('#arity button[data-value="4"]').click();
+      await tab.getByRole("tab", { name: "Куб и карта", exact: true }).click();
       await tab.waitForTimeout(100);
       if ((await tab.locator(".hc4-node").count()) !== 16)
         failures.push(`${page}: четырёхмерный гиперкуб не построен из 16 вершин`);
@@ -355,8 +370,12 @@ for (const page of pages) {
     if (page === "graph-traversal.html") {
       if ((await tab.locator(".graph-node").count()) !== 6) failures.push(`${page}: стартовый граф не из 6 вершин`);
       if ((await tab.locator(".gt-edge").count()) !== 7) failures.push(`${page}: стартовый граф не из 7 рёбер`);
-      const firstStep = (await tab.locator(".gt-step-indicator").textContent()) ?? "";
-      if (!firstStep.includes("шаг 0 из")) failures.push(`${page}: стартовый шаг не 0`);
+      const bfsImmediate = (await tab.locator(".gt-verdict").textContent()) ?? "";
+      if (!bfsImmediate.includes("открыто 6 из 6")) failures.push(`${page}: итог BFS не показан сразу`);
+      if ((await tab.locator(".gt-step-buttons").count()) !== 0)
+        failures.push(`${page}: шаговые кнопки видны в режиме результата обхода`);
+      await tab.getByRole("button", { name: "По шагам", exact: true }).click();
+      await tab.waitForTimeout(60);
       await tab.getByRole("button", { name: "Следующий шаг", exact: true }).click();
       await tab.getByRole("button", { name: "Следующий шаг", exact: true }).click();
       await tab.waitForTimeout(60);
@@ -367,9 +386,8 @@ for (const page of pages) {
       await tab.waitForTimeout(60);
       const bfsVerdict = (await tab.locator(".gt-verdict").textContent()) ?? "";
       if (!bfsVerdict.includes("открыто 6 из 6")) failures.push(`${page}: итог BFS не совпал`);
+      await tab.getByRole("button", { name: "Результат", exact: true }).click();
       await tab.getByRole("button", { name: "DFS · рекурсия", exact: true }).click();
-      await tab.waitForTimeout(60);
-      await tab.getByRole("button", { name: "В конец", exact: true }).click();
       await tab.waitForTimeout(60);
       const dfsVerdict = (await tab.locator(".gt-verdict").textContent()) ?? "";
       if (!dfsVerdict.includes("цикл")) failures.push(`${page}: DFS не нашёл цикл`);
@@ -378,30 +396,24 @@ for (const page of pages) {
       await tab.locator(".gt-preset-control .preset-picker-button").click();
       await tab.locator('[data-preset-id="dag"]').click();
       await tab.waitForTimeout(80);
-      const dagStart = (await tab.locator(".gt-step-indicator").textContent()) ?? "";
-      if (!dagStart.includes("шаг 0 из")) failures.push(`${page}: смена пресета не сбросила шаг`);
-      await tab.getByRole("button", { name: "В конец", exact: true }).click();
-      await tab.waitForTimeout(60);
       const dagVerdict = (await tab.locator(".gt-verdict").textContent()) ?? "";
       if (!dagVerdict.includes("Топологический порядок"))
         failures.push(`${page}: DFS не выдал топологический порядок для DAG`);
       await tab.getByRole("button", { name: "без стрелок", exact: true }).click();
       await tab.waitForTimeout(60);
-      const directionStart = (await tab.locator(".gt-step-indicator").textContent()) ?? "";
-      if (!directionStart.includes("шаг 0 из")) failures.push(`${page}: смена ориентации не сбросила шаг`);
+      if ((await tab.locator(".gt-step-buttons").count()) !== 0)
+        failures.push(`${page}: смена ориентации включила пошаговый режим`);
     }
 
     if (page === "bridges.html") {
       if ((await tab.locator(".graph-node").count()) !== 7) failures.push(`${page}: стартовый граф не из 7 вершин`);
       if ((await tab.locator(".br-edge").count()) !== 8) failures.push(`${page}: стартовый граф не из 8 рёбер`);
-      const initStep = (await tab.locator(".br-step-indicator").textContent()) ?? "";
-      if (!initStep.includes("шаг 0 из")) failures.push(`${page}: стартовый шаг не 0`);
-      await tab.getByRole("button", { name: "В конец", exact: true }).click();
-      await tab.waitForTimeout(80);
+      if ((await tab.locator(".br-step-buttons").count()) !== 0)
+        failures.push(`${page}: шаговые кнопки видны в режиме результата мостов`);
       const bridges = (await tab.locator(".br-count-card.is-bridge b").textContent()) ?? "";
       const articulations = (await tab.locator(".br-count-card.is-articulation b").textContent()) ?? "";
-      if (!bridges.includes("2")) failures.push(`${page}: мостов не 2`);
-      if (!articulations.includes("3")) failures.push(`${page}: точек сочленения не 3`);
+      if (!bridges.includes("2")) failures.push(`${page}: мостов не 2 сразу`);
+      if (!articulations.includes("3")) failures.push(`${page}: точек сочленения не 3 сразу`);
       const verdict = (await tab.locator(".br-verdict").textContent()) ?? "";
       if (!verdict.includes("мосты")) failures.push(`${page}: итоговый вердикт не перечисляет мосты`);
       const chip = tab.locator(".br-removal-chip").first();
@@ -419,8 +431,6 @@ for (const page of pages) {
       await tab.locator(".br-preset-control .preset-picker-button").click();
       await tab.locator('[data-preset-id="wheel"]').click();
       await tab.waitForTimeout(80);
-      await tab.getByRole("button", { name: "В конец", exact: true }).click();
-      await tab.waitForTimeout(60);
       const wheelBridges = (await tab.locator(".br-count-card.is-bridge b").textContent()) ?? "";
       const wheelVerdict = (await tab.locator(".br-verdict").textContent()) ?? "";
       if (!wheelBridges.includes("0")) failures.push(`${page}: у колеса нашёлся мост`);
@@ -430,39 +440,44 @@ for (const page of pages) {
 
     if (page === "latches.html") {
       const qValue = async () => (await tab.locator(".seq-q-value").textContent())?.trim();
-      if ((await qValue()) !== "0") failures.push(`${page}: стартовый Q не 0`);
-      await tab.locator('[data-input="s"]').click();
-      if ((await qValue()) !== "1") failures.push(`${page}: S=1 не установил Q=1`);
-      await tab.locator('[data-input="s"]').click();
-      if ((await qValue()) !== "1") failures.push(`${page}: SR-защёлка не удержала 1`);
-      await tab.locator('[data-input="r"]').click();
-      if ((await qValue()) !== "0") failures.push(`${page}: R=1 не сбросил Q`);
-      await tab.getByRole("button", { name: "Сброс", exact: true }).click();
-      await tab.locator('[data-input="s"]').click();
-      await tab.locator('[data-input="r"]').click();
-      if (!((await tab.locator(".seq-message").textContent()) ?? "").includes("запрещённая"))
-        failures.push(`${page}: S=R=1 не помечен запрещённым`);
-      await tab.getByRole("button", { name: "Снять S и R сразу", exact: true }).click();
-      if ((await qValue()) !== "X") failures.push(`${page}: гонка после S=R=1 не дала X`);
-      await tab.getByRole("button", { name: "Сброс", exact: true }).click();
-
+      if ((await tab.locator(".timing-canvas").count()) !== 1)
+        failures.push(`${page}: временная диаграмма не показана сразу`);
+      if ((await tab.locator(".seq-step-btn").count()) !== 8)
+        failures.push(`${page}: стартовый пример SR не из 8 шагов`);
+      if ((await tab.locator(".seq-bit").count()) !== 16) failures.push(`${page}: таблица входов SR не из 2×8 клеток`);
+      await tab.getByRole("button", { name: "Показать состояние на шаге 1" }).click();
+      await tab.waitForTimeout(60);
+      if ((await qValue()) !== "1") failures.push(`${page}: на шаге 1 SR не установил Q=1`);
+      await tab.locator('.seq-bit[aria-label^="Шаг 0, S: 0"]').click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator('.seq-bit[aria-label^="Шаг 0, S: 1"]').count()) !== 1)
+        failures.push(`${page}: клик по клетке последовательности не изменил вход`);
+      if ((await qValue()) !== "1") failures.push(`${page}: выбранный шаг 0 не показал Q=1 после правки S`);
+      const stepsBefore = await tab.locator(".seq-step-btn").count();
+      await tab.getByRole("button", { name: "Добавить шаг", exact: true }).click();
+      await tab.waitForTimeout(60);
+      if ((await tab.locator(".seq-step-btn").count()) !== stepsBefore + 1)
+        failures.push(`${page}: не добавился шаг последовательности`);
+      await tab.locator(".seq-del-btn").first().click();
+      await tab.waitForTimeout(60);
+      if ((await tab.locator(".seq-step-btn").count()) !== stepsBefore)
+        failures.push(`${page}: удаление шага не сработало`);
       await tab.getByRole("button", { name: "D-защёлка", exact: true }).click();
-      await tab.locator('[data-input="c"]').click();
-      await tab.locator('[data-input="d"]').click();
-      if ((await qValue()) !== "1") failures.push(`${page}: прозрачная D-защёлка не пропустила Q=D=1`);
-      await tab.locator('[data-input="c"]').click();
-      await tab.locator('[data-input="d"]').click();
-      if ((await qValue()) !== "1") failures.push(`${page}: запертая D-защёлка не удержала 1`);
-
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".seq-step-btn").count()) !== 8) failures.push(`${page}: пример D-защёлки не из 8 шагов`);
       await tab.getByRole("button", { name: "D-триггер", exact: true }).click();
-      await tab.locator('[data-input="d"]').click();
-      if ((await qValue()) !== "0") failures.push(`${page}: D-триггер изменил Q без фронта`);
-      await tab.getByRole("button", { name: "Импульс такта 0→1→0", exact: true }).click();
-      if ((await qValue()) !== "1") failures.push(`${page}: D-триггер не захватил 1 по фронту`);
-      await tab.locator('[data-input="d"]').click();
-      if ((await qValue()) !== "1") failures.push(`${page}: D-триггер изменил Q при C=0`);
-      await tab.getByRole("button", { name: "Импульс такта 0→1→0", exact: true }).click();
-      if ((await qValue()) !== "0") failures.push(`${page}: D-триггер не захватил 0 по следующему фронту`);
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".seq-step-btn").count()) !== 10)
+        failures.push(`${page}: пример D-триггера не из 10 шагов`);
+      await tab.getByRole("button", { name: "Показать состояние на шаге 5" }).click();
+      await tab.waitForTimeout(60);
+      if ((await qValue()) !== "0") failures.push(`${page}: D-триггер на шаге 5 не захватил 0`);
+      await tab.locator("#motion").click();
+      await tab.waitForTimeout(40);
+      if ((await tab.locator("html").getAttribute("data-motion")) !== "off")
+        failures.push(`${page}: переключатель анимации не выключил переходы`);
+      await tab.locator("#motion").click();
+      await tab.waitForTimeout(40);
     }
 
     if (page === "circuit.html") {
@@ -472,25 +487,32 @@ for (const page of pages) {
         failures.push(`${page}: разветвления не отмечены точками`);
       if ((await tab.locator(".circ-editor-grid-minor").count()) !== 1)
         failures.push(`${page}: нет микро-сетки редактора`);
-      await tab.locator(".circ-input-btn").first().click();
-      await tab.waitForTimeout(80);
+      if ((await tab.locator(".timing-canvas").count()) !== 1)
+        failures.push(`${page}: временная диаграмма схемы не показана сразу`);
+      if ((await tab.locator(".seq-step-btn").count()) !== 4)
+        failures.push(`${page}: стартовая последовательность полусумматора не из 4 шагов`);
+      if ((await tab.locator(".seq-bit").count()) !== 8)
+        failures.push(`${page}: таблица входов полусумматора не из 2×4 клеток`);
+      const waveBefore = await tab.locator(".timing-canvas").getAttribute("aria-label");
+      await tab.locator('.seq-bit[aria-label^="Шаг 0, A: 0"]').click();
+      await tab.waitForTimeout(100);
       if ((await tab.locator(".circ-truth-table tbody tr.is-active").count()) !== 1)
-        failures.push(`${page}: переключение входа не подсветило строку таблицы`);
-      if ((await tab.locator(".circ-wave-time").count()) < 2)
-        failures.push(`${page}: переключение входа не добавило событие в волну`);
+        failures.push(`${page}: правка входа не подсветила строку таблицы`);
+      const waveAfter = await tab.locator(".timing-canvas").getAttribute("aria-label");
+      if (waveBefore === waveAfter) failures.push(`${page}: правка последовательности не изменила временную диаграмму`);
       await tab.locator(".circ-preset-control .preset-picker-button").click();
       await tab.locator('[data-preset-id="dff"]').click();
-      await tab.waitForTimeout(100);
+      await tab.waitForTimeout(120);
       if ((await tab.locator(".circ-blocked-note").count()) !== 1)
         failures.push(`${page}: для DFF не скрыта таблица истинности`);
-      if ((await tab.locator(".circ-pulse-btn").count()) !== 1)
-        failures.push(`${page}: для DFF нет кнопки импульса такта`);
-      await tab.locator(".circ-input-btn").first().click();
-      await tab.waitForTimeout(60);
-      await tab.locator(".circ-pulse-btn").click();
-      await tab.waitForTimeout(100);
-      if ((await tab.locator(".circ-wave-time").count()) < 4)
-        failures.push(`${page}: импульс такта не добавил фронт и спад в волну`);
+      if ((await tab.locator(".seq-step-btn").count()) !== 10) failures.push(`${page}: пример DFF не из 10 шагов`);
+      if ((await tab.locator(".seq-bit").count()) !== 20)
+        failures.push(`${page}: таблица входов DFF не из 2×10 клеток`);
+      const dffWaveBefore = await tab.locator(".timing-canvas").getAttribute("aria-label");
+      await tab.locator('.seq-bit[aria-label^="Шаг 4, CLK: 0"]').click();
+      await tab.waitForTimeout(120);
+      if ((await tab.locator(".timing-canvas").getAttribute("aria-label")) === dffWaveBefore)
+        failures.push(`${page}: правка CLK в DFF не изменила диаграмму`);
       const nodesBefore = await tab.locator(".circ-node").count();
       await tab.getByRole("button", { name: "AND", exact: true }).click();
       await tab.waitForTimeout(80);
@@ -512,18 +534,37 @@ for (const page of pages) {
 
     if (page === "computation.html") {
       if ((await tab.locator(".dfa-node").count()) !== 3) failures.push(`${page}: автомат не из 3 состояний`);
-      await tab.getByRole("button", { name: "В конец" }).click();
-      await tab.waitForTimeout(100);
       const dfaResult = (await tab.locator(".dfa-result").textContent()) ?? "";
-      if (!dfaResult.includes("принято")) failures.push(`${page}: DFA не принял 101`);
+      if (!dfaResult.includes("принято")) failures.push(`${page}: DFA не показал результат 101 сразу`);
+      if ((await tab.locator(".theory-step-buttons").count()) !== 0)
+        failures.push(`${page}: пошаговые кнопки видны в режиме результата DFA`);
+      await tab.getByRole("button", { name: "По шагам", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".theory-step-buttons").count()) !== 1)
+        failures.push(`${page}: в режиме «По шагам» нет кнопок шага DFA`);
+      await tab.getByRole("button", { name: "Шаг", exact: true }).click();
+      await tab.waitForTimeout(60);
+      if (!((await tab.locator(".dfa-result").textContent()) ?? "").includes("шаг 1"))
+        failures.push(`${page}: шаг DFA не продвинулся`);
+      await tab.getByRole("button", { name: "В конец" }).click();
+      await tab.waitForTimeout(60);
+      await tab.getByRole("button", { name: "Результат", exact: true }).click();
       await tab.getByRole("button", { name: "Машина Тьюринга" }).click();
       await tab.waitForSelector(".tm-tape");
-      await tab.getByRole("button", { name: "В конец" }).click();
-      await tab.waitForTimeout(100);
       const tmStatus = (await tab.locator(".tm-status").textContent()) ?? "";
-      if (!tmStatus.includes("принято")) failures.push(`${page}: TM не приняла 101`);
+      if (!tmStatus.includes("принято")) failures.push(`${page}: TM не показала результат 101 сразу`);
       const tape = (await tab.locator(".tm-tape").textContent()) ?? "";
       if (!tape.includes("110")) failures.push(`${page}: TM не выдала 110`);
+      await tab.getByRole("button", { name: "По шагам", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".theory-step-buttons").count()) !== 1)
+        failures.push(`${page}: в режиме «По шагам» нет кнопок TM`);
+      if (!((await tab.locator(".tm-status").textContent()) ?? "").includes("шаг 0"))
+        failures.push(`${page}: TM в режиме шагов не начала с шага 0`);
+      await tab.getByRole("button", { name: "Результат", exact: true }).click();
+      await tab.waitForTimeout(60);
+      if (!((await tab.locator(".tm-status").textContent()) ?? "").includes("принято"))
+        failures.push(`${page}: возврат в результат TM не показал итог`);
       await tab.locator(".tm-preset-control select").selectOption("custom");
       await tab.waitForTimeout(120);
       if ((await tab.locator(".tm-transition-input").count()) < 1)
@@ -584,11 +625,11 @@ for (const page of pages) {
     if (page === "flow.html") {
       if ((await tab.locator(".flow-edge").count()) !== 5) failures.push(`${page}: стартовая сеть не из 5 рёбер`);
       const stepText = (await tab.locator(".flow-step-indicator").textContent()) ?? "";
-      if (!stepText.includes("шаг 0 из 3")) failures.push(`${page}: стартовый шаг не 0 из 3`);
-      await tab.getByRole("button", { name: "В конец" }).click();
-      await tab.waitForTimeout(100);
+      if (!stepText.includes("итог")) failures.push(`${page}: стартовый поток не показан итогом`);
+      if ((await tab.locator(".flow-step-buttons").count()) !== 0)
+        failures.push(`${page}: шаговые кнопки видны в режиме результата потока`);
       const maxFlow = (await tab.locator(".flow-max-value").textContent()) ?? "";
-      if (!maxFlow.includes("7")) failures.push(`${page}: max-flow не 7`);
+      if (!maxFlow.includes("7")) failures.push(`${page}: max-flow не 7 сразу`);
       const cutValue = (await tab.locator(".flow-cut-value").textContent()) ?? "";
       if (!cutValue.includes("7")) failures.push(`${page}: min-cut не 7`);
       if ((await tab.locator(".flow-node.is-cut-left").count()) !== 3)
@@ -648,10 +689,8 @@ for (const page of pages) {
         failures.push(`${page}: кнопка пресета не обновилась после выбора`);
       if ((await tab.locator(".flow-preset-control .preset-picker-reset").count()) !== 1)
         failures.push(`${page}: рядом с пресетом нет кнопки сброса`);
-      await tab.getByRole("button", { name: "В конец" }).click();
-      await tab.waitForTimeout(100);
       const traceFlow = (await tab.locator(".flow-max-value").textContent()) ?? "";
-      if (!traceFlow.includes("5")) failures.push(`${page}: trace max-flow не 5`);
+      if (!traceFlow.includes("5")) failures.push(`${page}: trace max-flow не 5 сразу`);
       if ((await tab.locator(".flow-decomp-panel").count()) !== 1)
         failures.push(`${page}: панель разложения потока не показана`);
       if ((await tab.locator(".flow-residual-panel").count()) !== 1)
@@ -669,7 +708,7 @@ for (const page of pages) {
       await tab.locator(".flow-preset-control .preset-picker-reset").click();
       await tab.waitForTimeout(80);
       const resetStepText = (await tab.locator(".flow-step-indicator").textContent()) ?? "";
-      if (!resetStepText.includes("шаг 0")) failures.push(`${page}: кнопка сброса рядом с пресетом не вернула шаг 0`);
+      if (!resetStepText.includes("итог")) failures.push(`${page}: сброс пресета не вернул режим результата`);
     }
 
     if (page === "rsa.html") {
@@ -1219,25 +1258,28 @@ for (const page of pages) {
     }
     if (page === "graph-traversal.html") {
       await activateState(tab.getByRole("button", { name: "DFS · рекурсия", exact: true }), "DFS");
-      await activateState(tab.getByRole("button", { name: "В конец", exact: true }), "DFS в конце");
+      await activateState(tab.getByRole("button", { name: "По шагам", exact: true }), "обход по шагам");
     }
     if (page === "bridges.html") {
-      await activateState(tab.getByRole("button", { name: "В конец", exact: true }), "мосты в конце");
+      await activateState(tab.getByRole("button", { name: "По шагам", exact: true }), "мосты по шагам");
       await activateState(tab.locator(".br-removal-chip").first(), "выемка");
     }
     if (page === "latches.html") {
       await activateState(tab.getByRole("button", { name: "D-триггер", exact: true }), "D-триггер");
-      await activateState(tab.getByRole("button", { name: "Импульс такта 0→1→0", exact: true }), "импульс такта");
+      await activateState(tab.locator(".seq-bit").first(), "правка входа");
     }
     if (page === "circuit.html") {
       await activateState(tab.getByRole("button", { name: "AND", exact: true }), "добавление AND");
-      await activateState(tab.locator(".circ-input-btn").first(), "переключение входа");
+      await activateState(tab.locator(".seq-bit").first(), "правка входа");
     }
     if (page === "functions.html") {
+      await activateState(tab.getByRole("tab", { name: "Ядро", exact: true }), "ядро функции");
+      await activateState(tab.getByRole("tab", { name: "Образ и прообраз", exact: true }), "образ и прообраз");
       await activateState(tab.getByRole("button", { name: "Сузить кодомен до образа", exact: true }), "кодомен сужен");
     }
     if (page === "boolean-functions.html") {
       await activateState(tab.locator('#arity button[data-value="4"]'), "4 переменные");
+      await activateState(tab.getByRole("tab", { name: "Куб и карта", exact: true }), "куб 4 переменных");
     }
     if (page === "minimization.html") {
       for (const name of ["Таблица", "Куб"]) {

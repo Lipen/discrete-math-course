@@ -2,9 +2,15 @@
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import Segmented from "../shared/Segmented.svelte";
+  import SequenceEditor from "../shared/timing/SequenceEditor.svelte";
+  import TimingDiagram from "../shared/timing/TimingDiagram.svelte";
   import MemorySchematic from "./MemorySchematic.svelte";
-  import Waveform from "./Waveform.svelte";
-  import { initialState, MODE_INFO, patchInput, pulseClock, toggleInput } from "./model";
+  import {
+    HISTORY_LIMIT,
+    MODE_INFO,
+    defaultSequence,
+    simulateSequence,
+  } from "./model";
 
   const modeOptions = [
     { id: "sr", label: "SR-защёлка" },
@@ -13,32 +19,86 @@
   ];
 
   let mode = $state("sr");
-  let state = $state(initialState("sr"));
+  let sequence = $state(defaultSequence("sr"));
+  let activeStep = $state(sequence.length - 1);
 
   const info = $derived(MODE_INFO[mode]);
-  const sample = $derived(state.history[state.history.length - 1]);
+  const state = $derived(simulateSequence(mode, sequence));
   const history = $derived(state.history);
+  const sample = $derived(history[activeStep] ?? history[history.length - 1]);
   const isD = $derived(mode !== "sr");
+
+  const inputDefs = $derived(
+    mode === "sr"
+      ? [
+          { id: "s", label: "S" },
+          { id: "r", label: "R" },
+        ]
+      : [
+          { id: "d", label: "D" },
+          { id: "c", label: "C" },
+        ],
+  );
+
+  const editorSequence = $derived(
+    sequence.map((step) => ({
+      s: step.s ? 1 : 0,
+      r: step.r ? 1 : 0,
+      d: step.d ? 1 : 0,
+      c: step.c ? 1 : 0,
+    })),
+  );
+
+  const diagramSignals = $derived.by(() => {
+    const bit = (value) => (value ? 1 : 0);
+    if (mode === "sr") {
+      return [
+        { id: "s", label: "S", kind: "input", samples: history.map((item) => bit(item.inputs.s)) },
+        { id: "r", label: "R", kind: "input", samples: history.map((item) => bit(item.inputs.r)) },
+        { id: "q", label: "Q", kind: "output", samples: history.map((item) => item.q) },
+        { id: "qbar", label: "Q̄", kind: "output", samples: history.map((item) => item.qbar) },
+      ];
+    }
+    if (mode === "dlatch") {
+      return [
+        { id: "d", label: "D", kind: "input", samples: history.map((item) => bit(item.inputs.d)) },
+        { id: "c", label: "C", kind: "input", samples: history.map((item) => bit(item.inputs.c)) },
+        { id: "sgate", label: "S′", kind: "state", samples: history.map((item) => bit(item.sGate)) },
+        { id: "rgate", label: "R′", kind: "state", samples: history.map((item) => bit(item.rGate)) },
+        { id: "q", label: "Q", kind: "output", samples: history.map((item) => item.q) },
+      ];
+    }
+    return [
+      { id: "d", label: "D", kind: "input", samples: history.map((item) => bit(item.inputs.d)) },
+      { id: "c", label: "C", kind: "input", samples: history.map((item) => bit(item.inputs.c)) },
+      { id: "m", label: "M", kind: "state", samples: history.map((item) => item.master) },
+      { id: "q", label: "Q", kind: "output", samples: history.map((item) => item.q) },
+    ];
+  });
 
   function changeMode(next) {
     mode = next;
-    state = initialState(next);
+    sequence = defaultSequence(next);
+    activeStep = sequence.length - 1;
   }
 
-  function toggle(key) {
-    state = toggleInput(state, key);
+  function resetSequence() {
+    sequence = defaultSequence(mode);
+    activeStep = sequence.length - 1;
   }
 
-  function pulse() {
-    state = pulseClock(state);
+  function selectStep(index) {
+    activeStep = Math.max(0, Math.min(index, history.length - 1));
   }
 
-  function releaseBoth() {
-    state = patchInput(state, { s: false, r: false });
-  }
-
-  function reset() {
-    state = initialState(mode);
+  function updateSequence(next) {
+    sequence = next.map((step) => ({
+      s: step.s === 1,
+      r: step.r === 1,
+      d: step.d === 1,
+      c: step.c === 1,
+    }));
+    activeStep = Math.min(activeStep, sequence.length - 1);
   }
 
   function bitText(value) {
@@ -54,51 +114,9 @@
         <Segmented options={modeOptions} value={mode} onChange={changeMode} label="Тип элемента памяти" />
       </div>
       <div class="seq-inputs">
-        <span class="control-label">Входы</span>
-        {#if mode === "sr"}
-          <button
-            type="button"
-            class={`seq-input ${state.inputs.s ? "is-on" : ""}`}
-            data-input="s"
-            aria-pressed={state.inputs.s}
-            onclick={() => toggle("s")}
-          >
-            S = {state.inputs.s ? 1 : 0}
-          </button>
-          <button
-            type="button"
-            class={`seq-input ${state.inputs.r ? "is-on" : ""}`}
-            data-input="r"
-            aria-pressed={state.inputs.r}
-            onclick={() => toggle("r")}
-          >
-            R = {state.inputs.r ? 1 : 0}
-          </button>
-          {#if state.inputs.s && state.inputs.r}
-            <button type="button" class="seq-pulse" onclick={releaseBoth}>Снять S и R сразу</button>
-          {/if}
-        {:else}
-          <button
-            type="button"
-            class={`seq-input ${state.inputs.d ? "is-on" : ""}`}
-            data-input="d"
-            aria-pressed={state.inputs.d}
-            onclick={() => toggle("d")}
-          >
-            D = {state.inputs.d ? 1 : 0}
-          </button>
-          <button
-            type="button"
-            class={`seq-input seq-clock ${state.inputs.c ? "is-on" : ""}`}
-            data-input="c"
-            aria-pressed={state.inputs.c}
-            onclick={() => toggle("c")}
-          >
-            C = {state.inputs.c ? 1 : 0}
-          </button>
-          <button type="button" class="seq-pulse" onclick={pulse}>Импульс такта 0→1→0</button>
-        {/if}
-        <button type="button" class="seq-reset" onclick={reset}>Сброс</button>
+        <span class="control-label">Показанный шаг</span>
+        <span class="seq-step-chip">шаг {activeStep} из {history.length - 1}</span>
+        <button type="button" class="seq-reset" onclick={resetSequence}>Сбросить пример</button>
       </div>
     </div>
     <p class="seq-hint">{info.hint}</p>
@@ -135,8 +153,8 @@
     <Panel class="seq-status-panel">
       <div class="panel-head">
         <div>
-          <div class="eyebrow">Сейчас</div>
-          <h2>Текущее состояние</h2>
+          <div class="eyebrow">Шаг {activeStep}</div>
+          <h2>Состояние</h2>
         </div>
       </div>
       <div class="seq-output-card">
@@ -271,31 +289,51 @@
     </Panel>
   </div>
 
-  <Panel class="seq-wave-panel">
-    <div class="panel-head">
-      <div>
-        <div class="eyebrow">Время</div>
-        <h2>Временная диаграмма</h2>
+  <div class="seq-timing-grid">
+    <Panel class="seq-wave-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">Время</div>
+          <h2>Временная диаграмма</h2>
+        </div>
+        <span class="seq-step-count">шагов: {history.length}</span>
       </div>
-      <span class="seq-step-count">шагов: {history.length}</span>
-    </div>
-    {#if history.length <= 1}
-      <div class="seq-wave-empty">
-        <b>Исходное состояние</b>
-        <span>Переключите вход или нажмите «Импульс такта» — временная диаграмма появится после первого события.</span>
-      </div>
-    {:else}
-      <Waveform {mode} {history} />
+      <TimingDiagram
+        signals={diagramSignals}
+        steps={history.length}
+        {activeStep}
+        onSelectStep={selectStep}
+        ariaLabel="Временная диаграмма защёлки"
+      />
       <p class="seq-wave-note">
-        Каждое изменение входа добавляет новый столбец. Импульс такта добавляет переходы 0→1→0. Текущий столбец выделен.
+        Показан типовой пример сразу. Меняйте входы в таблице справа или кликните по столбцу диаграммы, чтобы увидеть выбранный шаг на схеме.
       </p>
-    {/if}
-  </Panel>
+    </Panel>
+
+    <Panel class="seq-sequence-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">Стимулы</div>
+          <h2>Последовательность входов</h2>
+        </div>
+      </div>
+      <SequenceEditor
+        inputs={inputDefs}
+        sequence={editorSequence}
+        {activeStep}
+        onSelectStep={selectStep}
+        onChange={updateSequence}
+        maxSteps={HISTORY_LIMIT}
+        label="Входные векторы"
+        hint="Клетки 0/1 задают входы на каждом шаге. Новый шаг копирует последний вектор. Выберите шаг и удалите его крестиком."
+      />
+    </Panel>
+  </div>
 
   {#if isD && mode === "dff"}
     <div class="seq-compare-note">
       <b>Чем триггер отличается от защёлки.</b>
-      При C=1 D-защёлка прозрачна и сразу меняет Q, а Master-Slave D-триггер держит Q до фронта. Переключите схему на «D-защёлка» и повторите ту же последовательность.
+      При C=1 D-защёлка прозрачна и сразу меняет Q, а Master-Slave D-триггер держит Q до фронта. Переключите схему на «D-защёлка» и сравните ту же последовательность.
     </div>
   {/if}
 </div>

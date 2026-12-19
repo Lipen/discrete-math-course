@@ -355,6 +355,37 @@ export function stepSequential(circuit: Circuit, inputs: Record<string, Bit>, st
   return { state: nextState, values: after.values, converged: before.converged && after.converged };
 }
 
+export interface CircuitSequenceStepResult {
+  inputs: Record<string, Bit>;
+  values: PortValues;
+  converged: boolean;
+}
+
+export interface CircuitSequenceResult {
+  steps: CircuitSequenceStepResult[];
+  state: SimState;
+}
+
+export function simulateCircuitSequence(
+  circuit: Circuit,
+  sequence: Array<Record<string, Bit | undefined>>,
+): CircuitSequenceResult {
+  let state = resetState(circuit);
+  const base = defaultInputs(circuit);
+  const steps: CircuitSequenceStepResult[] = [];
+  for (const raw of sequence) {
+    const inputs: Record<string, Bit> = { ...base };
+    for (const key of Object.keys(base)) {
+      const value = raw[key];
+      if (value === 0 || value === 1) inputs[key] = value;
+    }
+    const result = stepSequential(circuit, inputs, state);
+    state = result.state;
+    steps.push({ inputs, values: result.values, converged: result.converged });
+  }
+  return { steps, state };
+}
+
 export function buildTruthTable(circuit: Circuit): TruthTableResult {
   const inputs = circuit.nodes.filter((node) => node.kind === "input");
   const outputs = circuit.nodes.filter((node) => node.kind === "output");

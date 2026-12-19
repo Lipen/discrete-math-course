@@ -3,6 +3,7 @@
   import GraphEditor from "../shared/GraphEditor.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
+  import Segmented from "../shared/Segmented.svelte";
   import {
     analyzeCuts,
     BRIDGE_PRESETS,
@@ -30,6 +31,7 @@
   let positions = $state(initial.positions.map(([x, y]) => ({ x, y })));
   let edges = $state(edgesFromPairs(initial.edges));
   let step = $state(0);
+  let stepMode = $state(false);
   let selectedEdgeId = $state(null);
   let removal = $state(null);
   let addNotice = $state("");
@@ -58,7 +60,7 @@
   const result = $derived(analyzeCuts(n, edges));
   const steps = $derived(result.steps);
   const stepCount = $derived(Math.max(0, steps.length - 1));
-  const safeStep = $derived(Math.min(step, stepCount));
+  const safeStep = $derived(stepMode ? Math.min(step, stepCount) : stepCount);
   const currentStep = $derived(steps[safeStep] ?? null);
   const atEnd = $derived(safeStep === stepCount);
   const currentPhase = $derived(PHASE_LABEL[currentStep?.phase ?? ""] ?? "");
@@ -115,6 +117,12 @@
   }
 
   function resetStep() {
+    step = 0;
+    selectedEdgeId = null;
+  }
+
+  function setStepMode(mode) {
+    stepMode = mode === "steps";
     step = 0;
     selectedEdgeId = null;
   }
@@ -400,17 +408,29 @@
         </div>
       </div>
       <div class="br-stepbar">
-        <div class="br-step-buttons" role="group" aria-label="Шаги алгоритма">
-          <button type="button" onclick={prevStep} disabled={safeStep === 0}>Назад</button>
-          <button type="button" class="br-step-next" onclick={nextStep} disabled={safeStep >= stepCount}>
-            Следующий шаг
-          </button>
-          <button type="button" onclick={lastStep} disabled={safeStep >= stepCount}>В конец</button>
-          <button type="button" onclick={resetStep} disabled={safeStep === 0}>Сброс</button>
+        <div class="br-step-mode">
+          <Segmented
+            options={[{ id: "result", label: "Результат" }, { id: "steps", label: "По шагам" }]}
+            value={stepMode ? "steps" : "result"}
+            onChange={setStepMode}
+            label="Режим разбора"
+          />
         </div>
+        {#if stepMode}
+          <div class="br-step-buttons" role="group" aria-label="Шаги алгоритма">
+            <button type="button" onclick={prevStep} disabled={safeStep === 0}>Назад</button>
+            <button type="button" class="br-step-next" onclick={nextStep} disabled={safeStep >= stepCount}>
+              Следующий шаг
+            </button>
+            <button type="button" onclick={lastStep} disabled={safeStep >= stepCount}>В конец</button>
+            <button type="button" onclick={resetStep} disabled={safeStep === 0}>Сброс</button>
+          </div>
+        {/if}
         <div class="br-step-status">
           <span class="br-phase">{currentPhase}</span>
-          <span class="br-step-indicator">шаг {safeStep} из {stepCount}</span>
+          <span class="br-step-indicator">
+            {stepMode ? `шаг ${safeStep} из ${stepCount}` : `итог: мостов ${result.bridgeEdges.length}, точек ${result.articulations.length}`}
+          </span>
         </div>
       </div>
       <div class="br-canvas">

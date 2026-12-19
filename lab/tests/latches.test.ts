@@ -1,5 +1,14 @@
 import { describe, expect, test } from "bun:test";
-import { HISTORY_LIMIT, initialState, MODE_INFO, patchInput, pulseClock, toggleInput } from "../src/labs/latches/model";
+import {
+  defaultSequence,
+  HISTORY_LIMIT,
+  initialState,
+  MODE_INFO,
+  patchInput,
+  pulseClock,
+  simulateSequence,
+  toggleInput,
+} from "../src/labs/latches/model";
 
 describe("SR latch", () => {
   test("set, reset, hold and forbidden input", () => {
@@ -225,5 +234,48 @@ describe("SR book table exhaustive and DFF invariants", () => {
     expect(actual.inputs).toEqual(expected.inputs);
     expect(actual.history.length).toBe(expected.history.length);
     expect(actual.history.at(-1)?.event).toBe(expected.history.at(-1)?.event);
+  });
+});
+
+describe("default stimulus sequences", () => {
+  test("every mode starts with a ready waveform sequence", () => {
+    for (const mode of ["sr", "dlatch", "dff"] as const) {
+      const sequence = defaultSequence(mode);
+      expect(sequence.length).toBeGreaterThanOrEqual(8);
+      const state = simulateSequence(mode, sequence);
+      expect(state.history).toHaveLength(sequence.length);
+      expect(state.history[0].t).toBe(0);
+      expect(state.history.at(-1)?.t).toBe(sequence.length - 1);
+    }
+  });
+
+  test("SR example visits set, hold and reset", () => {
+    const state = simulateSequence("sr", defaultSequence("sr"));
+    const qValues = new Set(state.history.map((sample) => sample.q));
+    expect(qValues.has(1)).toBe(true);
+    expect(qValues.has(0)).toBe(true);
+    expect(state.history.some((sample) => sample.event === "set")).toBe(true);
+    expect(state.history.some((sample) => sample.event === "reset")).toBe(true);
+  });
+
+  test("D-flip-flop example captures D on clock edges", () => {
+    const state = simulateSequence("dff", defaultSequence("dff"));
+    const rises = state.history.filter((sample) => sample.event === "rise");
+    expect(rises.length).toBeGreaterThanOrEqual(2);
+    expect(rises.some((sample) => sample.q === 1)).toBe(true);
+    expect(rises.some((sample) => sample.q === 0)).toBe(true);
+  });
+
+  test("D-latch example shows transparency and holding", () => {
+    const state = simulateSequence("dlatch", defaultSequence("dlatch"));
+    expect(state.history.some((sample) => sample.event === "transparent")).toBe(true);
+    expect(state.history.some((sample) => sample.event === "closed")).toBe(true);
+  });
+
+  test("a sequence step can change D and C together", () => {
+    const state = simulateSequence("dff", [{ s: false, r: false, d: true, c: true }]);
+    expect(state.history).toHaveLength(1);
+    expect(state.q).toBe(1);
+    expect(state.history[0].event).toBe("rise");
   });
 });

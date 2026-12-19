@@ -475,3 +475,8 @@ html[data-theme="dark"] .lab-app .fun-node.is-ip-focus .fun-body {
     font-size: 12.5px;
   }
 }
+
+/* Sub-lab navigation for the function workbench sections. */
+.lab-app .fun-subtabs {
+  margin: 12px 0 2px;
+}

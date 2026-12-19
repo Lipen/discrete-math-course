@@ -22,7 +22,16 @@
   } from "./model";
   import Formula from "../shared/Formula.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
+  import Tabs from "../shared/Tabs.svelte";
   import Hypercube4 from "./Hypercube4.svelte";
+
+  const SINGLE_VIEWS = [
+    { id: "function", label: "Таблица и полином" },
+    { id: "cube", label: "Куб и карта" },
+    { id: "canonical", label: "Канонические формы" },
+  ];
+
+  let singleView = $state("function");
 
   const ARITIES = ["2", "3", "4"];
   const FUNCTION_PICKER_GROUPS = [
@@ -415,7 +424,20 @@
       <button id="random" type="button" onclick={randomize}>Случайно</button>
     </div>
   </div>
+</section>
 
+<div class="bools-subtabs">
+  <Tabs
+    options={SINGLE_VIEWS}
+    value={singleView}
+    onChange={(id) => (singleView = id)}
+    label="Представления функции"
+    group="bools-view"
+  />
+</div>
+
+{#if singleView === "function"}
+<section class="card">
   <div class="split">
     <div>
       <h3>Таблица истинности</h3>
@@ -517,7 +539,9 @@
     </div>
   </div>
 </section>
+{/if}
 
+{#if singleView === "canonical"}
 <section class="card" id="canonical">
   <h2>Канонические формы: по терму на строку</h2>
   <p class="canon-note">
@@ -627,7 +651,9 @@
     </div>
   {/if}
 </section>
+{/if}
 
+{#if singleView === "cube"}
 <section class="card">
   <h2>Куб и карта</h2>
   <div class="split">
@@ -737,6 +763,7 @@
     </div>
   </div>
 </section>
+{/if}
 {:else}
   <section class="card" id="system">
     <div class="controls">

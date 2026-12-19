@@ -9,6 +9,7 @@ export interface CircuitPreset {
   description: string;
   meta: string[];
   clockNode?: string;
+  sequence?: Array<Record<string, 0 | 1>>;
   circuit: Circuit;
 }
 
@@ -169,13 +170,29 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
     label: "Полусумматор",
     description: "XOR и AND считают бит суммы и перенос по двум входам.",
     meta: ["комбинационная", "2 входа", "2 выхода"],
+    sequence: [
+      { a: 0, b: 0 },
+      { a: 1, b: 0 },
+      { a: 0, b: 1 },
+      { a: 1, b: 1 },
+    ],
     circuit: halfAdder(),
   },
   {
     id: "mux",
     label: "Мультиплексор 2→1",
     description: "Высокоуровневый блок MUX выбирает A или B по сигналу S.",
-    meta: ["комбинационная", "блок MUX", "8 строк"],
+    meta: ["комбинированная", "блок MUX", "8 строк"],
+    sequence: [
+      { a: 0, b: 0, s: 0 },
+      { a: 1, b: 0, s: 0 },
+      { a: 0, b: 1, s: 0 },
+      { a: 1, b: 1, s: 0 },
+      { a: 0, b: 0, s: 1 },
+      { a: 1, b: 0, s: 1 },
+      { a: 0, b: 1, s: 1 },
+      { a: 1, b: 1, s: 1 },
+    ],
     circuit: mux(),
   },
   {
@@ -183,6 +200,16 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
     label: "Полный сумматор",
     description: "Блок FA складывает три бита и выдаёт сумму и перенос.",
     meta: ["комбинационная", "блок FA", "8 строк"],
+    sequence: [
+      { a: 0, b: 0, cin: 0 },
+      { a: 1, b: 0, cin: 0 },
+      { a: 0, b: 1, cin: 0 },
+      { a: 1, b: 1, cin: 0 },
+      { a: 0, b: 0, cin: 1 },
+      { a: 1, b: 0, cin: 1 },
+      { a: 0, b: 1, cin: 1 },
+      { a: 1, b: 1, cin: 1 },
+    ],
     circuit: fullAdder(),
   },
   {
@@ -190,6 +217,16 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
     label: "Чётность трёх бит",
     description: "Два XOR-вентиля подряд считают A ⊕ B ⊕ C.",
     meta: ["комбинационная", "вентили", "8 строк"],
+    sequence: [
+      { a: 0, b: 0, c: 0 },
+      { a: 1, b: 0, c: 0 },
+      { a: 0, b: 1, c: 0 },
+      { a: 1, b: 1, c: 0 },
+      { a: 0, b: 0, c: 1 },
+      { a: 1, b: 0, c: 1 },
+      { a: 0, b: 1, c: 1 },
+      { a: 1, b: 1, c: 1 },
+    ],
     circuit: parity(),
   },
   {
@@ -198,6 +235,7 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
     description: "При C=1 выход Q повторяет D, при C=0 запоминается последний бит.",
     meta: ["последовательная", "уровень", "волновая"],
     clockNode: "c",
+    sequence: [{}, { d: 1 }, { d: 1, c: 1 }, { c: 1 }, { d: 1, c: 1 }, {}, { d: 1 }, { c: 1 }],
     circuit: dlatch(),
   },
   {
@@ -206,6 +244,7 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
     description: "Q захватывает D только на фронте CLK 0→1 и держит значение между фронтами.",
     meta: ["последовательная", "фронт", "волновая"],
     clockNode: "c",
+    sequence: [{}, { d: 1 }, { d: 1, c: 1 }, { d: 1 }, {}, { c: 1 }, {}, { d: 1 }, { d: 1, c: 1 }, { d: 1 }],
     circuit: dff(),
   },
   {
@@ -214,10 +253,27 @@ export const CIRCUIT_PRESETS: CircuitPreset[] = [
     description: "Два D-триггера передают бит от Q₀ к Q₁ на каждом фронте CLK.",
     meta: ["последовательная", "2 DFF", "волновая"],
     clockNode: "c",
+    sequence: [{}, { d: 1 }, { d: 1, c: 1 }, { d: 1 }, {}, { c: 1 }, {}, { d: 1 }, { d: 1, c: 1 }],
     circuit: shift(),
   },
 ];
 
 export function presetById(id: string): CircuitPreset {
   return CIRCUIT_PRESETS.find((preset) => preset.id === id) ?? CIRCUIT_PRESETS[0];
+}
+
+export function defaultCircuitSequence(preset: CircuitPreset): Array<Record<string, 0 | 1>> {
+  if (preset.sequence?.length) return preset.sequence.map((step) => ({ ...step }));
+  const inputs = preset.circuit.nodes.filter((node) => node.kind === "input");
+  if (inputs.length === 0) return [{}];
+  const count = Math.min(inputs.length, 3);
+  const steps: Array<Record<string, 0 | 1>> = [];
+  for (let mask = 0; mask < 1 << count; mask++) {
+    const step: Record<string, 0 | 1> = {};
+    inputs.slice(0, count).forEach((node, index) => {
+      step[node.id] = ((mask >> (count - 1 - index)) & 1) as 0 | 1;
+    });
+    steps.push(step);
+  }
+  return steps;
 }

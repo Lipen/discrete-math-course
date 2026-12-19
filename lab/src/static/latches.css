@@ -10,6 +10,32 @@
   gap: 14px 22px;
 }
 
+.lab-app .seq-step-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.lab-app .seq-timing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 920px) {
+  .lab-app .seq-timing-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .lab-app .seq-inputs {
   display: flex;
   flex-wrap: wrap;

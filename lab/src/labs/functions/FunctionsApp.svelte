@@ -1,6 +1,16 @@
 <script lang="ts">
   import * as F from "../../domain/functions";
   import Formula from "../shared/Formula.svelte";
+  import Tabs from "../shared/Tabs.svelte";
+
+  const FUNCTION_VIEWS = [
+    { id: "image", label: "Образ и прообраз" },
+    { id: "kernel", label: "Ядро" },
+    { id: "inverse", label: "Обратная и композиция" },
+    { id: "counts", label: "Комбинаторика" },
+  ];
+
+  let functionView = $state("image");
 
   const SUB = ["", "₁", "₂", "₃", "₄", "₅"];
   const SIZES = F.range(5);
@@ -807,6 +817,17 @@
   </div>
 </section>
 
+<div class="fun-subtabs">
+  <Tabs
+    options={FUNCTION_VIEWS}
+    value={functionView}
+    onChange={(id) => (functionView = id)}
+    label="Разделы отображения"
+    group="functions-view"
+  />
+</div>
+
+{#if functionView === "image"}
 <section class="card ip-card" id="image-preimage">
   <h2>Образы и прообразы множеств</h2>
   <p class="hint">
@@ -1079,7 +1100,9 @@
     </div>
   </div>
 </section>
+{/if}
 
+{#if functionView === "kernel"}
 <section class="card ip-kernel-card" id="kernel">
   <h2>Ядро функции</h2>
   <p class="hint">
@@ -1142,7 +1165,9 @@
     </div>
   </div>
 </section>
+{/if}
 
+{#if functionView === "inverse"}
 <section class="card" id="inverse-compose">
   <h2>Обратная функция и композиция</h2>
   <p class="hint">
@@ -1380,7 +1405,9 @@
     </div>
   </div>
 </section>
+{/if}
 
+{#if functionView === "counts"}
 <section class="card">
   <h2>Сколько таких отображений</h2>
   <p class="hint" id="counts-caption">{countsCaption}</p>
@@ -1469,3 +1496,5 @@
     <span class="fun-mark">б</span> биекции
   </p>
 </section>
+
+{/if}

@@ -1050,3 +1050,25 @@
     padding: 4px 3px;
   }
 }
+
+/* Result-first mode switch with optional step-by-step playback. */
+.lab-app .theory-mode-switch {
+  margin-left: auto;
+}
+.lab-app .theory-mode-switch .seg {
+  flex-wrap: nowrap;
+}
+.lab-app .theory-mode-switch + .theory-step-buttons {
+  margin-left: 0;
+}
+@media (max-width: 620px) {
+  .lab-app .theory-mode-switch {
+    margin-left: 0;
+  }
+  .lab-app .theory-mode-switch .seg {
+    width: 100%;
+  }
+  .lab-app .theory-mode-switch .seg button {
+    flex: 1 1 auto;
+  }
+}

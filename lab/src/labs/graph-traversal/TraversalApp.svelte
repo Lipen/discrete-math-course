@@ -45,6 +45,7 @@
   let algorithm = $state("bfs");
   let source = $state(initial.source);
   let step = $state(0);
+  let stepMode = $state(false);
   let bendEpoch = $state(0);
   let selectedEdgeId = $state(null);
   let addNotice = $state("");
@@ -79,8 +80,8 @@
   const bfsResult = $derived(bfs(n, edges, directed, source));
   const dfsResult = $derived(dfs(n, edges, directed, source));
   const steps = $derived(algorithm === "bfs" ? bfsResult.steps : dfsResult.steps);
-  const stepCount = $derived(Math.max(0, steps.length - 1));
-  const safeStep = $derived(Math.min(step, stepCount));
+  const stepCount = $derived(steps.length > 0 ? steps.length - 1 : 0);
+  const safeStep = $derived(stepMode ? Math.min(step, stepCount) : stepCount);
   const currentStep = $derived(steps[safeStep] ?? null);
   const atEnd = $derived(safeStep === stepCount);
   const activeEdgeId = $derived(currentStep?.activeEdge ?? selectedEdgeId);
@@ -128,6 +129,12 @@
   }
 
   function resetStep() {
+    step = 0;
+    selectedEdgeId = null;
+  }
+
+  function setStepMode(mode) {
+    stepMode = mode === "steps";
     step = 0;
     selectedEdgeId = null;
   }
@@ -481,15 +488,27 @@
         </div>
       </div>
       <div class="gt-stepbar">
-        <div class="gt-step-buttons" role="group" aria-label="Шаги обхода">
-          <button type="button" onclick={prevStep} disabled={safeStep === 0}>Назад</button>
-          <button type="button" class="gt-step-next" onclick={nextStep} disabled={safeStep >= stepCount}>
-            Следующий шаг
-          </button>
-          <button type="button" onclick={lastStep} disabled={safeStep >= stepCount}>В конец</button>
-          <button type="button" onclick={resetStep} disabled={safeStep === 0}>Сброс</button>
+        <div class="gt-step-mode">
+          <Segmented
+            options={[{ id: "result", label: "Результат" }, { id: "steps", label: "По шагам" }]}
+            value={stepMode ? "steps" : "result"}
+            onChange={setStepMode}
+            label="Режим разбора"
+          />
         </div>
-        <span class="gt-step-indicator">шаг {safeStep} из {stepCount}</span>
+        {#if stepMode}
+          <div class="gt-step-buttons" role="group" aria-label="Шаги обхода">
+            <button type="button" onclick={prevStep} disabled={safeStep === 0}>Назад</button>
+            <button type="button" class="gt-step-next" onclick={nextStep} disabled={safeStep >= stepCount}>
+              Следующий шаг
+            </button>
+            <button type="button" onclick={lastStep} disabled={safeStep >= stepCount}>В конец</button>
+            <button type="button" onclick={resetStep} disabled={safeStep === 0}>Сброс</button>
+          </div>
+        {/if}
+        <span class="gt-step-indicator">
+          {stepMode ? `шаг ${safeStep} из ${stepCount}` : `итог: ${currentStep?.phase === "done" ? "обход завершён" : "готово"}`}
+        </span>
       </div>
       <div class="gt-canvas">
         <GraphEditor

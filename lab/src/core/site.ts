@@ -2,6 +2,7 @@
 
 import type { Catalog, LabEntry } from "../catalog";
 import { $, $$, el } from "./dom";
+import { getMotion, initMotion, onMotion, setMotion } from "./motion";
 import { FACETS } from "./tags";
 
 const THEME_ICONS = `
@@ -13,6 +14,7 @@ const THEME_NAMES = { light: "светлая", dark: "тёмная" } as const;
 const THEME_ORDER = ["light", "dark"] as const;
 
 export function mountSiteBar(catalog: Catalog): void {
+  initMotion();
   const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   const currentLab = catalog.labs.find((lab) => lab.file.split("?")[0].toLowerCase() === page) || null;
   const isHub = page === "" || page === "index.html";
@@ -50,6 +52,9 @@ export function mountSiteBar(catalog: Catalog): void {
         <a class="sitebar-gh" href="https://github.com/Lipen/discrete-math-course" target="_blank" rel="noopener" aria-label="Исходники на GitHub" title="Исходники на GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.73.5.99 5.24.99 11.5c0 4.85 3.15 8.96 7.5 10.42.55.1.75-.24.75-.53v-1.9c-3.05.66-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.6-1.22-1.6-1-.68.07-.67.07-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.57 1.2 3.2.92.1-.71.38-1.2.7-1.48-2.44-.28-5-1.22-5-5.42 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.9 0 0 .92-.3 3.01 1.12.87-.24 1.8-.36 2.73-.36.93 0 1.86.12 2.73.36 2.09-1.42 3.01-1.12 3.01-1.12.6 1.5.22 2.62.11 2.9.7.77 1.13 1.75 1.13 2.95 0 4.21-2.57 5.13-5.02 5.41.39.34.74 1.01.74 2.04v3.02c0 .3.2.64.76.53 4.35-1.46 7.49-5.57 7.49-10.42C23.01 5.24 18.27.5 12 .5z"/></svg>
         </a>
+        <button class="sitebar-motion" id="motion" type="button" aria-label="Анимация переходов" title="Анимация переходов">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c2.5-7 5.5 7 8 0s5.5 7 8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
         <button class="sitebar-theme" id="theme" type="button" aria-label="Тема оформления" title="Тема оформления">
           ${THEME_ICONS}
         </button>
@@ -57,6 +62,24 @@ export function mountSiteBar(catalog: Catalog): void {
     `;
     document.body.insertBefore(bar, document.body.firstChild);
     bindTheme(bar.querySelector<HTMLButtonElement>("#theme"));
+    bindMotion(bar.querySelector<HTMLButtonElement>("#motion"));
+  }
+
+  function bindMotion(button: HTMLButtonElement | null): void {
+    if (!button) return;
+    const sync = (): void => {
+      const on = getMotion();
+      button.classList.toggle("is-on", on);
+      button.setAttribute("aria-pressed", String(on));
+      button.title = `Анимация переходов: ${on ? "включена" : "выключена"}`;
+      button.setAttribute("aria-label", `Анимация переходов: ${on ? "включена" : "выключена"}. Переключить`);
+    };
+    sync();
+    button.addEventListener("click", () => {
+      setMotion(!getMotion());
+      sync();
+    });
+    onMotion(sync);
   }
 
   function bindTheme(button: HTMLButtonElement | null): void {

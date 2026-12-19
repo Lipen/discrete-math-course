@@ -23,6 +23,19 @@
   gap: 4px;
 }
 
+.circ-step-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
 .circ-inputs {
   display: flex;
   flex-wrap: wrap;

@@ -1,0 +1,194 @@
+/* Shared timing diagram and stimulus sequence editor. */
+.timing {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.timing-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.timing-canvas {
+  display: block;
+  cursor: pointer;
+}
+.timing-empty {
+  padding: 14px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.timing-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.timing-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.timing-key {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2px solid var(--accent);
+}
+.timing-key.is-output {
+  border-color: var(--green);
+}
+.timing-key.is-x {
+  border-color: var(--amber);
+  border-top-style: dashed;
+}
+.timing-hint {
+  margin-left: auto;
+}
+
+.seq-edit {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.seq-edit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.seq-edit-title {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.seq-edit-actions {
+  display: flex;
+  gap: 6px;
+}
+.seq-edit-actions button {
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+}
+.seq-edit-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.seq-grid {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+}
+.seq-grid th,
+.seq-grid td {
+  padding: 4px 5px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.seq-grid thead th {
+  border-bottom: 1px solid var(--line);
+  vertical-align: bottom;
+}
+.seq-grid tbody tr:last-child th,
+.seq-grid tbody tr:last-child td {
+  border-bottom: 0;
+}
+.seq-grid .seq-corner {
+  padding-left: 10px;
+  color: var(--muted);
+  text-align: left;
+  font-weight: 600;
+}
+.seq-grid tbody th {
+  padding: 5px 10px;
+  color: var(--ink);
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.seq-grid thead th.is-active,
+.seq-grid td.is-active {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.seq-col-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.seq-step-btn {
+  min-width: 28px;
+  min-height: 24px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 11.5px var(--mono);
+}
+.seq-step-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.seq-del-btn {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+}
+.seq-del-btn:hover {
+  border-color: var(--line);
+  color: var(--red);
+}
+.seq-bit {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 600 12px var(--mono);
+}
+.seq-bit.is-one {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.seq-bit.is-active {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.seq-bit:hover {
+  border-color: var(--accent);
+}
+.seq-edit-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+@media (max-width: 620px) {
+  .timing-hint {
+    margin-left: 0;
+  }
+}

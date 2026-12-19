@@ -731,3 +731,8 @@ font-size: 14px;
     font-size: 8.5px;
   }
 }
+
+/* Sub-lab navigation for the single-function view. */
+.lab-app .bools-subtabs {
+  margin: 12px 0 2px;
+}

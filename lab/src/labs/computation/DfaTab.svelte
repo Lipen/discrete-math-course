@@ -2,6 +2,7 @@
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
+  import Segmented from "../shared/Segmented.svelte";
   import { DFA_PRESETS, dfaPresetById, normalizeWord, runDfa } from "./model";
 
   const initial = dfaPresetById("ends01") ?? DFA_PRESETS[0];
@@ -17,6 +18,7 @@
   let positions = $state(INITIAL_POSITIONS.map(([x, y]) => ({ x, y })));
   let word = $state("101");
   let step = $state(0);
+  let stepMode = $state(false);
 
   const definition = $derived({ id: presetId, label: "", description: "", transitions, accepting });
   const run = $derived(runDfa(definition, word));
@@ -48,7 +50,7 @@
   const normalized = $derived(run.normalized);
   const path = $derived(run.path);
   const maxStep = $derived(normalized.length);
-  const currentIndex = $derived(Math.min(step, maxStep));
+  const currentIndex = $derived(stepMode ? Math.min(step, maxStep) : maxStep);
   const currentState = $derived(path[currentIndex] ?? 0);
   const atEnd = $derived(currentIndex >= maxStep);
   const activeEdge = $derived(
@@ -129,6 +131,19 @@
   function resetStep() {
     step = 0;
   }
+
+  function setMode(mode) {
+    stepMode = mode === "steps";
+    step = 0;
+  }
+
+  function stepsWord(count) {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${count} шаг`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} шага`;
+    return `${count} шагов`;
+  }
 </script>
 
 <div class="theory-tab theory-dfa">
@@ -151,16 +166,26 @@
         <span class="control-label">Входное слово</span>
         <input class="dfa-word" type="text" inputmode="numeric" value={word} oninput={(event) => setWord(event.currentTarget.value)} placeholder="только 0 и 1" />
       </label>
-      <div class="theory-step-buttons">
-        <button type="button" onclick={resetStep} disabled={step === 0}>Сброс</button>
-        <button type="button" onclick={nextStep} disabled={atEnd}>Шаг</button>
-        <button type="button" onclick={runAll} disabled={atEnd}>В конец</button>
+      <div class="theory-mode-switch">
+        <Segmented
+          options={[{ id: "result", label: "Результат" }, { id: "steps", label: "По шагам" }]}
+          value={stepMode ? "steps" : "result"}
+          onChange={setMode}
+          label="Режим разбора"
+        />
       </div>
+      {#if stepMode}
+        <div class="theory-step-buttons">
+          <button type="button" onclick={resetStep} disabled={step === 0}>Сброс</button>
+          <button type="button" onclick={nextStep} disabled={atEnd}>Шаг</button>
+          <button type="button" onclick={runAll} disabled={atEnd}>В конец</button>
+        </div>
+      {/if}
     </div>
     <p class="theory-note">{presetId === "custom" ? "Автомат изменён: отредактируйте переходы или принимающие состояния." : dfaPresetById(presetId)?.description}</p>
     <div class={`theory-status dfa-result ${atEnd ? (run.accepted ? "is-ok" : "is-bad") : ""}`} role="status">
       <b>{atEnd ? (run.accepted ? "принято" : "отвергнуто") : "выполняется"}</b>
-      <span>шаг {currentIndex} из {maxStep}; состояние q{currentState}</span>
+      <span>{stepMode ? `шаг ${currentIndex} из ${maxStep} · состояние q${currentState}` : `итог: ${stepsWord(maxStep)} · конечное состояние q${currentState}`}</span>
       <span class="theory-step-indicator">q0 → … → q{path.at(-1) ?? 0}</span>
     </div>
   </Panel>

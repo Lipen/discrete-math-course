@@ -2,6 +2,7 @@
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
+  import Segmented from "../shared/Segmented.svelte";
   import {
     addNfaState,
     checkNfaDfaEquivalence,
@@ -61,6 +62,7 @@
   let nfa = $state(cloneNfa(initial));
   let word = $state("1001");
   let step = $state(0);
+  let stepMode = $state(false);
   let cellText = $state({});
   let cellErrors = $state({});
   let stateError = $state(null);
@@ -71,7 +73,7 @@
   const diagnostics = $derived(nfaDiagnostics(nfa));
   const checks = $derived(checkNfaDfaEquivalence(nfa, dfa, 5));
   const maxStep = $derived(run.normalized.length);
-  const currentIndex = $derived(Math.min(step, maxStep));
+  const currentIndex = $derived(stepMode ? Math.min(step, maxStep) : maxStep);
   const currentSet = $derived(
     currentIndex === 0 ? run.start : (run.steps[currentIndex - 1]?.after ?? run.start),
   );
@@ -288,6 +290,19 @@
   function resetStep() {
     step = 0;
   }
+
+  function setMode(mode) {
+    stepMode = mode === "steps";
+    step = 0;
+  }
+
+  function stepsWord(count) {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${count} шаг`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} шага`;
+    return `${count} шагов`;
+  }
 </script>
 
 <div class="theory-tab theory-nfa">
@@ -310,16 +325,26 @@
         <span class="control-label">Входное слово</span>
         <input class="nfa-word" type="text" inputmode="numeric" value={word} oninput={(event) => setWord(event.currentTarget.value)} placeholder="только 0 и 1" />
       </label>
-      <div class="theory-step-buttons">
-        <button type="button" onclick={resetStep} disabled={step === 0}>Сброс</button>
-        <button type="button" onclick={nextStep} disabled={atEnd}>Шаг</button>
-        <button type="button" onclick={runAll} disabled={atEnd}>В конец</button>
+      <div class="theory-mode-switch">
+        <Segmented
+          options={[{ id: "result", label: "Результат" }, { id: "steps", label: "По шагам" }]}
+          value={stepMode ? "steps" : "result"}
+          onChange={setMode}
+          label="Режим разбора"
+        />
       </div>
+      {#if stepMode}
+        <div class="theory-step-buttons">
+          <button type="button" onclick={resetStep} disabled={step === 0}>Сброс</button>
+          <button type="button" onclick={nextStep} disabled={atEnd}>Шаг</button>
+          <button type="button" onclick={runAll} disabled={atEnd}>В конец</button>
+        </div>
+      {/if}
     </div>
     <p class="theory-note">{presetId === "custom" ? "НКА изменён: правьте таблицу, старт и принимающие состояния." : nfaPresetById(presetId)?.description}</p>
     <div class={`theory-status nfa-result ${atEnd ? (run.accepted ? "is-ok" : "is-bad") : ""}`} role="status">
       <b>{atEnd ? (run.accepted ? "принято" : "отвергнуто") : "выполняется"}</b>
-      <span>шаг {currentIndex} из {maxStep}; множество {formatSet(currentSet, nfa.states)}</span>
+      <span>{stepMode ? `шаг ${currentIndex} из ${maxStep} · множество ${formatSet(currentSet, nfa.states)}` : `итог: ${stepsWord(maxStep)} · множество ${formatSet(currentSet, nfa.states)}`}</span>
       <span class="theory-step-indicator">НКА {formatSet(currentSet, nfa.states)} · ДКА S{currentDfaState}</span>
     </div>
   </Panel>

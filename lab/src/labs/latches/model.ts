@@ -152,11 +152,15 @@ export function initialState(mode: Mode): MemoryState {
   return appendSample(base, "init", message);
 }
 
-export function patchInput(state: MemoryState, patch: Partial<Inputs>): MemoryState {
-  const inputs = { ...state.inputs, ...patch };
-  const changed = (Object.keys(inputs) as Array<keyof Inputs>).some((key) => inputs[key] !== state.inputs[key]);
-  if (!changed) return state;
+interface TransitionResult {
+  next: MemoryState;
+  event: EventKind;
+  message: string;
+  sGate: boolean;
+  rGate: boolean;
+}
 
+function transition(state: MemoryState, inputs: Inputs): TransitionResult {
   let q = state.q;
   let master = state.master;
   let invalid = false;
@@ -205,8 +209,8 @@ export function patchInput(state: MemoryState, patch: Partial<Inputs>): MemorySt
     const cPrev = state.inputs.c;
     const c = inputs.c;
     if (!cPrev && c) {
-      master = state.master;
-      q = state.master;
+      master = bitNumber(inputs.d);
+      q = master;
       event = "rise";
       message = `Фронт C: 0→1. Master зафиксировал D=${bitText(master)}; Q=${bitText(q)}.`;
     } else if (cPrev && !c) {
@@ -227,14 +231,79 @@ export function patchInput(state: MemoryState, patch: Partial<Inputs>): MemorySt
     }
   }
 
-  const next: MemoryState = {
-    ...state,
-    inputs,
-    q,
-    master,
-    invalid,
+  return {
+    next: { ...state, inputs: cloneInputs(inputs), q, master, invalid },
+    event,
+    message,
+    sGate,
+    rGate,
   };
-  return appendSample(next, event, message, sGate, rGate);
+}
+
+export function applySequenceVector(state: MemoryState, inputs: Inputs): MemoryState {
+  const result = transition(state, inputs);
+  return appendSample(result.next, result.event, result.message, result.sGate, result.rGate);
+}
+
+export function patchInput(state: MemoryState, patch: Partial<Inputs>): MemoryState {
+  const inputs = { ...state.inputs, ...patch };
+  const changed = (Object.keys(inputs) as Array<keyof Inputs>).some((key) => inputs[key] !== state.inputs[key]);
+  if (!changed) return state;
+  return applySequenceVector(state, inputs);
+}
+
+function vector(partial: Partial<Inputs> = {}): Inputs {
+  return { ...EMPTY_INPUTS, ...partial };
+}
+
+export const DEFAULT_SEQUENCES: Record<Mode, Inputs[]> = {
+  sr: [
+    vector(),
+    vector({ s: true }),
+    vector(),
+    vector({ r: true }),
+    vector(),
+    vector({ s: true }),
+    vector(),
+    vector({ r: true }),
+  ],
+  dlatch: [
+    vector(),
+    vector({ d: true }),
+    vector({ d: true, c: true }),
+    vector({ c: true }),
+    vector({ d: true, c: true }),
+    vector(),
+    vector({ d: true }),
+    vector({ c: true }),
+  ],
+  dff: [
+    vector(),
+    vector({ d: true }),
+    vector({ d: true, c: true }),
+    vector({ d: true }),
+    vector(),
+    vector({ c: true }),
+    vector(),
+    vector({ d: true }),
+    vector({ d: true, c: true }),
+    vector({ d: true }),
+  ],
+};
+
+export function defaultSequence(mode: Mode): Inputs[] {
+  return DEFAULT_SEQUENCES[mode].map(cloneInputs);
+}
+
+export function cloneSequence(sequence: Inputs[]): Inputs[] {
+  return sequence.map(cloneInputs);
+}
+
+export function simulateSequence(mode: Mode, sequence: Inputs[]): MemoryState {
+  let state = initialState(mode);
+  state = { ...state, history: [], time: 0 };
+  for (const inputs of sequence) state = applySequenceVector(state, cloneInputs(inputs));
+  return state;
 }
 
 export function toggleInput(state: MemoryState, key: InputKey): MemoryState {
