@@ -676,3 +676,77 @@
   draw.content((1.8, 0.15), text(size: s-tiny, fill: c-muted)[неразрешимые])
   draw.content((1.8, -0.3), text(size: s-tiny, fill: c-muted)[языки])
 })
+
+// ── Митер ──
+#let miter = ccetz.canvas({
+  let signal = (paint: c-edge, thickness: t-hi)
+  let signal-arrow = (end: "stealth", fill: c-edge)
+  let out-stroke = (paint: c-hot, thickness: t-hi)
+  let out-arrow = (end: "stealth", fill: c-hot)
+  let block(from, to, title, sub: none, fill: c-fl) = {
+    draw.rect(from, to, radius: 4pt, fill: fill, stroke: c-bd + t-bd)
+    let cx = (from.at(0) + to.at(0)) / 2
+    let cy = (from.at(1) + to.at(1)) / 2
+    if sub == none {
+      draw.content((cx, cy), text(size: s-node, fill: c-ink)[#title])
+    } else {
+      draw.content((cx, cy + 0.14), text(size: s-node, fill: c-ink)[#title])
+      draw.content((cx, cy - 0.21), text(size: s-cap, fill: c-muted)[#sub])
+    }
+  }
+
+  // Общие входы разветвляются на обе схемы.
+  draw.line((-2.0, 0), (-1.0, 0), stroke: signal)
+  draw.circle((-1.0, 0), radius: 0.055, fill: c-edge)
+  draw.line((-1.0, 1.27), (-1.0, -1.27), stroke: signal)
+  draw.line((-1.0, 1.27), (0, 1.27), stroke: signal, mark: signal-arrow)
+  draw.line((-1.0, -1.27), (0, -1.27), stroke: signal, mark: signal-arrow)
+  draw.content(
+    (-2.15, 0),
+    anchor: "east",
+    text(size: s-node, fill: c-ink)[$x_1, dots, x_n$],
+  )
+
+  block((0, 0.62), (2.5, 1.92), [$C_1$])
+  block((0, -1.92), (2.5, -0.62), [$C_2$])
+
+  // Выходы попарно сходятся к XOR, расхождения собирает OR-дерево.
+  draw.line(
+    (2.5, 1.27),
+    (3.15, 1.27),
+    (3.15, 0.3),
+    (3.55, 0.3),
+    stroke: signal,
+    mark: signal-arrow,
+  )
+  draw.line(
+    (2.5, -1.27),
+    (3.15, -1.27),
+    (3.15, -0.3),
+    (3.55, -0.3),
+    stroke: signal,
+    mark: signal-arrow,
+  )
+  draw.content((2.98, 1.53), text(size: s-cap, fill: c-ink)[$f_1, dots, f_k$])
+  draw.content((2.98, -1.53), text(size: s-cap, fill: c-ink)[$g_1, dots, g_k$])
+
+  block(
+    (3.55, -0.55),
+    (5.25, 0.55),
+    [XOR],
+    sub: [$k$ вентилей],
+    fill: c-conn,
+  )
+  draw.line((5.25, 0), (6.4, 0), stroke: signal, mark: signal-arrow)
+  draw.content((5.82, 0.28), text(size: s-cap, fill: c-ink)[$d_1, dots, d_k$])
+
+  block(
+    (6.4, -0.55),
+    (8.0, 0.55),
+    [OR],
+    sub: [дерево],
+    fill: c-conn,
+  )
+  draw.line((8.0, 0), (9.0, 0), stroke: out-stroke, mark: out-arrow)
+  draw.content((9.15, 0), anchor: "west", text(size: s-node, fill: c-hot)[$m$])
+})
