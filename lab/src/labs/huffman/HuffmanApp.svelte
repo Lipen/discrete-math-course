@@ -1,6 +1,7 @@
 <script>
   import { fmt } from "../../core/bits";
   import Formula from "../shared/Formula.svelte";
+  import PresetPicker from "../shared/PresetPicker.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import {
     PRESET_OPTIONS,
@@ -197,13 +198,15 @@
 
 <section class="card">
   <div class="controls">
-    <label>Готовый набор
-      <select id="preset" value={preset} onchange={(event) => onPresetChange(event.currentTarget.value)}>
-        {#each PRESET_OPTIONS as option}
-          <option value={option.value}>{option.label}</option>
-        {/each}
-      </select>
-    </label>
+    <PresetPicker
+      mode="select"
+      label="Готовый набор"
+      className="huffman-preset-control"
+      selectId="preset"
+      value={preset}
+      groups={[{ items: PRESET_OPTIONS.map((option) => ({ id: option.value, label: option.label })) }]}
+      onChoose={onPresetChange}
+    />
     <div class="btn-row">
       <button id="apply" class="active" type="button" onclick={applyText}>Применить</button>
     </div>

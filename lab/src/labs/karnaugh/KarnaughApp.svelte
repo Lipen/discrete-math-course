@@ -1,10 +1,10 @@
 <script>
   import { createInitialState, defaultPreset, minimize, PRESETS, quineMcCluskey, selectSolution } from "./domain";
-  import SamplePicker from "./SamplePicker.svelte";
   import Workbench from "./Workbench.svelte";
 
-  let pickerOpen = $state(false);
-  let state = $state(createInitialState());
+  const initialState = createInitialState();
+  let state = $state(initialState);
+  let basePreset = $state(initialState.preset);
   let base = $derived(minimize(state.n, state.cells, state.form));
   let result = $derived(selectSolution(base, state.solution));
   let qm = $derived(state.view === "qm" ? quineMcCluskey(state.n, state.cells, state.form) : null);
@@ -16,6 +16,7 @@
       state.cells = [...preset.cells];
       state.remembered = state.cells.map(() => undefined);
       state.preset = preset.id;
+      basePreset = preset.id;
       state.solution = 0;
       state.activePrime = -1;
       state.step = 0;
@@ -28,6 +29,7 @@
       state.cells = [...preset.cells];
       state.remembered = state.cells.map(() => undefined);
       state.preset = id;
+      basePreset = id;
       state.solution = 0;
       state.activePrime = -1;
       state.step = 0;
@@ -64,13 +66,19 @@
       state.cells = [...preset.cells];
       state.remembered = state.cells.map(() => undefined);
       state.preset = preset.id;
+      basePreset = preset.id;
       state.solution = 0;
       state.activePrime = -1;
       state.step = 0;
       state.layer = 0;
     },
-    openPicker() {
-      pickerOpen = true;
+    resetExample() {
+      const preset =
+        PRESETS.find((item) => item.id === basePreset) ??
+        PRESETS.find((item) => item.id === "maj3") ??
+        PRESETS[0];
+      if (!preset) return;
+      actions.setPreset(preset.id);
     },
     toggleCell(minterm, shift = false) {
       const current = state.cells[minterm];
@@ -102,17 +110,4 @@
 
 <div class="karnaugh-app">
   <Workbench {state} {result} {qm} {actions} />
-
-  {#if pickerOpen}
-    <SamplePicker
-      currentId={state.preset}
-      onChoose={(id) => {
-        actions.setPreset(id);
-        pickerOpen = false;
-      }}
-      onClose={() => {
-        pickerOpen = false;
-      }}
-    />
-  {/if}
 </div>

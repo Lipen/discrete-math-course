@@ -17,55 +17,6 @@
   min-width: min(260px, 100%);
   max-width: 100%;
 }
-.lab-app .flow-preset-row {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  gap: 6px;
-  min-width: 0;
-}
-.lab-app .flow-preset-button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 38px;
-  padding: 7px 10px;
-  border: 1px solid #cfc7b8;
-  border-radius: 7px;
-  background: #fff;
-  color: var(--ink);
-  font-weight: 600;
-  text-align: left;
-}
-.lab-app .flow-preset-button:hover {
-  border-color: var(--accent);
-  background: #fbfcff;
-}
-.lab-app .flow-preset-button.is-custom {
-  border-style: dashed;
-}
-.lab-app .flow-preset-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.lab-app .flow-preset-caret {
-  flex: none;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-}
-.lab-app .flow-reset-button {
-  flex: 0 0 auto;
-  min-height: 38px;
-  padding: 7px 10px;
-  border-radius: 7px;
-  white-space: nowrap;
-}
 .lab-app .flow-graph-steps {
   display: flex;
   flex-wrap: wrap;
@@ -1016,63 +967,8 @@
   color: var(--ink);
 }
 
-/* Preset picker modal: preview cards with structural metrics. */
-.lab-app .flow-preset-picker-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.lab-app .flow-preset-card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 400;
-  text-align: left;
-  white-space: normal;
-  cursor: pointer;
-}
-.lab-app .flow-preset-card:hover {
-  border-color: var(--accent);
-  background: var(--paper);
-}
-.lab-app .flow-preset-card.is-current {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: inset 3px 0 var(--accent);
-}
-.lab-app .flow-preset-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 14px;
-}
-.lab-app .flow-preset-card-head b {
-  font-weight: 700;
-}
-.lab-app .flow-preset-current {
-  flex: none;
-  padding: 2px 7px;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 600;
-}
+/* Preset preview art: mini network in shared PresetPicker cards. */
 .lab-app .flow-preset-preview {
-  display: block;
-  padding: 6px;
-  border: 1px solid var(--line-soft);
-  background: var(--paper);
-}
-.lab-app .flow-preset-preview svg {
   display: block;
   width: 100%;
   height: auto;
@@ -1096,28 +992,4 @@
 .lab-app .flow-preset-preview .pv-right {
   fill: var(--green-soft);
   stroke: var(--green);
-}
-.lab-app .flow-preset-card-desc {
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.42;
-}
-.lab-app .flow-preset-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: auto;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-}
-.lab-app .flow-preset-meta span {
-  padding: 2px 6px;
-  border: 1px solid var(--line-soft);
-  background: var(--paper);
-}
-@media (max-width: 720px) {
-  .lab-app .flow-preset-picker-grid {
-    grid-template-columns: 1fr;
-  }
 }

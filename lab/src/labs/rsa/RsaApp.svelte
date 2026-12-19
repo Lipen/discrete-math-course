@@ -1,6 +1,7 @@
 <script>
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
+  import PresetPicker from "../shared/PresetPicker.svelte";
   import Tabs from "../shared/Tabs.svelte";
   import { initialTab } from "../shared/tabs";
   import {
@@ -385,15 +386,19 @@
   <div class="tab-panel rsa-tab-panel" role="tabpanel" id="panel-rsa-rsa" aria-labelledby="tab-rsa-rsa">
   <Panel class="rsa-controls-panel">
     <div class="controls rsa-controls">
-      <label class="rsa-field rsa-preset-control">
-        <span class="control-label">Пресет</span>
-        <select value={presetId} onchange={(event) => choosePreset(event.currentTarget.value)}>
-          {#each PRESETS as preset}
-            <option value={preset.id}>{preset.label}</option>
-          {/each}
-          <option value="custom">своя конфигурация</option>
-        </select>
-      </label>
+      <PresetPicker
+        mode="select"
+        label="Пресет"
+        className="rsa-field rsa-preset-control"
+        value={presetId}
+        groups={[{
+          items: [
+            ...PRESETS.map((preset) => ({ id: preset.id, label: preset.label })),
+            { id: "custom", label: "своя конфигурация" },
+          ],
+        }]}
+        onChoose={choosePreset}
+      />
       <label class="rsa-field rsa-p-select">
         <span class="control-label">Простое p</span>
         <input
@@ -752,15 +757,19 @@
         </span>
       </div>
       <div class="controls rsa-dh-controls">
-        <label class="rsa-field rsa-dh-preset-control">
-          <span class="control-label">Пресет DH</span>
-          <select value={dhPresetId} onchange={(event) => chooseDhPreset(event.currentTarget.value)}>
-            {#each DH_PRESETS as preset}
-              <option value={preset.id}>{preset.label}</option>
-            {/each}
-            <option value="custom">своя конфигурация</option>
-          </select>
-        </label>
+        <PresetPicker
+          mode="select"
+          label="Пресет DH"
+          className="rsa-field rsa-dh-preset-control"
+          value={dhPresetId}
+          groups={[{
+            items: [
+              ...DH_PRESETS.map((preset) => ({ id: preset.id, label: preset.label })),
+              { id: "custom", label: "своя конфигурация" },
+            ],
+          }]}
+          onChoose={chooseDhPreset}
+        />
         <label class="rsa-field rsa-dh-p-input">
           <span class="control-label">Простое p</span>
           <input

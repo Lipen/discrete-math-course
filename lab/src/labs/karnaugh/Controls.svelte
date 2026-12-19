@@ -1,10 +1,39 @@
 <script>
-  import { PRESETS } from "./domain";
+  import Formula from "../shared/Formula.svelte";
+  import PresetPicker from "../shared/PresetPicker.svelte";
   import Segmented from "../shared/Segmented.svelte";
+  import { PRESETS, previewPreset } from "./domain";
 
   let { state, actions, compact = false } = $props();
-  const current = $derived(PRESETS.find((preset) => preset.id === state.preset)?.label ?? "своя карта");
   const arities = [2, 3, 4, 5, 6].map((n) => ({ id: n, label: String(n) }));
+  const sampleGroups = [2, 3, 4, 5, 6]
+    .map((n) => ({
+      n,
+      presets: PRESETS.filter((preset) => preset.n === n),
+    }))
+    .filter((group) => group.presets.length > 0)
+    .map((group) => ({
+      id: String(group.n),
+      title: `${group.n} переменных`,
+      items: group.presets.map((preset) => {
+        const preview = previewPreset(preset);
+        return {
+          id: preset.id,
+          label: preset.label,
+          description: preset.description,
+          preset,
+          preview,
+          meta: [
+            `1: ${preview.ones.join(", ")}`,
+            ...(preview.xs.length ? [`X: ${preview.xs.join(", ")}`] : []),
+            `термов ${preview.terms}`,
+            `литералов ${preview.literals}`,
+            `простых импликант ${preview.primes}`,
+            ...(preview.solutions > 1 ? [`вариантов ${preview.solutions}`] : []),
+          ],
+        };
+      }),
+    }));
   const forms = [
     { id: "dnf", label: "ДНФ" },
     { id: "cnf", label: "КНФ" },
@@ -20,22 +49,34 @@
     <span class="control-label">Форма</span>
     <Segmented options={forms} value={state.form} onChange={actions.setForm} label="Форма минимума" />
   </div>
-  <div class="control-group sample-control">
-    <span class="control-label">Функция</span>
-    <button
-      type="button"
-      class="sample-button"
-      aria-label={state.preset === "custom" ? "Выбрать готовую функцию" : `Функция ${current}. Сменить образец`}
-      onclick={() => actions.openPicker()}
-    >
-      {#if state.preset === "custom"}
-        <span class="sample-name">Выбрать готовую</span>
-      {:else}
-        <span class="sample-name">{current}</span>
-        <span class="sample-open">сменить образец</span>
-      {/if}
-    </button>
-  </div>
+  <PresetPicker
+    mode="cards"
+    label="Функция"
+    className="control-group sample-picker-control"
+    value={state.preset}
+    groups={sampleGroups}
+    customLabel="Выбрать готовую"
+    modalEyebrow="образцы"
+    modalTitle="Выбрать образец"
+    modalDescription="3–6 переменных: функция, минимальные ДНФ и КНФ, единицы и безразличные наборы."
+    footerNote="Выбор образца заменит текущую карту."
+    customFooterNote="Сейчас карта изменена; выбор образца заменит её."
+    onChoose={(id) => actions.setPreset(id)}
+    onReset={() => actions.resetExample()}
+  >
+    {#snippet preview(item)}
+      <span class="sample-lines">
+        <span class="sample-line">
+          <span class="sample-label">ДНФ</span>
+          <Formula tex={item.preview.dnf} />
+        </span>
+        <span class="sample-line">
+          <span class="sample-label">КНФ</span>
+          <Formula tex={item.preview.cnf} />
+        </span>
+      </span>
+    {/snippet}
+  </PresetPicker>
   <div class="control-group action-control">
     <span class="control-label">Таблица</span>
     <div class="seg" role="group" aria-label="Заполнение таблицы">

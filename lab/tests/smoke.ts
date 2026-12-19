@@ -402,20 +402,20 @@ for (const page of pages) {
         await tab.getByRole("button", { name: "Отмена" }).click();
         await tab.waitForTimeout(80);
       }
-      await tab.locator(".flow-preset-control .flow-preset-button").click();
+      await tab.locator(".flow-preset-control .preset-picker-button").click();
       await tab.waitForSelector(".modal-panel");
-      if ((await tab.locator(".flow-preset-card").count()) !== 5)
+      if ((await tab.locator(".preset-picker-card").count()) !== 5)
         failures.push(`${page}: в окне выбора пресетов не 5 карточек`);
-      if ((await tab.locator(".flow-preset-preview svg").count()) !== 5)
+      if ((await tab.locator(".preset-picker-preview svg").count()) !== 5)
         failures.push(`${page}: у пресетов нет превью`);
-      if ((await tab.locator(".flow-preset-meta").count()) !== 5)
+      if ((await tab.locator(".preset-picker-meta").count()) !== 5)
         failures.push(`${page}: у пресетов нет характеристик`);
-      await tab.locator('.flow-preset-card[data-preset-id="trace"]').click();
+      await tab.locator('.preset-picker-card[data-preset-id="trace"]').click();
       await tab.waitForTimeout(100);
-      const tracePresetLabel = (await tab.locator(".flow-preset-control .flow-preset-button").textContent()) ?? "";
+      const tracePresetLabel = (await tab.locator(".flow-preset-control .preset-picker-button").textContent()) ?? "";
       if (!tracePresetLabel.includes("Трассировка"))
         failures.push(`${page}: кнопка пресета не обновилась после выбора`);
-      if ((await tab.locator(".flow-preset-control .flow-reset-button").count()) !== 1)
+      if ((await tab.locator(".flow-preset-control .preset-picker-reset").count()) !== 1)
         failures.push(`${page}: рядом с пресетом нет кнопки сброса`);
       await tab.getByRole("button", { name: "В конец" }).click();
       await tab.waitForTimeout(100);
@@ -435,7 +435,7 @@ for (const page of pages) {
         if ((await tab.locator(".flow-decomp-row.is-active").count()) !== 1)
           failures.push(`${page}: путь разложения не выделился`);
       }
-      await tab.locator(".flow-preset-control .flow-reset-button").click();
+      await tab.locator(".flow-preset-control .preset-picker-reset").click();
       await tab.waitForTimeout(80);
       const resetStepText = (await tab.locator(".flow-step-indicator").textContent()) ?? "";
       if (!resetStepText.includes("шаг 0")) failures.push(`${page}: кнопка сброса рядом с пресетом не вернула шаг 0`);
@@ -551,9 +551,9 @@ for (const page of pages) {
 
     if (page === "minimization.html") {
       if ((await tab.locator(".kmap-cell").count()) !== 8) failures.push(`${page}: стартовая карта maj3 не построена`);
-      await tab.locator(".sample-button").click();
-      await tab.waitForSelector(".sample-card");
-      await tab.locator(".sample-card").filter({ hasText: "сегмент A" }).first().click();
+      await tab.locator(".sample-picker-control .preset-picker-button").click();
+      await tab.waitForSelector(".preset-picker-card");
+      await tab.locator(".preset-picker-card").filter({ hasText: "сегмент A" }).first().click();
       await tab.waitForTimeout(160);
       if ((await tab.locator(".kmap-cell").count()) !== 16)
         failures.push(`${page}: карта segA на 4 переменные не построена`);
@@ -565,9 +565,9 @@ for (const page of pages) {
       if (!(await tab.locator(".formula-panel").textContent())?.includes("Минимум КНФ"))
         failures.push(`${page}: переключение на КНФ не сработало`);
       await tab.getByRole("button", { name: "ДНФ", exact: true }).click();
-      await tab.locator(".sample-button").click();
-      await tab.waitForSelector(".sample-card");
-      await tab.locator(".sample-card").filter({ hasText: "Σm(0,1,2,5,6,7)" }).first().click();
+      await tab.locator(".sample-picker-control .preset-picker-button").click();
+      await tab.waitForSelector(".preset-picker-card");
+      await tab.locator(".preset-picker-card").filter({ hasText: "Σm(0,1,2,5,6,7)" }).first().click();
       await tab.waitForTimeout(130);
       if ((await tab.locator(".solution-tab").count()) !== 2) failures.push(`${page}: у sum3 не два варианта минимума`);
       await tab.locator(".solution-tab").nth(1).click();
@@ -576,6 +576,25 @@ for (const page of pages) {
         failures.push(`${page}: второй вариант не активен`);
       if ((await tab.locator(".prime-status").filter({ hasText: "в другом варианте" }).count()) < 1)
         failures.push(`${page}: альтернативные импликанты не отмечены`);
+      await tab.locator(".kmap-cell").first().click();
+      await tab.waitForTimeout(80);
+      const customSampleText = (await tab.locator(".sample-picker-control .preset-picker-button").textContent()) ?? "";
+      if (
+        !customSampleText.includes("Выбрать готовую") ||
+        (await tab.locator(".sample-picker-control .preset-picker-button.is-custom").count()) !== 1
+      ) {
+        failures.push(`${page}: изменение карты не перевело образец в состояние «своя»`);
+      }
+      await tab.locator(".sample-picker-control .preset-picker-reset").click();
+      await tab.waitForTimeout(100);
+      const restoredSampleText =
+        (await tab.locator(".sample-picker-control .preset-picker-button").textContent()) ?? "";
+      if (
+        !restoredSampleText.includes("Σm(0,1,2,5,6,7)") ||
+        (await tab.locator(".sample-picker-control .preset-picker-button.is-custom").count()) !== 0
+      ) {
+        failures.push(`${page}: сброс образца не вернул выбранный пресет`);
+      }
     }
 
     if (page === "fol.html") {

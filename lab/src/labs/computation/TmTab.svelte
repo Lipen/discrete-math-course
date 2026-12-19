@@ -1,5 +1,6 @@
 <script>
   import Panel from "../shared/Panel.svelte";
+  import PresetPicker from "../shared/PresetPicker.svelte";
   import {
     addTmState,
     buildTmFromDraft,
@@ -207,15 +208,19 @@
 <div class="theory-tab theory-tm">
   <Panel class="theory-controls-panel">
     <div class="controls theory-controls">
-      <label class="theory-field tm-preset-control">
-        <span class="control-label">Машина</span>
-        <select value={machineId} onchange={(event) => chooseMachine(event.currentTarget.value)}>
-          {#each TM_PRESETS as preset}
-            <option value={preset.id}>{preset.label}</option>
-          {/each}
-          <option value="custom">своя машина</option>
-        </select>
-      </label>
+      <PresetPicker
+        mode="select"
+        label="Машина"
+        className="theory-field tm-preset-control"
+        value={machineId}
+        groups={[{
+          items: [
+            ...TM_PRESETS.map((preset) => ({ id: preset.id, label: preset.label })),
+            { id: "custom", label: "своя машина" },
+          ],
+        }]}
+        onChoose={chooseMachine}
+      />
       <label class="theory-field tm-input-field">
         <span class="control-label">Лента на входе</span>
         <input class="tm-input" type="text" inputmode="numeric" value={input} oninput={(event) => setInput(event.currentTarget.value)} placeholder="0 и 1; пусто = одна пустая клетка" />

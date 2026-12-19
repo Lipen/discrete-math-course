@@ -1,5 +1,6 @@
 <script>
   import Panel from "../shared/Panel.svelte";
+  import PresetPicker from "../shared/PresetPicker.svelte";
   import {
     addNfaState,
     checkNfaDfaEquivalence,
@@ -291,15 +292,19 @@
 <div class="theory-tab theory-nfa">
   <Panel class="theory-controls-panel">
     <div class="controls theory-controls">
-      <label class="theory-field nfa-preset-control">
-        <span class="control-label">Автомат</span>
-        <select value={presetId} onchange={(event) => choosePreset(event.currentTarget.value)}>
-          {#each NFA_PRESETS as preset}
-            <option value={preset.id}>{preset.label}</option>
-          {/each}
-          <option value="custom">свой НКА</option>
-        </select>
-      </label>
+      <PresetPicker
+        mode="select"
+        label="Автомат"
+        className="theory-field nfa-preset-control"
+        value={presetId}
+        groups={[{
+          items: [
+            ...NFA_PRESETS.map((preset) => ({ id: preset.id, label: preset.label })),
+            { id: "custom", label: "свой НКА" },
+          ],
+        }]}
+        onChoose={choosePreset}
+      />
       <label class="theory-field nfa-word-field">
         <span class="control-label">Входное слово</span>
         <input class="nfa-word" type="text" inputmode="numeric" value={word} oninput={(event) => setWord(event.currentTarget.value)} placeholder="только 0 и 1" />

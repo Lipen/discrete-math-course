@@ -1,5 +1,6 @@
 <script>
   import Panel from "../shared/Panel.svelte";
+  import PresetPicker from "../shared/PresetPicker.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
   import { DFA_PRESETS, dfaPresetById, normalizeWord, runDfa } from "./model";
 
@@ -133,15 +134,19 @@
 <div class="theory-tab theory-dfa">
   <Panel class="theory-controls-panel">
     <div class="controls theory-controls">
-      <label class="theory-field dfa-preset-control">
-        <span class="control-label">Автомат</span>
-        <select value={presetId} onchange={(event) => choosePreset(event.currentTarget.value)}>
-          {#each DFA_PRESETS as preset}
-            <option value={preset.id}>{preset.label}</option>
-          {/each}
-          <option value="custom">своя таблица</option>
-        </select>
-      </label>
+      <PresetPicker
+        mode="select"
+        label="Автомат"
+        className="theory-field dfa-preset-control"
+        value={presetId}
+        groups={[{
+          items: [
+            ...DFA_PRESETS.map((preset) => ({ id: preset.id, label: preset.label })),
+            { id: "custom", label: "своя таблица" },
+          ],
+        }]}
+        onChoose={choosePreset}
+      />
       <label class="theory-field dfa-word-field">
         <span class="control-label">Входное слово</span>
         <input class="dfa-word" type="text" inputmode="numeric" value={word} oninput={(event) => setWord(event.currentTarget.value)} placeholder="только 0 и 1" />

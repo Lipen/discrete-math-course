@@ -280,152 +280,32 @@ border-color: var(--accent);
 .lab-app .layer-btn .formula {
 font-size: 1em;
 }
-.lab-app .sample-control {
-min-width: 210px;
+.lab-app .sample-picker-control {
+  min-width: 260px;
+  flex: 1 1 260px;
 }
-.lab-app .sample-button {
-display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 1px;
-  min-height: 53px;
-  width: 100%;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.lab-app .sample-button:hover {
-border-color: var(--accent);
-  background: var(--surface-2);
-}
-.lab-app .sample-name {
-max-width: 100%;
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.lab-app .sample-open {
-color: var(--accent);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  letter-spacing: 0.03em;
-}
-.lab-app .sample-group + .sample-group {
-margin-top: 20px;
-}
-.lab-app .sample-group h3 {
-margin: 0 0 8px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.lab-app .sample-grid {
-display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.lab-app .sample-card {
-display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
-  min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.lab-app .sample-card:hover {
-border-color: var(--accent);
-  background: #fffdf9;
-}
-.lab-app .sample-card.is-current {
-border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-.lab-app .sample-card-head {
-display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-.lab-app .sample-card-head b {
-font-size: 15px;
-}
-.lab-app .sample-n {
-color: var(--accent);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 700;
-}
-.lab-app .sample-desc {
-color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.4;
-}
-.lab-app .sample-preview {
-display: grid;
+.lab-app .sample-lines {
+  display: grid;
   gap: 4px;
-  margin: 3px 0;
-  padding: 7px 8px;
-  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-  border-radius: 2px;
-  background: var(--paper);
 }
 .lab-app .sample-line {
-display: grid;
+  display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
   align-items: baseline;
   gap: 6px;
   min-width: 0;
 }
 .lab-app .sample-label {
-color: var(--muted);
+  color: var(--muted);
   font-family: var(--mono);
   font-size: 12.5px;
   letter-spacing: 0.04em;
 }
 .lab-app .sample-line > .formula {
-min-width: 0;
+  min-width: 0;
   overflow-x: auto;
   font-size: 1em;
   white-space: nowrap;
-}
-.lab-app .sample-meta {
-display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  max-height: 46px;
-  overflow: auto;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  line-height: 1.35;
-}
-.lab-app .sample-foot {
-color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  line-height: 1.35;
-}
-@media (max-width: 720px) {
-.lab-app .sample-grid {
-grid-template-columns: 1fr;
-}
 }
 .lab-app .kmap {
 position: relative;
@@ -555,9 +435,6 @@ min-width: 48px;
 }
 .lab-app .action-control .seg button {
 min-width: 38px; padding: 5px 8px;
-}
-.lab-app .sample-control .sample-button {
-max-width: 260px;
 }
 .lab-app .term-formula {
 display: flex;

@@ -21,8 +21,31 @@
     vertexCoords,
   } from "./model";
   import Formula from "../shared/Formula.svelte";
+  import PresetPicker from "../shared/PresetPicker.svelte";
 
   const ARITIES = ["2", "3", "4"];
+  const FUNCTION_PICKER_GROUPS = [
+    {
+      id: "2",
+      title: "2 переменные",
+      items: [
+        { id: "and2", label: "A ∧ B" },
+        { id: "or2", label: "A ∨ B" },
+        { id: "xor2", label: "A ⊕ B" },
+        { id: "nand2", label: "A ↑ B (И-НЕ)" },
+        { id: "nor2", label: "A ↓ B (ИЛИ-НЕ)" },
+        { id: "impl2", label: "A → B" },
+      ],
+    },
+    {
+      id: "3",
+      title: "3 переменные",
+      items: [
+        { id: "maj3", label: "медиана трёх" },
+        { id: "parity3", label: "чётность трёх" },
+      ],
+    },
+  ];
 
   type LabMode = "single" | "system";
 
@@ -239,10 +262,9 @@
     selected = null;
   }
 
-  function handlePresetChange(event: Event): void {
-    const select = event.currentTarget as HTMLSelectElement;
-    if (select.value === "custom") return;
-    applyPreset(select.value);
+  function choosePresetById(id: string): void {
+    if (id === "custom") return;
+    applyPreset(id);
   }
 
   function fill(value: 0 | 1): void {
@@ -280,10 +302,9 @@
     return match?.id ?? "custom";
   }
 
-  function handleSystemPresetChange(event: Event): void {
-    const select = event.currentTarget as HTMLSelectElement;
-    if (select.value === "custom") return;
-    const preset = SYSTEM_PRESETS.find((item) => item.id === select.value);
+  function chooseSystemPresetById(id: string): void {
+    if (id === "custom") return;
+    const preset = SYSTEM_PRESETS.find((item) => item.id === id);
     if (!preset) return;
     selectedSystemIds = preset.functionIds.slice();
     systemPresetId = preset.id;
@@ -377,23 +398,16 @@
         {/each}
       </div>
     </div>
-    <label>Готовая функция
-      <select id="preset" value={presetId} onchange={handlePresetChange}>
-        <option value="custom">своя</option>
-        <optgroup label="2 переменные">
-          <option value="and2">A ∧ B</option>
-          <option value="or2">A ∨ B</option>
-          <option value="xor2">A ⊕ B</option>
-          <option value="nand2">A ↑ B (И-НЕ)</option>
-          <option value="nor2">A ↓ B (ИЛИ-НЕ)</option>
-          <option value="impl2">A → B</option>
-        </optgroup>
-        <optgroup label="3 переменные">
-          <option value="maj3">медиана трёх</option>
-          <option value="parity3">чётность трёх</option>
-        </optgroup>
-      </select>
-    </label>
+    <PresetPicker
+      mode="select"
+      label="Готовая функция"
+      className="bools-preset-control"
+      selectId="preset"
+      value={presetId}
+      groups={FUNCTION_PICKER_GROUPS}
+      customLabel="своя"
+      onChoose={choosePresetById}
+    />
     <div class="btn-row">
       <button id="zero" type="button" onclick={() => fill(0)}>Все нули</button>
       <button id="ones" type="button" onclick={() => fill(1)}>Все единицы</button>
@@ -720,15 +734,16 @@
 {:else}
   <section class="card" id="system">
     <div class="controls">
-      <div class="field">
-        <span class="field-label">Готовая система</span>
-        <select id="system-preset" value={systemPresetId} onchange={handleSystemPresetChange}>
-          <option value="custom">своя</option>
-          {#each SYSTEM_PRESETS as preset (preset.id)}
-            <option value={preset.id}>{preset.label}</option>
-          {/each}
-        </select>
-      </div>
+      <PresetPicker
+        mode="select"
+        label="Готовая система"
+        className="field bools-system-preset-control"
+        selectId="system-preset"
+        value={systemPresetId}
+        groups={[{ items: SYSTEM_PRESETS.map((preset) => ({ id: preset.id, label: preset.label })) }]}
+        customLabel="своя"
+        onChoose={chooseSystemPresetById}
+      />
       <div class="btn-row">
         <button id="system-clear" type="button" onclick={clearSystem}>Очистить</button>
         {#if activeClassId || activeFunctionId}

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import Formula from "../shared/Formula.svelte";
+  import PresetPicker from "../shared/PresetPicker.svelte";
   import BddDiagram from "./BddDiagram.svelte";
   import {
     APPLY_FUNCTIONS,
@@ -229,13 +230,15 @@
 
 <section class="card">
   <div class="controls">
-    <label>Функция
-      <select id="preset" value={presetKey} onchange={(event) => loadPreset(event.currentTarget.value)}>
-        {#each PRESET_LIST as option (option.id)}
-          <option value={option.id}>{option.label}</option>
-        {/each}
-      </select>
-    </label>
+    <PresetPicker
+      mode="select"
+      label="Функция"
+      className="bdd-preset-control"
+      selectId="preset"
+      value={presetKey}
+      groups={[{ items: PRESET_LIST.map((option) => ({ id: option.id, label: option.label })) }]}
+      onChoose={(id) => loadPreset(id)}
+    />
     <div class="metric" style="min-width:160px">
       <span class="k">функция</span>
       <span class="v" id="formula" style="font-size: 13px;font-weight:600;line-height:1.35">

@@ -1,6 +1,7 @@
 <script>
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
+  import PresetPicker from "../shared/PresetPicker.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import Tabs from "../shared/Tabs.svelte";
   import { initialTab, setTabHash } from "../shared/tabs";
@@ -249,15 +250,20 @@
         <span class="control-label">Переменные m</span>
         <Segmented options={mOptions} value={String(m)} onChange={setM} label="Число переменных" />
       </div>
-      <div class="control-group rm-preset-control">
-        <span class="control-label">Аффинная функция</span>
-        <select value={presetId} onchange={(event) => choosePreset(event.currentTarget.value)} aria-label="Функция">
-          {#each PRESETS as preset}
-            <option value={preset.id}>{preset.label}</option>
-          {/each}
-          <option value="custom">своя функция</option>
-        </select>
-      </div>
+      <PresetPicker
+        mode="select"
+        label="Аффинная функция"
+        className="control-group rm-preset-control"
+        selectAriaLabel="Функция"
+        value={presetId}
+        groups={[{
+          items: [
+            ...PRESETS.map((preset) => ({ id: preset.id, label: preset.label })),
+            { id: "custom", label: "своя функция" },
+          ],
+        }]}
+        onChoose={choosePreset}
+      />
       <div class="btn-row rm-actions">
         <button type="button" onclick={randomFunction}>Случайная функция</button>
         <button type="button" onclick={randomError}>Случайная ошибка</button>

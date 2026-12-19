@@ -441,3 +441,169 @@ html[data-theme="dark"] .lab-app .tag-alt {
     font-size: 13px;
   }
 }
+
+/* Shared preset/sample picker: compact native select or preview-card modal. */
+.lab-app .preset-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.lab-app .preset-picker-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+.lab-app .preset-picker-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-input);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+.lab-app .preset-picker-button:hover {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+}
+.lab-app .preset-picker-button.is-custom {
+  border-style: dashed;
+}
+.lab-app .preset-picker-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lab-app .preset-picker-caret {
+  flex: none;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.lab-app .preset-picker-native {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-input);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+}
+.lab-app .preset-picker-native:hover {
+  border-color: var(--accent);
+}
+.lab-app .preset-picker-reset {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+.lab-app .preset-picker-group + .preset-picker-group {
+  margin-top: 20px;
+}
+.lab-app .preset-picker-group h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lab-app .preset-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.lab-app .preset-picker-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+.lab-app .preset-picker-card:hover {
+  border-color: var(--accent) !important;
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+}
+.lab-app .preset-picker-card.is-current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.lab-app .preset-picker-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+.lab-app .preset-picker-card-head b {
+  font-weight: 700;
+}
+.lab-app .preset-picker-current {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.lab-app .preset-picker-preview {
+  display: block;
+  padding: 6px;
+  border: 1px solid var(--line-soft);
+  background: var(--paper);
+}
+.lab-app .preset-picker-desc {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.42;
+}
+.lab-app .preset-picker-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.lab-app .preset-picker-meta span {
+  padding: 2px 6px;
+  border: 1px solid var(--line-soft);
+  background: var(--paper);
+}
+@media (max-width: 720px) {
+  .lab-app .preset-picker-grid {
+    grid-template-columns: 1fr;
+  }
+}
