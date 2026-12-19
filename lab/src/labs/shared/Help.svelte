@@ -52,7 +52,6 @@
     aria-haspopup="dialog"
     aria-expanded={open}
     aria-describedby={hovered && !open ? tipId : undefined}
-    title="Подробная справка"
     onclick={openHelp}
   >?</button>
   {#if hovered && !open}
