@@ -695,7 +695,6 @@
     }
   }
 
-  // Общие входы разветвляются на обе схемы.
   draw.line((-2.0, 0), (-1.0, 0), stroke: signal)
   draw.circle((-1.0, 0), radius: 0.055, fill: c-edge)
   draw.line((-1.0, 1.27), (-1.0, -1.27), stroke: signal)
@@ -704,13 +703,12 @@
   draw.content(
     (-2.15, 0),
     anchor: "east",
-    text(size: s-node, fill: c-ink)[$x_1, dots, x_n$],
+    text(size: s-node, fill: c-ink)[$x_1, dots.c, x_n$],
   )
 
   block((0, 0.62), (2.5, 1.92), [$C_1$])
   block((0, -1.92), (2.5, -0.62), [$C_2$])
 
-  // Выходы попарно сходятся к XOR, расхождения собирает OR-дерево.
   draw.line(
     (2.5, 1.27),
     (3.15, 1.27),
@@ -727,8 +725,8 @@
     stroke: signal,
     mark: signal-arrow,
   )
-  draw.content((2.98, 1.53), text(size: s-cap, fill: c-ink)[$f_1, dots, f_k$])
-  draw.content((2.98, -1.53), text(size: s-cap, fill: c-ink)[$g_1, dots, g_k$])
+  draw.content((2.98, 1.53), text(size: s-cap, fill: c-ink)[$f_1, dots.c, f_k$])
+  draw.content((2.98, -1.53), text(size: s-cap, fill: c-ink)[$g_1, dots.c, g_k$])
 
   block(
     (3.55, -0.55),
@@ -738,7 +736,7 @@
     fill: c-conn,
   )
   draw.line((5.25, 0), (6.4, 0), stroke: signal, mark: signal-arrow)
-  draw.content((5.82, 0.28), text(size: s-cap, fill: c-ink)[$d_1, dots, d_k$])
+  draw.content((5.82, 0.28), text(size: s-cap, fill: c-ink)[$d_1, dots.c, d_k$])
 
   block(
     (6.4, -0.55),
