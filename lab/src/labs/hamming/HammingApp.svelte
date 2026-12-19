@@ -777,7 +777,7 @@
       {/each}
     </div>
     <div class="hm-lookup">
-      <span class="hm-lookup-title">Поиск по столбцу H</span>
+      <span class="hm-lookup-title">Поиск по столбцу <Formula tex="H" /></span>
       {#if matchColumn === null}
         {#if displaySyndrome.every((bit) => bit === 0)}
           <span>синдром нулевой — ошибок не обнаружено</span>
@@ -825,8 +825,8 @@
 
   <div class="hm-metrics">
     <div class="hm-metric">
-      <span>параметры (n, k, d)</span>
-      <b>({packing.n}, {packing.k}, {minDistance})</b>
+      <span>параметры <Formula tex="(n, k, d)" /></span>
+      <b><Formula tex={`(${packing.n}, ${packing.k}, ${minDistance})`} /></b>
       <small>{extended ? "расширенный, SECDED" : "код Хэмминга"}</small>
     </div>
     <div class="hm-metric">
