@@ -361,11 +361,17 @@ for (const page of pages) {
       await tab.locator(".gt-preset-control .preset-picker-button").click();
       await tab.locator('[data-preset-id="dag"]').click();
       await tab.waitForTimeout(80);
+      const dagStart = (await tab.locator(".gt-step-indicator").textContent()) ?? "";
+      if (!dagStart.includes("шаг 0 из")) failures.push(`${page}: смена пресета не сбросила шаг`);
       await tab.getByRole("button", { name: "В конец", exact: true }).click();
       await tab.waitForTimeout(60);
       const dagVerdict = (await tab.locator(".gt-verdict").textContent()) ?? "";
       if (!dagVerdict.includes("Топологический порядок"))
         failures.push(`${page}: DFS не выдал топологический порядок для DAG`);
+      await tab.getByRole("button", { name: "без стрелок", exact: true }).click();
+      await tab.waitForTimeout(60);
+      const directionStart = (await tab.locator(".gt-step-indicator").textContent()) ?? "";
+      if (!directionStart.includes("шаг 0 из")) failures.push(`${page}: смена ориентации не сбросила шаг`);
     }
 
     if (page === "computation.html") {
