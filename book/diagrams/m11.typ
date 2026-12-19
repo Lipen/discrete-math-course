@@ -553,6 +553,200 @@
   )[$(t (n + s)^2)^s$])
 })
 
+// ── Сумматор с последовательным переносом ──
+#let ripple-carry = ccetz.canvas({
+  let signal = (paint: c-edge, thickness: t-hi)
+  let signal-arrow = (end: "stealth", fill: c-edge)
+  let carry = (paint: c-hot, thickness: t-hi)
+  let carry-arrow = (end: "stealth", fill: c-hot)
+  let step = 2.55
+  let bw = 1.5
+  let bh = 1.3
+  let cy = -0.18
+
+  for i in range(4) {
+    let x = i * step
+    draw.rect(
+      (x - bw / 2, bh / 2),
+      (x + bw / 2, -bh / 2),
+      radius: 4pt,
+      fill: c-fl,
+      stroke: c-bd + t-bd,
+    )
+    draw.content((x, 0.25), text(size: s-node, fill: c-ink)[$F_#i$])
+
+    for (dx, name) in ((-0.32, $a_#i$), (0.32, $b_#i$)) {
+      draw.line(
+        (x + dx, bh / 2 + 0.48),
+        (x + dx, bh / 2),
+        stroke: signal,
+        mark: signal-arrow,
+      )
+      draw.content(
+        (x + dx, bh / 2 + 0.62),
+        anchor: "south",
+        text(size: s-cap, fill: c-ink)[#name],
+      )
+    }
+
+    draw.line((x, -bh / 2), (x, -bh / 2 - 0.48), stroke: signal, mark: signal-arrow)
+    draw.content(
+      (x, -bh / 2 - 0.62),
+      anchor: "north",
+      text(size: s-cap, fill: c-ink)[$s_#i$],
+    )
+
+    if i == 0 {
+      draw.line(
+        (x - bw / 2 - 0.55, cy),
+        (x - bw / 2, cy),
+        stroke: carry,
+        mark: carry-arrow,
+      )
+      draw.content(
+        (x - bw / 2 - 0.7, cy),
+        anchor: "east",
+        text(size: s-cap, fill: c-hot)[$c_0$],
+      )
+    } else {
+      draw.line(
+        (x - step + bw / 2, cy),
+        (x - bw / 2, cy),
+        stroke: carry,
+        mark: carry-arrow,
+      )
+      draw.content(
+        (x - step / 2, cy + 0.17),
+        text(size: s-cap, fill: c-hot)[$c_#i$],
+      )
+    }
+    if i == 3 {
+      draw.line(
+        (x + bw / 2, cy),
+        (x + bw / 2 + 0.55, cy),
+        stroke: carry,
+        mark: carry-arrow,
+      )
+      draw.content(
+        (x + bw / 2 + 0.7, cy),
+        anchor: "west",
+        text(size: s-cap, fill: c-hot)[$c_4$],
+      )
+    }
+  }
+})
+
+// ── Сумматор с опережающим переносом ──
+#let carry-lookahead = ccetz.canvas({
+  let signal = (paint: c-edge, thickness: t-hi)
+  let signal-arrow = (end: "stealth", fill: c-edge)
+  let carry = (paint: c-hot, thickness: t-hi)
+  let carry-arrow = (end: "stealth", fill: c-hot)
+  let centers = (0.0, 2.5, 5.0, 7.5)
+  let bw = 1.9
+  let bh = 1.3
+  let by = 2.4
+  let cla-top = 0.15
+  let cla-bot = -1.35
+
+  draw.rect(
+    (-1.05, cla-top),
+    (8.6, cla-bot),
+    radius: 4pt,
+    fill: c-conn,
+    stroke: c-bd + t-bd,
+  )
+  draw.content(
+    (3.78, -0.42),
+    text(size: s-node, fill: c-ink)[блок опережающего переноса],
+  )
+  draw.content(
+    (3.78, -0.82),
+    text(size: s-cap, fill: c-muted)[все переносы из $g_i, p_i$ и $c_0$],
+  )
+
+  for (i, x) in centers.enumerate() {
+    draw.rect(
+      (x - bw / 2, by + bh / 2),
+      (x + bw / 2, by - bh / 2),
+      radius: 4pt,
+      fill: c-fl,
+      stroke: c-bd + t-bd,
+    )
+    draw.content((x, by), text(size: s-cap, fill: c-ink)[разряд #i])
+
+    for (dx, name) in ((-0.36, $a_#i$), (0.36, $b_#i$)) {
+      draw.line(
+        (x + dx, by + bh / 2 + 0.5),
+        (x + dx, by + bh / 2),
+        stroke: signal,
+        mark: signal-arrow,
+      )
+      draw.content(
+        (x + dx, by + bh / 2 + 0.62),
+        anchor: "south",
+        text(size: s-cap, fill: c-ink)[#name],
+      )
+    }
+
+    draw.line((x, by - bh / 2), (x, 1.14), stroke: signal, mark: signal-arrow)
+    draw.content((x, 1.03), anchor: "north", text(size: s-cap, fill: c-ink)[$s_#i$])
+
+    draw.line(
+      (x + 0.72, by - bh / 2),
+      (x + 0.72, cla-top),
+      stroke: signal,
+      mark: signal-arrow,
+    )
+    draw.content(
+      (x + 0.84, 0.72),
+      anchor: "west",
+      text(size: s-cap, fill: c-ink)[$g_#i, p_#i$],
+    )
+
+    if i > 0 {
+      draw.line(
+        (x - 0.72, cla-top),
+        (x - 0.72, by - bh / 2),
+        stroke: carry,
+        mark: carry-arrow,
+      )
+      draw.content(
+        (x - 0.84, 1.32),
+        anchor: "east",
+        text(size: s-cap, fill: c-hot)[$c_#i$],
+      )
+    }
+  }
+
+  draw.line((-1.85, 0.95), (-0.72, 0.95), stroke: carry)
+  draw.circle((-0.72, 0.95), radius: 0.05, fill: c-hot)
+  draw.line(
+    (-0.72, 0.95),
+    (-0.72, by - bh / 2),
+    stroke: carry,
+    mark: carry-arrow,
+  )
+  draw.line(
+    (-0.72, 0.95),
+    (-0.72, cla-top),
+    stroke: carry,
+    mark: carry-arrow,
+  )
+  draw.content(
+    (-2.0, 0.95),
+    anchor: "east",
+    text(size: s-cap, fill: c-hot)[$c_0$],
+  )
+
+  draw.line((8.6, -0.6), (9.45, -0.6), stroke: carry, mark: carry-arrow)
+  draw.content(
+    (9.6, -0.6),
+    anchor: "west",
+    text(size: s-cap, fill: c-hot)[$c_4$],
+  )
+})
+
 // ── Дерево объединения блоков опережающего переноса ── n = 8: листья --- биты с их G_i, P_i; каждый внутренний узел объединяет два подблока: G = G_hi or (P_hi and G_lo), P = P_hi and P_lo.
 #let carry-tree = ccetz.canvas({
   let step = 1.8
@@ -583,10 +777,10 @@
   let root-x = (l2-x.at(0) + l2-x.at(1)) / 2
   let y = (0.0, 1.8, 3.6, 5.4)
 
-  // ── Листья: биты 0..7 с их G_i, P_i ──
+  // ── Листья: биты 0..7 с их g_i, p_i ──
   for i in range(8) {
     box("leaf-" + str(i), leaf-x.at(i), y.at(0), leaf-w, c-atom)
-    label(leaf-x.at(i), y.at(0) + 0.18, [$G_#i$, $P_#i$])
+    label(leaf-x.at(i), y.at(0) + 0.18, [$g_#i$, $p_#i$])
     label(leaf-x.at(i), y.at(0) - 0.25, [$#i$])
   }
 
