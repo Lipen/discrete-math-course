@@ -495,6 +495,21 @@
     flowEdgeEdit = null;
   }
 
+  function handleWindowPointerDown(event) {
+    if (mode !== "flow") return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (
+      target.closest(".flow-graph-panel") ||
+      target.closest(".flow-edges-panel") ||
+      target.closest(".modal-panel") ||
+      target.closest(".modal-backdrop")
+    ) {
+      return;
+    }
+    resetFlowSelection();
+  }
+
   function focusAndSelect(node) {
     requestAnimationFrame(() => {
       node.focus?.();
@@ -680,6 +695,8 @@
     return `Шаг ${step} из ${stepCount}: поток увеличился на ${currentStep?.bottleneck ?? 0}, величина ${currentValue}.`;
   });
 </script>
+
+<svelte:window onpointerdown={handleWindowPointerDown} />
 
 <div class="flow-app">
   <Panel class="flow-controls-panel">
@@ -898,6 +915,11 @@
                 flowSelectedEdge = index;
               }}
               onfocusin={() => (flowSelectedEdge = index)}
+              onfocusout={(event) => {
+                const next = event.relatedTarget;
+                if (next instanceof Node && event.currentTarget.contains(next)) return;
+                if (flowSelectedEdge === index) flowSelectedEdge = null;
+              }}
             >
               <select class="flow-edge-from" aria-label={`Откуда ребро ${index + 1}`} value={edge.from.toString()} onchange={(event) => setEdgeEndpoint(index, "from", event.currentTarget.value)}>
                 {#each names as name, value}
