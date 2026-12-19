@@ -855,7 +855,7 @@
       <div class="anf"><Formula tex={weightPolynomial} display /></div>
       <div class="hm-weight-chips">
         {#each weights as bucket}
-          <span class="hm-chip"><b>wt = {bucket.weight}</b> · {bucket.count}</span>
+          <span class="hm-chip"><b><Formula tex={`\\operatorname{wt} = ${bucket.weight}`} /></b> · {bucket.count}</span>
         {/each}
       </div>
       <p class="hint">
