@@ -7,8 +7,15 @@
   const topPad = 26;
   const bottomPad = 22;
 
-  const width = $derived(Math.max(460, labelWidth + Math.max(trace.length, 1) * columnWidth + 18));
+  const width = $derived(labelWidth + Math.max(trace.length, 1) * columnWidth + 18);
   const height = $derived(topPad + Math.max(signals.length, 1) * rowHeight + bottomPad);
+  let scrollEl = $state(null);
+
+  $effect(() => {
+    const count = trace.length;
+    if (!scrollEl || count === 0) return;
+    scrollEl.scrollLeft = scrollEl.scrollWidth;
+  });
 
   function rowY(index) {
     return topPad + index * rowHeight;
@@ -54,10 +61,12 @@
   {#if trace.length === 0 || signals.length === 0}
     <p class="circ-blocked-note">Пока нет событий для временной диаграммы: переключите вход.</p>
   {:else}
-    <div class="circ-wave-scroll">
+    <div class="circ-wave-scroll" bind:this={scrollEl}>
       <svg
         class="circ-wave-svg"
         viewBox={`0 0 ${width} ${height}`}
+        width={width}
+        height={height}
         role="img"
         aria-label="Временная диаграмма сигналов"
       >

@@ -226,9 +226,15 @@
   min-width: 0;
 }
 
-.circ-truth-scroll,
+.circ-truth-scroll {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .circ-wave-scroll {
   position: relative;
+  width: fit-content;
   max-width: 100%;
   overflow-x: auto;
 }
@@ -310,8 +316,6 @@
 
 .circ-wave-svg {
   display: block;
-  min-width: 480px;
-  height: auto;
   border: 1px solid var(--line-soft);
   border-radius: 2px;
   background: var(--surface);

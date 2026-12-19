@@ -39,6 +39,13 @@
 
   const width = $derived(LEFT + Math.max(1, history.length) * COL + 18);
   const height = $derived(TOP + rowDefs.length * ROW + BOTTOM);
+  let scrollEl = $state(null);
+
+  $effect(() => {
+    const count = history.length;
+    if (!scrollEl || count === 0) return;
+    scrollEl.scrollLeft = scrollEl.scrollWidth;
+  });
 
   function yAt(rowIndex, value) {
     const base = TOP + rowIndex * ROW;
@@ -48,7 +55,7 @@
   }
 </script>
 
-<div class="seq-wave-scroll">
+<div class="seq-wave-scroll" bind:this={scrollEl}>
   <svg
     class="seq-wave"
     viewBox={`0 0 ${width} ${height}`}
