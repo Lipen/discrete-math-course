@@ -607,3 +607,14 @@ html[data-theme="dark"] .lab-app .tag-alt {
     grid-template-columns: 1fr;
   }
 }
+@media (max-width: 480px) {
+  .lab-app .preset-picker-row {
+    gap: 4px;
+  }
+  .lab-app .preset-picker-button,
+  .lab-app .preset-picker-native,
+  .lab-app .preset-picker-reset {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}

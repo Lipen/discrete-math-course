@@ -1,11 +1,18 @@
 <script>
-  import { onMount } from "svelte";
+  import { onDestroy, onMount } from "svelte";
 
   let { eyebrow = "", title, description = "", onClose, children, footer } = $props();
   let closeButton = $state();
+  let panel = $state();
+  let previousFocus = null;
 
   onMount(() => {
+    previousFocus = document.activeElement;
     closeButton?.focus();
+  });
+
+  onDestroy(() => {
+    if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
   });
 
   $effect(() => {
@@ -13,6 +20,29 @@
       if (event.key === "Escape") {
         event.preventDefault();
         onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(
+        panel?.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.getClientRects().length > 0);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey) {
+        if (active === first || !panel?.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !panel?.contains(active)) {
+        event.preventDefault();
+        first.focus();
       }
     };
     window.addEventListener("keydown", handle);
@@ -27,7 +57,7 @@
     if (event.target === event.currentTarget) onClose();
   }}
 >
-  <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="lab-modal-title">
+  <section bind:this={panel} class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="lab-modal-title">
     <header class="modal-head">
       <div>
         {#if eyebrow}<div class="eyebrow">{eyebrow}</div>{/if}

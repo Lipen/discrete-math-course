@@ -23,6 +23,7 @@
   } = $props();
 
   let open = $state(false);
+  let triggerEl = $state(null);
   const selectDomId = selectId || `preset-select-${Math.random().toString(36).slice(2, 8)}`;
 
   const items = $derived(groups.flatMap((group) => group.items ?? []));
@@ -31,9 +32,14 @@
   const triggerLabel = $derived(current?.label ?? customLabel);
   const activeFooter = $derived(isCustom ? customFooterNote || footerNote : footerNote);
 
+  function closePicker() {
+    open = false;
+    requestAnimationFrame(() => triggerEl?.focus());
+  }
+
   function choose(item) {
     onChoose(item.id);
-    open = false;
+    closePicker();
   }
 </script>
 
@@ -69,6 +75,7 @@
       </select>
     {:else}
       <button
+        bind:this={triggerEl}
         type="button"
         class={`preset-picker-button${isCustom ? " is-custom" : ""}`}
         aria-haspopup="dialog"
@@ -93,10 +100,10 @@
     eyebrow={modalEyebrow}
     title={modalTitle}
     description={modalDescription}
-    onClose={() => (open = false)}
+    onClose={closePicker}
   >
     {#snippet footer()}
-      <button type="button" class="ghost-btn" onclick={() => (open = false)}>Закрыть</button>
+      <button type="button" class="ghost-btn" onclick={closePicker}>Закрыть</button>
       {#if activeFooter}
         <span>{activeFooter}</span>
       {/if}
