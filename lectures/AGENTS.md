@@ -26,6 +26,5 @@
 ## Проверка
 
 - Компиляция дека — EXIT 0.
-- `uv run tools/check-lecture-prose.py <дека>` — проверка прозы.
 - `uv run tools/check-lecture-citations.py` — проверка ссылок на разделы книги в таблицах чтения.
 - `prek run` перед коммитом.

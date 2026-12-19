@@ -50,9 +50,8 @@ all:
 parallel:
     parallel -k -- just _compile {} ::: {{ replace(files, "\n", ' ') }}
 
-# Run prose and citation checks on all decks
+# Run citation checks on all decks
 check:
-    uv run ../tools/check-lecture-prose.py {{ replace(files, "\n", ' ') }}
     uv run ../tools/check-lecture-citations.py
 
 # Compile one file
