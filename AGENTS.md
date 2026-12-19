@@ -32,7 +32,7 @@
 │   ├── mentors.typ           # Хендбук ментора
 │   └── diagrams/             # CeTZ-диаграммы документов курса
 ├── code/                     # Rust code-компаньон: крейты по темам книги
-├── tools/                    # Скрипты проверок (check-ex-ids.py, check-slop.py, check-site-links.py)
+├── tools/                    # Скрипты проверок (check-ex-ids.py, check-lecture-prose.py, check-site-links.py)
 ├── docs/agents/              # Отслеживаемый канон агентов
 │   ├── typst-guide.md        # Правила оформления .typ
 │   ├── cetz-guide.md         # Правила диаграмм

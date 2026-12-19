@@ -259,7 +259,6 @@ just lab-check      # tsc, biome check, bun test, strict build
 just lab-smoke      # все страницы в headless Chromium
 just site           # сборка хаба поверх lab/dist
 uv run tools/check-site-links.py site/dist/index.html site/dist/lab/index.html
-uv run tools/check-slop.py lab/src/pages/<файл>.html
 ```
 
 Затем открыть `site/dist/lab/` и пройти сценарии:
