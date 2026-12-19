@@ -73,6 +73,7 @@ for (const page of pages) {
     if (page === "combinatorics.html") await tab.waitForSelector(".tw-table");
     if (page === "graph-traversal.html") await tab.waitForSelector(".graph-node");
     if (page === "bridges.html") await tab.waitForSelector(".graph-node");
+    if (page === "latches.html") await tab.waitForSelector(".seq-app");
     if (page === "hamming.html") await tab.waitForSelector(".pos");
     if (page === "reed-muller.html") await tab.waitForSelector(".rm-received");
     if (page === "reed-solomon.html") await tab.waitForSelector(".rs-slot");
@@ -410,6 +411,43 @@ for (const page of pages) {
       if (!wheelBridges.includes("0")) failures.push(`${page}: у колеса нашёлся мост`);
       if (!wheelVerdict.includes("Мостов и точек сочленения нет"))
         failures.push(`${page}: вердикт колеса не сообщает об отсутствии разрезов`);
+    }
+
+    if (page === "latches.html") {
+      const qValue = async () => (await tab.locator(".seq-q-value").textContent())?.trim();
+      if ((await qValue()) !== "0") failures.push(`${page}: стартовый Q не 0`);
+      await tab.locator('[data-input="s"]').click();
+      if ((await qValue()) !== "1") failures.push(`${page}: S=1 не установил Q=1`);
+      await tab.locator('[data-input="s"]').click();
+      if ((await qValue()) !== "1") failures.push(`${page}: SR-защёлка не удержала 1`);
+      await tab.locator('[data-input="r"]').click();
+      if ((await qValue()) !== "0") failures.push(`${page}: R=1 не сбросил Q`);
+      await tab.getByRole("button", { name: "Сброс", exact: true }).click();
+      await tab.locator('[data-input="s"]').click();
+      await tab.locator('[data-input="r"]').click();
+      if (!((await tab.locator(".seq-message").textContent()) ?? "").includes("запрещённая"))
+        failures.push(`${page}: S=R=1 не помечен запрещённым`);
+      await tab.getByRole("button", { name: "Снять S и R сразу", exact: true }).click();
+      if ((await qValue()) !== "X") failures.push(`${page}: гонка после S=R=1 не дала X`);
+      await tab.getByRole("button", { name: "Сброс", exact: true }).click();
+
+      await tab.getByRole("button", { name: "D-защёлка", exact: true }).click();
+      await tab.locator('[data-input="c"]').click();
+      await tab.locator('[data-input="d"]').click();
+      if ((await qValue()) !== "1") failures.push(`${page}: прозрачная D-защёлка не пропустила Q=D=1`);
+      await tab.locator('[data-input="c"]').click();
+      await tab.locator('[data-input="d"]').click();
+      if ((await qValue()) !== "1") failures.push(`${page}: запертая D-защёлка не удержала 1`);
+
+      await tab.getByRole("button", { name: "D-триггер", exact: true }).click();
+      await tab.locator('[data-input="d"]').click();
+      if ((await qValue()) !== "0") failures.push(`${page}: D-триггер изменил Q без фронта`);
+      await tab.getByRole("button", { name: "Импульс такта 0→1→0", exact: true }).click();
+      if ((await qValue()) !== "1") failures.push(`${page}: D-триггер не захватил 1 по фронту`);
+      await tab.locator('[data-input="d"]').click();
+      if ((await qValue()) !== "1") failures.push(`${page}: D-триггер изменил Q при C=0`);
+      await tab.getByRole("button", { name: "Импульс такта 0→1→0", exact: true }).click();
+      if ((await qValue()) !== "0") failures.push(`${page}: D-триггер не захватил 0 по следующему фронту`);
     }
 
     if (page === "computation.html") {
@@ -1123,6 +1161,10 @@ for (const page of pages) {
     if (page === "bridges.html") {
       await activateState(tab.getByRole("button", { name: "В конец", exact: true }), "мосты в конце");
       await activateState(tab.locator(".br-removal-chip").first(), "выемка");
+    }
+    if (page === "latches.html") {
+      await activateState(tab.getByRole("button", { name: "D-триггер", exact: true }), "D-триггер");
+      await activateState(tab.getByRole("button", { name: "Импульс такта 0→1→0", exact: true }), "импульс такта");
     }
     if (page === "functions.html") {
       await activateState(tab.getByRole("button", { name: "Сузить кодомен до образа", exact: true }), "кодомен сужен");

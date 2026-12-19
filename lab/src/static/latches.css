@@ -1,0 +1,443 @@
+.lab-app .seq-app {
+  display: grid;
+  gap: 16px;
+}
+
+.lab-app .seq-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 22px;
+}
+
+.lab-app .seq-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab-app .seq-inputs .control-label {
+  margin-right: 2px;
+}
+
+.lab-app .seq-input,
+.lab-app .seq-pulse,
+.lab-app .seq-reset {
+  border-radius: 2px;
+  font-weight: 650;
+}
+
+.lab-app .seq-input {
+  min-width: 76px;
+  font-family: var(--mono);
+  font-weight: 700;
+}
+
+.lab-app .seq-input.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.lab-app .seq-pulse {
+  background: var(--surface);
+}
+
+.lab-app .seq-hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.lab-app .seq-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.lab-app .seq-wire-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.lab-app .seq-wire-key {
+  display: inline-block;
+  width: 20px;
+  height: 0;
+  margin-right: 3px;
+  vertical-align: middle;
+  border-top: 3px solid var(--muted);
+}
+
+.lab-app .seq-wire-key.is-on {
+  border-color: var(--accent);
+}
+
+.lab-app .seq-wire-key.is-off {
+  border-color: var(--muted);
+  opacity: 0.55;
+}
+
+.lab-app .seq-wire-key.is-x {
+  border-color: var(--amber);
+  border-top-style: dashed;
+}
+
+.lab-app .seq-schematic-wrap {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 4px 0 8px;
+  scrollbar-width: thin;
+}
+
+.lab-app .seq-scroll-hint {
+  display: none;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lab-app .seq-schematic-wrap svg {
+  display: block;
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+}
+
+.lab-app .seq-schematic-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.lab-app .seq-wire {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+
+.lab-app .seq-wire.is-on {
+  stroke: var(--accent);
+  stroke-width: 2.8;
+  opacity: 1;
+}
+
+.lab-app .seq-wire.is-x {
+  stroke: var(--amber);
+  stroke-dasharray: 6 4;
+  opacity: 1;
+}
+
+.lab-app .seq-junction {
+  fill: var(--muted);
+  opacity: 0.6;
+}
+
+.lab-app .seq-junction.is-on {
+  fill: var(--accent);
+  opacity: 1;
+}
+
+.lab-app .seq-junction.is-x {
+  fill: var(--amber);
+  opacity: 1;
+}
+
+.lab-app .seq-gate {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.7;
+}
+
+.lab-app .seq-box {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.7;
+}
+
+.lab-app .seq-gate-name {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.lab-app .seq-box-title {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.lab-app .seq-box-sub {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  text-anchor: middle;
+}
+
+.lab-app .seq-term {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lab-app .seq-small {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.lab-app .seq-output-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+}
+
+.lab-app .seq-output-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lab-app .seq-q-value {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 32px;
+  line-height: 1;
+}
+
+.lab-app .seq-q-value.is-on {
+  color: var(--accent);
+}
+
+.lab-app .seq-q-value.is-x {
+  color: var(--amber);
+}
+
+.lab-app .seq-output-note {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.lab-app .seq-message {
+  min-height: 3em;
+  margin: 10px 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.lab-app .seq-state-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+
+.lab-app .seq-state-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+}
+
+.lab-app .seq-state-item span {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+}
+
+.lab-app .seq-state-item b {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 17px;
+}
+
+.lab-app .seq-formula-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 12px;
+}
+
+.lab-app .seq-formula-label {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lab-app .seq-formula {
+  overflow-x: auto;
+  font-size: 15px;
+}
+
+.lab-app .seq-transition-table {
+  width: 100%;
+  font-size: 12.5px;
+}
+
+.lab-app .seq-transition-table th,
+.lab-app .seq-transition-table td {
+  padding: 5px 6px;
+}
+
+.lab-app .seq-transition-table tr.is-active {
+  background: var(--accent-soft);
+}
+
+.lab-app .seq-transition-table tr.is-active td {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.lab-app .seq-step-count {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.lab-app .seq-wave-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.lab-app .seq-compare-note {
+  border-left: 3px solid var(--accent);
+  border-radius: 0 2px 2px 0;
+  background: var(--accent-soft);
+  padding: 10px 12px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.lab-app .seq-wave-scroll {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 8px 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+}
+
+.lab-app .seq-wave {
+  display: block;
+}
+
+.lab-app .seq-wave-label {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.lab-app .seq-wave-col {
+  fill: transparent;
+}
+
+.lab-app .seq-wave-col.is-current {
+  fill: var(--accent-soft);
+}
+
+.lab-app .seq-wave-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.lab-app .seq-wave-line.is-high {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+}
+
+.lab-app .seq-wave-line.is-low {
+  stroke: var(--muted);
+}
+
+.lab-app .seq-wave-line.is-x {
+  stroke: var(--amber);
+  stroke-dasharray: 5 4;
+}
+
+.lab-app .seq-wave-edge {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  opacity: 0.55;
+}
+
+.lab-app .seq-wave-edge.is-x {
+  stroke: var(--amber);
+  stroke-dasharray: 3 3;
+  opacity: 1;
+}
+
+.lab-app .seq-wave-x {
+  fill: var(--amber);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.lab-app .seq-wave-tick {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  text-anchor: middle;
+}
+
+.lab-app .seq-wave-tick.is-current {
+  fill: var(--accent);
+  font-weight: 700;
+}
+
+@media (max-width: 920px) {
+  .lab-app .seq-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .lab-app .seq-controls-row {
+    align-items: flex-start;
+  }
+  .lab-app .seq-schematic-wrap svg {
+    min-width: 600px;
+  }
+  .lab-app .seq-scroll-hint {
+    display: block;
+  }
+  .lab-app .seq-input {
+    min-width: 68px;
+  }
+}
