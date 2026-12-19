@@ -25,6 +25,13 @@
     return map;
   });
 
+  const geometryLayout = $derived(
+    circuit.nodes.map((node) => ({
+      node,
+      geometry: nodeGeometry(node),
+    })),
+  );
+
   const layout = $derived(
     circuit.nodes.map((node) => ({
       node,
@@ -34,7 +41,7 @@
 
   const portPositions = $derived.by(() => {
     const positions = {};
-    for (const { node, geometry } of layout) {
+    for (const { node, geometry } of geometryLayout) {
       const ports = nodePorts(node.kind);
       ports.inputs.forEach((port, index) => {
         const point = geometry.inputs[index];
@@ -64,7 +71,7 @@
         };
       })
       .filter((item): item is NonNullable<typeof item> => item !== null);
-    const obstacles = layout.map(({ node, geometry }) => ({
+    const obstacles = geometryLayout.map(({ node, geometry }) => ({
       id: node.id,
       x: geometry.x,
       y: geometry.y,
@@ -90,10 +97,22 @@
 
   const bounds = $derived.by(() => {
     if (layout.length === 0) return { x: 0, y: 0, w: 300, h: 180 };
-    const minX = Math.min(...layout.map(({ geometry }) => geometry.x));
-    const minY = Math.min(...layout.map(({ geometry }) => geometry.y));
-    const maxX = Math.max(...layout.map(({ geometry }) => geometry.x + geometry.w));
-    const maxY = Math.max(...layout.map(({ geometry }) => geometry.y + geometry.h));
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (const { geometry } of layout) {
+      xs.push(geometry.x, geometry.x + geometry.w);
+      ys.push(geometry.y, geometry.y + geometry.h);
+    }
+    for (const routed of Object.values(routeResult.wires)) {
+      for (const point of routed.points) {
+        xs.push(point.x);
+        ys.push(point.y);
+      }
+    }
+    const minX = Math.min(...xs);
+    const minY = Math.min(...ys);
+    const maxX = Math.max(...xs);
+    const maxY = Math.max(...ys);
     return { x: minX - 16, y: minY - 16, w: maxX - minX + 32, h: maxY - minY + 32 };
   });
 </script>

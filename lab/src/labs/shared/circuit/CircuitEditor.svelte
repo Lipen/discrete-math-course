@@ -25,6 +25,13 @@
     pendingFrom = null;
   });
 
+  const geometryLayout = $derived(
+    circuit.nodes.map((node) => ({
+      node,
+      geometry: nodeGeometry(node),
+    })),
+  );
+
   const layout = $derived(
     circuit.nodes.map((node) => ({
       node,
@@ -34,7 +41,7 @@
 
   const portPositions = $derived.by(() => {
     const positions: Record<string, { x: number; y: number }> = {};
-    for (const { node, geometry } of layout) {
+    for (const { node, geometry } of geometryLayout) {
       const ports = nodePorts(node.kind);
       ports.inputs.forEach((port, index) => {
         const point = geometry.inputs[index];
@@ -64,7 +71,7 @@
         };
       })
       .filter((item): item is NonNullable<typeof item> => item !== null);
-    const obstacles = layout.map(({ node, geometry }) => ({
+    const obstacles = geometryLayout.map(({ node, geometry }) => ({
       id: node.id,
       x: geometry.x,
       y: geometry.y,
@@ -366,7 +373,7 @@
     {/each}
   </svg>
   <p class="circ-editor-hint">
-    Кликните выходной порт, затем входной, чтобы провести провод. Узлы прилипают к сетке 8 px;
-    пересечения показываются перемычками, разветвления — точками. Вершины перетаскиваются; Delete удаляет выбранное.
+    Кликните выходной порт, затем входной, чтобы провести провод. Узлы прилипают к сетке 8 px.
+    Пересечения показываются перемычками, разветвления — точками. Вершины перетаскиваются, Delete удаляет выбранное.
   </p>
 </div>

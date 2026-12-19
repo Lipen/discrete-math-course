@@ -136,13 +136,17 @@ class MinHeap {
     return this.items.length;
   }
 
+  private static less(a: { state: number; f: number }, b: { state: number; f: number }): boolean {
+    return a.f < b.f || (a.f === b.f && a.state < b.state);
+  }
+
   push(state: number, f: number): void {
     const items = this.items;
     items.push({ state, f });
     let index = items.length - 1;
     while (index > 0) {
       const parent = (index - 1) >> 1;
-      if (items[parent].f <= items[index].f) break;
+      if (!MinHeap.less(items[index], items[parent])) break;
       [items[parent], items[index]] = [items[index], items[parent]];
       index = parent;
     }
@@ -160,8 +164,8 @@ class MinHeap {
         const left = index * 2 + 1;
         const right = left + 1;
         let smallest = index;
-        if (left < items.length && items[left].f < items[smallest].f) smallest = left;
-        if (right < items.length && items[right].f < items[smallest].f) smallest = right;
+        if (left < items.length && MinHeap.less(items[left], items[smallest])) smallest = left;
+        if (right < items.length && MinHeap.less(items[right], items[smallest])) smallest = right;
         if (smallest === index) break;
         [items[smallest], items[index]] = [items[index], items[smallest]];
         index = smallest;
