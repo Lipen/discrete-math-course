@@ -234,7 +234,7 @@
 
 .circ-wave-scroll {
   position: relative;
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
   overflow-x: auto;
 }

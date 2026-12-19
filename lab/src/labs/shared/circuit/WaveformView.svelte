@@ -1,19 +1,39 @@
 <script>
   let { trace = [], signals = [] } = $props();
 
-  const columnWidth = 52;
+  const minColumnWidth = 52;
   const labelWidth = 90;
   const rowHeight = 34;
   const topPad = 26;
   const bottomPad = 22;
 
+  let scrollEl = $state(null);
+  let available = $state(0);
+  const columnWidth = $derived(
+    Math.max(
+      minColumnWidth,
+      (available - labelWidth - 18) / Math.max(trace.length, 1),
+    ),
+  );
   const width = $derived(labelWidth + Math.max(trace.length, 1) * columnWidth + 18);
   const height = $derived(topPad + Math.max(signals.length, 1) * rowHeight + bottomPad);
-  let scrollEl = $state(null);
+
+  $effect(() => {
+    const el = scrollEl;
+    if (!el) return;
+    const update = () => {
+      available = el.clientWidth;
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  });
 
   $effect(() => {
     const count = trace.length;
-    if (!scrollEl || count === 0) return;
+    const widthValue = available;
+    if (!scrollEl || count === 0 || widthValue === 0) return;
     scrollEl.scrollLeft = scrollEl.scrollWidth;
   });
 
@@ -109,7 +129,13 @@
     <div class="circ-wave-legend">
       <span><i class="circ-wave-key is-input"></i>входы</span>
       <span><i class="circ-wave-key is-output"></i>выходы</span>
-      <span class="circ-wave-note">Каждое переключение входа — новый столбец; последний столбец выделен.</span>
+      <span class="circ-wave-note">
+        {#if trace.length <= 1}
+          Показано исходное состояние: переключите вход, чтобы добавить события.
+        {:else}
+          Каждое переключение входа — новый столбец; последний столбец выделен.
+        {/if}
+      </span>
     </div>
   {/if}
 </div>

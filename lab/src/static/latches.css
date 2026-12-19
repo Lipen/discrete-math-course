@@ -258,7 +258,7 @@
 
 .lab-app .seq-wave-scroll {
   position: relative;
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
   overflow-x: auto;
   padding: 8px 6px;

@@ -2,10 +2,15 @@
   let { mode, history } = $props();
 
   const LEFT = 70;
-  const COL = 36;
+  const MIN_COL = 36;
   const ROW = 34;
   const TOP = 24;
   const BOTTOM = 24;
+  let scrollEl = $state(null);
+  let available = $state(0);
+  const COL = $derived(
+    Math.max(MIN_COL, (available - LEFT - 18) / Math.max(history.length, 1)),
+  );
 
   function bit(value) {
     if (value === true || value === 1 || value === "1") return "1";
@@ -39,11 +44,23 @@
 
   const width = $derived(LEFT + Math.max(1, history.length) * COL + 18);
   const height = $derived(TOP + rowDefs.length * ROW + BOTTOM);
-  let scrollEl = $state(null);
+
+  $effect(() => {
+    const el = scrollEl;
+    if (!el) return;
+    const update = () => {
+      available = el.clientWidth;
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  });
 
   $effect(() => {
     const count = history.length;
-    if (!scrollEl || count === 0) return;
+    const widthValue = available;
+    if (!scrollEl || count === 0 || widthValue === 0) return;
     scrollEl.scrollLeft = scrollEl.scrollWidth;
   });
 
