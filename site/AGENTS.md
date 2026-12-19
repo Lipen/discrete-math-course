@@ -86,14 +86,14 @@ site/
 
 ```sh
 just site
-python3 tools/check-site-links.py site/dist/lab/index.html site/dist/lab/*.html
+uv run tools/check-site-links.py site/dist/lab/index.html site/dist/lab/*.html
 ```
 
 Хаб локально гейт не проходит, и ослаблять его нельзя: PDF курса и архивы `typst/` и `tex/` появляются только в дереве публикации, их кладёт job `deploy`.
 Хаб проверяется в CI по `public/` полным списком страниц, и этот список авторитетен:
 
 ```sh
-python3 tools/check-site-links.py public/index.html public/lab/index.html public/lab/*.html public/typst/index.html public/tex/index.html
+uv run tools/check-site-links.py public/index.html public/lab/index.html public/lab/*.html public/typst/index.html public/tex/index.html
 ```
 
 После правок вёрстки открыть страницу и проверить обе темы, ширину 390 пикселей без горизонтального переполнения, клавиатуру по вкладкам и чистую консоль.

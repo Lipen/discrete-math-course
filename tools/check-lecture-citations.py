@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
 """Check book-section citations in lecture reading tables.
 
 A reading row cites a chapter and a section title, for example
@@ -9,7 +9,7 @@ Section titles drift.  This script compares every quoted title after an
 ``mNN`` mention against the actual headings of ``book/chapters/mNN-*.typ``.
 
 Usage:
-    python3 tools/check-lecture-citations.py
+    uv run tools/check-lecture-citations.py
 
 Exit code 1 means at least one citation names a section that does not exist.
 """

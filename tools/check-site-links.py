@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
 """Check that every relative link in a hand-written site page resolves to a real file.
 
 Point it at the pages about to be published, after the artefacts are copied:
 
-    python3 tools/check-site-links.py public/index.html public/tex/index.html
+    uv run tools/check-site-links.py public/index.html public/tex/index.html
 
 Every relative ``href`` is resolved against the page and reported when the target
 file or directory is absent. Pass a directory to check each ``index.html`` inside it.

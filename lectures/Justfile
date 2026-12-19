@@ -52,8 +52,8 @@ parallel:
 
 # Run prose and citation checks on all decks
 check:
-    python3 ../tools/check-lecture-prose.py {{ replace(files, "\n", ' ') }}
-    python3 ../tools/check-lecture-citations.py
+    uv run ../tools/check-lecture-prose.py {{ replace(files, "\n", ' ') }}
+    uv run ../tools/check-lecture-citations.py
 
 # Compile one file
 _compile *args:

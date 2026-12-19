@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
 """Детектор AI-шлака и Typst-ошибок для .typ и .html файлов курса.
 
 Проверяет только изменённые строки (diff против HEAD) на:

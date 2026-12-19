@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
 """Валидатор меток упражнений книги (book/chapters/*.typ + book/hints.typ).
 
 Контракт: каждый размеченный exercise несёт стабильный уникальный id
@@ -24,7 +24,7 @@
 делят turing; m36 -> cat --- в банке темы categories нет, префикс введён
 нами. Задача, дословно совпадающая с банковской, несёт её id без изменений.
 
-Запуск: python3 tools/check-ex-ids.py  (из корня репозитория)
+Запуск: uv run tools/check-ex-ids.py  (из корня репозитория)
 """
 
 import re

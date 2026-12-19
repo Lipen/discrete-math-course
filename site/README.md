@@ -19,6 +19,7 @@ just site-serve  # то же плюс символические ссылки н
 `just site` сначала собирает лаборатории, потому что хаб копирует `lab/dist` в `site/dist/lab/`.
 Перед первым запуском в `lab/` нужен `bun install`.
 Зависимость у `build.py` одна, PyYAML, и `uv run` ставит её в изолированное окружение без venv и манифестов.
+Все Python-команды репозитория запускаются через `uv run`; скрипты с внешними зависимостями объявляют PEP 723 metadata.
 Сборка лабораторий идёт с флагом `--strict`: страница без `<!-- @head -->` валит сборку вместо публикации старой разметки.
 
 Номера страниц глав скрипт не хранит у себя.
@@ -63,14 +64,14 @@ PDF в `site/dist` не копируются: скрипт только ссыл
 Локально гейт проходит по лабораториям:
 
 ```sh
-python3 tools/check-site-links.py site/dist/lab/index.html site/dist/lab/*.html
+uv run tools/check-site-links.py site/dist/lab/index.html site/dist/lab/*.html
 ```
 
 Хаб локально гейт не проходит, и это ожидаемо: PDF курса и архивы `typst/` и `tex/` кладёт в дерево публикации job `deploy`, в рабочем дереве этих файлов нет.
 В CI гейт запускается по `public/` уже после раскладки PDF:
 
 ```sh
-python3 tools/check-site-links.py public/index.html public/lab/index.html public/lab/*.html public/typst/index.html public/tex/index.html
+uv run tools/check-site-links.py public/index.html public/lab/index.html public/lab/*.html public/typst/index.html public/tex/index.html
 ```
 
 Гейт резолвит каждый относительный `href` и сообщает об отсутствующем файле.

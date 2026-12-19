@@ -1,11 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
 """Heuristic prose checks for Typst lecture decks.
 
 Flags prose colons, semicolons, two sentences on one line and Unicode dashes.
 Code blocks, inline code, math, URLs and code-argument lines are ignored.
 
 Usage:
-    python3 tools/check-lecture-prose.py lectures/s1-lec09-propositional.typ
+    uv run tools/check-lecture-prose.py lectures/s1-lec09-propositional.typ
 """
 
 from __future__ import annotations

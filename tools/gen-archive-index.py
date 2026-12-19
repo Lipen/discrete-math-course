@@ -1,10 +1,10 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
 """Write an archive index that lists exactly the PDFs present in a directory.
 
 The deploy copies the built PDFs first and then calls this, so the page cannot
 advertise a file that the build did not produce:
 
-    python3 tools/gen-archive-index.py public/tex tex
+    uv run tools/gen-archive-index.py public/tex tex
 
 The index replaces the hand-written snapshots that used to drift from the build.
 """

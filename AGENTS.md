@@ -138,6 +138,7 @@
 - Рабочая директория: `book/` — исходники книги.
 - Перед коммитом: prek прогоняет гигиену, ruff, cargo fmt и check-ex-ids автоматически, локально --- `prek run`.
 - typstyle в prek закомментирован, форматирование .typ --- вручную: `typstyle -i` по изменённым файлам.
+- Python-скрипты и проверки запускаются через `uv run <script.py>` (PEP 723 metadata для внешних зависимостей, например `site/build.py`).
 - Сборка: `just book`, `just lectures`, `just homework`, `just course`, `just test` (или `just all`).
 - Сборка через `#include` (не `#import`) в `book.typ`.
 - Одно предложение = одна строка (никакого word wrap).
