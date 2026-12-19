@@ -886,6 +886,30 @@ for (const page of pages) {
         failures.push(`${page}: второй вариант не активен`);
       if ((await tab.locator(".prime-status").filter({ hasText: "в другом варианте" }).count()) < 1)
         failures.push(`${page}: альтернативные импликанты не отмечены`);
+      const longCell = tab.locator(".kmap-cell").nth(1);
+      await longCell.dispatchEvent("pointerdown", {
+        pointerId: 7,
+        pointerType: "touch",
+        button: 0,
+        clientX: 40,
+        clientY: 40,
+      });
+      await tab.waitForTimeout(520);
+      await longCell.dispatchEvent("pointerup", {
+        pointerId: 7,
+        pointerType: "touch",
+        button: 0,
+        clientX: 40,
+        clientY: 40,
+      });
+      await longCell.dispatchEvent("click", { shiftKey: false });
+      await tab.waitForTimeout(60);
+      if (!((await longCell.getAttribute("class")) ?? "").includes("v-x"))
+        failures.push(`${page}: долгое нажатие не поставило X на клетку`);
+      await longCell.click({ button: "right" });
+      await tab.waitForTimeout(60);
+      if (((await longCell.getAttribute("class")) ?? "").includes("v-x"))
+        failures.push(`${page}: правый клик не снял X с клетки`);
       await tab.locator(".kmap-cell").first().click();
       await tab.waitForTimeout(80);
       const customSampleText = (await tab.locator(".sample-picker-control .preset-picker-button").textContent()) ?? "";

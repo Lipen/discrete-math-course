@@ -1341,3 +1341,18 @@ padding: 9px 10px;
 font-size: 1em;
 }
 }
+
+/* Long press / right click toggles X on map cells and truth-table bits. */
+.lab-app .kmap-cell,
+.lab-app .truth-bit {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.lab-app .kmap-cell[data-long-pressing="true"],
+.lab-app .truth-bit[data-long-pressing="true"] {
+  outline: 2px dashed var(--accent);
+  outline-offset: -3px;
+}

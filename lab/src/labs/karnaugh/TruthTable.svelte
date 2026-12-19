@@ -1,5 +1,6 @@
 <script>
   import Formula from "../shared/Formula.svelte";
+  import { longPress } from "../../core/gestures";
 
   let { model, onCell = () => {} } = $props();
   const rows = $derived(
@@ -33,8 +34,10 @@
               class="truth-bit"
               class:v1={row.value === 1}
               class:vx={row.value === "X"}
-              aria-label={`m${row.minterm}: ${row.value}`}
+              aria-label={`m${row.minterm}: ${row.value}; клик — 0/1, долгое нажатие, Shift или ПКМ — X`}
+              title={`m_${row.minterm} = ${row.value} · клик: 0 ↔ 1 · долгое нажатие / Shift / ПКМ: X ↔ 0/1`}
               onclick={(event) => onCell(row.minterm, event.shiftKey)}
+              use:longPress={{ onLongPress: () => onCell(row.minterm, true) }}
             >{row.value}</button>
           </td>
         </tr>

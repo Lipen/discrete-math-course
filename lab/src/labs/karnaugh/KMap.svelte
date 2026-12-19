@@ -1,6 +1,7 @@
 <script>
   import { mapLayout } from "./domain";
   import { renderFrames } from "./frames";
+  import { longPress } from "../../core/gestures";
   import Formula from "../shared/Formula.svelte";
 
   let {
@@ -134,8 +135,9 @@
           class:is-new={newOnes.includes(minterm)}
           class:is-remaining={remaining.includes(minterm)}
           onclick={(event) => onCell(minterm, event.shiftKey)}
-          aria-label={`m${minterm}: ${value}; клик — 0 или 1, Shift — X`}
-          title={`m_${minterm} = ${value} · клик: 0 ↔ 1, Shift: X ↔ 0/1`}
+          use:longPress={{ onLongPress: () => onCell(minterm, true) }}
+          aria-label={`m${minterm}: ${value}; клик — 0 или 1, долгое нажатие, Shift или ПКМ — X`}
+          title={`m_${minterm} = ${value} · клик: 0 ↔ 1 · долгое нажатие / Shift / ПКМ: X ↔ 0/1`}
         >
           <span class="cell-value">{value}</span>
           <span class="cell-minterm">m{minterm}</span>
@@ -152,7 +154,7 @@
     <span><i class="sw v1"></i>1</span>
     <span><i class="sw v0"></i>0</span>
     <span><i class="sw vx"></i>X</span>
-    <span class="legend-hint">клик: 0 ↔ 1 · Shift+клик: X ↔ 0/1</span>
+    <span class="legend-hint">клик: 0 ↔ 1 · долгое нажатие / Shift / ПКМ: X ↔ 0/1</span>
   </div>
   <p class="kmap-note">
     Карта замкнута в тор: верхний край соседний с нижним, левый с правым.
