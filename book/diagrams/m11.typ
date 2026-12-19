@@ -241,6 +241,242 @@
   )[$overline(Q)$])
 })
 
+// ── Временная диаграмма D-защёлки ──
+#let d-latch-timing = ccetz.canvas({
+  let x(t) = t * 0.85
+  let (yc, yd, yq) = (3.25, 2.15, 1.05)
+  let h = 0.42
+  let clock-stroke = (paint: c-accent, thickness: t-hi, cap: "round")
+  let data-stroke = (paint: c-edge, thickness: t-hi, cap: "round")
+  let out-stroke = (paint: c-hot, thickness: t-hi, cap: "round")
+  let wave(points, stroke) = draw.line(..points, stroke: stroke)
+  let level(y, hi) = if hi { y + h } else { y }
+
+  for (a, b) in ((1.0, 2.2), (3.4, 4.6), (5.8, 7.0)) {
+    draw.rect(
+      (x(a), yq - 0.25),
+      (x(b), yc + h + 0.25),
+      fill: c-accent.transparentize(90%),
+      stroke: none,
+    )
+  }
+
+  let clock = (
+    (x(0), level(yc, false)),
+    (x(1.0), level(yc, false)),
+    (x(1.0), level(yc, true)),
+    (x(2.2), level(yc, true)),
+    (x(2.2), level(yc, false)),
+    (x(3.4), level(yc, false)),
+    (x(3.4), level(yc, true)),
+    (x(4.6), level(yc, true)),
+    (x(4.6), level(yc, false)),
+    (x(5.8), level(yc, false)),
+    (x(5.8), level(yc, true)),
+    (x(7.0), level(yc, true)),
+    (x(7.0), level(yc, false)),
+    (x(8.0), level(yc, false)),
+  )
+  let data = (
+    (x(0), level(yd, false)),
+    (x(0.5), level(yd, false)),
+    (x(0.5), level(yd, true)),
+    (x(2.8), level(yd, true)),
+    (x(2.8), level(yd, false)),
+    (x(4.0), level(yd, false)),
+    (x(4.0), level(yd, true)),
+    (x(5.2), level(yd, true)),
+    (x(5.2), level(yd, false)),
+    (x(6.4), level(yd, false)),
+    (x(6.4), level(yd, true)),
+    (x(8.0), level(yd, true)),
+  )
+  let out = (
+    (x(0), level(yq, false)),
+    (x(1.0), level(yq, false)),
+    (x(1.0), level(yq, true)),
+    (x(3.4), level(yq, true)),
+    (x(3.4), level(yq, false)),
+    (x(4.0), level(yq, false)),
+    (x(4.0), level(yq, true)),
+    (x(5.8), level(yq, true)),
+    (x(5.8), level(yq, false)),
+    (x(6.4), level(yq, false)),
+    (x(6.4), level(yq, true)),
+    (x(8.0), level(yq, true)),
+  )
+
+  wave(clock, clock-stroke)
+  wave(data, data-stroke)
+  wave(out, out-stroke)
+
+  draw.content((x(0) - 0.15, yc + h / 2), anchor: "east", text(size: s-node, fill: c-accent)[$C$])
+  draw.content((x(0) - 0.15, yd + h / 2), anchor: "east", text(size: s-node, fill: c-edge)[$D$])
+  draw.content((x(0) - 0.15, yq + h / 2), anchor: "east", text(size: s-node, fill: c-hot)[$Q$])
+})
+
+// ── Схема D-триггера: две D-защёлки в противофазе ──
+#let dff-schematic = ccetz.canvas({
+  let data-stroke = (paint: c-edge, thickness: t-hi)
+  let clock-stroke = (paint: c-accent, thickness: t-hi)
+  let data-arrow = (end: "stealth", fill: c-edge)
+  let latch(cx, title) = {
+    draw.rect(
+      (cx - 1.45, 0.55),
+      (cx + 1.45, 1.85),
+      radius: 4pt,
+      fill: c-fl,
+      stroke: c-bd + t-bd,
+    )
+    draw.content((cx, 1.2), text(size: s-cap, fill: c-ink)[#title])
+  }
+
+  latch(0, [1-я D-защёлка])
+  latch(4.2, [2-я D-защёлка])
+
+  draw.line((-2.4, 1.2), (-1.45, 1.2), stroke: data-stroke)
+  draw.content((-2.55, 1.2), anchor: "east", text(size: s-node, fill: c-ink)[$D$])
+  draw.line((1.45, 1.2), (2.75, 1.2), stroke: data-stroke, mark: data-arrow)
+  draw.line((5.65, 1.2), (6.55, 1.2), stroke: data-stroke, mark: data-arrow)
+  draw.content((6.7, 1.2), anchor: "west", text(size: s-node, fill: c-ink)[$Q$])
+
+  // Такт проходит снизу; первая защёлка получает инверсию, вторая --- прямой сигнал.
+  draw.line((-1.7, -1.05), (4.2, -1.05), stroke: clock-stroke)
+  draw.content((-1.85, -1.05), anchor: "east", text(size: s-node, fill: c-accent)[$C$])
+
+  draw.line((0, -1.05), (0, 0.7), stroke: clock-stroke)
+  draw.circle((0, 0.625), radius: 0.075, fill: c-white, stroke: c-accent + t-bd)
+  draw.circle((0, -1.05), radius: 0.055, fill: c-accent)
+  draw.content((-0.18, 0.2), anchor: "east", text(size: s-cap, fill: c-accent)[$overline(C)$])
+
+  draw.line((4.2, -1.05), (4.2, 0.55), stroke: clock-stroke)
+  draw.circle((4.2, -1.05), radius: 0.055, fill: c-accent)
+  draw.content((4.4, 0.2), anchor: "west", text(size: s-cap, fill: c-accent)[$C$])
+})
+
+// ── Временная диаграмма D-триггера ──
+#let dff-timing = ccetz.canvas({
+  let x(t) = t * 0.95
+  let (yc, yd, yq) = (3.35, 2.3, 1.05)
+  let h = 0.42
+  let pd = 0.28
+  let clock-stroke = (paint: c-accent, thickness: t-hi, cap: "round")
+  let data-stroke = (paint: c-edge, thickness: t-hi, cap: "round")
+  let out-stroke = (paint: c-hot, thickness: t-hi, cap: "round")
+  let wave(points, stroke) = draw.line(..points, stroke: stroke)
+  let level(y, hi) = if hi { y + h } else { y }
+
+  for t in (1.0, 3.0, 5.0) {
+    draw.line(
+      (x(t), yq - 0.22),
+      (x(t), yc + h + 0.25),
+      stroke: (paint: c-muted, thickness: t-hr, dash: "dashed"),
+    )
+  }
+
+  let clock = (
+    (x(0), level(yc, false)),
+    (x(1.0), level(yc, false)),
+    (x(1.0), level(yc, true)),
+    (x(2.0), level(yc, true)),
+    (x(2.0), level(yc, false)),
+    (x(3.0), level(yc, false)),
+    (x(3.0), level(yc, true)),
+    (x(4.0), level(yc, true)),
+    (x(4.0), level(yc, false)),
+    (x(5.0), level(yc, false)),
+    (x(5.0), level(yc, true)),
+    (x(6.0), level(yc, true)),
+    (x(6.0), level(yc, false)),
+    (x(7.0), level(yc, false)),
+  )
+  let data = (
+    (x(0), level(yd, false)),
+    (x(0.4), level(yd, false)),
+    (x(0.4), level(yd, true)),
+    (x(1.8), level(yd, true)),
+    (x(1.8), level(yd, false)),
+    (x(2.6), level(yd, false)),
+    (x(2.6), level(yd, true)),
+    (x(4.2), level(yd, true)),
+    (x(4.2), level(yd, false)),
+    (x(5.8), level(yd, false)),
+    (x(5.8), level(yd, true)),
+    (x(7.0), level(yd, true)),
+  )
+  let out = (
+    (x(0), level(yq, false)),
+    (x(1 + pd), level(yq, false)),
+    (x(1 + pd), level(yq, true)),
+    (x(5 + pd), level(yq, true)),
+    (x(5 + pd), level(yq, false)),
+    (x(7.0), level(yq, false)),
+  )
+
+  wave(clock, clock-stroke)
+  wave(data, data-stroke)
+  wave(out, out-stroke)
+
+  let mark-y = yq + h + 0.25
+  let tick = 0.06
+  let guide-stroke = (paint: c-muted, thickness: t-hr)
+  draw.line((x(1), mark-y), (x(1 + pd), mark-y), stroke: guide-stroke)
+  draw.line((x(1), mark-y - tick), (x(1), mark-y + tick), stroke: guide-stroke)
+  draw.line((x(1 + pd), mark-y - tick), (x(1 + pd), mark-y + tick), stroke: guide-stroke)
+  draw.content(
+    (x(1 + pd) + 0.06, mark-y + 0.12),
+    anchor: "west",
+    text(size: s-cap, fill: c-muted)[$t_"pd"$],
+  )
+
+  draw.content((x(0) - 0.15, yc + h / 2), anchor: "east", text(size: s-node, fill: c-accent)[$C$])
+  draw.content((x(0) - 0.15, yd + h / 2), anchor: "east", text(size: s-node, fill: c-edge)[$D$])
+  draw.content((x(0) - 0.15, yq + h / 2), anchor: "east", text(size: s-node, fill: c-hot)[$Q$])
+})
+
+// ── Счётчик: регистр и сумматор в петле ──
+#let counter-loop = ccetz.canvas({
+  let signal = (paint: c-edge, thickness: t-hi)
+  let clock-stroke = (paint: c-accent, thickness: t-hi)
+  let arrow = (end: "stealth", fill: c-edge)
+  let clock-arrow = (end: "stealth", fill: c-accent)
+  let block(from, to, title, sub: none, fill: c-fl) = {
+    draw.rect(from, to, radius: 4pt, fill: fill, stroke: c-bd + t-bd)
+    let cx = (from.at(0) + to.at(0)) / 2
+    let cy = (from.at(1) + to.at(1)) / 2
+    if sub == none {
+      draw.content((cx, cy), text(size: s-node, fill: c-ink)[#title])
+    } else {
+      draw.content((cx, cy + 0.16), text(size: s-node, fill: c-ink)[#title])
+      draw.content((cx, cy - 0.22), text(size: s-cap, fill: c-muted)[#sub])
+    }
+  }
+
+  block((0, 0.8), (2.6, 2.0), [регистр], sub: [$n$ D-триггеров])
+  block((3.8, 0.8), (6.4, 2.0), [сумматор], sub: [$+1$], fill: c-conn)
+
+  draw.line((2.6, 1.4), (3.8, 1.4), stroke: signal, mark: arrow)
+  draw.content((3.2, 1.62), text(size: s-node, fill: c-ink)[$Q$])
+
+  draw.line((5.1, 2.85), (5.1, 2.0), stroke: signal, mark: arrow)
+  draw.content((4.9, 2.45), anchor: "east", text(size: s-node, fill: c-ink)[$1$])
+
+  draw.line((1.3, 2.85), (1.3, 2.0), stroke: clock-stroke, mark: clock-arrow)
+  draw.content((1.1, 2.45), anchor: "east", text(size: s-node, fill: c-accent)[$C$])
+
+  draw.line(
+    (6.4, 1.4),
+    (7.2, 1.4),
+    (7.2, -0.35),
+    (-1.0, -0.35),
+    (-1.0, 1.4),
+    (0, 1.4),
+    stroke: signal,
+    mark: arrow,
+  )
+  draw.content((3.2, -0.12), text(size: s-node, fill: c-ink)[$Q + 1$])
+})
+
 // ── Мультиплексор 4 -> 1 ──
 #let multiplexer-4to1 = ccetz.canvas({
   draw.line(
