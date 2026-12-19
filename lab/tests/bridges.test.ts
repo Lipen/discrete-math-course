@@ -175,3 +175,67 @@ describe("removal impact", () => {
     expect(connectedComponents(n, edges, { kind: "vertex", id: "4" })).toEqual([[0, 1, 2], [3], [5]]);
   });
 });
+
+describe("bridges and articulation points against brute force", () => {
+  function bruteGroundTruth(n: number, edges: Array<{ id: string; from: number; to: number }>) {
+    const before = connectedComponents(n, edges).length;
+    const bridges = edges
+      .filter((edge) => connectedComponents(n, edges, { kind: "edge", id: edge.id }).length > before)
+      .map((edge) => edge.id)
+      .sort();
+    const articulations: number[] = [];
+    for (let vertex = 0; vertex < n; vertex++) {
+      const after = connectedComponents(n, edges, { kind: "vertex", id: String(vertex) }).length;
+      if (after > before) articulations.push(vertex);
+    }
+    return { bridges, articulations };
+  }
+
+  test("all presets match exhaustive removal of every edge and vertex", () => {
+    for (const preset of BRIDGE_PRESETS) {
+      const n = preset.positions.length;
+      const edges = edgesFromPairs(preset.edges);
+      const result = analyzeCuts(n, edges);
+      const truth = bruteGroundTruth(n, edges);
+      expect(result.bridgeIds).toEqual(truth.bridges);
+      expect(result.articulations).toEqual(truth.articulations);
+    }
+  });
+
+  test("K2: the edge is a bridge, but neither endpoint is an articulation point", () => {
+    const edges = [{ id: "e0", from: 0, to: 1 }];
+    const result = analyzeCuts(2, edges);
+    expect(result.bridgeIds).toEqual(["e0"]);
+    expect(result.articulations).toEqual([]);
+    expect(bruteGroundTruth(2, edges)).toEqual({ bridges: ["e0"], articulations: [] });
+    expect(result.disc).toEqual([1, 2]);
+  });
+
+  test("parallel edges and disconnected graphs match brute force", () => {
+    const graphs = [
+      {
+        n: 3,
+        edges: [
+          { id: "e0", from: 0, to: 1 },
+          { id: "e1", from: 0, to: 1 },
+          { id: "e2", from: 1, to: 2 },
+        ],
+      },
+      {
+        n: 7,
+        edges: [
+          { id: "e0", from: 0, to: 1 },
+          { id: "e1", from: 1, to: 2 },
+          { id: "e2", from: 3, to: 4 },
+          { id: "e3", from: 4, to: 5 },
+          { id: "e4", from: 5, to: 3 },
+        ],
+      },
+    ];
+    for (const graph of graphs) {
+      const result = analyzeCuts(graph.n, graph.edges);
+      expect(result.bridgeIds).toEqual(bruteGroundTruth(graph.n, graph.edges).bridges);
+      expect(result.articulations).toEqual(bruteGroundTruth(graph.n, graph.edges).articulations);
+    }
+  });
+});

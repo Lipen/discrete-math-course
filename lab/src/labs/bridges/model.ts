@@ -246,7 +246,7 @@ export function analyzeCuts(n: number, edges: RawEdge[]): CutResult {
   const steps: CutStep[] = [];
   let current: number | null = null;
   let activeEdge: string | null = null;
-  let timer = 0;
+  let timer = 1;
   let rootCount = 0;
 
   const snapshot = (phase: CutPhase, message: string) => {
@@ -268,8 +268,9 @@ export function analyzeCuts(n: number, edges: RawEdge[]): CutResult {
   };
 
   const dfs = (u: number) => {
-    disc[u] = timer++;
+    disc[u] = timer;
     low[u] = disc[u];
+    timer += 1;
     color[u] = "gray";
     stack.push(u);
     current = u;
