@@ -83,12 +83,12 @@
   );
   const orbitNote = $derived(
     selected.balls === "labeled" && selected.boxes === "labeled"
-      ? "Шары и ящики различимы: каждая конфигурация — отдельная функция, орбита ×1."
+      ? "Шары и ящики различимы: каждая конфигурация — отдельная функция, орбита $\\times 1$."
       : selected.balls === "unlabeled" && selected.boxes === "labeled"
-        ? "Неразличимые шары склеивают n!/∏ c_j! перестановок шаров: c_j — число шаров в ящике j."
+        ? "Неразличимые шары склеивают $\\frac{n!}{\\prod_j c_j!}$ перестановок шаров: $c_j$ — число шаров в ящике $j$."
         : selected.balls === "labeled" && selected.boxes === "unlabeled"
-          ? "Неразличимые ящики склеивают k!/(k−l)! назначений l непустых блоков по ящикам."
-          : "Забыты номера и шаров, и ящиков: конфигурация задаёт форму λ; орбита — все размеченные функции с такой формой.",
+          ? "Неразличимые ящики склеивают $\\frac{k!}{(k-l)!}$ назначений $l$ непустых блоков по ящикам."
+          : "Забыты номера и шаров, и ящиков: конфигурация задаёт форму разбиения $\\lambda$; орбита — все размеченные функции с такой формой.",
   );
 
   const iePreset = $derived(iePresetById(iePresetId));
@@ -267,7 +267,7 @@
     <div class="tw-formula-row tw-orbit-row">
       <span class="tw-formula-label">Орбита</span>
       <span class="tw-formula"><Formula tex={orbitTex} /></span>
-      <span class="tw-orbit-note">{orbitNote}</span>
+      <span class="tw-orbit-note"><MathText text={orbitNote} /></span>
     </div>
     <div class="tw-orbit-summary">
       <span>Размеченных функций с тем же ограничением: <b>{formatCount(labeledTotal)}</b>.</span>
@@ -435,7 +435,7 @@
         <span class="ie-metric-note">сумма без поправки на пересечения</span>
       </div>
       <div class="ie-metric">
-        <span class="ie-metric-label">IE <Formula tex={"\\left|\\bigcup A_i\\right|"} /></span>
+        <span class="ie-metric-label">включения–исключения <Formula tex={"\\left|\\bigcup A_i\\right|"} /></span>
         <b>{formatCount(ie.union)}</b>
         <span class="ie-metric-note">хотя бы одно плохое свойство</span>
       </div>
@@ -447,7 +447,7 @@
     </div>
     {#if ie.naiveSum !== ie.union}
       <p class="tw-note">
-        Наивная сумма завышает объединение на {formatCount(ie.naiveSum - ie.union)}: объекты с несколькими плохими свойствами посчитаны несколько раз. Формула IE чередованием знаков исправляет этот переучёт.
+        Наивная сумма завышает объединение на {formatCount(ie.naiveSum - ie.union)}: объекты с несколькими плохими свойствами посчитаны несколько раз. Формула включений–исключений чередованием знаков исправляет этот переучёт.
       </p>
     {:else}
       <p class="tw-note">В этой конфигурации наивная сумма уже совпадает с объединением: переучёта нет.</p>
@@ -547,13 +547,13 @@
     <div class="panel-head">
       <div>
         <div class="eyebrow">Проверка</div>
-        <h2>Наивно против IE на малых <Formula tex="n" /></h2>
+        <h2>Наивно против включений–исключений на малых <Formula tex="n" /></h2>
       </div>
       <span class="tw-shape"><Formula tex={ieCompareShapeTex} /></span>
     </div>
     <p class="tw-note">
       Наивная сумма <Formula tex={"\\sum |A_i|"} /> считает объект с несколькими плохими свойствами несколько раз.
-      Формула IE чередует знаки и исправляет переучёт; столбец «перебор» независимо перечисляет подходящие объекты для малых размеров.
+      Формула включений–исключений чередует знаки и исправляет переучёт; столбец «перебор» независимо перечисляет подходящие объекты для малых размеров.
       Нажмите на <Formula tex="n" /> в первой колонке, чтобы перенести его в панель.
     </p>
     <div class="tw-table-wrap">
@@ -563,12 +563,12 @@
             <th><Formula tex="n" /></th>
             <th><Formula tex={"|\\Omega|"} /></th>
             <th>наивно <Formula tex={"\\sum |A_i|"} /></th>
-            <th>IE <Formula tex={"\\left|\\bigcup A_i\\right|"} /></th>
+            <th>включения–исключения <Formula tex={"\\left|\\bigcup A_i\\right|"} /></th>
             <th>
               {#if iePresetId === "derangements"}
-                <Formula tex={"!n"} /> (IE)
+                <Formula tex={"!n"} />
               {:else}
-                <Formula tex={`\\operatorname{onto}(n, ${ieK})`} /> (IE)
+                <Formula tex={`\\operatorname{onto}(n, ${ieK})`} />
               {/if}
             </th>
             <th>перебор</th>
@@ -599,12 +599,12 @@
     </div>
     {#if ie.direct !== null}
       <p class="ie-verdict">
-        Текущее n = {ieN}{iePresetId === "surjections" ? `, k = ${ieK}` : ""}: прямой перебор даёт {formatCount(ie.direct)}, IE — {formatCount(ie.good)}.
+        Текущее n = {ieN}{iePresetId === "surjections" ? `, k = ${ieK}` : ""}: прямой перебор даёт {formatCount(ie.direct)}, включения–исключения — {formatCount(ie.good)}.
         <b class={ieDirectMatches ? "is-ok" : "is-bad"}>{ieDirectMatches ? "Совпало." : "Расхождение!"}</b>
       </p>
     {:else}
       <p class="tw-note">
-        Для текущих n = {ieN}{iePresetId === "surjections" ? `, k = ${ieK}` : ""} прямой перебор не запускается (пространство объектов больше {IE_LIMITS.directMaxObjects}); счёт IE остаётся точным.
+        Для текущих n = {ieN}{iePresetId === "surjections" ? `, k = ${ieK}` : ""} прямой перебор не запускается (пространство объектов больше {IE_LIMITS.directMaxObjects}); счёт по включениям–исключениям остаётся точным.
       </p>
     {/if}
   </Panel>
