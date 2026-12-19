@@ -503,6 +503,37 @@
   )[$Y$])
 })
 
+// ── Раскладка binary64 ──
+#let ieee754-layout = ccetz.canvas({
+  let total = 11.0
+  let h = 1.1
+  let sign-w = 1.1
+  let exp-w = 2.8
+  let x1 = sign-w
+  let x2 = sign-w + exp-w
+
+  draw.rect((0, h), (x1, 0), fill: c-conn, stroke: none)
+  draw.rect((x1, h), (x2, 0), fill: c-fl, stroke: none)
+  draw.rect((x2, h), (total, 0), fill: c-atom, stroke: none)
+  draw.rect((0, h), (total, 0), fill: none, stroke: c-bd + t-bd)
+  draw.line((x1, 0), (x1, h), stroke: c-bd + t-bd)
+  draw.line((x2, 0), (x2, h), stroke: c-bd + t-bd)
+
+  let cx1 = x1 / 2
+  let cx2 = (x1 + x2) / 2
+  let cx3 = (x2 + total) / 2
+  for (cx, sym, name, bits, range) in (
+    (cx1, $s$, [знак], [1 бит], [бит 63]),
+    (cx2, $E$, [порядок], [11 бит], [биты 62--52]),
+    (cx3, $f$, [дробная часть], [52 бита], [биты 51--0]),
+  ) {
+    draw.content((cx, 0.72), text(size: s-node, fill: c-ink)[#sym])
+    draw.content((cx, 0.24), text(size: s-tiny, fill: c-muted)[#name])
+    draw.content((cx, h + 0.12), anchor: "south", text(size: s-tiny, fill: c-muted)[#bits])
+    draw.content((cx, -0.12), anchor: "north", text(size: s-tiny, fill: c-muted)[#range])
+  }
+})
+
 // ── Функции vs схемы ──
 #let functions-vs-circuits = ccetz.canvas({
   let w = 7.0
