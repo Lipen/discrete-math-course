@@ -2,7 +2,7 @@
 // Подключается в book.typ после заключения.
 #import "common.typ": *
 
-#heading(level: 1, numbering: none)[Указания к упражнениям] <chap:hints>
+#heading(level: 1, numbering: none)[Указания к упражнениям]
 
 #heading(level: 2, numbering: none)[Глава~@chap:logic. Логика и доказательства]
 

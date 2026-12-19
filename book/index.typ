@@ -4,7 +4,7 @@
 
 #set heading(numbering: none)
 
-#heading(level: 1, numbering: none)[Предметный указатель] <chap:index>
+#heading(level: 1, numbering: none)[Предметный указатель]
 
 #let cyr = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
 #let lat = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
