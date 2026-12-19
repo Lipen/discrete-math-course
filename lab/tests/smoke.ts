@@ -314,21 +314,24 @@ for (const page of pages) {
         failures.push(`${page}: крупный счёт не посчитан точно`);
       if ((await tab.locator(".tw-table .tw-cell").count()) !== 12)
         failures.push(`${page}: таблица 12 клеток сломалась на n=9, k=7`);
-      const ieTab = tab.getByRole("button", { name: "Включения–исключения", exact: true });
-      if ((await ieTab.count()) !== 1) {
-        failures.push(`${page}: нет переключателя включений–исключений`);
-      } else {
-        await ieTab.click();
-        await tab.waitForTimeout(100);
-        if ((await tab.locator(".ie-preset-control select").count()) !== 1)
-          failures.push(`${page}: панель IE не открылась`);
-        await tab.locator(".ie-preset-control select").selectOption("surjections");
-        await tab.waitForTimeout(80);
-        if (!(await tab.locator(".ie-controls").textContent())?.includes("Ящиков"))
-          failures.push(`${page}: выбор семейства сюръекций не показал параметр k`);
-        await tab.locator(".ie-preset-control select").selectOption("derangements");
-        await tab.waitForTimeout(80);
-      }
+    }
+
+    if (page === "inclusion-exclusion.html") {
+      if ((await tab.locator(".ie-metric").count()) !== 4) failures.push(`${page}: метрик не 4`);
+      const hero = (await tab.locator(".ie-hero-count").textContent()) ?? "";
+      if (!hero.includes("9")) failures.push(`${page}: стартовое число беспорядков не 9`);
+      if ((await tab.locator(".ie-terms-table tbody tr").count()) === 0)
+        failures.push(`${page}: таблица слагаемых пуста`);
+      await tab.locator(".ie-preset-control select").selectOption("surjections");
+      await tab.waitForTimeout(80);
+      if (!(await tab.locator(".ie-controls").textContent())?.includes("Ящиков"))
+        failures.push(`${page}: выбор семейства сюръекций не показал параметр k`);
+      const ontoHero = (await tab.locator(".ie-hero-count").textContent()) ?? "";
+      if (!ontoHero.includes("36")) failures.push(`${page}: стартовое число сюръекций не 36`);
+      if (!(await tab.locator(".ie-verdict").textContent())?.includes("Совпало"))
+        failures.push(`${page}: прямой перебор не совпал с формулой`);
+      await tab.locator(".ie-preset-control select").selectOption("derangements");
+      await tab.waitForTimeout(80);
     }
 
     if (page === "computation.html") {
@@ -1029,10 +1032,11 @@ for (const page of pages) {
     }
     if (page === "combinatorics.html") {
       await activateState(tab.locator(".tw-cell").nth(3), "орбиты неразличимых шаров");
-      await activateState(
-        tab.getByRole("button", { name: "Включения–исключения", exact: true }),
-        "Включения–исключения",
-      );
+    }
+    if (page === "inclusion-exclusion.html") {
+      await tab.locator(".ie-preset-control select").selectOption("surjections");
+      await tab.waitForTimeout(80);
+      await checkStateOverflow("сюръекции");
     }
     if (page === "functions.html") {
       await activateState(tab.getByRole("button", { name: "Сузить кодомен до образа", exact: true }), "кодомен сужен");
