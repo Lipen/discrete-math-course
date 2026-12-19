@@ -2,13 +2,8 @@
   import { nodePorts, portKey } from "../../../domain/circuit/netlist";
   import Block from "./Block.svelte";
   import Gate from "./Gate.svelte";
-  import { wirePath } from "./geometry";
-  import {
-    EDITOR_HEIGHT,
-    EDITOR_WIDTH,
-    nodeGeometry,
-    wireRoute,
-  } from "./node-geometry";
+  import { EDITOR_HEIGHT, EDITOR_WIDTH, nodeGeometry } from "./node-geometry";
+  import { routeWires, snapToGrid, WIRE_GRID, wirePathWithHops } from "./wire-router";
 
   let {
     circuit,
@@ -53,16 +48,53 @@
     return positions;
   });
 
+  const routeResult = $derived.by(() => {
+    const requestWires = circuit.wires
+      .map((wire) => {
+        const from = portPositions[portKey(wire.from.node, wire.from.port)];
+        const to = portPositions[portKey(wire.to.node, wire.to.port)];
+        if (!from || !to) return null;
+        return {
+          id: wire.id,
+          from,
+          to,
+          sourceKey: portKey(wire.from.node, wire.from.port),
+          fromNode: wire.from.node,
+          toNode: wire.to.node,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+    const obstacles = layout.map(({ node, geometry }) => ({
+      id: node.id,
+      x: geometry.x,
+      y: geometry.y,
+      w: geometry.w,
+      h: geometry.h,
+    }));
+    return routeWires(requestWires, obstacles, {
+      width: EDITOR_WIDTH,
+      height: EDITOR_HEIGHT,
+    });
+  });
+
   const wireViews = $derived(
     circuit.wires.map((wire) => {
-      const from = portPositions[portKey(wire.from.node, wire.from.port)];
-      const to = portPositions[portKey(wire.to.node, wire.to.port)];
+      const routed = routeResult.wires[wire.id];
+      const points = routed?.points ?? [];
+      const hops = routed?.hops ?? [];
       return {
         wire,
-        points: from && to ? wireRoute(from, to) : [],
+        points,
+        hops,
+        path: points.length ? wirePathWithHops(points, hops) : "",
       };
     }),
   );
+
+  function junctionValue(junction) {
+    const wire = circuit.wires.find((item) => item.id === junction.wireId);
+    return wire ? wireValue(wire) : 0;
+  }
 
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
@@ -101,8 +133,17 @@
     const node = circuit.nodes.find((item) => item.id === dragging.id);
     if (!node) return;
     const geometry = nodeGeometry(node);
-    const x = clamp(Math.round(point.x - dragging.dx), 8, EDITOR_WIDTH - geometry.w - 8);
-    const y = clamp(Math.round(point.y - dragging.dy), 8, EDITOR_HEIGHT - geometry.h - 8);
+    const margin = WIRE_GRID * 3;
+    const x = clamp(
+      snapToGrid(point.x - dragging.dx),
+      margin,
+      EDITOR_WIDTH - geometry.w - margin,
+    );
+    const y = clamp(
+      snapToGrid(point.y - dragging.dy),
+      margin,
+      EDITOR_HEIGHT - geometry.h - margin,
+    );
     onmovenode(dragging.id, x, y);
   }
 
@@ -171,16 +212,31 @@
     onkeydown={keydown}
   >
     <defs>
-      <pattern id="circ-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-        <path d="M 20 0 L 0 0 0 20" class="circ-editor-grid" />
+      <pattern id="circ-grid-minor" width={WIRE_GRID} height={WIRE_GRID} patternUnits="userSpaceOnUse">
+        <path d={`M ${WIRE_GRID} 0 H 0 V ${WIRE_GRID}`} class="circ-editor-grid-minor" />
+      </pattern>
+      <pattern
+        id="circ-grid-major"
+        width={WIRE_GRID * 5}
+        height={WIRE_GRID * 5}
+        patternUnits="userSpaceOnUse"
+      >
+        <path d={`M ${WIRE_GRID * 5} 0 H 0 V ${WIRE_GRID * 5}`} class="circ-editor-grid-major" />
       </pattern>
     </defs>
     <rect
       class="circ-editor-bg"
       width={EDITOR_WIDTH}
       height={EDITOR_HEIGHT}
-      fill="url(#circ-grid)"
+      fill="url(#circ-grid-minor)"
       onpointerdown={clearSelection}
+    />
+    <rect
+      class="circ-editor-grid-major-bg"
+      width={EDITOR_WIDTH}
+      height={EDITOR_HEIGHT}
+      fill="url(#circ-grid-major)"
+      pointer-events="none"
     />
 
     {#each wireViews as view (view.wire.id)}
@@ -188,14 +244,24 @@
       <g class:is-selected={selectedWire}>
         <path
           class="circ-wire-hit"
-          d={wirePath(view.points)}
+          d={view.path}
           onpointerdown={(event) => selectWire(event, view.wire)}
         />
         <path
           class={`circ-wire ${tone(wireValue(view.wire))} ${selectedWire ? "is-selected" : ""}`}
-          d={wirePath(view.points)}
+          d={view.path}
         />
       </g>
+    {/each}
+
+    {#each routeResult.junctions as junction (`${junction.sourceKey}:${junction.x}:${junction.y}`)}
+      <circle
+        class={`circ-junction ${tone(junctionValue(junction))}`}
+        cx={junction.x}
+        cy={junction.y}
+        r="3.4"
+        aria-hidden="true"
+      />
     {/each}
 
     {#each layout as { node, geometry } (node.id)}
@@ -300,6 +366,7 @@
     {/each}
   </svg>
   <p class="circ-editor-hint">
-    Кликните выходной порт, затем входной, чтобы провести провод. Вершины перетаскиваются; Delete удаляет выбранное.
+    Кликните выходной порт, затем входной, чтобы провести провод. Узлы прилипают к сетке 8 px;
+    пересечения показываются перемычками, разветвления — точками. Вершины перетаскиваются; Delete удаляет выбранное.
   </p>
 </div>

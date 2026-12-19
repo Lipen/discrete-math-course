@@ -72,7 +72,7 @@ export interface CircuitScene {
   labels: SceneLabel[];
 }
 
-const BUBBLE_R = 5;
+const BUBBLE_R = 4;
 
 function num(value: number): string {
   return Number(value.toFixed(2)).toString();
@@ -112,8 +112,8 @@ export function gateGeometry(kind: GateKind, x: number, y: number, w: number, h:
       w,
       h,
       inputs: [
-        { x, y: y + h * 0.29 },
-        { x, y: y + h * 0.71 },
+        { x, y: y + h / 3 },
+        { x, y: y + (h * 2) / 3 },
       ],
       output: { x: tip + (inverted ? 2 * BUBBLE_R : 0), y: cy },
       body: `M ${num(x)} ${num(y)} H ${num(x + inset)} A ${num(h / 2)} ${num(h / 2)} 0 0 1 ${num(x + inset)} ${num(y + h)} H ${num(x)} Z`,
@@ -130,7 +130,7 @@ export function gateGeometry(kind: GateKind, x: number, y: number, w: number, h:
     kind === "xor"
       ? `M ${num(x - 8)} ${num(y)} Q ${num(x + w * 0.08 - 8)} ${num(cy)} ${num(x - 8)} ${num(y + h)}`
       : undefined;
-  const curveT = 1 - 0.29;
+  const curveT = 2 / 3;
   const backX = x + 2 * curveT * (1 - curveT) * 0.18 * w;
   return {
     kind,
@@ -139,8 +139,8 @@ export function gateGeometry(kind: GateKind, x: number, y: number, w: number, h:
     w,
     h,
     inputs: [
-      { x: backX, y: y + h * 0.29 },
-      { x: backX, y: y + h * 0.71 },
+      { x: backX, y: y + h / 3 },
+      { x: backX, y: y + (h * 2) / 3 },
     ],
     output: { x: tip + (inverted ? 2 * BUBBLE_R : 0), y: cy },
     body,

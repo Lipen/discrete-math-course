@@ -36,8 +36,8 @@ export function nodeGeometry(node: CircuitNode, value?: 0 | 1): NodeGeometry {
   const ports = nodePorts(node.kind);
   const gateKind = GATE_KIND[node.kind];
   if (gateKind) {
-    const w = gateKind === "not" ? 44 : 68;
-    const h = gateKind === "not" ? 38 : 46;
+    const w = gateKind === "not" ? 40 : 64;
+    const h = 48;
     const geometry = gateGeometry(gateKind, node.x, node.y, w, h);
     return {
       x: node.x,
@@ -56,8 +56,8 @@ export function nodeGeometry(node: CircuitNode, value?: 0 | 1): NodeGeometry {
   }
 
   if (node.kind === "input" || node.kind === "output") {
-    const w = 82;
-    const h = 44;
+    const w = 80;
+    const h = 48;
     const center = node.y + h / 2;
     const inputPoints = node.kind === "output" ? [{ x: node.x, y: center }] : [];
     const outputPoints = node.kind === "input" ? [{ x: node.x + w, y: center }] : [];
@@ -77,9 +77,9 @@ export function nodeGeometry(node: CircuitNode, value?: 0 | 1): NodeGeometry {
   }
 
   if (node.kind === "mux2") {
-    const w = 118;
-    const h = 88;
-    const points = blockPorts(node.x, w, [node.y + 22, node.y + 44, node.y + 66], [node.y + 44]);
+    const w = 120;
+    const h = 96;
+    const points = blockPorts(node.x, w, [node.y + 24, node.y + 48, node.y + 72], [node.y + 48]);
     return {
       x: node.x,
       y: node.y,
@@ -97,8 +97,8 @@ export function nodeGeometry(node: CircuitNode, value?: 0 | 1): NodeGeometry {
 
   if (node.kind === "ha") {
     const w = 104;
-    const h = 70;
-    const points = blockPorts(node.x, w, [node.y + 19, node.y + 51], [node.y + 19, node.y + 51]);
+    const h = 72;
+    const points = blockPorts(node.x, w, [node.y + 24, node.y + 48], [node.y + 24, node.y + 48]);
     return {
       x: node.x,
       y: node.y,
@@ -115,9 +115,9 @@ export function nodeGeometry(node: CircuitNode, value?: 0 | 1): NodeGeometry {
   }
 
   if (node.kind === "fa") {
-    const w = 118;
-    const h = 88;
-    const points = blockPorts(node.x, w, [node.y + 18, node.y + 43, node.y + 68], [node.y + 28, node.y + 60]);
+    const w = 120;
+    const h = 96;
+    const points = blockPorts(node.x, w, [node.y + 24, node.y + 48, node.y + 72], [node.y + 32, node.y + 64]);
     return {
       x: node.x,
       y: node.y,
@@ -133,9 +133,9 @@ export function nodeGeometry(node: CircuitNode, value?: 0 | 1): NodeGeometry {
     };
   }
 
-  const w = 118;
-  const h = 84;
-  const points = blockPorts(node.x, w, [node.y + 24, node.y + 60], [node.y + 24, node.y + 60]);
+  const w = 120;
+  const h = 88;
+  const points = blockPorts(node.x, w, [node.y + 24, node.y + 64], [node.y + 24, node.y + 64]);
   return {
     x: node.x,
     y: node.y,

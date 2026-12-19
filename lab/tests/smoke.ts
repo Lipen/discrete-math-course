@@ -454,6 +454,10 @@ for (const page of pages) {
     if (page === "circuit.html") {
       if ((await tab.locator(".circ-truth-table tbody tr").count()) !== 4)
         failures.push(`${page}: таблица истинности полусумматора не из 4 строк`);
+      if ((await tab.locator(".circ-junction").count()) === 0)
+        failures.push(`${page}: разветвления не отмечены точками`);
+      if ((await tab.locator(".circ-editor-grid-minor").count()) !== 1)
+        failures.push(`${page}: нет микро-сетки редактора`);
       await tab.locator(".circ-input-btn").first().click();
       await tab.waitForTimeout(80);
       if ((await tab.locator(".circ-truth-table tbody tr.is-active").count()) !== 1)

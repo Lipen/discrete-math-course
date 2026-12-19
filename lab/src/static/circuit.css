@@ -138,10 +138,18 @@
   box-shadow: 0 0 0 2px var(--accent);
 }
 
-.circ-editor-grid {
+.circ-editor-grid-minor {
+  fill: none;
+  stroke: var(--line-soft);
+  stroke-width: 0.5;
+  opacity: 0.45;
+}
+
+.circ-editor-grid-major {
   fill: none;
   stroke: var(--line-soft);
   stroke-width: 1;
+  opacity: 0.85;
 }
 
 .circ-node {

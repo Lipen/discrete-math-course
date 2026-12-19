@@ -18,6 +18,7 @@
   import TruthTableView from "../shared/circuit/TruthTableView.svelte";
   import WaveformView from "../shared/circuit/WaveformView.svelte";
   import { nodeGeometry } from "../shared/circuit/node-geometry";
+  import { snapToGrid } from "../shared/circuit/wire-router";
   import { CIRCUIT_PRESETS, presetById } from "./presets";
 
   let presetId = $state(CIRCUIT_PRESETS[0].id);
@@ -202,9 +203,9 @@
     const size = nodeGeometry(probe);
     for (let row = 0; row < 3; row++) {
       for (let column = 0; column < 4; column++) {
-        const x = 54 + column * 220;
-        const y = 52 + row * 132;
-        if (x + size.w > 940 || y + size.h > 456) continue;
+        const x = snapToGrid(56 + column * 192);
+        const y = snapToGrid(48 + row * 128);
+        if (x + size.w > 920 || y + size.h > 448) continue;
         const occupied = circuit.nodes.some(
           (node) =>
             Math.abs(node.x - x) < 150 &&
@@ -213,7 +214,10 @@
         if (!occupied) return { x, y };
       }
     }
-    return { x: 72 + (circuit.nodes.length % 4) * 40, y: 72 + (circuit.nodes.length % 3) * 36 };
+    return {
+      x: snapToGrid(72 + (circuit.nodes.length % 4) * 40),
+      y: snapToGrid(72 + (circuit.nodes.length % 3) * 36),
+    };
   }
 
   function addNode(kind) {

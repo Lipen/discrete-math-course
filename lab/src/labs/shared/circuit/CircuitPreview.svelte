@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import {
     defaultInputs,
     nodePorts,
@@ -9,8 +9,8 @@
   } from "../../../domain/circuit/netlist";
   import Block from "./Block.svelte";
   import Gate from "./Gate.svelte";
-  import { wirePath } from "./geometry";
-  import { nodeGeometry, wireRoute } from "./node-geometry";
+  import { EDITOR_HEIGHT, EDITOR_WIDTH, nodeGeometry } from "./node-geometry";
+  import { routeWires, wirePathWithHops } from "./wire-router";
 
   let { circuit } = $props();
 
@@ -48,13 +48,41 @@
     return positions;
   });
 
+  const routeResult = $derived.by(() => {
+    const requestWires = circuit.wires
+      .map((wire) => {
+        const from = portPositions[portKey(wire.from.node, wire.from.port)];
+        const to = portPositions[portKey(wire.to.node, wire.to.port)];
+        if (!from || !to) return null;
+        return {
+          id: wire.id,
+          from,
+          to,
+          sourceKey: portKey(wire.from.node, wire.from.port),
+          fromNode: wire.from.node,
+          toNode: wire.to.node,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+    const obstacles = layout.map(({ node, geometry }) => ({
+      id: node.id,
+      x: geometry.x,
+      y: geometry.y,
+      w: geometry.w,
+      h: geometry.h,
+    }));
+    return routeWires(requestWires, obstacles, {
+      width: EDITOR_WIDTH,
+      height: EDITOR_HEIGHT,
+    });
+  });
+
   const wireViews = $derived(
     circuit.wires.map((wire) => {
-      const from = portPositions[portKey(wire.from.node, wire.from.port)];
-      const to = portPositions[portKey(wire.to.node, wire.to.port)];
+      const routed = routeResult.wires[wire.id];
       return {
         wire,
-        points: from && to ? wireRoute(from, to) : [],
+        path: routed ? wirePathWithHops(routed.points, routed.hops) : "",
         value: values[portKey(wire.from.node, wire.from.port)] ?? 0,
       };
     }),
@@ -77,7 +105,7 @@
   aria-label="Превью схемы"
 >
   {#each wireViews as view (view.wire.id)}
-    <path class={`circ-wire ${view.value === 1 ? "is-on" : "is-off"}`} d={wirePath(view.points)} />
+    <path class={`circ-wire ${view.value === 1 ? "is-on" : "is-off"}`} d={view.path} />
   {/each}
   {#each layout as { node, geometry } (node.id)}
     {#if geometry.render === "gate"}

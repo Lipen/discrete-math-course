@@ -1,6 +1,7 @@
 /* Preset circuits for the schematic editor and simulator lab. */
 
 import type { Circuit, CircuitNode, NodeKind, Wire } from "../../domain/circuit/netlist";
+import { snapToGrid } from "../shared/circuit/wire-router";
 
 export interface CircuitPreset {
   id: string;
@@ -12,7 +13,14 @@ export interface CircuitPreset {
 }
 
 function node(id: string, kind: NodeKind, x: number, y: number, label: string, clock = false): CircuitNode {
-  return { id, kind, x, y, label, ...(clock ? { clock: true } : {}) };
+  return {
+    id,
+    kind,
+    x: snapToGrid(x),
+    y: snapToGrid(y),
+    label,
+    ...(clock ? { clock: true } : {}),
+  };
 }
 
 function wire(id: string, fromNode: string, fromPort: string, toNode: string, toPort: string): Wire {
@@ -22,12 +30,12 @@ function wire(id: string, fromNode: string, fromPort: string, toNode: string, to
 function halfAdder(): Circuit {
   return {
     nodes: [
-      node("a", "input", 30, 108, "A"),
-      node("b", "input", 30, 198, "B"),
-      node("x1", "xor", 256, 118, ""),
+      node("a", "input", 32, 112, "A"),
+      node("b", "input", 32, 216, "B"),
+      node("x1", "xor", 256, 120, ""),
       node("a1", "and", 256, 208, ""),
-      node("s", "output", 584, 108, "S"),
-      node("c", "output", 584, 198, "C"),
+      node("s", "output", 584, 120, "S"),
+      node("c", "output", 584, 208, "C"),
     ],
     wires: [
       wire("w1", "a", "y", "x1", "a"),
