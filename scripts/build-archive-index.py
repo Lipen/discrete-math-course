@@ -1,14 +1,16 @@
 #!/usr/bin/env -S uv run --script
-"""Write an archive index that lists exactly the PDFs present in a directory.
+"""Build an archive index page listing exactly the PDFs in a directory.
 
-The deploy copies the built PDFs first and then calls this, so the page cannot
-advertise a file that the build did not produce:
+Usage:
+    uv run scripts/build-archive-index.py <dir> <title>
 
-    uv run tools/gen-archive-index.py public/tex tex
-
-The index replaces the hand-written snapshots that used to drift from the build.
+The deploy copies built PDFs first and then calls this script, so the page
+cannot advertise a file that the build did not produce.
 """
 
+from __future__ import annotations
+
+import html
 import sys
 from pathlib import Path
 
@@ -25,18 +27,24 @@ PAGE = """<!doctype html>
 """
 
 
-def main(argv: list[str]) -> int:
-    if len(argv) != 3:
-        print(__doc__.strip().splitlines()[3].strip(), file=sys.stderr)
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) != 2:
+        print("usage: build-archive-index.py <dir> <title>", file=sys.stderr)
         return 2
-    directory, title = Path(argv[1]), argv[2]
+
+    directory, title = Path(args[0]), args[1]
     if not directory.is_dir():
         print(f"{directory}: not a directory", file=sys.stderr)
         return 2
+
     names = sorted(path.name for path in directory.glob("*.pdf"))
-    items = "\n".join(f'<li><a href="{name}">{name}</a></li>' for name in names)
+    items = "\n".join(
+        f'<li><a href="{html.escape(name, quote=True)}">{html.escape(name)}</a></li>'
+        for name in names
+    )
     page = PAGE.format(
-        title=title,
+        title=html.escape(title),
         count=len(names),
         word="file" if len(names) == 1 else "files",
         items=items,
@@ -47,4 +55,4 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    raise SystemExit(main())

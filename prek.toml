@@ -38,6 +38,6 @@ repo = "local"
 # Public repository contract: formatting and structural/cross-reference checks only.
 hooks = [
   { id = "cargo-fmt", name = "cargo fmt", entry = "cargo fmt --check --all --manifest-path code/Cargo.toml", language = "system", files = '^code/', pass_filenames = false },
-  { id = "check-ex-ids", name = "check exercise ids", entry = "uv run tools/check-ex-ids.py", language = "system", files = '^book/.*\.typ$', pass_filenames = false },
-  { id = "check-lecture-citations", name = "check lecture citations", entry = "uv run tools/check-lecture-citations.py", language = "system", files = '^lectures/(course-intro|s[12]-lec[0-9]{2}-[^/]+)\.typ$', pass_filenames = false },
+  { id = "check-ex-ids", name = "check exercise ids", entry = "uv run scripts/check-ex-ids.py", language = "system", files = '^book/.*\.typ$', pass_filenames = false },
+  { id = "check-lecture-citations", name = "check lecture citations", entry = "uv run scripts/check-lecture-citations.py", language = "system", files = '^lectures/(course-intro|s[12]-lec[0-9]{2}-[^/]+)\.typ$', pass_filenames = false },
 ]

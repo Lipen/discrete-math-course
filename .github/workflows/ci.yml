@@ -279,11 +279,11 @@ jobs:
           cp course-pdf/*.pdf public/
           cp pdf-typst/*.pdf public/typst/
           cp pdf-tex/*.pdf public/tex/
-          uv run tools/gen-archive-index.py public/typst typst
-          uv run tools/gen-archive-index.py public/tex tex
+          uv run scripts/build-archive-index.py public/typst typst
+          uv run scripts/build-archive-index.py public/tex tex
 
       - name: Check site links
-        run: uv run tools/check-site-links.py public/index.html public/lab/index.html public/lab/*.html public/typst/index.html public/tex/index.html
+        run: uv run scripts/check-site-links.py public/index.html public/lab/index.html public/lab/*.html public/typst/index.html public/tex/index.html
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4

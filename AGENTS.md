@@ -17,7 +17,7 @@
 ├── code/                 # самостоятельные Rust-крейты по темам курса
 ├── lab/                  # интерактивные лаборатории (Bun, TypeScript, Svelte 5)
 ├── site/                 # статический хаб (site/course.yml -> site/dist)
-├── tools/                # Python-скрипты проверок
+├── scripts/              # Python-скрипты проверок и сборки страниц
 ├── docs/agents/          # общие инструкции проекта для агентов
 ├── Justfile              # общие цели сборки и проверок
 └── prek.toml             # pre-commit хуки

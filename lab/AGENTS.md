@@ -41,7 +41,7 @@ lab/
 just lab-check      # tsc, biome, bun test, strict build
 just lab-smoke      # все страницы в headless Chromium
 just site           # сборка хаба поверх lab/dist
-uv run tools/check-site-links.py site/dist/index.html site/dist/lab/index.html
+uv run scripts/check-site-links.py site/dist/index.html site/dist/lab/index.html
 ```
 
 - Перед запуском `lab-check`/`lab-smoke` остановить `lab-dev`: вотчер пересобирает `dist` и может уронить smoke.

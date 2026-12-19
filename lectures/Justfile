@@ -52,7 +52,7 @@ parallel:
 
 # Run citation checks on all decks
 check:
-    uv run ../tools/check-lecture-citations.py
+    uv run ../scripts/check-lecture-citations.py
 
 # Compile one file
 _compile *args:

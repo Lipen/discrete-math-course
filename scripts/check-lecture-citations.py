@@ -5,23 +5,20 @@ A reading row cites a chapter and a section title, for example
 
     [m01, разделы "Синтаксис формул" и "Структурная индукция"]
 
-Section titles drift.  This script compares every quoted title after an
-``mNN`` mention against the actual headings of ``book/chapters/mNN-*.typ``.
+This script compares every quoted Cyrillic title after an mNN mention against
+the actual headings of book/chapters/mNN-*.typ.
 
 Usage:
-    uv run tools/check-lecture-citations.py
-
-Exit code 1 means at least one citation names a section that does not exist.
+    uv run scripts/check-lecture-citations.py
 """
 
 from __future__ import annotations
 
 import difflib
-import pathlib
 import re
-import sys
+from pathlib import Path
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent
 CHAPTERS = ROOT / "book" / "chapters"
 LECTURES = ROOT / "lectures"
 
@@ -53,7 +50,7 @@ def chapter_headings() -> dict[str, list[str]]:
 
 
 def quoted_titles(segment: str) -> list[str]:
-    """Quoted titles after ``mNN``, with math spans kept intact."""
+    """Return quoted Cyrillic titles after mNN, preserving math spans."""
     math_spans: list[str] = []
 
     def stash(match: re.Match[str]) -> str:
@@ -105,4 +102,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

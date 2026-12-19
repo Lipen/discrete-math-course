@@ -64,14 +64,14 @@ PDF в `site/dist` не копируются: скрипт только ссыл
 Локально гейт проходит по лабораториям:
 
 ```sh
-uv run tools/check-site-links.py site/dist/lab/index.html site/dist/lab/*.html
+uv run scripts/check-site-links.py site/dist/lab/index.html site/dist/lab/*.html
 ```
 
 Хаб локально гейт не проходит, и это ожидаемо: PDF курса и архивы `typst/` и `tex/` кладёт в дерево публикации job `deploy`, в рабочем дереве этих файлов нет.
 В CI гейт запускается по `public/` уже после раскладки PDF:
 
 ```sh
-uv run tools/check-site-links.py public/index.html public/lab/index.html public/lab/*.html public/typst/index.html public/tex/index.html
+uv run scripts/check-site-links.py public/index.html public/lab/index.html public/lab/*.html public/typst/index.html public/tex/index.html
 ```
 
 Гейт резолвит каждый относительный `href` и сообщает об отсутствующем файле.
