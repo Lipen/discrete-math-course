@@ -1,5 +1,20 @@
 /* Per-lab styles for the Hamming (7,4) / extended (8,4,4) workspace. */
 
+.lab-app .bit-row button.bit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  min-height: 0;
+}
+
 .lab-app .hamming-panel + .hamming-panel {
   margin-top: 16px;
 }

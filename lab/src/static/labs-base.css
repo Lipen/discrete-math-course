@@ -26,6 +26,17 @@
   line-height: 1.2;
   transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.08s, box-shadow 0.15s;
 }
+.lab-app button.bit,
+.lab-app .bit-matrix button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  min-height: 0;
+  line-height: 1;
+  font-family: var(--mono);
+  font-weight: 700;
+}
 .lab-app button:not(.active):not(.is-active):not(.on):not(.selected):not([aria-pressed="true"]):not([aria-current="true"]):not([aria-selected="true"]):not(:disabled):hover {
   border-color: var(--ink);
   background: var(--acid);

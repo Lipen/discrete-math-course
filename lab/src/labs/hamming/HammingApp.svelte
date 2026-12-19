@@ -185,12 +185,13 @@
       {
         id: "H",
         title: matrixOrder === "systematic" ? "H'" : "H",
-        caption:
+        caption: matrixOrder === "systematic" ? "" : "строки — проверки, столбцы — позиции",
+        captionTex:
           matrixOrder === "systematic"
             ? extended
-              ? "H' = (P^T | I_4)"
-              : "H' = (P^T | I_3)"
-            : "строки — проверки, столбцы — позиции",
+              ? "H' = (P^T \\mid I_4)"
+              : "H' = (P^T \\mid I_3)"
+            : null,
         matrix: displayH,
         kind: "H",
         rowLabels: hLabels,
@@ -198,10 +199,8 @@
       {
         id: "G",
         title: matrixOrder === "systematic" ? "G'" : "G",
-        caption:
-          matrixOrder === "systematic"
-            ? "G' = (I_4 | P)"
-            : "строки — образы единичных сообщений",
+        caption: matrixOrder === "systematic" ? "" : "строки — образы единичных сообщений",
+        captionTex: matrixOrder === "systematic" ? "G' = (I_4 \\mid P)" : null,
         matrix: displayG,
         kind: "G",
         rowLabels: ["e_1", "e_2", "e_3", "e_4"],
@@ -559,7 +558,7 @@
 <Panel class="hamming-panel">
   <div class="panel-head">
     <div>
-      <div class="eyebrow">GF(2) · матрицы кода</div>
+      <div class="eyebrow"><Formula tex={"\\mathrm{GF}(2)"} /> · матрицы кода</div>
       <h2>Матрицы H и G, синдром и перестановка координат</h2>
     </div>
     <div class="control-group">
@@ -589,9 +588,9 @@
   </div>
 
   <p class="hint hm-matrix-intro">
-    Двоичные строки длины {extended ? 8 : 7} образуют пространство GF(2)<sup>{extended ? 8 : 7}</sup>.
+    Двоичные строки длины {extended ? 8 : 7} образуют пространство <Formula tex={extended ? "\\mathrm{GF}(2)^8" : "\\mathrm{GF}(2)^7"} />.
     Код — его линейное подпространство: уравнение <Formula tex={"H c^T = 0"} /> задаёт ядро
-    <Formula tex={"\\ker H"} />, а четыре строки G образуют базис из образов единичных сообщений.
+    <Formula tex={"\\ker H"} />, а четыре строки <Formula tex={"G"} /> образуют базис из образов единичных сообщений.
     Так как <Formula tex={"r = c + e"} /> и <Formula tex={"H c^T = 0"} />, синдром
     <Formula tex={"s = H r^T = H e^T"} /> зависит только от ошибки. Нажимайте позиции и столбцы,
     чтобы связать таблицу слова, матрицы и синдром.
@@ -603,7 +602,13 @@
         <div class="hm-matrix-head">
           <span class="hm-matrix-title">{view.title}</span>
           <span class="hm-matrix-dims">{view.matrix.length} × {view.matrix[0].length}</span>
-          <span class="hm-matrix-caption">{view.caption}</span>
+          <span class="hm-matrix-caption">
+            {#if view.captionTex}
+              <Formula tex={view.captionTex} />
+            {:else}
+              {view.caption}
+            {/if}
+          </span>
         </div>
         <div class="hm-matrix-scroll">
           <table class="hm-matrix">
@@ -683,7 +688,7 @@
           После неё <Formula tex={"G' = (I_4 \\mid P)"} /> и
           <Formula tex={extended ? "H' = (P^T \\mid I_4)" : "H' = (P^T \\mid I_3)"} />.
           {#if extended}
-            Строки H' — другая система тех же проверок; синдром пересчитан в новых координатах.
+            Строки матрицы <Formula tex={"H'"} /> — другая система тех же проверок; синдром пересчитан в новых координатах.
           {/if}
         </p>
         <p class="hint">
@@ -790,13 +795,13 @@
         совпадает со столбцом её позиции.
       {:else}
         Столбцы перенумерованы в порядке данных; нажмите столбец или позицию в таблице
-        кодового слова, чтобы увидеть соответствие. P и P^T — взаимно транспонированные
+        кодового слова, чтобы увидеть соответствие. <Formula tex={"P"} /> и <Formula tex={"P^T"} /> — взаимно транспонированные
         блоки проверочных столбцов.
       {/if}
       {#if extended}
-        В расширенном коде четвёртая строка natural-H — общая чётность; её столбец
+        В расширенном коде четвёртая строка исходной матрицы <Formula tex={"H"} /> — общая чётность; её столбец
         ненулевой только в позиции 8. Двойная ошибка даёт ненулевой синдром без
-        подходящего столбца natural-H, поэтому она обнаруживается, но не исправляется.
+        подходящего столбца исходной <Formula tex={"H"} />, поэтому она обнаруживается, но не исправляется.
       {/if}
     </p>
   </div>

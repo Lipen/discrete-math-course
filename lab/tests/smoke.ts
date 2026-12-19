@@ -562,6 +562,22 @@ for (const page of pages) {
     }
 
     if (page === "hamming.html") {
+      if ((await tab.locator(".lab-header .katex, .card .katex").count()) < 10)
+        failures.push(`${page}: статическая математика не отрендерена KaTeX`);
+      const badBit = await tab
+        .locator(".bit-row button.bit")
+        .first()
+        .evaluate((node) => {
+          const style = getComputedStyle(node);
+          const box = node.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const text = range.getBoundingClientRect();
+          const boxCenter = box.top + box.height / 2;
+          const textCenter = text.top + text.height / 2;
+          return style.paddingTop !== "0px" || style.alignItems !== "center" || Math.abs(boxCenter - textCenter) > 1;
+        });
+      if (badBit) failures.push(`${page}: 0/1 в кнопке данных выровнены не по центру`);
       await tab.locator(".hamming-preset-control select").selectOption("0000");
       await tab.waitForTimeout(80);
       if ((await tab.locator(".bit.on").count()) !== 0) failures.push(`${page}: пресет 0000 не обнулил данные`);
