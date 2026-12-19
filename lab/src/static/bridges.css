@@ -1,0 +1,474 @@
+.lab-app .br-app {
+  display: grid;
+  gap: 16px;
+}
+.lab-app .br-controls-panel .preset-picker {
+  max-width: 580px;
+}
+.lab-app .br-preset-desc,
+.lab-app .br-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.lab-app .br-notice {
+  margin: 8px 0 0;
+  color: var(--red);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.lab-app .br-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 16px;
+  align-items: start;
+}
+.lab-app .br-side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.lab-app .br-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.lab-app .br-shape {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.lab-app .br-stepbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+.lab-app .br-step-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lab-app .br-step-next {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.lab-app .br-step-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lab-app .br-step-indicator {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.lab-app .br-phase {
+  color: var(--accent);
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.lab-app .br-canvas {
+  min-width: 0;
+}
+.lab-app .br-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.lab-app .br-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.lab-app .br-swatch {
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  border-top: 2.5px solid var(--line);
+  vertical-align: middle;
+}
+.lab-app .br-swatch-tree {
+  border-top-color: var(--accent);
+}
+.lab-app .br-swatch-back {
+  border-top-color: var(--amber);
+  border-top-style: dashed;
+}
+.lab-app .br-swatch-bridge {
+  border-top-color: var(--red);
+}
+.lab-app .br-swatch-cut {
+  border-top-color: var(--muted);
+  border-top-style: dotted;
+}
+.lab-app .br-swatch-stack {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--amber);
+  border-radius: 50%;
+  background: var(--amber-soft);
+}
+.lab-app .br-swatch-done {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--green);
+  border-radius: 50%;
+  background: var(--green-soft);
+}
+
+/* GraphEditor states for bridges and articulation points. */
+.lab-app .br-node .graph-node-circle {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1.8;
+}
+.lab-app .br-node.is-unreached .graph-node-circle {
+  stroke-dasharray: 4 3;
+}
+.lab-app .br-node.is-stack .graph-node-circle {
+  fill: var(--amber-soft);
+  stroke: var(--amber);
+  stroke-width: 2.6;
+}
+.lab-app .br-node.is-done .graph-node-circle {
+  fill: var(--green-soft);
+  stroke: var(--green);
+  stroke-width: 2.2;
+}
+.lab-app .br-node.is-articulation .graph-node-circle {
+  stroke: var(--red);
+  stroke-width: 3.2;
+}
+.lab-app .br-node.is-current .graph-node-circle {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.lab-app .br-node.is-removed .graph-node-circle {
+  fill: var(--red-soft);
+  stroke: var(--red);
+  stroke-dasharray: 3 3;
+  opacity: 0.6;
+}
+.lab-app .br-node-sub {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.lab-app .br-edge {
+  stroke: var(--line);
+  stroke-width: 1.8;
+}
+.lab-app .br-edge.is-tree {
+  stroke: var(--accent);
+  stroke-width: 3.2;
+}
+.lab-app .br-edge.is-back {
+  stroke: var(--amber);
+  stroke-width: 2.4;
+  stroke-dasharray: 6 4;
+}
+.lab-app .br-edge.is-bridge {
+  stroke: var(--red);
+  stroke-width: 3.5;
+}
+.lab-app .br-edge.is-active {
+  stroke-width: 4.4;
+}
+.lab-app .br-edge.is-selected {
+  stroke-width: 4.4;
+  filter: drop-shadow(0 0 3px var(--accent));
+}
+.lab-app .br-edge.is-removed {
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  stroke-dasharray: 2 4;
+  opacity: 0.35;
+}
+
+/* Trace panel. */
+.lab-app .br-message {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 2px 2px 0;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.45;
+  min-height: 44px;
+}
+.lab-app .br-chips-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.lab-app .br-chips-second {
+  margin-top: 12px;
+}
+.lab-app .br-panel-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lab-app .br-chips-count {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .br-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 24px;
+}
+.lab-app .br-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  min-height: 24px;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+.lab-app .br-chip.is-stack {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.lab-app .br-chip.is-edge {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--ink);
+}
+.lab-app .br-muted {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* Diagnostics table. */
+.lab-app .br-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.lab-app .br-count-card {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+}
+.lab-app .br-count-card b {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+.lab-app .br-count-card.is-bridge {
+  border-color: var(--red);
+  color: var(--red);
+}
+.lab-app .br-count-card.is-articulation {
+  border-color: var(--red);
+  color: var(--red);
+}
+.lab-app .br-table-wrap {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+}
+.lab-app .br-table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.lab-app .br-table th,
+.lab-app .br-table td {
+  padding: 4px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line-soft);
+}
+.lab-app .br-table thead th {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lab-app .br-table tbody tr:last-child th,
+.lab-app .br-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.lab-app .br-table tbody th {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.lab-app .br-table tr.is-gray {
+  background: var(--amber-soft);
+}
+.lab-app .br-table tr.is-black {
+  background: var(--green-soft);
+}
+.lab-app .br-table tr.is-current {
+  background: var(--accent-soft);
+}
+.lab-app .br-table tr.is-articulation td:last-child {
+  color: var(--red);
+  font-weight: 700;
+}
+.lab-app .br-num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.lab-app .br-verdict {
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--red);
+  border-radius: 0 2px 2px 0;
+  background: var(--red-soft);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.lab-app .br-verdict.is-ok {
+  border-left-color: var(--green);
+  background: var(--green-soft);
+}
+
+/* Removal panel. */
+.lab-app .br-removal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.lab-app .br-removal-chip {
+  min-height: 30px;
+  padding: 4px 9px;
+  border-radius: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.lab-app .br-removal-chip.is-active {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+.lab-app .br-impact {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--green);
+  border-radius: 0 2px 2px 0;
+  background: var(--paper-deep);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.lab-app .br-impact.is-broken {
+  border-left-color: var(--red);
+  background: var(--red-soft);
+}
+.lab-app .br-impact p {
+  margin: 0;
+}
+.lab-app .br-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+}
+.lab-app .br-parts-label {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.lab-app .br-part {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Preset preview. */
+.lab-app .br-preset-preview {
+  display: block;
+  width: 100%;
+  height: 120px;
+}
+.lab-app .br-pv-edge {
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.lab-app .br-pv-node {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+@media (max-width: 900px) {
+  .lab-app .br-work {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .lab-app .br-head-actions {
+    justify-content: flex-start;
+  }
+  .lab-app .br-stepbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .lab-app .br-table {
+    min-width: 240px;
+  }
+  .lab-app .br-node-sub {
+    font-size: 12px;
+  }
+}

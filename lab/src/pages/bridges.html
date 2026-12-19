@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мосты и сочленения · лаборатория</title>
+  <!-- @head -->
+  <link rel="stylesheet" href="labs-base.css">
+  <link rel="stylesheet" href="graph-editor.css">
+  <link rel="stylesheet" href="bridges.css">
+</head>
+<body>
+  <header class="lab-header">
+    <nav class="lab-nav">
+      <a href="index.html"><- Все лаборатории</a>
+      <span class="sep">/</span>
+      <span class="here">Мосты и сочленения</span>
+    </nav>
+    <h1>Мосты и точки сочленения</h1>
+    <p class="lead">
+      Какое одно ребро или одна вершина рвёт сеть? DFS с low-link находит все мосты и точки сочленения за один проход.
+      Шаг за шагом видны дерево DFS, обратные рёбра, значение <span data-tex="\operatorname{low}(v)"></span> и компоненты после выемки.
+    </p>
+  </header>
+  <main class="lab-main">
+    <div id="bridges-app" class="lab-app"></div>
+    <section class="card">
+      <h2>Почему low-link находит разрезы?</h2>
+      <p>DFS строит дерево и нумерует вершины временем входа <span data-tex="d(v)"></span>. Для вершины <span data-tex="v"></span> значение <span data-tex="\operatorname{low}(v)"></span> — минимальное <span data-tex="d(u)"></span> среди <span data-tex="v"></span> и всех вершин, достижимых из её поддерева одним обратным ребром. Если у ребёнка <span data-tex="w"></span> вершины <span data-tex="v"></span> выполняется <span data-tex="\operatorname{low}(w) > d(v)"></span>, то ребро <span data-tex="v w"></span> — мост: из поддерева <span data-tex="w"></span> нет пути в предков <span data-tex="v"></span>. Если же <span data-tex="\operatorname{low}(w) \ge d(v)"></span> и <span data-tex="v"></span> не корень, удаление <span data-tex="v"></span> отделяет поддерево <span data-tex="w"></span>.</p>
+      <p>Для корня DFS условие другое: он является точкой сочленения ровно тогда, когда в его дереве больше одного ребёнка. В неориентированном графе обратные рёбра идут только к предкам; параллельное ребро к родителю не считается обратным проходом по тому же ребру и снимает мост.</p>
+      <p>Если граф несвязный, DFS-лес обрабатывает каждую компоненту отдельно, а мосты и точки сочленения считаются внутри компонент. Для проверки «что ломает граф» достаточно удалить найденный мост или вершину и пересчитать компоненты: мост и точка сочленения — ровно те объекты, после удаления которых число компонент растёт.</p>
+      <p class="hint">Модель: неориентированный простой граф до 10 вершин; граф редактируется перетаскиванием вершин, добавлением вершин и рёбер, выбором и удалением ребра. В пресетах сеть с перемычкой, два кольца, звезда, колесо без разрезов и несвязный граф.</p>
+    </section>
+  </main>
+  <footer class="footer">Лаборатория · Графы</footer>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="site.js"></script>
+  <script src="bridges.js"></script>
+</body>
+</html>

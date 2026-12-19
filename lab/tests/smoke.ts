@@ -72,6 +72,7 @@ for (const page of pages) {
     if (page === "computation.html") await tab.waitForSelector(".theory-app");
     if (page === "combinatorics.html") await tab.waitForSelector(".tw-table");
     if (page === "graph-traversal.html") await tab.waitForSelector(".graph-node");
+    if (page === "bridges.html") await tab.waitForSelector(".graph-node");
     if (page === "hamming.html") await tab.waitForSelector(".pos");
     if (page === "reed-muller.html") await tab.waitForSelector(".rm-received");
     if (page === "reed-solomon.html") await tab.waitForSelector(".rs-slot");
@@ -372,6 +373,43 @@ for (const page of pages) {
       await tab.waitForTimeout(60);
       const directionStart = (await tab.locator(".gt-step-indicator").textContent()) ?? "";
       if (!directionStart.includes("шаг 0 из")) failures.push(`${page}: смена ориентации не сбросила шаг`);
+    }
+
+    if (page === "bridges.html") {
+      if ((await tab.locator(".graph-node").count()) !== 7) failures.push(`${page}: стартовый граф не из 7 вершин`);
+      if ((await tab.locator(".br-edge").count()) !== 8) failures.push(`${page}: стартовый граф не из 8 рёбер`);
+      const initStep = (await tab.locator(".br-step-indicator").textContent()) ?? "";
+      if (!initStep.includes("шаг 0 из")) failures.push(`${page}: стартовый шаг не 0`);
+      await tab.getByRole("button", { name: "В конец", exact: true }).click();
+      await tab.waitForTimeout(80);
+      const bridges = (await tab.locator(".br-count-card.is-bridge b").textContent()) ?? "";
+      const articulations = (await tab.locator(".br-count-card.is-articulation b").textContent()) ?? "";
+      if (!bridges.includes("2")) failures.push(`${page}: мостов не 2`);
+      if (!articulations.includes("3")) failures.push(`${page}: точек сочленения не 3`);
+      const verdict = (await tab.locator(".br-verdict").textContent()) ?? "";
+      if (!verdict.includes("мосты")) failures.push(`${page}: итоговый вердикт не перечисляет мосты`);
+      const chip = tab.locator(".br-removal-chip").first();
+      if ((await chip.count()) === 0) {
+        failures.push(`${page}: нет кандидатов на выемку`);
+      } else {
+        await chip.click();
+        await tab.waitForTimeout(60);
+        const impact = (await tab.locator(".br-impact").textContent()) ?? "";
+        if (!impact.includes("компонент стало 2")) failures.push(`${page}: выемка моста не дала 2 компоненты`);
+        if ((await tab.locator(".br-edge.is-removed").count()) !== 1)
+          failures.push(`${page}: выемка моста не подсвечена на графе`);
+        await tab.getByRole("button", { name: "Снять выемку", exact: true }).click();
+      }
+      await tab.locator(".br-preset-control .preset-picker-button").click();
+      await tab.locator('[data-preset-id="wheel"]').click();
+      await tab.waitForTimeout(80);
+      await tab.getByRole("button", { name: "В конец", exact: true }).click();
+      await tab.waitForTimeout(60);
+      const wheelBridges = (await tab.locator(".br-count-card.is-bridge b").textContent()) ?? "";
+      const wheelVerdict = (await tab.locator(".br-verdict").textContent()) ?? "";
+      if (!wheelBridges.includes("0")) failures.push(`${page}: у колеса нашёлся мост`);
+      if (!wheelVerdict.includes("Мостов и точек сочленения нет"))
+        failures.push(`${page}: вердикт колеса не сообщает об отсутствии разрезов`);
     }
 
     if (page === "computation.html") {
@@ -1081,6 +1119,10 @@ for (const page of pages) {
     if (page === "graph-traversal.html") {
       await activateState(tab.getByRole("button", { name: "DFS · рекурсия", exact: true }), "DFS");
       await activateState(tab.getByRole("button", { name: "В конец", exact: true }), "DFS в конце");
+    }
+    if (page === "bridges.html") {
+      await activateState(tab.getByRole("button", { name: "В конец", exact: true }), "мосты в конце");
+      await activateState(tab.locator(".br-removal-chip").first(), "выемка");
     }
     if (page === "functions.html") {
       await activateState(tab.getByRole("button", { name: "Сузить кодомен до образа", exact: true }), "кодомен сужен");

@@ -88,7 +88,7 @@ const modules: ModuleEntry[] = [
     accent: "#0369a1",
     soft: "#e0f2fe",
     blurb:
-      "Обходы графа, сети, потоки и разрезы: волна BFS, рекурсия DFS, остаточная сеть, max-flow = min-cut и паросочетания.",
+      "Обходы, мосты и точки сочленения, сети и потоки: BFS/DFS, low-link, остаточная сеть, max-flow = min-cut и паросочетания.",
   },
   {
     id: "computation",
@@ -160,6 +160,16 @@ const labs: LabEntry[] = [
     blurb:
       "BFS и DFS на одном редактируемом графе: слои, дерево, времена входа и выхода, классификация рёбер и топологический порядок.",
     tags: { object: "граф", lever: "BFS и DFS", check: "слои и циклы" },
+  },
+  {
+    id: "bridges",
+    file: "bridges.html",
+    module: "graphs",
+    mark: "low",
+    topic: "Графы",
+    title: "Мосты и сочленения",
+    blurb: "DFS с low-link находит мосты и точки сочленения; выемка показывает, на какие компоненты распадается сеть.",
+    tags: { object: "сеть", lever: "мосты и сочленения", check: "компоненты после выемки" },
   },
   {
     id: "sets",
