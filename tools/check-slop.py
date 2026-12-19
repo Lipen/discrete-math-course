@@ -495,7 +495,52 @@ def check_heading_spacing(filepath: Path, added_lines: set[int] | None = None) -
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+def explicit_files(args: list[str]) -> list[Path]:
+    files: list[Path] = []
+    for arg in args:
+        fp = Path(arg).expanduser()
+        if not fp.is_absolute():
+            fp = Path.cwd() / fp
+        if fp.is_file():
+            files.append(fp)
+        else:
+            print(f"Файл не найден: {arg}", file=sys.stderr)
+    return files
+
+
+def run_checks(files: list[Path], changed_only: bool) -> int:
+    total_hits = 0
+    for fp in files:
+        added = get_added_lines(fp) if changed_only else None
+        lines = added if added else None
+        hits = check_slop(fp, lines)
+        hits += check_semicolons(fp, lines)
+        hits += check_colons(fp, lines)
+        hits += check_heading_spacing(fp, lines)
+        total_hits += hits
+    return total_hits
+
+
+def report(total_hits: int) -> None:
+    print()
+    if total_hits > 0:
+        cyan(f"🫤 Найдено подозрительных паттернов: {total_hits}")
+        cyan("   Это НЕ ошибки — проверь контекст и реши, нужно ли править.")
+    else:
+        print("✅ AI-слоп не обнаружен")
+
+
 def main() -> int:
+    args = sys.argv[1:]
+    if args:
+        files = explicit_files(args)
+        if not files:
+            return 1
+        print(f"Проверка AI-слопа в {len(files)} файлах…")
+        print()
+        report(run_checks(files, changed_only=False))
+        return 0
+
     event = read_event()
     hook_name = event.get("hook_event_name", "?")
     agent_type = event.get("agent_type", "")
@@ -512,23 +557,7 @@ def main() -> int:
     else:
         print(f"[{hook_name}] Проверка AI-слопа в {len(changed)} изм. файлах…")
     print()
-
-    total_hits = 0
-    for fp in changed:
-        # Пытаемся ограничиться только добавленными строками
-        added = get_added_lines(fp)
-        hits = check_slop(fp, added if added else None)
-        hits += check_semicolons(fp, added if added else None)
-        hits += check_colons(fp, added if added else None)
-        hits += check_heading_spacing(fp, added if added else None)
-        total_hits += hits
-
-    print()
-    if total_hits > 0:
-        cyan(f"🫤 Найдено подозрительных паттернов: {total_hits}")
-        cyan("   Это НЕ ошибки — проверь контекст и реши, нужно ли править.")
-    else:
-        print("✅ AI-слоп не обнаружен")
+    report(run_checks(changed, changed_only=True))
 
     # Никогда не блокируем — только информируем
     return 0
