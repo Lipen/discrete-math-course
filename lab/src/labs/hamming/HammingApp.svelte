@@ -871,7 +871,7 @@
       </p>
       {#if extended}
         <p class="hint">
-          Базовый код <Formula tex="(7,4,3)" /> совершенен: <Formula tex="16 \\cdot (1 + 7) = 128 = 2^7" />.
+          Базовый код <Formula tex="(7,4,3)" /> совершенен: <Formula tex={"16 \\cdot (1 + 7) = 128 = 2^7"} />.
           Добавление <Formula tex="p_0" /> увеличивает расстояние до 4, но совершенность теряется.
         </p>
         <table class="hm-outcomes">

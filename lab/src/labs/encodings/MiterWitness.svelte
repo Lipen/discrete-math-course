@@ -1,4 +1,5 @@
 <script>
+  import Formula from "../shared/Formula.svelte";
   import { simulateMiter } from "../../domain/encoding/miter";
 
   let { input, witness = null, highlight = null } = $props();
@@ -121,6 +122,6 @@
   </table>
 </div>
 <p class="hint">
-  Таблица перебирает все 2<sup>{input.n}</sup> = {rows.length} входов. Различающий вход — строка, где A ⊕ B = 1;
+  Таблица перебирает все <Formula tex={`2^{${input.n}} = ${rows.length}`} /> входов. Различающий вход — строка, где <Formula tex={"A \\oplus B = 1"} />;
   если таких строк нет, схемы эквивалентны.
 </p>

@@ -1,4 +1,5 @@
 <script>
+  import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import {
@@ -537,7 +538,7 @@
             <b>{nfa.states.length} → {dfa.states.length}</b>
           </div>
           <div class="nfa-meter" aria-hidden="true"><span style={`width: ${explosionPercent}%`}></span></div>
-          <p class="theory-note">У {nfa.states.length} состояний всего 2<sup>{nfa.states.length}</sup> = {dfa.totalSubsets} подмножеств; достижимо {dfa.states.length}.</p>
+          <p class="theory-note">У {nfa.states.length} состояний всего <Formula tex={`2^{${nfa.states.length}} = ${dfa.totalSubsets}`} /> подмножеств; достижимо {dfa.states.length}.</p>
         </div>
         <div class={`nfa-check ${checks.equivalent ? "is-ok" : "is-bad"}`}>
           {#if checks.equivalent}

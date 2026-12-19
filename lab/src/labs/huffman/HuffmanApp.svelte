@@ -532,7 +532,7 @@
   <h2>Неравенство Крафта и оптимальность</h2>
   <div class="metric-row" id="kraft-summary">
     <div class="metric">
-      <span class="k">Σ 2<sup>−l</sup></span>
+      <span class="k"><Formula tex={"\\Sigma 2^{-l}"} /></span>
       <span class="v">{fixed(kraft.kraftSum, 4)}</span>
     </div>
     <div class="metric">
@@ -548,7 +548,7 @@
       </span>
     </div>
     <div class="metric">
-      <span class="k"><Formula tex="H \le L" /></span>
+      <span class="k"><Formula tex={"H \\le L"} /></span>
       <span class="v" style="font-size: 14px">
         {#if kraft.lowerBoundHolds}
           <span class="pill ok">да</span>
@@ -681,7 +681,7 @@
             <th class="left">символ</th>
             <th class="left">код</th>
             <th>длина</th>
-            <th>2<sup>−l</sup></th>
+            <th><Formula tex={"2^{-l}"} /></th>
             <th class="left">отрезок</th>
           </tr>
         </thead>
@@ -705,7 +705,7 @@
             </tr>
           {/each}
           <tr>
-            <td class="left" colspan="3">Σ 2<sup>−l</sup></td>
+            <td class="left" colspan="3"><Formula tex={"\\Sigma 2^{-l}"} /></td>
             <td class="mono">{fixed(kraft.kraftSum, 4)}</td>
             <td class="left muted" style="font-size: 12.5px">
               {#if kraft.kraftComplete}
@@ -722,7 +722,7 @@
     {/if}
   </div>
   <p class="hint">
-    Кодовое слово длины l занимает отрезок длины 2<sup>−l</sup> от точки 0.code в двоичной записи.
+    Кодовое слово длины <Formula tex="l" /> занимает отрезок длины <Formula tex={"2^{-l}"} /> от точки 0.code в двоичной записи.
     У полного двоичного дерева отрезки не перекрываются и в сумме дают 1; префиксность означает, что
     ни один отрезок не вложен в другой.
   </p>
@@ -763,7 +763,7 @@
         role="status"
         aria-live="polite"
       >
-        Σ 2<sup>−l</sup> = {fixed(lengthCheck.check.kraftSum, 4)}.
+        <Formula tex={`\\Sigma 2^{-l} = ${fixed(lengthCheck.check.kraftSum, 4)}`} />.
         {#if !lengthCheck.check.kraftHolds}
           Сумма больше 1 — префиксного кода с такими длинами не существует.
         {:else if lengthCheck.check.kraftComplete}
@@ -781,8 +781,8 @@
       </div>
     {/if}
     <p class="hint">
-      Теорема Крафта — Макмиллана: Σ 2<sup>−l<sub>i</sub></sup> ≤ 1 необходимо и достаточно для
-      существования двоичного префиксного кода с длинами l<sub>i</sub>. Например, 1, 2, 3, 3 дают ровно 1,
+      Теорема Крафта — Макмиллана: <Formula tex={"\\Sigma 2^{-l_i} \\le 1"} /> необходимо и достаточно для
+      существования двоичного префиксного кода с длинами <Formula tex="l_i" />. Например, 1, 2, 3, 3 дают ровно 1,
       а 1, 1, 2 дают 1.25 и невозможны.
     </p>
   </div>

@@ -1262,7 +1262,7 @@
         </div>
         <p class="hint" style="margin:0">
           Нажмите на пару, чтобы подсветить её на основной диаграмме.
-          {#if squeezed}Кодомен сужен до образа, поэтому id<sub>B</sub> действует на im f.{/if}
+          {#if squeezed}Кодомен сужен до образа, поэтому <Formula tex="id_B" /> действует на <Formula tex={"\\operatorname{im} f"} />.{/if}
         </p>
       {:else}
         <div id="inverse-witnesses" style="display:flex; flex-direction:column; gap:8px">

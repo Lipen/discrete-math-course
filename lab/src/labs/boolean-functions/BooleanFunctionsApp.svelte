@@ -520,7 +520,7 @@
 <section class="card" id="canonical">
   <h2>Канонические формы: по терму на строку</h2>
   <p class="canon-note">
-    СДНФ перечисляет единицы, СКНФ — нули. Вместе они дают ровно 2<sup>n</sup> термов и n·2<sup>n</sup> литералов при любом n: каждая строка получает собственный терм, а соседство наборов из куба и карты в формулы не попадает.
+    СДНФ перечисляет единицы, СКНФ — нули. Вместе они дают ровно <Formula tex="2^n" /> термов и <Formula tex={"n \\cdot 2^n"} /> литералов при любом <Formula tex="n" />: каждая строка получает собственный терм, а соседство наборов из куба и карты в формулы не попадает.
   </p>
   <div class="canon-grid">
     <div class="canon-pane">
@@ -757,8 +757,7 @@
         <h3>Общие пресеты</h3>
         <p class="hint">
           NOT — унарное отрицание; AND, OR, NAND, NOR, XOR и IMP — те же функции
-          f<sub>1</sub>, f<sub>7</sub>, f<sub>14</sub>, f<sub>8</sub>, f<sub>6</sub> и
-          f<sub>13</sub> из палитры.
+          <Formula tex={"f_1, f_7, f_{14}, f_8, f_6"} /> и <Formula tex={"f_{13}"} /> из палитры.
         </p>
         <div class="sys-common" role="group" aria-label="Общие пресеты функций">
           {#each COMMON_FUNCTION_PRESETS as preset (preset.label)}
@@ -783,7 +782,7 @@
       <div class="sys-palette-col">
         <h3>Все 16 бинарных функций</h3>
         <p class="hint">
-          Вектор значений записан по наборам 00, 01, 10, 11; номер f<sub>k</sub> —
+          Вектор значений записан по наборам 00, 01, 10, 11; номер <Formula tex="f_k" /> —
           двоичное число из вектора.
         </p>
         <div

@@ -529,12 +529,12 @@
           <span class="rsa-result-tail">исходное</span>
         </div>
         <div class="rsa-result-line">
-          <span class="rsa-result-label">c = m<sup>e</sup> mod n</span>
+          <span class="rsa-result-label"><Formula tex={"c = m^e \\bmod n"} /></span>
           <b class="rsa-cipher-value">{cipher ?? "—"}</b>
           <span class="rsa-result-tail">{keys.ok ? "шифротекст" : "ключ невалиден"}</span>
         </div>
         <div class="rsa-result-line">
-          <span class="rsa-result-label">c<sup>d</sup> mod n</span>
+          <span class="rsa-result-label"><Formula tex={"c^d \\bmod n"} /></span>
           <b class="rsa-decrypt-value">{decrypted ?? "—"}</b>
           <span class="rsa-result-tail">
             {#if decrypted !== null && decrypted === message}
@@ -549,13 +549,13 @@
       </div>
       {#if keys.ok && keys.d !== null && cipher !== null}
         <div class="rsa-checks">
-          <span>e·d = {e * keys.d} = 1 + {keys.k}·φ</span>
-          <span>m<sup>ed</sup> mod n = <b>{messageEuler}</b></span>
+          <span><Formula tex={`e \\cdot d = ${e * keys.d} = 1 + ${keys.k}\\varphi`} /></span>
+          <span><Formula tex={"m^{ed} \\bmod n"} /> = <b>{messageEuler}</b></span>
           <span>CRT: {pResidue}, {qResidue} → <b>{crt}</b></span>
         </div>
         {#if pow}
           <details class="rsa-trace">
-            <summary>Модульное возведение в степень: d = {keys.d} = {pow.bits}<sub>2</sub></summary>
+            <summary>Модульное возведение в степень: <Formula tex={`d = ${keys.d} = ${pow.bits}_2`} /></summary>
             <div class="rsa-trace-table">
               <table class="data rsa-table">
                 <thead>
@@ -588,11 +588,11 @@
       {#if signature}
         <div class="rsa-result-lines">
           <div class="rsa-result-line">
-            <span class="rsa-result-label">s = m<sup>d</sup> mod n</span>
+            <span class="rsa-result-label"><Formula tex={"s = m^d \\bmod n"} /></span>
             <b class="rsa-signature-value">{signature.signature}</b>
           </div>
           <div class="rsa-result-line">
-            <span class="rsa-result-label">s<sup>e</sup> mod n</span>
+            <span class="rsa-result-label"><Formula tex={"s^e \\bmod n"} /></span>
             <b>{signature.verified}</b>
           </div>
         </div>
@@ -602,7 +602,7 @@
       {:else}
         <p class="rsa-muted">Выберите допустимый e, чтобы построить подпись.</p>
       {/if}
-      <p class="rsa-note">В учебном RSA подпись - это просто m<sup>d</sup> mod n; в реальности сообщение сначала хешируют и применяют PSS.</p>
+      <p class="rsa-note">В учебном RSA подпись - это просто <Formula tex={"m^d \\bmod n"} />; в реальности сообщение сначала хешируют и применяют PSS.</p>
     </Panel>
   </div>
 
@@ -614,7 +614,7 @@
           <h2>Маллобильность</h2>
         </div>
       </div>
-      <p class="rsa-note">Если умножить шифротекст на r<sup>e</sup> mod n, расшифровка вернёт m·r mod n - без знания ключа.</p>
+      <p class="rsa-note">Если умножить шифротекст на <Formula tex={"r^e \\bmod n"} />, расшифровка вернёт <Formula tex={"m r \\bmod n"} /> - без знания ключа.</p>
       <label class="rsa-field rsa-r-input">
         <span class="control-label">Множитель r</span>
         <input
@@ -630,10 +630,10 @@
         {#if mal.ok}
           <div class="rsa-attack-grid">
             <div><span>c</span><b>{mal.c}</b></div>
-            <div><span>r<sup>e</sup> mod n</span><b>{mal.rEncrypted}</b></div>
-            <div><span>c′ = c·r<sup>e</sup></span><b class="rsa-tampered-value">{mal.tamperedCipher}</b></div>
-            <div><span>(c′)<sup>d</sup> mod n</span><b class="rsa-malleability-value">{mal.decrypted}</b></div>
-            <div><span>m·r mod n</span><b>{mal.expected}</b></div>
+            <div><span><Formula tex={"r^e \\bmod n"} /></span><b>{mal.rEncrypted}</b></div>
+            <div><span><Formula tex={"c' = c \\cdot r^e"} /></span><b class="rsa-tampered-value">{mal.tamperedCipher}</b></div>
+            <div><span><Formula tex={"(c')^d \\bmod n"} /></span><b class="rsa-malleability-value">{mal.decrypted}</b></div>
+            <div><span><Formula tex={"m r \\bmod n"} /></span><b>{mal.expected}</b></div>
           </div>
           <div class={`rsa-verdict ${mal.decrypted === mal.expected ? "is-warn" : "is-bad"}`}>
             {mal.decrypted === mal.expected ? "Атака сработала: декодер вернул m·r." : "Не сработало: проверьте r."}
@@ -651,7 +651,7 @@
           <h2>Общий модуль</h2>
         </div>
       </div>
-      <p class="rsa-note">Один n, два взаимно простых показателя e₁ = 17, e₂ = 7. Если u·17 + v·7 = 1, то c₁<sup>u</sup>·c₂<sup>v</sup> = m.</p>
+      <p class="rsa-note">Один <Formula tex="n" />, два взаимно простых показателя <Formula tex="e_1 = 17, e_2 = 7" />. Если <Formula tex="17u + 7v = 1" />, то <Formula tex="c_1^u c_2^v = m" />.</p>
       <label class="rsa-field rsa-common-m-input">
         <span class="control-label">Сообщение m для атаки</span>
         <input
@@ -665,10 +665,10 @@
       </label>
       {#if common.ok}
         <div class="rsa-attack-grid">
-          <div><span>c₁ = m<sup>17</sup></span><b>{common.c1}</b></div>
-          <div><span>c₂ = m<sup>7</sup></span><b>{common.c2}</b></div>
-          <div><span>u, v</span><b>{common.u}, {common.v}</b></div>
-          <div><span>c₁<sup>u</sup>·c₂<sup>v</sup></span><b class="rsa-common-recovered">{common.recovered}</b></div>
+          <div><span><Formula tex={"c_1 = m^{17}"} /></span><b>{common.c1}</b></div>
+          <div><span><Formula tex="c_2 = m^7" /></span><b>{common.c2}</b></div>
+          <div><span><Formula tex="u, v" /></span><b>{common.u}, {common.v}</b></div>
+          <div><span><Formula tex="c_1^u c_2^v" /></span><b class="rsa-common-recovered">{common.recovered}</b></div>
         </div>
         <div class="rsa-verdict is-warn">Восстановлено m = {common.recovered}; проверьте, что 17u + 7v = {17n * common.u + 7n * common.v}.</div>
       {:else}
@@ -728,14 +728,14 @@
           <h2>Эйлер и CRT</h2>
         </div>
       </div>
-      <p class="rsa-note">e·d ≡ 1 (mod φ(n)), поэтому m<sup>ed</sup> ≡ m (mod n) для обратимых m. По КТО можно считать отдельно по модулям p и q.</p>
+      <p class="rsa-note"><Formula tex={"e d \\equiv 1 \\pmod{\\varphi(n)}"} />, поэтому <Formula tex={"m^{ed} \\equiv m \\pmod n"} /> для обратимых <Formula tex="m" />. По КТО можно считать отдельно по модулям <Formula tex="p" /> и <Formula tex="q" />.</p>
       {#if keys.ok && keys.d !== null}
         <div class="rsa-checks">
           <span>e·d − 1 = {e * keys.d - 1n}</span>
           <span>φ(n) = {phi}</span>
-          <span>m<sup>ed</sup> mod n = {messageEuler}</span>
-          <span>c<sup>d</sup> mod p = {pResidue}</span>
-          <span>c<sup>d</sup> mod q = {qResidue}</span>
+          <span><Formula tex={`m^{ed} \\bmod n = ${messageEuler}`} /></span>
+          <span><Formula tex={`c^d \\bmod p = ${pResidue}`} /></span>
+          <span><Formula tex={`c^d \\bmod q = ${qResidue}`} /></span>
           <span>CRT = {crt}</span>
         </div>
       {/if}
@@ -843,14 +843,13 @@
             </span>
           {:else if dhValidation.witness?.kind === "root"}
             <span class="rsa-dh-witness">
-              свидетель: g<sup>(p−1)/{dhValidation.witness.prime}</sup> = g<sup>{dhValidation.witness.exponent}</sup> =
-              {dhValidation.witness.value} (mod {dhP})
+              свидетель: <Formula tex={`g^{(p-1)/${dhValidation.witness.prime}} = g^{${dhValidation.witness.exponent}} = ${dhValidation.witness.value} \\pmod{${dhP}}`} />
             </span>
           {:else if dhValidation.witness?.kind === "order"}
             <span class="rsa-dh-witness">свидетель: порядок не разложен при лимите {dhValidation.witness.limit}</span>
           {:else if dhValidation.ok}
             <span class="rsa-dh-root-ok">
-              g = {dhG} — образующий Z<sub>{dhP}</sub><sup>*</sup>: проверены простые делители p − 1.
+              <Formula tex={`g = ${dhG}`} /> — образующий <Formula tex={`\\mathbb{Z}_{${dhP}}^*`} />: проверены простые делители <Formula tex="p - 1" />.
             </span>
           {/if}
         </div>
@@ -858,34 +857,34 @@
       {#if dhExchangeResult?.ok}
         <div class="rsa-result-lines rsa-dh-results">
           <div class="rsa-result-line">
-            <span class="rsa-result-label">A = g<sup>a</sup> mod p</span>
+            <span class="rsa-result-label"><Formula tex={"A = g^a \\bmod p"} /></span>
             <b class="rsa-dh-a-value">{dhExchangeResult.publicA}</b>
             <span class="rsa-result-tail">Алиса → Боб</span>
           </div>
           <div class="rsa-result-line">
-            <span class="rsa-result-label">B = g<sup>b</sup> mod p</span>
+            <span class="rsa-result-label"><Formula tex={"B = g^b \\bmod p"} /></span>
             <b class="rsa-dh-b-value">{dhExchangeResult.publicB}</b>
             <span class="rsa-result-tail">Боб → Алиса</span>
           </div>
           <div class="rsa-result-line">
-            <span class="rsa-result-label">s<sub>A</sub> = B<sup>a</sup> mod p</span>
+            <span class="rsa-result-label"><Formula tex={"s_A = B^a \\bmod p"} /></span>
             <b class="rsa-dh-secret-a">{dhExchangeResult.aliceSecret}</b>
             <span class="rsa-result-tail">у Алисы</span>
           </div>
           <div class="rsa-result-line">
-            <span class="rsa-result-label">s<sub>B</sub> = A<sup>b</sup> mod p</span>
+            <span class="rsa-result-label"><Formula tex={"s_B = A^b \\bmod p"} /></span>
             <b class="rsa-dh-secret-b">{dhExchangeResult.bobSecret}</b>
             <span class="rsa-result-tail">у Боба</span>
           </div>
           <div class="rsa-result-line">
-            <span class="rsa-result-label">g<sup>ab</sup> mod p</span>
+            <span class="rsa-result-label"><Formula tex={"g^{ab} \\bmod p"} /></span>
             <b class="rsa-dh-combined-value">{dhExchangeResult.combinedSecret}</b>
             <span class="rsa-result-tail">проверка</span>
           </div>
         </div>
         <div class={`rsa-verdict ${dhExchangeResult.match ? "is-ok" : "is-bad"}`}>
           {#if dhExchangeResult.match}
-            Секреты совпали: s<sub>A</sub> = s<sub>B</sub> = g<sup>ab</sup> mod p = {dhExchangeResult.aliceSecret}. По каналу
+            Секреты совпали: <Formula tex={`s_A = s_B = g^{ab} \\bmod p = ${dhExchangeResult.aliceSecret}`} />. По каналу
             идут только p, g, A и B.
           {:else}
             Секреты не совпали — проверьте параметры и показатели.
@@ -903,8 +902,8 @@
         <span class="rsa-formula"><Formula tex={"h = g^x \\bmod p"} /></span>
       </div>
       <p class="rsa-note">
-        Полный перебор идёт по степеням g, а Полига — Хеллман проецирует задачу на подгруппы порядка q<sup>a</sup> из
-        разложения p − 1 и собирает x по китайской теореме об остатках.
+        Полный перебор идёт по степеням <Formula tex="g" />, а Полига — Хеллман проецирует задачу на подгруппы порядка <Formula tex="q^a" /> из
+        разложения <Formula tex="p - 1" /> и собирает <Formula tex="x" /> по китайской теореме об остатках.
       </p>
       <div class="controls rsa-dh-controls rsa-dlog-controls">
         <label class="rsa-field rsa-dlog-h-input">
@@ -932,7 +931,7 @@
             {#if dhNaiveResult?.ok}
               <b class="rsa-dlog-naive-value">x = {dhNaiveResult.x}</b>
               <span class="rsa-key-note">
-                Проверено степеней: {dhNaiveResult.steps}; g<sup>x</sup> mod p = {dhNaiveResult.checked ? "h ✓" : "≠ h"}.
+                Проверено степеней: {dhNaiveResult.steps}; {#if dhNaiveResult.checked}<Formula tex={"g^x \\bmod p = h"} /> ✓{:else}<Formula tex={"g^x \\bmod p \\neq h"} />{/if}.
               </span>
             {:else if dhNaiveResult}
               <span class="rsa-dlog-guard">{dhNaiveResult.error}</span>
@@ -943,9 +942,7 @@
             {#if dhPohligResult?.ok}
               <b class="rsa-dlog-pohlig-value">x = {dhPohligResult.x}</b>
               <span class="rsa-key-note">
-                Проверено степеней в подгруппах: {dhPohligResult.steps}; g<sup>x</sup> mod p = {dhPohligResult.checked
-                  ? "h ✓"
-                  : "≠ h"}.
+                Проверено степеней в подгруппах: {dhPohligResult.steps}; {#if dhPohligResult.checked}<Formula tex={"g^x \\bmod p = h"} /> ✓{:else}<Formula tex={"g^x \\bmod p \\neq h"} />{/if}.
               </span>
             {:else if dhPohligResult}
               <span class="rsa-dlog-guard">{dhPohligResult.error}</span>
@@ -957,10 +954,10 @@
             <table class="data rsa-table rsa-ph-table">
               <thead>
                 <tr>
-                  <th>q<sup>a</sup></th>
-                  <th>g′</th>
-                  <th>h′</th>
-                  <th>x mod q<sup>a</sup></th>
+                  <th><Formula tex="q^a" /></th>
+                  <th><Formula tex="g'" /></th>
+                  <th><Formula tex="h'" /></th>
+                  <th><Formula tex={"x \\bmod q^a"} /></th>
                   <th>шагов</th>
                 </tr>
               </thead>
@@ -997,7 +994,7 @@
     </div>
     <p class="rsa-note">
       Ева не решает дискретный логарифм: она подменяет публичные сообщения. Алиса считает секрет с Евой, Боб — с Евой;
-      получаются два разных ключа s<sub>1</sub> и s<sub>2</sub>.
+      получаются два разных ключа <Formula tex="s_1" /> и <Formula tex="s_2" />.
     </p>
     <div class="controls rsa-dh-controls rsa-mitm-controls">
       <label class="rsa-field rsa-mitm-x-input">
@@ -1033,47 +1030,46 @@
     {#if dhMitmResult?.ok}
       <div class="rsa-attack-grid rsa-mitm-grid">
         <div>
-          <span>A = g<sup>a</sup> (Алиса)</span>
+          <span><Formula tex="A = g^a" /> (Алиса)</span>
           <b class="rsa-mitm-a-value">{dhMitmResult.alicePublic}</b>
         </div>
         <div>
-          <span>A′ = g<sup>x</sup> (Ева → Боб)</span>
+          <span><Formula tex="A' = g^x" /> (Ева → Боб)</span>
           <b class="rsa-mitm-a-prime">{dhMitmResult.eveToBob}</b>
         </div>
         <div>
-          <span>B = g<sup>b</sup> (Боб)</span>
+          <span><Formula tex="B = g^b" /> (Боб)</span>
           <b class="rsa-mitm-b-value">{dhMitmResult.bobPublic}</b>
         </div>
         <div>
-          <span>B′ = g<sup>y</sup> (Ева → Алиса)</span>
+          <span><Formula tex="B' = g^y" /> (Ева → Алиса)</span>
           <b class="rsa-mitm-b-prime">{dhMitmResult.eveToAlice}</b>
         </div>
       </div>
       <div class="rsa-mitm-secrets">
         <div class="rsa-mitm-secret">
-          <span class="rsa-key-label">Алиса ↔ Ева: s<sub>1</sub></span>
+          <span class="rsa-key-label">Алиса ↔ Ева: <Formula tex="s_1" /></span>
           <b class="rsa-mitm-s1">{dhMitmResult.aliceSecret}</b>
           <span class="rsa-key-note">
-            (B′)<sup>a</sup> = {dhMitmResult.aliceSecret}, A<sup>y</sup> = {dhMitmResult.eveWithAlice}
+            <Formula tex={`(B')^a = ${dhMitmResult.aliceSecret}`} />, <Formula tex={`A^y = ${dhMitmResult.eveWithAlice}`} />
             {#if dhMitmResult.aliceChecked}✓{/if}
           </span>
         </div>
         <div class="rsa-mitm-secret">
-          <span class="rsa-key-label">Боб ↔ Ева: s<sub>2</sub></span>
+          <span class="rsa-key-label">Боб ↔ Ева: <Formula tex="s_2" /></span>
           <b class="rsa-mitm-s2">{dhMitmResult.bobSecret}</b>
           <span class="rsa-key-note">
-            (A′)<sup>b</sup> = {dhMitmResult.bobSecret}, B<sup>x</sup> = {dhMitmResult.eveWithBob}
+            <Formula tex={`(A')^b = ${dhMitmResult.bobSecret}`} />, <Formula tex={`B^x = ${dhMitmResult.eveWithBob}`} />
             {#if dhMitmResult.bobChecked}✓{/if}
           </span>
         </div>
       </div>
       <div class={`rsa-verdict ${dhMitmResult.separated ? "is-warn" : "is-ok"}`}>
         {#if dhMitmResult.separated}
-          Ева знает оба секрета: s<sub>1</sub> = {dhMitmResult.aliceSecret} с Алисой и s<sub>2</sub> =
-          {dhMitmResult.bobSecret} с Бобом. Алиса и Боб считают ключ общим, хотя s<sub>1</sub> ≠ s<sub>2</sub>; без
+          Ева знает оба секрета: <Formula tex={`s_1 = ${dhMitmResult.aliceSecret}`} /> с Алисой и <Formula tex={`s_2 = ${dhMitmResult.bobSecret}`} /> с Бобом. Алиса и Боб считают ключ общим, хотя <Formula tex={"s_1 \\ne s_2"} />; без
           аутентификации подмену не заметить.
         {:else}
-          s<sub>1</sub> = s<sub>2</sub> = {dhMitmResult.aliceSecret} совпали; в этом примере ключи не разошлись.
+          <Formula tex={`s_1 = s_2 = ${dhMitmResult.aliceSecret}`} /> совпали; в этом примере ключи не разошлись.
         {/if}
       </div>
     {/if}

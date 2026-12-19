@@ -694,7 +694,7 @@
         подмножеств.
       </p>
       <p class="sets-ext-copy">
-        Всего в P(A): <span class="mono">{powerset.total}</span> = 2<sup>{powerset.n}</sup> = {powerset.power};
+        Всего в <Formula tex="P(A)" />: <span class="mono">{powerset.total}</span> = <Formula tex={`2^{${powerset.n}} = ${powerset.power}`} />;
         сумма слоёв: <span class="mono">{powerset.binomialSum}</span>.
         {#if powerset.consistent}Слои покрывают все подмножества без повторов.{:else}Слои не сходятся с 2ⁿ.{/if}
       </p>
@@ -832,7 +832,7 @@
                 >{included ? "1" : "0"}</button>
               </td>
             {/each}
-            <td class="sets-mask-value mono">{row.encoding.mask} · {row.encoding.bits}<sub>2</sub></td>
+            <td class="sets-mask-value mono"><Formula tex={`${row.encoding.mask} \\cdot ${row.encoding.bits}_2`} /></td>
           </tr>
         {/each}
       </tbody>
@@ -857,7 +857,7 @@
   <div class="sets-mask-result" id="mask-witness" aria-live="polite">
     <div class="sets-mask-result-head">
       <h3>Результат: <Formula tex={maskResultTex} /></h3>
-      <span class="pill">{maskResult.mask} = {maskResult.bits}<sub>2</sub></span>
+      <span class="pill"><Formula tex={`${maskResult.mask} = ${maskResult.bits}_2`} /></span>
     </div>
     <p class="sets-mask-code mono">{maskCode}</p>
     <p class="sets-ext-copy">

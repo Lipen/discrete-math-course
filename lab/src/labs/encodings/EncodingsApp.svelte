@@ -15,6 +15,7 @@
   import DfaWitness from "./DfaWitness.svelte";
   import EdgeList from "./EdgeList.svelte";
   import FormulaSection from "./FormulaSection.svelte";
+  import Formula from "../shared/Formula.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import GraphPreview from "./GraphPreview.svelte";
   import GraphWitness from "./GraphWitness.svelte";
@@ -1370,7 +1371,7 @@
           </div>
           <p class="hint">
             Вентиль читает только более ранние провода; выход схемы — последний вентиль.
-            Цейтин кодирует вентиль 2–4 клаузами: рост линеен по числу вентилей, тогда как таблица истинности перебирает 2<sup>n</sup> наборов и в худшем случае даёт 2<sup>n</sup> клауз. На малых n Цейтин может быть длиннее.
+            Цейтин кодирует вентиль 2–4 клаузами: рост линеен по числу вентилей, тогда как таблица истинности перебирает <Formula tex="2^n" /> наборов и в худшем случае даёт <Formula tex="2^n" /> клауз. На малых <Formula tex="n" /> Цейтин может быть длиннее.
           </p>
         {:else}
           <div class="enc-row">

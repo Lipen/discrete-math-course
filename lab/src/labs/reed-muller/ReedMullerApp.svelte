@@ -516,7 +516,7 @@
     <div class="rm-g-panel">
       <div class="rm-g-head">
         <h3>Порождающая матрица G</h3>
-        <span class="rm-g-dims">{generator.k} × {generator.n} · слои G<sub>0</sub>…G<sub>{familyOrder}</sub></span>
+        <span class="rm-g-dims">{generator.k} × {generator.n} · слои <Formula tex={`G_0 \\ldots G_${familyOrder}`} /></span>
       </div>
       <div class="rm-msg-strip">
         <span class="rm-msg-label"><Formula tex="m" /> =</span>
@@ -571,7 +571,7 @@
           </tbody>
         </table>
       </div>
-      <p class="rm-note">Строки G — таблицы истинности мономов, разложенные по степеням: слой G<sub>i</sub> собирает все C(m, i) мономов степени i. Кодирование сообщения: c = mG, то есть XOR строк с m<sub>j</sub> = 1. Биты m<sub>j</sub> переключаются в матрице, в базисе мономов выше или прямо в строке G.</p>
+      <p class="rm-note">Строки <Formula tex="G" /> — таблицы истинности мономов, разложенные по степеням: слой <Formula tex="G_i" /> собирает все <Formula tex={"\\binom{m}{i}"} /> мономов степени <Formula tex="i" />. Кодирование сообщения: <Formula tex="c = mG" />, то есть XOR строк с <Formula tex="m_j = 1" />. Биты <Formula tex="m_j" /> переключаются в матрице, в базисе мономов выше или прямо в строке <Formula tex="G" />.</p>
     </div>
 
     <div class="rm-gen-panel">
@@ -639,9 +639,9 @@
           </div>
           <p class="rm-note">Выбранное слово имеет вес <b>{generalWeight}</b>; ячейка с этим весом выделена. Всего слов {familySpectrum.total}; минимальный ненулевой вес {familySpectrum.minWeight} достигается {familySpectrum.minCount} раз.</p>
           {#if familySpectrum.method === "macwilliams"}
-            <p class="rm-note">Перебор 2<sup>{familyParams.k}</sup> слов не нужен: спектр получен преобразованием Мак-Вильямса из двойственного кода RM({familyDuality.dualOrder}, {explorerM}).</p>
+            <p class="rm-note">Перебор <Formula tex={`2^{${familyParams.k}}`} /> слов не нужен: спектр получен преобразованием Мак-Вильямса из двойственного кода <Formula tex={`\\mathrm{RM}(${familyDuality.dualOrder}, ${explorerM})`} />.</p>
           {:else if familySpectrum.method === "enumerated"}
-            <p class="rm-note">Спектр получен перебором всех 2<sup>{familyParams.k}</sup> кодовых слов.</p>
+            <p class="rm-note">Спектр получен перебором всех <Formula tex={`2^{${familyParams.k}}`} /> кодовых слов.</p>
           {/if}
         {:else}
           <div class="rm-verdict warn">Для RM({familyOrder}, {explorerM}) полный спектр не перечисляется: k = {familyParams.k}, но минимальный вес всё равно d = {familyParams.d}.</div>
@@ -658,11 +658,11 @@
         </div>
         {#if familyDuality.dualOrder === null}
           <p class="rm-note rm-proof-note">
-            RM({explorerM}, {explorerM}) — всё пространство {"{0,1}"}<sup>n</sup>; его ортогональное дополнение — нулевой код, поэтому k + k<sup>⊥</sup> = {familyParams.k} + 0 = {familyParams.n}.
+            <Formula tex={`\\mathrm{RM}(${explorerM}, ${explorerM})`} /> — всё пространство <Formula tex={"\\{0, 1\\}^n"} />; его ортогональное дополнение — нулевой код, поэтому <Formula tex={`k + k^{\\perp} = ${familyParams.k} + 0 = ${familyParams.n}`} />.
           </p>
         {:else}
           <p class="rm-note rm-proof-note">
-            Произведение мономов степеней ≤ {familyOrder} и ≤ {familyDuality.dualOrder} имеет степень ≤ {explorerM - 1}, поэтому таблица произведения имеет чётный вес и скалярное произведение строк по GF(2) равно нулю. Размерности складываются: k + k<sup>⊥</sup> = {familyParams.k} + {familyDuality.dualK} = {familyParams.n}. Отсюда C ⊆ C⊥ при 2r ≤ m − 1 и C = C⊥ при m = 2r + 1.
+            Произведение мономов степеней ≤ {familyOrder} и ≤ {familyDuality.dualOrder} имеет степень ≤ {explorerM - 1}, поэтому таблица произведения имеет чётный вес и скалярное произведение строк по <Formula tex={"\\mathrm{GF}(2)"} /> равно нулю. Размерности складываются: <Formula tex={`k + k^{\\perp} = ${familyParams.k} + ${familyDuality.dualK} = ${familyParams.n}`} />. Отсюда <Formula tex={"C \\subseteq C^\\perp"} /> при <Formula tex={"2r \\le m - 1"} /> и <Formula tex={"C = C^\\perp"} /> при <Formula tex={"m = 2r + 1"} />.
           </p>
         {/if}
         {#if familyDuality.selfDual}
