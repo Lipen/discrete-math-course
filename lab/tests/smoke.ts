@@ -3,7 +3,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { catalog } from "../src/catalog";
 import { launchBrowser } from "./browser";
 
@@ -987,74 +987,46 @@ for (const page of pages) {
       );
       if (extra > 1) failures.push(`${page}: переполнение на 390px в состоянии «${label}» (${extra}px)`);
     };
-    if (page === "rsa.html") {
-      await tab
-        .locator("[role='tab']")
-        .filter({ hasText: "Диффи" })
+    const activateState = async (target: Locator, label: string, wait = 60): Promise<void> => {
+      const count = await target.count();
+      if (count === 0) {
+        failures.push(`${page}: не найден переключатель состояния «${label}»`);
+        return;
+      }
+      await target
+        .first()
         .click({ timeout: 1500 })
         .catch(() => {});
-      await tab.waitForTimeout(60);
-      await checkStateOverflow("Диффи — Хеллман");
+      await tab.waitForTimeout(wait);
+      await checkStateOverflow(label);
+    };
+    if (page === "rsa.html") {
+      await activateState(tab.locator("[role='tab']").filter({ hasText: "Диффи" }), "Диффи — Хеллман");
     }
     if (page === "computation.html") {
-      await tab
-        .getByRole("button", { name: "Неразрешимость", exact: true })
-        .click({ timeout: 1500 })
-        .catch(() => {});
-      await tab.waitForTimeout(60);
-      await checkStateOverflow("Неразрешимость");
+      await activateState(tab.getByRole("button", { name: "Неразрешимость", exact: true }), "Неразрешимость");
     }
     if (page === "hamming.html") {
-      await tab
-        .getByRole("button", { name: "(8,4,4)", exact: true })
-        .click({ timeout: 1500 })
-        .catch(() => {});
-      await tab.waitForTimeout(60);
-      await checkStateOverflow("расширенный код");
+      await activateState(tab.getByRole("button", { name: "(8,4,4)", exact: true }), "расширенный код");
     }
     if (page === "reed-muller.html") {
-      await tab
-        .getByRole("button", { name: "Семейство RM(r,m)", exact: true })
-        .click({ timeout: 1500 })
-        .catch(() => {});
-      await tab.waitForTimeout(60);
-      await checkStateOverflow("семейство RM(r,m)");
+      await activateState(tab.getByRole("tab", { name: "Семейство RM(r,m)", exact: true }), "семейство RM(r,m)");
     }
     if (page === "encodings.html") {
       for (const name of ["Цикл", "Автомат", "Дерево", "Схема", "Граф", "Митер"]) {
-        await tab
-          .getByRole("button", { name, exact: true })
-          .click({ timeout: 1500 })
-          .catch(() => {});
-        await tab.waitForTimeout(40);
-        await checkStateOverflow(name);
+        await activateState(tab.getByRole("button", { name, exact: true }), name, 40);
       }
     }
     if (page === "functions.html") {
-      await tab
-        .getByRole("button", { name: "Сузить кодомен до образа", exact: true })
-        .click({ timeout: 1500 })
-        .catch(() => {});
-      await tab.waitForTimeout(60);
-      await checkStateOverflow("кодомен сужен");
+      await activateState(tab.getByRole("button", { name: "Сузить кодомен до образа", exact: true }), "кодомен сужен");
     }
     if (page === "minimization.html") {
       for (const name of ["Таблица", "Куб"]) {
-        await tab
-          .getByRole("button", { name, exact: true })
-          .click({ timeout: 1500 })
-          .catch(() => {});
-        await tab.waitForTimeout(50);
-        await checkStateOverflow(name);
+        await activateState(tab.getByRole("button", { name, exact: true }), name, 50);
       }
     }
     if (page === "sat.html") {
-      await tab
-        .getByText("2-SAT: граф импликаций", { exact: true })
-        .click({ timeout: 1500 })
-        .catch(() => {});
-      await tab.waitForTimeout(60);
-      await checkStateOverflow("2-SAT");
+      await activateState(tab.getByText("2-SAT: граф импликаций", { exact: true }), "2-SAT");
     }
   } catch (error) {
     failures.push(`${page} (390px): ${String(error)}`);
