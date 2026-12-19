@@ -7,9 +7,12 @@ _*
 *.txt
 *.cmd
 
-## Agent docs (local-only, see ~/.gitignore)
+## Agent docs
+# Shared AGENTS.md canon is tracked; personal overlays stay local.
+AGENTS.local.md
 CLAUDE.md
 CLAUDE.local.md
+!AGENTS.md
 
 ## Course build artifacts and tool state
 /all/
