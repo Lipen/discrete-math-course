@@ -1093,7 +1093,8 @@ color: var(--m, var(--accent)); opacity: 1;
 color: var(--green); opacity: 1;
 }
 @media (max-width: 620px) {
-  .facet-glyph {
+  .facet-glyph,
+  .lab-meta .pill.top > span[aria-hidden="true"] {
     display: none;
   }
 }

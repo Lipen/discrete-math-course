@@ -209,7 +209,7 @@
   });
 
   const syndromeLabels = $derived(
-    extended ? ["s1", "s2", "s4", "p0"] : ["s1", "s2", "s4"],
+    extended ? ["s_1", "s_2", "s_4", "p_0"] : ["s_1", "s_2", "s_4"],
   );
   const vectorRows = $derived.by(() => {
     const orderedMask = displayPositions.map((pos) => Boolean(errorMask & (1 << (pos - 1))));
@@ -220,7 +220,7 @@
         id: "m",
         labelTex: "m",
         bits: data,
-        labels: ["d1", "d2", "d3", "d4"],
+        labels: ["d_1", "d_2", "d_3", "d_4"],
         positions: null,
         errors: null,
         cls: "message",
@@ -760,7 +760,13 @@
                 class:active={pos !== null && focusPos === pos}
                 class:error={Boolean(vector.errors?.[index])}
               >
-                <small>{vector.labels[index]}</small>
+                <small>
+                  {#if /^\d+$/.test(vector.labels[index])}
+                    {vector.labels[index]}
+                  {:else}
+                    <Formula tex={vector.labels[index]} />
+                  {/if}
+                </small>
                 <b>{bit}</b>
               </span>
             {/each}
@@ -775,14 +781,14 @@
           <span>синдром нулевой — ошибок не обнаружено</span>
         {:else}
           <span>
-            синдром ({displaySyndrome.join(" ")})₂ не совпадает ни с одним столбцом H —
-            это не одиночная ошибка
+            синдром <Formula tex={`(${displaySyndrome.join(" ")})_2`} /> не совпадает ни с одним столбцом
+            <Formula tex="H" /> — это не одиночная ошибка
           </span>
         {/if}
       {:else}
         <span>
           столбец <b>{matchColumn}</b>
-          {#if matrixOrder === "systematic"}в упорядоченной H{/if}
+          {#if matrixOrder === "systematic"}в упорядоченной <Formula tex="H" />{/if}
           → позиция <b>{matchPosition}</b>
           ({roleOf(matchPosition).label})
         </span>
