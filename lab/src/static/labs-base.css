@@ -10,6 +10,12 @@
 .lab-app * {
   box-sizing: border-box;
 }
+.lab-app .katex,
+.lab-app .formula .katex,
+.lab-app [data-tex] .katex {
+  text-transform: none;
+  letter-spacing: 0;
+}
 .lab-app button,
 .lab-app select {
   font: inherit;

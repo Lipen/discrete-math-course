@@ -703,17 +703,6 @@
   background: var(--card);
 }
 
-.lab-app .hm-prole,
-.lab-app .hm-nearest-word small {
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.lab-app .hm-codebook th .katex {
-  text-transform: none;
-  letter-spacing: 0;
-}
-
 .lab-app .hm-nearest-word small {
   color: var(--muted);
   font-family: var(--mono);
