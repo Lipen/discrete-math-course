@@ -460,18 +460,19 @@ html[data-theme="dark"] .lab-app .tag-alt {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 10px;
   flex: 1 1 auto;
   min-width: 0;
   min-height: 38px;
   padding: 7px 10px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 2px;
   background: var(--surface-input);
   color: var(--ink);
   font: inherit;
   font-weight: 600;
   text-align: left;
+  cursor: pointer;
 }
 .lab-app .preset-picker-button:hover {
   border-color: var(--accent);
@@ -486,11 +487,18 @@ html[data-theme="dark"] .lab-app .tag-alt {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lab-app .preset-picker-caret {
+.lab-app .preset-picker-action {
   flex: none;
-  color: var(--muted);
+  color: var(--accent);
   font-family: var(--mono);
   font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.lab-app .preset-picker-button:hover .preset-picker-action {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .lab-app .preset-picker-native {
   flex: 1 1 auto;
@@ -498,7 +506,7 @@ html[data-theme="dark"] .lab-app .tag-alt {
   min-height: 38px;
   padding: 7px 10px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 2px;
   background: var(--surface-input);
   color: var(--ink);
   font: inherit;
@@ -511,7 +519,7 @@ html[data-theme="dark"] .lab-app .tag-alt {
   flex: 0 0 auto;
   min-height: 38px;
   padding: 7px 10px;
-  border-radius: 7px;
+  border-radius: 2px;
   white-space: nowrap;
 }
 .lab-app .preset-picker-group + .preset-picker-group {
@@ -616,5 +624,15 @@ html[data-theme="dark"] .lab-app .tag-alt {
   .lab-app .preset-picker-reset {
     padding-left: 6px;
     padding-right: 6px;
+  }
+  .lab-app .preset-picker-button {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    min-height: 46px;
+  }
+  .lab-app .preset-picker-name {
+    width: 100%;
   }
 }
