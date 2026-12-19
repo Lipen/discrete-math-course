@@ -184,12 +184,6 @@
     choosePreset(presetById(basePresetId) ? basePresetId : "book");
   }
 
-  function toggleCoeff(index) {
-    coeffs = coeffs.map((bit, position) => (position === index ? bit ^ 1 : bit));
-    errors = [];
-    presetId = "custom";
-  }
-
   function randomFunction() {
     coeffs = Array.from({ length: m + 1 }, () => Math.floor(Math.random() * 2));
     errors = [];
