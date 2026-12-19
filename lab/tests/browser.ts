@@ -24,8 +24,16 @@ export async function launchBrowser(): Promise<Browser> {
       candidates.push(join(cache, entry, "chrome-headless-shell-linux64", "chrome-headless-shell"));
     }
   } catch {
-    return chromium.launch();
+    // Fall through to system Chromium-based browsers below.
   }
+  candidates.push(
+    "/opt/brave.com/brave-beta/brave",
+    "/usr/bin/brave-browser-beta",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/google-chrome",
+  );
 
   for (const executablePath of candidates) {
     try {
