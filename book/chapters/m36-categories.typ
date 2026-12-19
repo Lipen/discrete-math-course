@@ -189,14 +189,24 @@
 ```rust
 // Типокласс моноида --- контракт на категорию с одним объектом.
 trait Monoid {
-    fn e() -> Self;                     // нейтральный элемент = тождественная стрелка
-    fn star(self, other: Self) -> Self; // операция = композиция стрелок
+    // Нейтральный элемент = тождественная стрелка.
+    fn e() -> Self;
+    // Операция = композиция стрелок.
+    fn star(self, other: Self) -> Self;
 }
-// a.star(b).star(c) == a.star(b.star(c))           --- ассоциативность a.star(Self::e()) == a && Self::e().star(a) == a --- тождество
+
+// Ассоциативность: a.star(b).star(c) == a.star(b.star(c)).
+// Тождество: a.star(Self::e()) == a && Self::e().star(a) == a.
 
 impl<A> Monoid for Vec<A> {
-    fn e() -> Self { vec![] }
-    fn star(mut self, other: Self) -> Self { self.extend(other); self }
+    fn e() -> Self {
+        vec![]
+    }
+
+    fn star(mut self, other: Self) -> Self {
+        self.extend(other);
+        self
+    }
 }
 ```
 
@@ -458,7 +468,9 @@ hom-множества --- рабочая валюта всей главы: фу
 fn map<T, U>(xs: &[T], f: impl Fn(&T) -> U) -> Vec<U> {
     xs.iter().map(f).collect()
 }
-// map(xs, |x| g(f(x))) == map(map(xs, f), g)   --- композиция map(xs, |x| x)             == xs             --- тождество
+
+// Композиция: map(xs, |x| g(f(x))) == map(map(xs, f), g).
+// Тождество: map(xs, |x| x) == xs.
 ```
 
 Первый классический функтор --- булеан, конструкция, знакомая из теории множеств (глава~@chap:sets).
@@ -1157,7 +1169,8 @@ fn and_then<T, U, V>(
 ) -> impl Fn(T) -> Option<V> {
     move |x| parse(x).and_then(|y| validate(y))
 }
-// and_then(p, v)(x) = None, если p(x) = None --- короткое замыкание
+// and_then(p, v)(x) возвращает None, если p(x) равен None:
+// короткое замыкание.
 ```
 
 За этим кодом стоит категория.

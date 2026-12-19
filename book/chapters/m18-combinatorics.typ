@@ -566,7 +566,10 @@ _Убывающий_ суффикс перестановки --- наиболь�
           out: &mut Vec<Vec<usize>>,
           n: usize,
       ) {
-          if k == 0 { out.push(cur.clone()); return; }
+          if k == 0 {
+              out.push(cur.clone());
+              return;
+          }
           for x in start..=n - k {
               cur.push(x);
               go(x + 1, k - 1, cur, out, n);

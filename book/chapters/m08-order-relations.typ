@@ -281,22 +281,25 @@ _Частичный порядок_ допускает, что некоторы�
   struct Set(Vec<u32>);
 
   impl PartialEq for Set {
-      fn eq(&self, other: &Self) -> bool { self.0 == other.0 }
+      fn eq(&self, other: &Self) -> bool {
+          self.0 == other.0
+      }
   }
+
   impl Eq for Set {}
 
   impl PartialOrd for Set {
       /// a <= b означает, что a подмножество b.
       fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-          let sub = |x: &Set, y: &Set|
-              x.0.iter().all(|e| y.0.binary_search(e).is_ok());
+          let sub = |x: &Set, y: &Set| {
+              x.0.iter().all(|e| y.0.binary_search(e).is_ok())
+          };
 
           match (sub(self, other), sub(other, self)) {
-              (true, true)   => Some(Ordering::Equal),   // a = b
-
-              (true, false)  => Some(Ordering::Less),    // a входит в b
-              (false, true)  => Some(Ordering::Greater), // b входит в a
-              (false, false) => None,                    // несравнимы
+              (true, true) => Some(Ordering::Equal), // a = b
+              (true, false) => Some(Ordering::Less), // a входит в b
+              (false, true) => Some(Ordering::Greater), // b входит в a
+              (false, false) => None, // несравнимы
           }
       }
   }
@@ -1101,25 +1104,28 @@ $M_3$ и $N_5$ --- две наименьшие недистрибутивные 
 
   /// Топологическая сортировка (алгоритм Кана):
   /// порядок сборки или None при цикле.
-  fn topo_sort(
-      n: usize,
-      edges: &[(usize, usize)],
-  ) -> Option<Vec<usize>> {
+  fn topo_sort(n: usize, edges: &[(usize, usize)]) -> Option<Vec<usize>> {
       let mut indeg = vec![0usize; n];
       let mut adj = vec![vec![]; n];
-      for &(u, v) in edges { adj[u].push(v); indeg[v] += 1; }
+      for &(u, v) in edges {
+          adj[u].push(v);
+          indeg[v] += 1;
+      }
 
-      let mut q: VecDeque<usize> =
-          (0..n).filter(|&v| indeg[v] == 0).collect();
-      let mut order = vec![];
+      let mut q: VecDeque<usize> = (0..n)
+          .filter(|&v| indeg[v] == 0)
+          .collect();
+      let mut order = Vec::new();
       while let Some(u) = q.pop_front() {
           order.push(u);
           for &v in &adj[u] {
               indeg[v] -= 1;
-
-              if indeg[v] == 0 { q.push_back(v); }
+              if indeg[v] == 0 {
+                  q.push_back(v);
+              }
           }
       }
+
       (order.len() == n).then_some(order) // None, если есть цикл
   }
   ```
@@ -1566,7 +1572,11 @@ Shortlex спуск запрещает: в нём у любого непусто
   Такой способ искать НОД описан уже у Евклида: меньшее число вычитается из большего, пока значения не сравняются.
   ```rust
   while a != b {
-      if a > b { a -= b } else { b -= a }
+      if a > b {
+          a -= b;
+      } else {
+          b -= a;
+      }
   }
   ```
   Пусть $a, b >= 1$ на входе.

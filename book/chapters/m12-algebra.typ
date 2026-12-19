@@ -274,21 +274,26 @@ _Бинарная операция_ --- правило, которое кажд�
   let nums = vec![1, 2, 3, 4];
 
   // Сложение образует моноид: нейтральный элемент --- ноль.
-  // Свёртка пустого списка даёт ноль.
-  let sum = nums.iter()
-      .fold(0, |acc, x| acc + x); // 10
-  let sum_empty: i32 = Vec::<i32>::new().iter()
+  let sum = nums.iter().fold(0, |acc, x| acc + x); // 10
+
+  // Свёртка пустого списка даёт нейтральный элемент: 0.
+  let sum_empty: i32 = Vec::<i32>::new()
+      .iter()
       .fold(0, |acc, x| acc + x); // 0
 
   // Конкатенация строк --- тоже моноид: нейтральна пустая строка.
-  let joined = ["ка", "ша"].iter()
+  let joined = ["ка", "ша"]
+      .iter()
       .fold(String::new(), |acc, s| acc + s); // "каша"
 
   // У `fold` есть только вариант с начальным значением.
-  // Итератор предоставляет отдельный `reduce`, который на пустом списке вернёт `None`.
-  let maybe: Option<i32> = vec![1, 2, 3, 4].into_iter()
+  // Отдельный `reduce` на пустом списке возвращает `None`.
+  let maybe: Option<i32> = vec![1, 2, 3, 4]
+      .into_iter()
       .reduce(|acc, x| acc + x); // Some(10)
-  let empty: Option<i32> = Vec::<i32>::new().into_iter()
+
+  let empty: Option<i32> = Vec::<i32>::new()
+      .into_iter()
       .reduce(|acc, x| acc + x); // None
   ```
 
@@ -2523,7 +2528,9 @@ struct GCounter {
 
 impl GCounter {
     fn new() -> Self {
-        GCounter { counts: HashMap::new() }
+        GCounter {
+            counts: HashMap::new(),
+        }
     }
 
     // Машина прибавляет единицу только к своему вкладу.
@@ -2533,9 +2540,9 @@ impl GCounter {
 
     // Примирение --- попарный максимум вкладов.
     fn merge(&mut self, other: &GCounter) {
-        for (&m, &n) in &other.counts {
-            let mine = self.counts.entry(m).or_insert(0);
-            *mine = (*mine).max(n);
+        for (&machine, &count) in &other.counts {
+            let mine = self.counts.entry(machine).or_insert(0);
+            *mine = (*mine).max(count);
         }
     }
 

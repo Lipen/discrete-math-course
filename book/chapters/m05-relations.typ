@@ -894,8 +894,11 @@ $R^2$ даёт пары, достижимые за два шага, $R^3$ --- з
   struct Set(Vec<u32>);
 
   impl PartialEq for Set {
-      fn eq(&self, other: &Self) -> bool { self.0 == other.0 }
+      fn eq(&self, other: &Self) -> bool {
+          self.0 == other.0
+      }
   }
+
   impl Eq for Set {} // a == a верно для любого a
   ```
 ]

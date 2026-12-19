@@ -253,7 +253,9 @@ fn unify(t1: &Term, t2: &Term, sigma: &mut Subst) -> Result<(), UnifyError> {
         (Term::Var(x), t) => bind(*x, t, sigma),
         (t, Term::Var(x)) => bind(*x, t, sigma),
         (Term::Atom(a), Term::Atom(b)) if a == b => Ok(()),
-        (Term::Struct(f, xs), Term::Struct(g, ys)) if f == g && xs.len() == ys.len() => {
+        (Term::Struct(f, xs), Term::Struct(g, ys))
+            if f == g && xs.len() == ys.len() =>
+        {
             for (a, b) in xs.iter().zip(ys) {
                 unify(a, b, sigma)?;
             }
@@ -614,7 +616,8 @@ while let Some(ChoicePoint { goals, sigma }) = self.stack.pop() {
         let Some(clauses) = self.db.clauses_for(&term) else {
             continue; // подходящих клауз нет: ветвь обрывается
         };
-        // Клаузы в порядке программы: первая должна быть испробована первой, поэтому кладётся на стек последней (перебор в обратном порядке).
+        // Клаузы в порядке программы: первая испытывается первой,
+        // поэтому на стек она кладётся последней.
         for clause in clauses.iter().rev() {
             // Свежие переменные для каждого применения клаузы.
             let fresh_clause = rename_clause(clause, &mut self.fresh);

@@ -287,7 +287,13 @@ print y
 
   ```rust
   // Домен знаков: минус, ноль, плюс, "не знаю" (top) и "недостижимо" (bot).
-  enum Sign { Bot, Neg, Zero, Pos, Top }
+  enum Sign {
+      Bot,
+      Neg,
+      Zero,
+      Pos,
+      Top,
+  }
 
   // Сложение знаков: плюс ⊕ минус = Top, x ⊕ 0 = x, дно поглощает операнд.
   fn add(a: Sign, b: Sign) -> Sign {

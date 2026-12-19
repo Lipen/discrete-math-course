@@ -90,10 +90,12 @@
 От задачи требуется лишь проверка независимости --- метод `is_independent`, остальное --- сортировка и перебор.
 
 ```rust
-/// Жадный алгоритм: элементы по убыванию веса, включить, если независимость сохраняется.
+/// Жадный алгоритм: элементы по убыванию веса.
+/// Включает элемент, если независимость сохраняется.
 pub fn greedy<M: Matroid>(m: &M, weights: &[u32]) -> Vec<u32> {
     let mut order: Vec<u32> = (0..m.n()).collect();
     order.sort_by(|&a, &b| weights[b as usize].cmp(&weights[a as usize]));
+
     let mut chosen = Vec::new();
     for e in order {
         let mut candidate = chosen.clone();
@@ -103,7 +105,8 @@ pub fn greedy<M: Matroid>(m: &M, weights: &[u32]) -> Vec<u32> {
             chosen = candidate;
         }
     }
-    chosen }
+    chosen
+}
 ```
 
 Трейт `Matroid` --- это и есть допустимое семейство: число элементов `n()` и проверка независимости `is_independent`.

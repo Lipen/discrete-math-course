@@ -310,15 +310,15 @@
   show "i.e.": set text(style: "italic")
   show "e.g.": set text(style: "italic")
 
-  // Листинги кода: врезка с фоном, 90% ширины, по центру
-  show raw.where(block: true): it => align(center, block(
+  // Листинги кода: врезка с фоном на всю ширину, текст выровнен по левому краю
+  show raw.where(block: true): it => block(
     width: 100%,
     inset: (x: 0.9em, y: 0.9em),
     radius: 5pt,
     fill: luma(96%),
     stroke: (left: 2pt + luma(72%)),
     text(size: 0.8em)[#it],
-  ))
+  )
   show "etc.": set text(style: "italic")
 
   it

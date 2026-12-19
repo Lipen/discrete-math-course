@@ -607,11 +607,10 @@ Fan-out ограничен нагрузочной способностью вы�
   Формулы переносятся в код без потерь: сумма --- XOR трёх входов, перенос --- функция большинства.
 
   ```rust
-  /// Полный сумматор: биты a, b и перенос c_in
-  /// -> сумма и перенос на выход.
+  /// Полный сумматор: три входа (a, b, c_in) -> (сумма, перенос).
   fn full_adder(a: bool, b: bool, c_in: bool) -> (bool, bool) {
       let sum = a ^ b ^ c_in;
-      // функция большинства
+      // Перенос --- функция большинства.
       let c_out = (a && b) || (a && c_in) || (b && c_in);
       (sum, c_out)
   }
@@ -651,13 +650,13 @@ Fan-out ограничен нагрузочной способностью вы�
   fn ripple_carry(a: &[bool], b: &[bool]) -> (Vec<bool>, bool) {
       let n = a.len();
       let mut sum = vec![false; n];
-      let mut carry = false; // c_0 = 0, переноса снизу нет
+      let mut carry = false; // c_0 = 0
       for i in 0..n {
           let (s, c_out) = full_adder(a[i], b[i], carry);
           sum[i] = s;
-          carry = c_out; // перенос уходит в следующий разряд
+          carry = c_out;
       }
-      (sum, carry) // carry: перенос из старшего разряда
+      (sum, carry) // c_n: перенос из старшего разряда
   }
   ```
 ]

@@ -296,7 +296,9 @@ _Детерминированный конечный автомат_ --- мат�
       word: &[usize],
   ) -> bool {
       let mut q = start;
-      for &sym in word { q = trans[q][sym]; }
+      for &sym in word {
+          q = trans[q][sym];
+      }
       accept[q]
   }
   ```
@@ -1833,9 +1835,14 @@ fn is_empty(trans: &[Vec<usize>], start: usize, accept: &[bool]) -> bool {
     let mut stack = vec![start];
 
     while let Some(q) = stack.pop() {
-        if accept[q] { return false; }       // нашли принимающее состояние
+        if accept[q] {
+            return false; // нашли принимающее состояние
+        }
         for &r in &trans[q] {
-            if !seen[r] { seen[r] = true; stack.push(r); }
+            if !seen[r] {
+                seen[r] = true;
+                stack.push(r);
+            }
         }
     }
 

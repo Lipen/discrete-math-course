@@ -464,14 +464,17 @@ $
   let mut counts = [0; 3];
   for &w in &omega {
       counts[x(w) as usize] += 1;
-  } // counts = [1, 2, 1], то есть 1/4, 1/2, 1/4
+  }
+  // counts = [1, 2, 1], то есть 1/4, 1/2, 1/4.
 
   // Моменты --- суммы по исходам, а не по значениям величины.
   let n = omega.len() as f64;
   let mean = omega.iter().map(|&w| f64::from(x(w))).sum::<f64>() / n;
-  let mean_sq = omega.iter().map(|&w| f64::from(x(w)).powi(2)).sum::<f64>() / n;
+  let mean_sq = omega.iter()
+      .map(|&w| f64::from(x(w)).powi(2))
+      .sum::<f64>() / n;
   let var = mean_sq - mean * mean;
-  // mean = 1.0, mean_sq = 1.5, var = 0.5
+  // mean = 1.0, mean_sq = 1.5, var = 0.5.
   ```
 
   Суммирование по исходам, а не по значениям, --- так же устроено доказательство линейности матожидания ниже.
@@ -1309,10 +1312,14 @@ $
                   .wrapping_mul(6364136223846793005)
                   .wrapping_add(1442695040888963407);
               let day = (x % 365) as usize;
-              if seen[day] { dup = true; }
+              if seen[day] {
+                  dup = true;
+              }
               seen[day] = true;
           }
-          if dup { hits += 1; }
+          if dup {
+              hits += 1;
+          }
       }
       hits as f64 / trials as f64
   }
