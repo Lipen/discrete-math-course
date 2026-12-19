@@ -235,6 +235,27 @@ for (const page of pages) {
       if ((await tab.locator(".rm-received").count()) !== 32) failures.push(`${page}: Mariner RM(1,5) не построен`);
       const mariner = await tab.locator(".rm-verdict").textContent();
       if (!mariner?.includes("Ошибок 3")) failures.push(`${page}: Mariner не восстановил слово`);
+      await tab.getByRole("button", { name: "Случайная функция" }).click();
+      await tab.waitForTimeout(80);
+      const customRmText = (await tab.locator(".rm-preset-control .preset-picker-button").textContent()) ?? "";
+      if (
+        !customRmText.includes("Своя функция") ||
+        (await tab.locator(".rm-preset-control .preset-picker-button.is-custom").count()) !== 1
+      ) {
+        failures.push(`${page}: случайная функция не перевела пример в состояние «своя»`);
+      }
+      await tab.locator(".rm-preset-control .preset-picker-reset").click();
+      await tab.waitForTimeout(100);
+      const resetRmText = (await tab.locator(".rm-preset-control .preset-picker-button").textContent()) ?? "";
+      const resetRmVerdict = (await tab.locator(".rm-verdict").textContent()) ?? "";
+      if (
+        !resetRmText.includes("Mariner 9: RM(1,5)") ||
+        (await tab.locator(".rm-preset-control .preset-picker-button.is-custom").count()) !== 0 ||
+        (await tab.locator(".rm-received").count()) !== 32 ||
+        !resetRmVerdict.includes("Ошибок 3")
+      ) {
+        failures.push(`${page}: сброс примера не вернул Mariner с тремя ошибками`);
+      }
       await tab.getByRole("tab", { name: "Семейство RM(r,m)" }).click();
       await tab.waitForTimeout(100);
       if ((await tab.evaluate(() => location.hash)) !== "#family")
