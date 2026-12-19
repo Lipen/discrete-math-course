@@ -435,7 +435,7 @@
         <span class="ie-metric-note">сумма без поправки на пересечения</span>
       </div>
       <div class="ie-metric">
-        <span class="ie-metric-label">включения–исключения <Formula tex={"\\left|\\bigcup A_i\\right|"} /></span>
+        <span class="ie-metric-label"><Formula tex={"\\left|\\bigcup A_i\\right|"} /></span>
         <b>{formatCount(ie.union)}</b>
         <span class="ie-metric-note">хотя бы одно плохое свойство</span>
       </div>
@@ -447,7 +447,7 @@
     </div>
     {#if ie.naiveSum !== ie.union}
       <p class="tw-note">
-        Наивная сумма завышает объединение на {formatCount(ie.naiveSum - ie.union)}: объекты с несколькими плохими свойствами посчитаны несколько раз. Формула включений–исключений чередованием знаков исправляет этот переучёт.
+        Наивная сумма завышает объединение на {formatCount(ie.naiveSum - ie.union)}: объекты с несколькими плохими свойствами посчитаны несколько раз. Формула включений-исключений чередованием знаков исправляет этот переучёт.
       </p>
     {:else}
       <p class="tw-note">В этой конфигурации наивная сумма уже совпадает с объединением: переучёта нет.</p>
@@ -547,13 +547,13 @@
     <div class="panel-head">
       <div>
         <div class="eyebrow">Проверка</div>
-        <h2>Наивно против включений–исключений на малых <Formula tex="n" /></h2>
+        <h2>Наивно против формулы включений-исключений</h2>
       </div>
       <span class="tw-shape"><Formula tex={ieCompareShapeTex} /></span>
     </div>
     <p class="tw-note">
       Наивная сумма <Formula tex={"\\sum |A_i|"} /> считает объект с несколькими плохими свойствами несколько раз.
-      Формула включений–исключений чередует знаки и исправляет переучёт; столбец «перебор» независимо перечисляет подходящие объекты для малых размеров.
+      Формула включений-исключений чередует знаки и исправляет переучёт; столбец «перебор» независимо перечисляет подходящие объекты для малых размеров.
       Нажмите на <Formula tex="n" /> в первой колонке, чтобы перенести его в панель.
     </p>
     <div class="tw-table-wrap">
@@ -563,7 +563,7 @@
             <th><Formula tex="n" /></th>
             <th><Formula tex={"|\\Omega|"} /></th>
             <th>наивно <Formula tex={"\\sum |A_i|"} /></th>
-            <th>включения–исключения <Formula tex={"\\left|\\bigcup A_i\\right|"} /></th>
+            <th><Formula tex={"\\left|\\bigcup A_i\\right|"} /></th>
             <th>
               {#if iePresetId === "derangements"}
                 <Formula tex={"!n"} />
@@ -599,12 +599,12 @@
     </div>
     {#if ie.direct !== null}
       <p class="ie-verdict">
-        Текущее n = {ieN}{iePresetId === "surjections" ? `, k = ${ieK}` : ""}: прямой перебор даёт {formatCount(ie.direct)}, включения–исключения — {formatCount(ie.good)}.
+        Текущее n = {ieN}{iePresetId === "surjections" ? `, k = ${ieK}` : ""}: прямой перебор даёт {formatCount(ie.direct)}, формула включений-исключений — {formatCount(ie.good)}.
         <b class={ieDirectMatches ? "is-ok" : "is-bad"}>{ieDirectMatches ? "Совпало." : "Расхождение!"}</b>
       </p>
     {:else}
       <p class="tw-note">
-        Для текущих n = {ieN}{iePresetId === "surjections" ? `, k = ${ieK}` : ""} прямой перебор не запускается (пространство объектов больше {IE_LIMITS.directMaxObjects}); счёт по включениям–исключениям остаётся точным.
+        Для текущих n = {ieN}{iePresetId === "surjections" ? `, k = ${ieK}` : ""} прямой перебор не запускается (пространство объектов больше {IE_LIMITS.directMaxObjects}); счёт по формуле включений-исключений остаётся точным.
       </p>
     {/if}
   </Panel>
