@@ -92,7 +92,7 @@
   <Panel class="ie-controls-panel">
     <div class="panel-head">
       <div>
-        <div class="eyebrow">Включения–исключения</div>
+        <div class="eyebrow">Включения-исключения</div>
         <h2>Беспорядки и сюръекции</h2>
       </div>
       <span class="tw-shape"><Formula tex={ieShapeTex} /></span>
