@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { initialState, type Mode } from "../src/labs/latches/model";
 import { buildSchematic } from "../src/labs/latches/schematics";
-import { gateGeometry } from "../src/labs/shared/circuit/geometry";
+import { gateGeometry, type Point } from "../src/labs/shared/circuit/geometry";
 
 describe("circuit gate primitives", () => {
   test("binary gates have two left inputs and a right output", () => {
@@ -61,6 +61,66 @@ describe("latch schematic scenes", () => {
           expect(close(afterFirst.y, output.y)).toBe(true);
           expect(afterFirst.x).toBeGreaterThanOrEqual(output.x);
         }
+      }
+
+      const rects = [
+        ...gates.map(({ gate, geometry }) => {
+          const curved = gate.kind === "or" || gate.kind === "nor" || gate.kind === "xor";
+          const left = curved ? geometry.inputs[0].x : gate.x;
+          return {
+            name: `${gate.kind}@${gate.x},${gate.y}`,
+            x: left,
+            y: gate.y,
+            w: geometry.output.x - left,
+            h: gate.h,
+          };
+        }),
+        ...scene.blocks.map((block) => ({
+          name: block.title,
+          x: block.x,
+          y: block.y,
+          w: block.w,
+          h: block.h,
+        })),
+      ];
+      const eps = 0.6;
+      const hitsInterior = (a: Point, b: Point, rect: { x: number; y: number; w: number; h: number }) => {
+        if (Math.abs(a.y - b.y) < 1e-6) {
+          const x1 = Math.min(a.x, b.x);
+          const x2 = Math.max(a.x, b.x);
+          return a.y > rect.y + eps && a.y < rect.y + rect.h - eps && x1 < rect.x + rect.w - eps && x2 > rect.x + eps;
+        }
+        if (Math.abs(a.x - b.x) < 1e-6) {
+          const y1 = Math.min(a.y, b.y);
+          const y2 = Math.max(a.y, b.y);
+          return a.x > rect.x + eps && a.x < rect.x + rect.w - eps && y1 < rect.y + rect.h - eps && y2 > rect.y + eps;
+        }
+        return false;
+      };
+      for (const wire of scene.wires) {
+        for (let index = 1; index < wire.points.length; index++) {
+          const a = wire.points[index - 1];
+          const b = wire.points[index];
+          for (const rect of rects) {
+            expect(hitsInterior(a, b, rect)).toBe(false);
+          }
+        }
+      }
+      for (const port of inputPorts) {
+        expect(
+          scene.wires.some((wire) => {
+            const last = wire.points[wire.points.length - 1];
+            return close(port.x, last.x) && close(port.y, last.y);
+          }),
+        ).toBe(true);
+      }
+      for (const port of outputPorts) {
+        expect(
+          scene.wires.some((wire) => {
+            const first = wire.points[0];
+            return close(port.x, first.x) && close(port.y, first.y);
+          }),
+        ).toBe(true);
       }
     });
   }

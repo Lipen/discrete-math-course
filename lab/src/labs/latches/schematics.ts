@@ -120,7 +120,7 @@ function dlatchScene(sample: Sample): CircuitScene {
   const block = blockPorts(blockX, blockW, [and1.output.y, 140], [and1.output.y, 140]);
   const dIn = and1.inputs[0];
   const cIn = and2.inputs[1];
-  const cBranchX = 200;
+  const cBranchX = 228;
   const dBranchX = 120;
   const notIn = inv.inputs[0];
   const notOut = inv.output;

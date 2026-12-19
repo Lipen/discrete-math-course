@@ -130,6 +130,8 @@ export function gateGeometry(kind: GateKind, x: number, y: number, w: number, h:
     kind === "xor"
       ? `M ${num(x - 8)} ${num(y)} Q ${num(x + w * 0.08 - 8)} ${num(cy)} ${num(x - 8)} ${num(y + h)}`
       : undefined;
+  const curveT = 1 - 0.32;
+  const backX = x + 2 * curveT * (1 - curveT) * 0.18 * w;
   return {
     kind,
     x,
@@ -137,8 +139,8 @@ export function gateGeometry(kind: GateKind, x: number, y: number, w: number, h:
     w,
     h,
     inputs: [
-      { x: x + w * 0.12, y: y + h * 0.32 },
-      { x: x + w * 0.12, y: y + h * 0.68 },
+      { x: backX, y: y + h * 0.32 },
+      { x: backX, y: y + h * 0.68 },
     ],
     output: { x: tip + (inverted ? 2 * BUBBLE_R : 0), y: cy },
     body,
