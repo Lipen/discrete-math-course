@@ -1008,6 +1008,7 @@ for (const page of pages) {
     }
     if (page === "hamming.html") {
       await activateState(tab.getByRole("button", { name: "(8,4,4)", exact: true }), "расширенный код");
+      await activateState(tab.getByRole("button", { name: "Данные сначала", exact: true }), "систематический порядок");
     }
     if (page === "reed-muller.html") {
       await activateState(tab.getByRole("tab", { name: "Семейство RM(r,m)", exact: true }), "семейство RM(r,m)");
