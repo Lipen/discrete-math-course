@@ -187,8 +187,9 @@
   font-weight: 650;
   paint-order: stroke;
   stroke: var(--surface);
-  stroke-width: 4px;
+  stroke-width: 6px;
   stroke-linejoin: round;
+  stroke-linecap: round;
   pointer-events: none;
 }
 .lab-app .flow-edge-label.is-cut {
@@ -920,6 +921,8 @@
 }
 .lab-app .flow-edge-label.is-residual {
   fill: var(--muted);
+  stroke: var(--surface);
+  stroke-width: 12px;
 }
 .lab-app .flow-edge-label.is-residual.is-reverse {
   fill: var(--amber);
