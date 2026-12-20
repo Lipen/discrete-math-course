@@ -31,7 +31,7 @@ describe("inclusion-exclusion and derangements", () => {
       minK: 1,
       maxK: 6,
       witnessCap: 12,
-      compareMaxN: 6,
+      compareMaxN: 8,
       directMaxObjects: 50000,
     });
     expect(IE_WITNESS_CAP).toBe(12);
@@ -356,7 +356,7 @@ describe("inclusion-exclusion and derangements", () => {
 
   test("naive vs IE comparison rows for small n", () => {
     const ders = ieComparison("derangements", 3, IE_LIMITS.compareMaxN);
-    expect(ders.length).toBe(6);
+    expect(ders.length).toBe(8);
     expect(ders[3]).toEqual({
       n: 4,
       universe: 24n,

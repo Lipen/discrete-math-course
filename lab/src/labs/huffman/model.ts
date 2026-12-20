@@ -36,6 +36,7 @@ export interface Merge {
   step: number;
   left: TreeNode;
   right: TreeNode;
+  parentId: number;
   weight: number;
   tie: TieInfo | null;
   forestBefore: ForestNode[];
@@ -64,6 +65,8 @@ export interface CodeRow {
 }
 
 export interface EdgeLayout {
+  parentId: number;
+  childId: number;
   x1: number;
   y1: number;
   x2: number;
@@ -74,6 +77,7 @@ export interface EdgeLayout {
 }
 
 export interface NodeLayout {
+  id: number;
   x: number;
   y: number;
   isLeaf: boolean;
@@ -233,6 +237,7 @@ export function computeHuffman(entries: Entry[]): HuffmanModel {
       step: merges.length + 1,
       left,
       right,
+      parentId: parent.id,
       weight: parent.weight,
       tie,
       forestBefore,
@@ -314,6 +319,7 @@ export function layoutTree(tree: TreeNode | null, codes: Map<TreeNode, string>):
   if (!tree) return null;
   const leaves = leafList(tree);
   const leafCount = Math.max(1, leaves.length);
+  const solo = leaves.length === 1;
   const maxDepth = Math.max(0, ...leaves.map((leaf) => depthOf(tree, leaf, 0)));
   const width = Math.max(620, leafCount * 96 + 120);
   const height = Math.max(260, (maxDepth + 1) * 90 + 90);
@@ -321,10 +327,10 @@ export function layoutTree(tree: TreeNode | null, codes: Map<TreeNode, string>):
   const ys = new Map<TreeNode, number>();
 
   function layout(node: TreeNode, depth: number): number {
-    ys.set(node, 46 + depth * 90);
+    ys.set(node, solo ? height / 2 : 46 + depth * 90);
     if (!node.left && !node.right) {
       const index = leaves.indexOf(node);
-      const x = 70 + (index * (width - 140)) / Math.max(1, leaves.length - 1);
+      const x = solo ? width / 2 : 70 + (index * (width - 140)) / Math.max(1, leaves.length - 1);
       xs.set(node, x);
       return x;
     }
@@ -356,6 +362,8 @@ export function layoutTree(tree: TreeNode | null, codes: Map<TreeNode, string>):
       const childX = coord(xs, child);
       const childY = coord(ys, child);
       edges.push({
+        parentId: node.id,
+        childId: child.id,
         x1: nodeX,
         y1: nodeY + 22,
         x2: childX,
@@ -373,6 +381,7 @@ export function layoutTree(tree: TreeNode | null, codes: Map<TreeNode, string>):
   function collectNodes(node: TreeNode | null): void {
     if (!node) return;
     nodes.push({
+      id: node.id,
       x: coord(xs, node),
       y: coord(ys, node),
       isLeaf: !node.left && !node.right,

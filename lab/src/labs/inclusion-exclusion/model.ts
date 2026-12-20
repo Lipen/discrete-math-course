@@ -47,7 +47,7 @@ export const IE_LIMITS = {
   minK: 1,
   maxK: 6,
   witnessCap: 12,
-  compareMaxN: 6,
+  compareMaxN: 8,
   directMaxObjects: 50000,
 } as const;
 

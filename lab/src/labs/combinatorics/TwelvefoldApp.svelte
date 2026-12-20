@@ -42,6 +42,9 @@
   );
   const configs = $derived(page.configs);
   const canShowMore = $derived(configs.length < total && limit < CONFIG_CAP);
+  const moreCount = $derived(
+    total > BigInt(configs.length) ? Math.min(12, Number(total - BigInt(configs.length))) : 0,
+  );
   const labeledTotal = $derived(countCase("labeled", "labeled", selected.restriction, n, k));
   const orbitTex = $derived(
     selected.balls === "labeled" && selected.boxes === "labeled"
@@ -182,7 +185,7 @@
     </div>
     <div class="tw-orbit-summary">
       <span>Размеченных функций с тем же ограничением: <b>{formatCount(labeledTotal)}</b>.</span>
-      <span>Классов в таблице: <b>{formatCount(total)}</b>.</span>
+      <span>Классов в выбранном случае: <b>{formatCount(total)}</b>.</span>
       <span>Карточка с пометкой ×N склеивает N размеченных функций в одну орбиту.</span>
     </div>
     <p class="tw-why"><MathText text={selected.why} /></p>
@@ -195,7 +198,7 @@
           <span class="tw-configs-count">показано {configs.length} из {formatCount(total)}</span>
         </div>
         {#if canShowMore}
-          <button type="button" onclick={showMore}>показать ещё 12</button>
+          <button type="button" onclick={showMore}>показать ещё {moreCount}</button>
         {/if}
       </div>
       <div class="tw-config-grid">

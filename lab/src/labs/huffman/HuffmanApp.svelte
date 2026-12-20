@@ -63,6 +63,9 @@
   const rows = $derived(codeRows(model.codes));
   const stepCount = $derived(model.stats.merges.length);
   const currentMerge = $derived(step > 0 ? model.stats.merges[step - 1] : null);
+  const highlightedIds = $derived(
+    new Set(currentMerge ? [currentMerge.left.id, currentMerge.right.id, currentMerge.parentId] : []),
+  );
   const currentTie = $derived(currentMerge ? currentMerge.tie : null);
   const currentForest = $derived(currentMerge ? currentMerge.forestAfter : model.stats.initialForest);
   const tieSteps = $derived(model.stats.merges.filter((merge) => merge.tie !== null).length);
@@ -113,6 +116,12 @@
 
   function toggleSelected(symbol) {
     selectedSymbol = selectedSymbol === symbol ? "" : symbol;
+  }
+
+  function toggleLeafByKey(event, symbol) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    toggleSelected(symbol);
   }
 
   function resetStreamFor(entries) {
@@ -237,15 +246,20 @@
       <h3>Дерево</h3>
       <div class="tree-wrap" id="tree">
         {#if layout}
-          <svg viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label="Дерево Хаффмана">
-            {#each layout.edges as edge}
+          <svg
+            viewBox={`0 0 ${layout.width} ${layout.height}`}
+            role="group"
+            aria-label="Дерево Хаффмана: выберите лист, чтобы подсветить символ"
+          >
+            {#each layout.edges as edge (edge.childId)}
+              {@const activeEdge = highlightedIds.has(edge.parentId) || highlightedIds.has(edge.childId)}
               <line
                 x1={edge.x1}
                 y1={edge.y1}
                 x2={edge.x2}
                 y2={edge.y2}
-                stroke="var(--line)"
-                stroke-width="1.5"
+                stroke={activeEdge ? "var(--ink)" : "var(--line)"}
+                stroke-width={activeEdge ? 2 : 1.5}
               />
               <text
                 x={edge.labelX}
@@ -253,43 +267,55 @@
                 text-anchor="middle"
                 font-family="var(--mono)"
                 font-size="12.5"
-                fill="var(--muted)">{edge.bit}</text>
+                fill={activeEdge ? "var(--ink)" : "var(--muted)"}>{edge.bit}</text>
             {/each}
-            {#each layout.nodes as node}
+            {#each layout.nodes as node (node.id)}
+              {@const selected = node.symbol !== null && node.symbol === selectedSymbol}
+              {@const merging = highlightedIds.has(node.id)}
               {#if node.isLeaf}
-                <rect
-                  x={node.x - 30}
-                  y={node.y - 21}
-                  width="60"
-                  height="42"
-                  rx="9"
-                  fill="var(--amber-soft)"
-                  stroke="var(--amber)"
-                  stroke-width="1.5"
-                />
-                <text
-                  x={node.x}
-                  y={node.y - 3}
-                  text-anchor="middle"
-                  font-family="var(--mono)"
-                  font-size="12.5"
-                  font-weight="700"
-                  fill="var(--ink)">{node.symbol}</text>
-                <text
-                  x={node.x}
-                  y={node.y + 13}
-                  text-anchor="middle"
-                  font-family="var(--mono)"
-                  font-size="12.5"
-                  fill="var(--amber)">{node.weight} · {node.code}</text>
+                <g
+                  class={`huf-leaf${selected ? " is-selected" : ""}${merging ? " is-merging" : ""}`}
+                  role="button"
+                  tabindex="0"
+                  aria-label={`Символ ${node.symbol}: вес ${node.weight}, код ${node.code}`}
+                  aria-pressed={selected}
+                  onclick={() => toggleSelected(node.symbol)}
+                  onkeydown={(event) => toggleLeafByKey(event, node.symbol)}
+                >
+                  <rect
+                    x={node.x - 30}
+                    y={node.y - 21}
+                    width="60"
+                    height="42"
+                    rx="9"
+                    fill={selected ? "var(--acid)" : merging ? "var(--amber)" : "var(--amber-soft)"}
+                    stroke={selected || merging ? "var(--ink)" : "var(--amber)"}
+                    stroke-width={selected || merging ? 2.2 : 1.5}
+                  />
+                  <text
+                    x={node.x}
+                    y={node.y - 3}
+                    text-anchor="middle"
+                    font-family="var(--mono)"
+                    font-size="12.5"
+                    font-weight="700"
+                    fill={selected || merging ? "#101216" : "var(--ink)"}>{node.symbol}</text>
+                  <text
+                    x={node.x}
+                    y={node.y + 13}
+                    text-anchor="middle"
+                    font-family="var(--mono)"
+                    font-size="12.5"
+                    fill={selected || merging ? "#101216" : "var(--amber)"}>{node.weight} · {node.code}</text>
+                </g>
               {:else}
                 <circle
                   cx={node.x}
                   cy={node.y}
                   r="20"
-                  fill="var(--paper-deep)"
-                  stroke="var(--muted)"
-                  stroke-width="1.4"
+                  fill={merging ? "var(--acid)" : "var(--paper-deep)"}
+                  stroke={merging ? "var(--ink)" : "var(--muted)"}
+                  stroke-width={merging ? 2 : 1.4}
                 />
                 <text
                   x={node.x}
@@ -298,7 +324,7 @@
                   font-family="var(--mono)"
                   font-size="12.5"
                   font-weight="650"
-                  fill="var(--ink)">{node.weight}</text>
+                  fill={merging ? "#101216" : "var(--ink)"}>{node.weight}</text>
               {/if}
             {/each}
           </svg>
@@ -810,10 +836,10 @@
     id="shannon-fano-verdict"
   >
     {#if sfComparison.difference > 1e-9}
-      <strong>Хаффман короче на {signedFixed(sfComparison.difference, 3)} бита на символ.</strong>
+      <strong>Хаффман короче на {fixed(sfComparison.difference, 3)} бита на символ.</strong>
       Жадное дерево снизу вверх оптимально, а деление Шеннона — Фано выбирает разрез лишь приблизительно.
     {:else if sfComparison.difference < -1e-9}
-      <strong>Шеннон — Фано короче на {signedFixed(-sfComparison.difference, 3)} бита на символ.</strong>
+      <strong>Шеннон — Фано короче на {fixed(-sfComparison.difference, 3)} бита на символ.</strong>
       Для префиксных кодов это невозможно: код Хаффмана должен быть не длиннее любого префиксного.
     {:else}
       <strong>Средняя длина совпала:</strong> {fmt(sfComparison.huffmanL, 3)} бита на символ.
@@ -1041,3 +1067,21 @@
     совпали с кодом листа, слово заканчивается и чтение начинается заново.
   </p>
 </section>
+
+<style>
+  .huf-leaf {
+    cursor: pointer;
+    outline: none;
+  }
+  .huf-leaf rect {
+    transition: fill 0.15s ease, stroke 0.15s ease, stroke-width 0.15s ease;
+  }
+  .huf-leaf:hover rect,
+  .huf-leaf:focus-visible rect {
+    stroke: var(--ink);
+    stroke-width: 2.4;
+  }
+  :global(html[data-motion="off"]) .huf-leaf rect {
+    transition: none;
+  }
+</style>
