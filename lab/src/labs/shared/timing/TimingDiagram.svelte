@@ -96,11 +96,6 @@
     return palette.ink;
   }
 
-  function signalDelay(signal: TimingSignal): number {
-    const fallback = signal.kind === "input" ? 0 : signal.kind === "state" ? 0.08 : 0.14;
-    return Math.min(0.34, Math.max(0, signal.delay ?? fallback));
-  }
-
   function drawTransientRow(
     ctx: CanvasRenderingContext2D,
     signal: TimingSignal,
@@ -115,26 +110,60 @@
   ): void {
     const count = Math.max(0, steps);
     if (count === 0) return;
-    const delay = column * signalDelay(signal);
-    const edge = Math.min(10, column * 0.18);
+    const edge = Math.min(4, column * 0.06);
     const clampX = (x: number) => Math.max(plotLeft, Math.min(plotRight, x));
     const bitAt = (index: number): TimingBit => signal.samples[index] ?? 0;
     const yOf = (value: number) => yLow - value * (yLow - yHigh);
     const centerY = rowTop + rowHeight / 2 + 1;
-    const runs: Array<{ start: number; end: number; bit: TimingBit; y: number }> = [];
 
-    for (let index = 0; index < count; ) {
-      const bit = bitAt(index);
-      let end = index;
-      while (end + 1 < count && bitAt(end + 1) === bit) end++;
-      runs.push({ start: index, end, bit, y: yOf(values[index] ?? levelOf(bit)) });
-      index = end + 1;
+    interface Slot {
+      x0: number;
+      x1: number;
+      bit: TimingBit;
+      y: number;
+    }
+    const entries: Slot[] = [];
+    for (let index = 0; index < count; index++) {
+      const sampleBit = bitAt(index);
+      const previousBit = index === 0 ? sampleBit : bitAt(index - 1);
+      const raw = signal.transients?.[index];
+      const slotBits = raw && raw.length > 0 ? raw : [sampleBit];
+      const slotCount = slotBits.length;
+      for (let slotIndex = 0; slotIndex < slotCount; slotIndex++) {
+        const bit = slotBits[slotIndex] ?? sampleBit;
+        let value = levelOf(bit);
+        if (bit === "X") value = 0.5;
+        else if (bit === sampleBit) value = values[index] ?? levelOf(bit);
+        else if (index > 0 && bit === previousBit) value = values[index - 1] ?? levelOf(bit);
+        entries.push({
+          x0: plotLeft + (index + slotIndex / slotCount) * column,
+          x1: plotLeft + (index + (slotIndex + 1) / slotCount) * column,
+          bit,
+          y: yOf(value),
+        });
+      }
+    }
+
+    interface Run {
+      left: number;
+      right: number;
+      bit: TimingBit;
+      y: number;
+    }
+    const runs: Run[] = [];
+    for (const entry of entries) {
+      const last = runs[runs.length - 1];
+      if (last && last.bit === entry.bit && Math.abs(last.y - entry.y) < 0.01) {
+        last.right = entry.x1;
+      } else {
+        runs.push({ left: entry.x0, right: entry.x1, bit: entry.bit, y: entry.y });
+      }
     }
 
     for (const run of runs) {
       if (run.bit !== "X") continue;
-      const left = clampX(run.start === 0 ? plotLeft : plotLeft + run.start * column + delay);
-      const right = clampX(run.end === count - 1 ? plotRight : plotLeft + (run.end + 1) * column + delay);
+      const left = clampX(run.left);
+      const right = clampX(run.right);
       if (right <= left) continue;
       ctx.save();
       ctx.globalAlpha = 0.15;
@@ -149,18 +178,16 @@
       ctx.strokeStyle = isX ? palette.amber : color;
       ctx.lineWidth = isX ? 1.8 : 2.2;
       ctx.setLineDash(isX ? [5, 4] : []);
-
-      if (run.start > 0 && previousY !== null) {
-        const start = clampX(plotLeft + run.start * column + delay);
-        const end = clampX(start + edge);
+      let segStart = clampX(run.left);
+      if (previousY !== null) {
+        const end = clampX(Math.min(run.left + edge, run.right));
         ctx.beginPath();
-        ctx.moveTo(start, previousY);
+        ctx.moveTo(clampX(run.left), previousY);
         ctx.lineTo(end, run.y);
         ctx.stroke();
+        segStart = end;
       }
-
-      const segStart = clampX(run.start === 0 ? plotLeft : plotLeft + run.start * column + delay + edge);
-      const segEnd = clampX(run.end === count - 1 ? plotRight : plotLeft + (run.end + 1) * column + delay);
+      const segEnd = clampX(run.right);
       if (segEnd > segStart) {
         ctx.beginPath();
         ctx.moveTo(segStart, run.y);
@@ -172,10 +199,15 @@
     ctx.setLineDash([]);
     ctx.fillStyle = palette.amber;
     ctx.font = '700 10px "JetBrains Mono", monospace';
-    for (const run of runs) {
-      if (run.bit !== "X") continue;
-      for (let index = run.start; index <= run.end; index++) {
-        ctx.fillText("×", plotLeft + (index + 0.5) * column, centerY);
+    for (let index = 0; index < count; index++) {
+      if (bitAt(index) !== "X") continue;
+      const colLeft = plotLeft + index * column;
+      const colRight = colLeft + column;
+      for (const run of runs) {
+        if (run.bit !== "X") continue;
+        const left = clampX(Math.max(run.left, colLeft));
+        const right = clampX(Math.min(run.right, colRight));
+        if (right > left) ctx.fillText("×", (left + right) / 2, centerY);
       }
     }
   }

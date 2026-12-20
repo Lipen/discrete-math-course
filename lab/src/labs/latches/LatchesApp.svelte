@@ -10,6 +10,7 @@
     MODE_INFO,
     defaultSequence,
     simulateSequence,
+    transientSlots,
   } from "./model";
 
   const modeOptions = [
@@ -24,7 +25,7 @@
     details: [
       "Каждый столбец соответствует одному шагу последовательности входов.",
       "Оранжевые линии - входы, зелёные - выходы; пунктир и крестик X отмечают гонку после запрещённого входа SR: в переходном режиме это полоса неопределённости.",
-      "Кнопка «Переходный процесс» показывает наклонные фронты и задержку распространения: Q реагирует на смену входа не мгновенно, а через t_pd.",
+      "Кнопка «Переходный процесс» раскладывает шаг на под-слои перехода: входы меняются сразу, внутренние сигналы S′/R′/M — с задержкой, Q — ещё позже.",
       "Клик по столбцу выбирает шаг: схема и таблица переходят в состояние на этом шаге.",
       "Переключатель анимации в шапке включает и выключает плавное перестроение линий.",
     ],
@@ -84,29 +85,37 @@
 
   const diagramSignals = $derived.by(() => {
     const bit = (value) => (value ? 1 : 0);
+    const withTransients = (items) =>
+      items.map((signal) => ({
+        ...signal,
+        transients: transientSlots(
+          signal.samples,
+          signal.kind === "input" ? 0 : signal.kind === "state" ? 1 : 2,
+        ),
+      }));
     if (mode === "sr") {
-      return [
+      return withTransients([
         { id: "s", label: "S", kind: "input", samples: history.map((item) => bit(item.inputs.s)) },
         { id: "r", label: "R", kind: "input", samples: history.map((item) => bit(item.inputs.r)) },
         { id: "q", label: "Q", kind: "output", samples: history.map((item) => item.q) },
         { id: "qbar", label: "Q̄", kind: "output", samples: history.map((item) => item.qbar) },
-      ];
+      ]);
     }
     if (mode === "dlatch") {
-      return [
+      return withTransients([
         { id: "d", label: "D", kind: "input", samples: history.map((item) => bit(item.inputs.d)) },
         { id: "c", label: "C", kind: "input", samples: history.map((item) => bit(item.inputs.c)) },
         { id: "sgate", label: "S′", kind: "state", samples: history.map((item) => bit(item.sGate)) },
         { id: "rgate", label: "R′", kind: "state", samples: history.map((item) => bit(item.rGate)) },
         { id: "q", label: "Q", kind: "output", samples: history.map((item) => item.q) },
-      ];
+      ]);
     }
-    return [
+    return withTransients([
       { id: "d", label: "D", kind: "input", samples: history.map((item) => bit(item.inputs.d)) },
       { id: "c", label: "C", kind: "input", samples: history.map((item) => bit(item.inputs.c)) },
       { id: "m", label: "M", kind: "state", samples: history.map((item) => item.master) },
       { id: "q", label: "Q", kind: "output", samples: history.map((item) => item.q) },
-    ];
+    ]);
   });
 
   function changeMode(next) {

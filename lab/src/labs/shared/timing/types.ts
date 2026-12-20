@@ -8,8 +8,11 @@ export interface TimingSignal {
   label: string;
   kind: TimingSignalKind;
   samples: TimingBit[];
-  /** Задержка фронта в долях столбца для режима переходного процесса. */
-  delay?: number;
+  /**
+   * Промежуточные уровни внутри шага для режима переходного процесса:
+   * transients[i] — значения по под-слотам шага i, последний равен samples[i].
+   */
+  transients?: TimingBit[][];
 }
 
 export interface SequenceInput {

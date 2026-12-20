@@ -130,6 +130,56 @@ describe("node depths", () => {
   });
 });
 
+describe("transient levels", () => {
+  test("half-adder outputs expose level-by-level transients", () => {
+    const preset = presetById("half-adder");
+    const result = simulateCircuitSequence(preset.circuit, defaultCircuitSequence(preset));
+    expect(result.steps[1].outputTransients.s).toEqual([0, 1, 1, 1]);
+    expect(result.steps[3].outputTransients.s).toEqual([1, 0, 0, 0]);
+    for (const step of result.steps) {
+      expect(step.outputTransients.s.at(-1)).toBe(nodeValue(preset.circuit, step.values, "s"));
+      expect(step.outputTransients.c.at(-1)).toBe(nodeValue(preset.circuit, step.values, "c"));
+    }
+  });
+
+  test("sequential outputs switch one level after the clock edge", () => {
+    const preset = presetById("dff");
+    const result = simulateCircuitSequence(preset.circuit, defaultCircuitSequence(preset));
+    expect(result.steps[2].outputTransients.q).toEqual([0, 1, 1, 1]);
+  });
+
+  test("unequal path delays produce a glitch between settled values", () => {
+    const circuit: Circuit = {
+      nodes: [
+        { id: "a", kind: "input", x: 0, y: 0, label: "A" },
+        { id: "b", kind: "input", x: 0, y: 60, label: "B" },
+        { id: "c", kind: "input", x: 0, y: 120, label: "C" },
+        { id: "na", kind: "not", x: 100, y: 0, label: "" },
+        { id: "ab", kind: "and", x: 200, y: 0, label: "" },
+        { id: "nac", kind: "and", x: 200, y: 120, label: "" },
+        { id: "o", kind: "or", x: 300, y: 60, label: "" },
+        { id: "y", kind: "output", x: 400, y: 60, label: "Y" },
+      ],
+      wires: [
+        { id: "w1", from: { node: "a", port: "y" }, to: { node: "na", port: "a" } },
+        { id: "w2", from: { node: "a", port: "y" }, to: { node: "ab", port: "a" } },
+        { id: "w3", from: { node: "b", port: "y" }, to: { node: "ab", port: "b" } },
+        { id: "w4", from: { node: "na", port: "y" }, to: { node: "nac", port: "a" } },
+        { id: "w5", from: { node: "c", port: "y" }, to: { node: "nac", port: "b" } },
+        { id: "w6", from: { node: "ab", port: "y" }, to: { node: "o", port: "a" } },
+        { id: "w7", from: { node: "nac", port: "y" }, to: { node: "o", port: "b" } },
+        { id: "w8", from: { node: "o", port: "y" }, to: { node: "y", port: "a" } },
+      ],
+    };
+    const result = simulateCircuitSequence(circuit, [
+      { a: 1, b: 1, c: 1 },
+      { a: 0, b: 1, c: 1 },
+    ]);
+    expect(result.steps[1].outputTransients.y).toEqual([1, 1, 0, 1]);
+    expect(nodeValue(circuit, result.steps[1].values, "y")).toBe(1);
+  });
+});
+
 describe("sequential presets", () => {
   test("D flip-flop captures D only on a rising clock edge", () => {
     const circuit = presetById("dff").circuit;

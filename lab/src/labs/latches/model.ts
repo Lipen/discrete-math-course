@@ -318,3 +318,13 @@ export function pulseClock(state: MemoryState): MemoryState {
   next = patchInput(next, { c: false });
   return next;
 }
+
+const TRANSIENT_SLOTS = 4;
+
+export function transientSlots(samples: Bit[], delay: number, slots = TRANSIENT_SLOTS): Bit[][] {
+  const shift = Math.max(0, Math.min(slots, Math.round(delay)));
+  return samples.map((sample, index) => {
+    const previous = index === 0 ? sample : samples[index - 1];
+    return Array.from({ length: slots }, (_, slot) => (slot < shift ? previous : sample));
+  });
+}

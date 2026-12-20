@@ -3,7 +3,6 @@
     buildTruthTable,
     cloneCircuit,
     defaultInputs,
-    nodeDepths,
     nodeValue,
     simulateCircuitSequence,
     validateWire,
@@ -57,7 +56,7 @@
     summary: "Сигналы входов и выходов по всем шагам готовой последовательности.",
     details: [
       "Каждый столбец - один шаг; вертикальные переходы показывают смену уровня.",
-      "Кнопка «Переходный процесс» рисует наклонные фронты и задержку распространения: выход отстаёт от входа, тем сильнее, чем глубже путь через вентили.",
+      "Кнопка «Переходный процесс» разворачивает шаг в под-слои распространения: выход отстаёт на глубину пути, а разные по длине пути дают кратковременный выброс-газард.",
       "Клик по столбцу выбирает шаг: провода схемы окрашиваются значениями именно на нём.",
       "Для последовательных схем фронт такта C захватывает значение входа по правилам D-защёлки или D-триггера.",
       "Переключатель анимации в шапке включает и выключает плавный морфинг линий.",
@@ -148,7 +147,6 @@
   });
   const truth = $derived(buildTruthTable(circuit));
   const currentBits = $derived(truth.inputs.map((input) => activeInputs[input.id] ?? 0));
-  const depths = $derived(nodeDepths(circuit));
 
   const diagramSignals = $derived.by(() => {
     const inputs = inputNodes.map((node) => ({
@@ -161,18 +159,14 @@
       id: node.id,
       label: node.label,
       kind: "output",
-      delay: outputDelay(depths[node.id]),
       samples: simulation.steps.map((step) => {
         const value = nodeValue(circuit, step.values, node.id);
         return value === 1 ? 1 : 0;
       }),
+      transients: simulation.steps.map((step) => step.outputTransients[node.id] ?? []),
     }));
     return [...inputs, ...outputs];
   });
-
-  function outputDelay(depth) {
-    return Math.min(0.32, 0.04 + 0.05 * Math.max(0, depth ?? 0));
-  }
 
   const currentPreset = $derived(CIRCUIT_PRESETS.find((preset) => preset.id === presetId) ?? null);
   const labelFor = $derived(

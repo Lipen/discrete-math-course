@@ -8,6 +8,7 @@ import {
   pulseClock,
   simulateSequence,
   toggleInput,
+  transientSlots,
 } from "../src/labs/latches/model";
 
 describe("SR latch", () => {
@@ -277,5 +278,20 @@ describe("default stimulus sequences", () => {
     expect(state.history).toHaveLength(1);
     expect(state.q).toBe(1);
     expect(state.history[0].event).toBe("rise");
+  });
+});
+
+describe("transient slots", () => {
+  test("delay holds the previous level for the requested slots", () => {
+    expect(transientSlots([0, 1, 0, "X"], 2, 4)).toEqual([
+      [0, 0, 0, 0],
+      [0, 0, 1, 1],
+      [1, 1, 0, 0],
+      [0, 0, "X", "X"],
+    ]);
+    expect(transientSlots([0, 1], 0, 3)).toEqual([
+      [0, 0, 0],
+      [1, 1, 1],
+    ]);
   });
 });

@@ -355,10 +355,59 @@ export function stepSequential(circuit: Circuit, inputs: Record<string, Bit>, st
   return { state: nextState, values: after.values, converged: before.converged && after.converged };
 }
 
+const TRANSIENT_MIN_SLOTS = 4;
+const TRANSIENT_MAX_SLOTS = 6;
+
+function withFreshInputs(
+  circuit: Circuit,
+  previous: PortValues,
+  state: SimState,
+  inputs: Record<string, Bit>,
+): PortValues {
+  const values: PortValues = { ...previous };
+  for (const node of circuit.nodes) {
+    if (node.kind === "input") values[portKey(node.id, "y")] = inputs[node.id] ?? 0;
+    else if (isSequentialKind(node.kind)) {
+      const q = state.cells[node.id]?.q ?? 0;
+      values[portKey(node.id, "q")] = q;
+      values[portKey(node.id, "qbar")] = (q ^ 1) as Bit;
+    }
+  }
+  return values;
+}
+
+function propagateLevel(
+  circuit: Circuit,
+  incoming: Record<string, Wire>,
+  previous: PortValues,
+  state: SimState,
+  inputs: Record<string, Bit>,
+): PortValues {
+  const values: PortValues = {};
+  for (const node of circuit.nodes) {
+    if (node.kind === "input") {
+      values[portKey(node.id, "y")] = inputs[node.id] ?? 0;
+    } else if (isSequentialKind(node.kind)) {
+      const q = state.cells[node.id]?.q ?? 0;
+      values[portKey(node.id, "q")] = q;
+      values[portKey(node.id, "qbar")] = (q ^ 1) as Bit;
+    } else if (node.kind !== "output") {
+      const ports = nodePorts(node.kind);
+      const ins: Record<string, Bit> = {};
+      for (const port of ports.inputs) ins[port.id] = readInput(previous, incoming, node.id, port.id);
+      const outs = evalComb(node.kind, ins);
+      for (const port of ports.outputs) values[portKey(node.id, port.id)] = outs[port.id] ?? 0;
+    }
+  }
+  return values;
+}
+
 export interface CircuitSequenceStepResult {
   inputs: Record<string, Bit>;
   values: PortValues;
   converged: boolean;
+  /** Выходы по под-слотам переходного процесса; последний слой равен установившемуся значению. */
+  outputTransients: Record<string, Bit[]>;
 }
 
 export interface CircuitSequenceResult {
@@ -372,6 +421,12 @@ export function simulateCircuitSequence(
 ): CircuitSequenceResult {
   let state = resetState(circuit);
   const base = defaultInputs(circuit);
+  const incoming = wireMap(circuit);
+  const depths = nodeDepths(circuit);
+  const maxDepth = Math.max(0, ...Object.values(depths));
+  const slots = Math.min(TRANSIENT_MAX_SLOTS, Math.max(TRANSIENT_MIN_SLOTS, maxDepth + 1));
+  const outputs = circuit.nodes.filter((node) => node.kind === "output");
+  let previous = settle(circuit, base, state).values;
   const steps: CircuitSequenceStepResult[] = [];
   for (const raw of sequence) {
     const inputs: Record<string, Bit> = { ...base };
@@ -379,9 +434,22 @@ export function simulateCircuitSequence(
       const value = raw[key];
       if (value === 0 || value === 1) inputs[key] = value;
     }
-    const result = stepSequential(circuit, inputs, state);
+    const oldState = state;
+    const result = stepSequential(circuit, inputs, oldState);
     state = result.state;
-    steps.push({ inputs, values: result.values, converged: result.converged });
+    const levels: PortValues[] = [withFreshInputs(circuit, previous, oldState, inputs)];
+    let current = levels[0];
+    for (let level = 1; level < slots - 1; level++) {
+      current = propagateLevel(circuit, incoming, current, state, inputs);
+      levels.push(current);
+    }
+    levels.push(result.values);
+    const outputTransients: Record<string, Bit[]> = {};
+    for (const output of outputs) {
+      outputTransients[output.id] = levels.map((values) => readInput(values, incoming, output.id, "a"));
+    }
+    steps.push({ inputs, values: result.values, converged: result.converged, outputTransients });
+    previous = result.values;
   }
   return { steps, state };
 }
