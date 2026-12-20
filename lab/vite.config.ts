@@ -104,6 +104,12 @@ function labNotFound(): Plugin {
           if (target.startsWith(pagesDir + sep) && existsSync(target)) return next();
           try {
             const shownPath = escapeHtml(pathname);
+            const lab404 = (await readFile(resolve(srcDir, "partials", "lab-404.html"), "utf8"))
+              .replaceAll("{{catalog}}", "/src/pages/index.html")
+              .replaceAll("{{course_nav}}", "")
+              .replaceAll("{{course_action}}", "")
+              .replaceAll("{{path}}", shownPath);
+            if (lab404.includes("{{")) throw new Error("lab-404.html: остался незаполненный плейсхолдер");
             const source = `<!doctype html>
 <html lang="ru" data-section="lab">
 <head>
@@ -115,35 +121,7 @@ function labNotFound(): Plugin {
 <link rel="stylesheet" href="/lab-404.css">
 </head>
 <body>
-<div class="lab-404-page" data-404="lab">
-  <header class="lab-404-top">
-    <a class="lab-404-brand" href="/src/pages/index.html">
-      <span class="lab-404-mark" aria-hidden="true">ДМ</span>
-      <span class="lab-404-brand-text"><b>Дискретная математика</b><small>Лаборатории</small></span>
-    </a>
-    <nav class="lab-404-nav" aria-label="Навигация по лабораториям">
-      <a href="/src/pages/index.html">Каталог</a>
-    </nav>
-  </header>
-  <main id="lab-404" class="lab-404">
-    <div class="lab-404-grid">
-      <div class="lab-404-copy">
-        <p class="lab-404-kicker">404 · маршрут не найден</p>
-        <h1>Такой лаборатории нет</h1>
-        <p class="lab-404-lead">Страница не входит в каталог или адрес набран с опечаткой. Открой список лабораторий и выбери нужный стенд.</p>
-        <p class="lab-404-path"><span>Запрошенный адрес</span><code id="lab-404-path">${shownPath}</code></p>
-        <div class="lab-404-actions">
-          <a class="lab-404-btn lab-404-btn-primary" href="/src/pages/index.html">К каталогу лабораторий</a>
-        </div>
-      </div>
-      <div class="lab-404-art" aria-hidden="true">
-        <span class="lab-404-num">404</span>
-        <span class="lab-404-axis">адрес не найден в каталоге</span>
-      </div>
-    </div>
-  </main>
-  <footer class="lab-404-foot">Лаборатории · Дискретная математика</footer>
-</div>
+${lab404}
 </body>
 </html>`;
             const html = await server.transformIndexHtml(req.url ?? "/", source);

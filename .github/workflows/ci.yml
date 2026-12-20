@@ -283,7 +283,7 @@ jobs:
           uv run scripts/build-archive-index.py public/tex tex
 
       - name: Check site links
-        run: uv run scripts/check-site-links.py public/index.html public/lab/index.html public/lab/*.html public/typst/index.html public/tex/index.html
+        run: uv run scripts/check-site-links.py public/index.html public/404.html public/lab/index.html public/lab/*.html public/typst/index.html public/tex/index.html
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4

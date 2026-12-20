@@ -440,6 +440,18 @@ def not_found() -> str:
         "})();"
         "</script>"
     )
+    lab_404 = (ROOT / "lab" / "src" / "partials" / "lab-404.html").read_text(
+        encoding="utf-8"
+    )
+    for key, value in {
+        "catalog": "lab/index.html",
+        "course_nav": '\n      <a href="index.html">К курсу</a>',
+        "course_action": '\n          <a class="lab-404-btn" href="index.html">На главную курса</a>',
+        "path": "—",
+    }.items():
+        lab_404 = lab_404.replace("{{" + key + "}}", value)
+    if "{{" in lab_404:
+        raise SystemExit("lab-404.html: остался незаполненный плейсхолдер")
     body = f"""<div data-404="site">
 <div class="torch" aria-hidden="true"><span class="torch-lamp"></span></div>
 <main id="main" class="di d1">
@@ -460,37 +472,7 @@ def not_found() -> str:
   </section>
 </main>
 </div>
-<div class="lab-404-page" data-404="lab">
-  <header class="lab-404-top">
-    <a class="lab-404-brand" href="lab/index.html">
-      <span class="lab-404-mark" aria-hidden="true">ДМ</span>
-      <span class="lab-404-brand-text"><b>Дискретная математика</b><small>Лаборатории</small></span>
-    </a>
-    <nav class="lab-404-nav" aria-label="Навигация по лабораториям">
-      <a href="lab/index.html">Каталог</a>
-      <a href="index.html">К курсу</a>
-    </nav>
-  </header>
-  <main id="lab-404" class="lab-404">
-    <div class="lab-404-grid">
-      <div class="lab-404-copy">
-        <p class="lab-404-kicker">404 · маршрут не найден</p>
-        <h1>Такой лаборатории нет</h1>
-        <p class="lab-404-lead">Страница не входит в каталог или адрес набран с опечаткой. Открой список лабораторий и выбери нужный стенд.</p>
-        <p class="lab-404-path"><span>Запрошенный адрес</span><code id="lab-404-path">—</code></p>
-        <div class="lab-404-actions">
-          <a class="lab-404-btn lab-404-btn-primary" href="lab/index.html">К каталогу лабораторий</a>
-          <a class="lab-404-btn" href="index.html">На главную курса</a>
-        </div>
-      </div>
-      <div class="lab-404-art" aria-hidden="true">
-        <span class="lab-404-num">404</span>
-        <span class="lab-404-axis">адрес не найден в каталоге</span>
-      </div>
-    </div>
-  </main>
-  <footer class="lab-404-foot">Лаборатории · Дискретная математика</footer>
-</div>"""
+{lab_404}"""
     return page(
         "Страница не найдена",
         body,
