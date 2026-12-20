@@ -18,6 +18,23 @@ const pageInputs = Object.fromEntries(
 
 if (Object.keys(pageInputs).length === 0) throw new Error("В src/pages не найдено ни одной HTML-страницы");
 
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => {
+    switch (char) {
+      case "&":
+        return "&amp;";
+      case "<":
+        return "&lt;";
+      case ">":
+        return "&gt;";
+      case '"':
+        return "&quot;";
+      default:
+        return "&#39;";
+    }
+  });
+}
+
 function inlineTheme(): Plugin {
   return {
     name: "inline-theme",
@@ -86,6 +103,7 @@ function labNotFound(): Plugin {
           const target = resolve(pagesDir, pageName);
           if (target.startsWith(pagesDir + sep) && existsSync(target)) return next();
           try {
+            const shownPath = escapeHtml(pathname);
             const source = `<!doctype html>
 <html lang="ru">
 <head>
@@ -94,17 +112,59 @@ function labNotFound(): Plugin {
 <title>Лаборатория не найдена · Лаборатории</title>
 <!-- @head -->
 <link rel="stylesheet" href="/src/static/lab.css">
+<style>
+.notfound-kicker {
+  margin: 0 0 14px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.notfound-path {
+  display: grid;
+  gap: 5px;
+  max-width: 560px;
+  margin: 22px 0 0;
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+.notfound-path span {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.notfound-path code {
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 13.5px;
+}
+</style>
 </head>
 <body class="hub-page">
 <header class="hub-hero">
   <div>
+    <p class="notfound-kicker">404 · страница не найдена</p>
     <h1>Такой лаборатории нет</h1>
-    <p class="lead">404 · страница не входит в каталог или адрес набран с опечаткой. Вернись к списку лабораторий.</p>
+    <p class="lead">Страница не входит в каталог или адрес набран с опечаткой. Открой список лабораторий и выбери нужный стенд.</p>
+    <p class="notfound-path"><span>Запрошенный адрес</span><code>${shownPath}</code></p>
     <div class="hub-actions">
       <a class="btn btn-primary" href="/src/pages/index.html">К каталогу лабораторий</a>
     </div>
   </div>
+  <div class="hero-poster" aria-hidden="true">
+    <div class="poster-top"><span>маршрут</span><span>ДМ</span></div>
+    <div class="poster-big">404</div>
+    <div class="poster-caption">адреса нет в <b>каталоге</b></div>
+  </div>
 </header>
+<footer class="footer">Лаборатории · Дискретная математика</footer>
+<script type="module" src="/src/entries/site.ts"></script>
 </body>
 </html>`;
             const html = await server.transformIndexHtml(req.url ?? "/", source);

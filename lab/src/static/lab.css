@@ -3090,8 +3090,7 @@ background-image:
     linear-gradient(90deg, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px);
 }
 .poster-top {
-color: var(--muted);
-  font-size: 12.5px;
+font-size: 12.5px;
 }
 .poster-title {
 margin: 22px 0 14px;
@@ -3100,12 +3099,6 @@ margin: 22px 0 14px;
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -.045em;
-}
-.poster-caption {
-color: var(--muted);
-}
-.poster-caption b {
-color: var(--ink); font-weight: 600;
 }
 .poster-rule {
 background: var(--line); margin: 16px 0 12px;
