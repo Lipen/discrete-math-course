@@ -115,12 +115,6 @@
   });
   const impact = $derived(removalImpact(n, edges, removalSpec));
 
-  function resetTrace() {
-    step = 0;
-    selectedEdgeId = null;
-    removal = null;
-  }
-
   function nextStep() {
     step = Math.min(safeStep + 1, stepCount);
     selectedEdgeId = null;
@@ -250,7 +244,6 @@
     const isArticulation = currentArticulations.includes(v);
     const isRemoved = removalPart("vertex", String(v));
     const classes = [
-      "br-node",
       isCurrent ? "is-current" : "",
       color === "gray" ? "is-stack" : "",
       color === "black" ? "is-done" : "",
@@ -358,6 +351,9 @@
   );
   const bridgeCount = $derived(currentBridges.length);
   const articulationCount = $derived(currentArticulations.length);
+  const isCutFree = $derived(
+    atEnd && result.bridgeEdges.length === 0 && result.articulations.length === 0,
+  );
 
   const finalVerdict = $derived.by(() => {
     if (!atEnd) return "";
@@ -575,7 +571,7 @@
           </table>
         </div>
         {#if atEnd}
-          <div class={`br-verdict${finalVerdict.includes("нет:") ? " is-ok" : ""}`} role="status" aria-live="polite">{finalVerdict}</div>
+          <div class={`br-verdict${isCutFree ? " is-ok" : ""}`} role="status" aria-live="polite">{finalVerdict}</div>
         {/if}
       </Panel>
 

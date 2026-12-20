@@ -137,6 +137,7 @@
         label: String(i + 1),
         focusKey: `hasse-${i + 1}`,
         ariaLabel: hasseAriaLabel(i),
+        ariaPressed: isSelected,
         circleStyle: `cursor:pointer;fill:${isFocus ? "var(--ink)" : comparable ? relatedFill : palette.fill};stroke:${isFocus || comparable ? "var(--accent)" : palette.stroke};stroke-width:${isFocus ? 3 : comparable ? 2.4 : 1.6};opacity:${opacity}`,
         labelStyle: `fill:${isFocus ? "var(--card)" : "var(--ink)"};opacity:${opacity};font-weight:${isFocus || comparable ? 800 : 700};font-size:13px`,
         rings,
@@ -481,12 +482,13 @@
               onNodeHover={(id) => {
                 focus = id === null ? null : Number(id);
               }}
+              onNodeClick={(id) => toggleSelected(Number(id) + 1)}
             />
           {/if}
         </div>
         <p class="hint">
           Ребро соединяет только покрытие. Цвет вершины — её цепь в разбиении Дилуорса, горизонтальная линия — уровень
-          Мирского. Наведение подсвечивает сравнимые элементы, выбранные в S подчёркнуты.
+          Мирского. Наведение подсвечивает сравнимые элементы, клик по вершине переключает её в S, выбранные в S подчёркнуты.
         </p>
       </article>
 
@@ -846,7 +848,7 @@
         </span>
       </header>
       <p class="hint">
-        Для каждой пары a ≤ b найдены нижние и верхние грани: meet — наибольшая нижняя, join — наименьшая верхняя. Пара
+        Для каждой пары элементов найдены нижние и верхние грани: meet — наибольшая нижняя, join — наименьшая верхняя. Пара
         без meet или join — свидетель того, что порядок не решётка.
       </p>
       {#if !lattice}
@@ -860,7 +862,7 @@
             <table class="ord-lattice-table" id="lattice-pairs" aria-label="Meet и join для всех пар">
               <thead>
                 <tr>
-                  <th scope="col">a ≤ b</th>
+                  <th scope="col">пара</th>
                   <th scope="col">нижние → a ∧ b</th>
                   <th scope="col">верхние → a ∨ b</th>
                 </tr>
@@ -869,7 +871,7 @@
                 {#each lattice.pairs as pair (`${pair.a}:${pair.b}`)}
                   {@const missing = pair.meet === null || pair.join === null}
                   <tr class={missing ? "is-missing" : ""} data-pair={`${pair.a},${pair.b}`}>
-                    <th scope="row">{pair.a} ≤ {pair.b}</th>
+                    <th scope="row">{pair.a}, {pair.b}</th>
                     <td>
                       {setList(pair.lower)} →
                       <b class={pair.meet === null ? "ord-missing" : ""}>

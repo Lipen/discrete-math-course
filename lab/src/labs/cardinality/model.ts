@@ -172,7 +172,7 @@ export function stateFor(s: Scenario, currentStep: number, groupSize: number): H
     calloutText =
       "Два счётных множества вместе снова счётны. Новая бесконечность не появилась: чётные и нечётные номера задают две копии N внутри одного N.";
   } else {
-    maxStep = BUS_ROWS + BUS_SEATS - 1;
+    maxStep = Math.min(BUS_ROWS, BUS_SEATS);
     localHint = "Автобусов счётно много. Каждая пара (автобус, место) получает свой номер комнаты.";
     sources = [];
     if (currentStep === 0) {

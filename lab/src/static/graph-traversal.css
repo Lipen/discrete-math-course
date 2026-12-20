@@ -127,6 +127,13 @@
   border-radius: 50%;
   background: var(--amber-soft);
 }
+.lab-app .gt-swatch-reached {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--accent-soft);
+}
 .lab-app .gt-swatch-done {
   width: 11px;
   height: 11px;
@@ -147,6 +154,27 @@
   stroke: var(--muted);
   stroke-width: 1.6;
   stroke-dasharray: 4 3;
+}
+.lab-app .gt-node.is-reached .graph-node-circle {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.lab-app .gt-node.gt-level-2 .graph-node-circle {
+  fill: var(--green-soft);
+  stroke: var(--green);
+}
+.lab-app .gt-node.gt-level-3 .graph-node-circle {
+  fill: var(--amber-soft);
+  stroke: var(--amber);
+}
+.lab-app .gt-node.gt-level-4 .graph-node-circle {
+  fill: var(--violet-soft);
+  stroke: var(--violet);
+}
+.lab-app .gt-node.gt-level-5 .graph-node-circle {
+  fill: var(--blue-soft);
+  stroke: var(--blue);
 }
 .lab-app .gt-node.is-queued .graph-node-circle {
   fill: var(--amber-soft);

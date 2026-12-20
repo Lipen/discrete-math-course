@@ -226,11 +226,11 @@
     if (!currentStep) return { classes: "", sub: "—", title: `Вершина ${vertexName(v)}` };
     const d = currentStep.dist[v];
     const classes = [
-      "gt-node",
       v === source ? "is-source" : "",
       currentStep.current === v ? "is-current" : "",
       currentStep.queue.includes(v) ? "is-queued" : "",
       d !== null ? "is-reached" : "is-unreached",
+      d !== null ? `gt-level-${Math.min(d, 5)}` : "",
     ]
       .filter(Boolean)
       .join(" ");
@@ -249,7 +249,6 @@
     const d = currentStep.discovery[v];
     const f = currentStep.finish[v];
     const classes = [
-      "gt-node",
       v === source ? "is-source" : "",
       currentStep.current === v ? "is-current" : "",
       color === "gray" ? "is-stack" : "",
@@ -548,6 +547,7 @@
         {#if isBfs}
           <span><i class="gt-swatch gt-swatch-tree"></i>ребро дерева BFS</span>
           <span><i class="gt-swatch gt-swatch-extra"></i>ребро вне дерева</span>
+          <span><i class="gt-swatch gt-swatch-reached"></i>открыта</span>
         {:else}
           <span><i class="gt-swatch gt-swatch-tree"></i>дерево</span>
           <span><i class="gt-swatch gt-swatch-back"></i>обратное (цикл)</span>

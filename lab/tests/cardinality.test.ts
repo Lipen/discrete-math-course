@@ -480,4 +480,10 @@ describe("Decimal Cantor diagonal and interval", () => {
     expect(Number.isNaN(unitIntervalToReal(1))).toBe(true);
     expect(Number.isNaN(unitIntervalToReal(-0.2))).toBe(true);
   });
+
+  test("infinite buses grid steps through only complete diagonals", () => {
+    const state = stateFor("buses", 2, 1);
+    expect(state.maxStep).toBe(4);
+    expect(state.note).toBe("Диагональ 1: B0·2 → 2, B1·1 → 3.");
+  });
 });

@@ -139,7 +139,7 @@ export interface ModelReport {
 
 export const MODEL_PRESETS: ModelPreset[] = [
   { id: "all", name: "все 8 типов" },
-  { id: "empty", name: "пусто" },
+  { id: "empty", name: "A=B=C=∅" },
 ];
 
 function emptyMembership(): SetExpr.Membership {

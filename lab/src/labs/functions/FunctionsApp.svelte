@@ -40,6 +40,7 @@
 
   const base = $derived(F.facts(mapping, F.range(m), F.range(k)));
   const codomain = $derived(squeezed ? base.image : F.range(k));
+  const codomainName = $derived(squeezed ? "im f" : "B");
   const facts = $derived(F.facts(mapping, F.range(m), codomain));
   const domain = $derived(F.range(m));
   const algebra = $derived(
@@ -54,9 +55,7 @@
   );
 
   const countsCaption = $derived(
-    squeezed
-      ? "Отображение A → im f: |A| = " + m + ", |B| = " + kv + "."
-      : "Отображение A → B: |A| = " + m + ", |B| = " + kv + ".",
+    `Отображение A → ${codomainName}: |A| = ${m}, |${codomainName}| = ${kv}.`,
   );
 
   const countsNote = $derived.by(() => {
@@ -234,7 +233,6 @@
     const pairs = composedPairs.map(([from, to]) => `a_{${from}} \\mapsto b_{${to}}`).join(",\\ ");
     return `h = g \\circ f = \\{${pairs}\\}`;
   });
-  const codomainName = $derived(squeezed ? "im f" : "B");
   const gType = $derived.by(() => {
     const target = `${codomainName} → ${codomainName}`;
     if (gFacts.bijective) return `биекция ${target}`;
@@ -577,12 +575,13 @@
         : row === col
           ? "возможны все три типа"
           : "возможны сюръекции";
-    return "|A| = " + row + ", |B| = " + col + ": " + kind;
+    return `|A| = ${row}, |${codomainName}| = ${col}: ${kind}`;
   }
 
-  const LE_TEX = String.raw`|A| \le |B|`;
-  const GE_TEX = String.raw`|A| \ge |B|`;
-  const EQ_TEX = "|A| = |B|";
+  const codomainTex = $derived(squeezed ? "\\operatorname{im} f" : "B");
+  const LE_TEX = $derived(`|A| \\le |${codomainTex}|`);
+  const GE_TEX = $derived(`|A| \\ge |${codomainTex}|`);
+  const EQ_TEX = $derived(`|A| = |${codomainTex}|`);
 </script>
 
 <section class="card">
@@ -609,7 +608,7 @@
       </div>
     </div>
     <div class="field">
-      <span class="field-label">Кодомен |B|</span>
+      <span class="field-label">Кодомен |{codomainName}|</span>
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions (стрелки переключают настоящие кнопки внутри радиогруппы) -->
       <div
         class="segmented"
@@ -829,7 +828,7 @@
 <section class="card ip-card" id="image-preimage" role="tabpanel" aria-labelledby="tab-functions-view-image">
   <h2>Образы и прообразы множеств</h2>
   <p class="hint">
-    Выберите подмножества X₁, X₂ ⊆ A и Y₁, Y₂ ⊆ B.
+    Выберите подмножества X₁, X₂ ⊆ A и Y₁, Y₂ ⊆ {codomainName}.
     Образ f(X) собирает значения элементов X, прообраз f⁻¹(Y) — все входы, ведущие в Y.
     Кольца вокруг элементов на диаграмме показывают выбранные подмножества, а нажатие на набор,
     класс или свидетеля подсвечивает его элементы.
@@ -873,8 +872,8 @@
 
     <div class="ip-selector">
       <div class="ip-selector-head">
-        <h3>Кодомен B</h3>
-        <span class="ip-selector-note">Y₁, Y₂ ⊆ B</span>
+        <h3>Кодомен {codomainName}</h3>
+        <span class="ip-selector-note">Y₁, Y₂ ⊆ {codomainName}</span>
       </div>
       <div class="ip-subset-row" id="ip-y1" role="group" aria-label="Подмножество Y₁ кодомена">
         <span class="ip-subset-label">Y₁</span>
@@ -1448,7 +1447,7 @@
 <section class="card">
   <h2>Карта размеров</h2>
   <p class="hint">
-    Строки это |A|, столбцы это |B|.
+    Строки это |A|, столбцы это |{codomainName}|.
     Выше диагонали возможны инъекции, на диагонали все три типа, ниже сюръекции.
     Нажмите на клетку, чтобы взять её размеры.
   </p>
@@ -1456,7 +1455,7 @@
     <table class="fun-map">
       <thead>
         <tr>
-          <th class="corner">A \ B</th>
+          <th class="corner">A \ {codomainName}</th>
           {#each SIZES as col (col)}
             <th scope="col">{col}</th>
           {/each}

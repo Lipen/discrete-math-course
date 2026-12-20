@@ -36,6 +36,7 @@
     onAddNode = () => {},
     onCreateEdge = () => {},
     onNodeHover = null,
+    onNodeClick = null,
     onEdgeHover = null,
     onEdgeClick = null,
     onEdgeDoubleClick = null,
@@ -72,7 +73,8 @@
   const draftFrom = $derived(dragging?.kind === "connect" ? (nodeById.get(dragging.from) ?? null) : null);
   const startNode = $derived(startNodeId === null ? null : (nodeById.get(startNodeId) ?? null));
   const canDrag = $derived(Boolean(draggable && onNodesChange));
-  const interactiveNodes = $derived(Boolean(canDrag || allowConnect || onNodeHover));
+  const canActivate = $derived(Boolean(canDrag || allowConnect || onNodeClick));
+  const interactiveNodes = $derived(Boolean(canActivate || onNodeHover));
   const activeNodeHover = $derived.by(() => {
     const id = nodeHoverPointer ?? nodeHoverFocus;
     return id !== null && nodes.some((node) => node.id === id) ? id : null;
@@ -571,6 +573,12 @@
       }
       return;
     }
+    if ((event.key === "Enter" || event.key === " ") && onNodeClick) {
+      event.preventDefault();
+      event.stopPropagation();
+      onNodeClick(node.id);
+      return;
+    }
     if (!canDrag) return;
     const step = event.shiftKey ? 16 : 6;
     let dx = 0;
@@ -809,17 +817,19 @@
         />
       {/if}
       {#each nodes as node (node.id)}
-        <!-- svelte-ignore a11y_no_noninteractive_tabindex (роль узла вычисляется из флагов draggable/allowConnect; tabindex включается только для интерактивного режима) -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex (роль узла вычисляется из флагов draggable/allowConnect/onNodeClick; tabindex включается только для интерактивного режима) -->
         <g
           class={`graph-node ${nodeClass}${node.className ? " " + node.className : ""}${activeNodeHover === node.id ? " is-hover" : ""}${connectAnchor === node.id ? " is-connect-source" : ""}${currentNodeId === node.id ? " is-current" : ""}${node.accepting ? " is-accepting" : ""}${interactiveNodes ? "" : " is-static"}`}
           transform={`translate(${node.x} ${node.y})`}
-          role={canDrag || allowConnect ? "button" : interactiveNodes ? "img" : undefined}
-          tabindex={interactiveNodes ? 0 : undefined}
+          role={canActivate ? "button" : interactiveNodes ? "img" : undefined}
+          tabindex={canActivate ? 0 : undefined}
           aria-label={node.ariaLabel ?? `Вершина ${node.label ?? node.id}`}
+          aria-pressed={node.ariaPressed}
           data-node-id={node.id}
           data-focus-key={node.focusKey}
           onpointerdown={canDrag || allowConnect ? (event) => beginNodeDrag(event, node) : undefined}
-          onkeydown={interactiveNodes ? (event) => moveNodeByKey(event, node) : undefined}
+          onclick={onNodeClick ? (event) => { if (!connectMode) { event.stopPropagation(); onNodeClick(node.id); } } : undefined}
+          onkeydown={canActivate ? (event) => moveNodeByKey(event, node) : undefined}
           onpointerenter={() => {
             nodeHoverPointer = node.id;
           }}

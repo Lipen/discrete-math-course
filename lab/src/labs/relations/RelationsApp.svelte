@@ -4,6 +4,7 @@
   import * as Sets from "../../domain/sets";
   import {
     addedPairs,
+    blocksMatrix,
     compose,
     composeWitnesses,
     composition,
@@ -421,7 +422,7 @@
     resetDelta();
     compositionCell = null;
     composeStatus = "";
-    R = defaultMatrix(n);
+    R = blocksMatrix(n);
     setClosureStatus("Поставлены блоки эквивалентности.", "ok");
   }
 

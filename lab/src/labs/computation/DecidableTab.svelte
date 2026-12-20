@@ -10,10 +10,10 @@
 
   const score = $derived(LANGUAGE_CARDS.filter((card) => answers[card.id] === card.answer).length);
   const answered = $derived(LANGUAGE_CARDS.filter((card) => Boolean(answers[card.id])).length);
+  const unanswered = $derived(LANGUAGE_CARDS.length - answered);
 
   function choose(cardId, kind) {
     answers = { ...answers, [cardId]: kind };
-    checked = false;
   }
 
   function check() {
@@ -34,19 +34,27 @@
         <h2>Разрешимо, распознаваемо или нет?</h2>
       </div>
       <span class={`lang-score${checked && score === LANGUAGE_CARDS.length ? " is-perfect" : ""}`}>
-        {#if checked}верно {score} из {LANGUAGE_CARDS.length}{:else}отвечено {answered} из {LANGUAGE_CARDS.length}{/if}
+        {#if checked}
+          верно {score} из {LANGUAGE_CARDS.length}{#if unanswered} · без ответа {unanswered}{/if}
+        {:else}
+          отвечено {answered} из {LANGUAGE_CARDS.length}
+        {/if}
       </span>
     </div>
     <p class="theory-note">Распознаваемый язык допускает полурешение: программа останавливается с «да» на словах языка и может работать бесконечно на остальных. Разрешимый обязан остановиться на каждом входе. Расставьте категории и проверьте себя.</p>
     <div class="lang-grid">
       {#each LANGUAGE_CARDS as card}
         {@const picked = answers[card.id]}
-        {@const correct = checked && picked === card.answer}
-        {@const wrong = checked && picked !== card.answer}
+        {@const correct = checked && picked !== undefined && picked === card.answer}
+        {@const wrong = checked && picked !== undefined && picked !== card.answer}
         <article class={`lang-card${correct ? " is-correct" : ""}${wrong ? " is-wrong" : ""}${checked && !picked ? " is-unanswered" : ""}`}>
           <div class="lang-card-head">
             <h3>{card.title}</h3>
-            {#if checked}<span class={`lang-verdict ${correct ? "is-ok" : "is-bad"}`}>{correct ? "верно" : "неверно"}</span>{/if}
+            {#if checked && picked}
+              <span class={`lang-verdict ${correct ? "is-ok" : "is-bad"}`}>{correct ? "верно" : "неверно"}</span>
+            {:else if checked}
+              <span class="lang-verdict">без ответа</span>
+            {/if}
           </div>
           <p class="lang-desc">{card.description}</p>
           <div class="lang-choices" role="group" aria-label={`Категория для ${card.title}`}>
@@ -61,7 +69,7 @@
               </button>
             {/each}
           </div>
-          {#if checked}
+          {#if checked && picked}
             <div class={`lang-why ${correct ? "is-ok" : "is-bad"}`}>
               {correct ? card.why : `Правильно: ${LANGUAGE_KIND_LABELS[card.answer]}. ${card.why}`}
             </div>

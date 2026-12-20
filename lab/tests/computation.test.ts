@@ -262,6 +262,9 @@ describe("Turing machines", () => {
     const result = runTm(makeLoopMachine(), "000", 8);
     expect(result.status).toBe("limit");
     expect(result.steps).toBe(8);
+    const steps = result.frames.map((frame) => frame.step);
+    expect(new Set(steps).size).toBe(steps.length);
+    expect(result.frames.at(-1)?.status).toBe("limit");
   });
 });
 

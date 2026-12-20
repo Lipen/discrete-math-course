@@ -86,8 +86,12 @@
 
   let left = $state(INITIAL_LEFT);
   let right = $state(INITIAL_RIGHT);
-  let result = $state.raw<CheckResult>(initial);
+  const result: CheckResult = $derived(checkExpressions(left, right));
   let selectedPattern = $state(initial.ok ? initial.selectedPattern : 0);
+  $effect(() => {
+    const next = result;
+    selectedPattern = next.ok ? next.selectedPattern : 0;
+  });
   let model = $state<ConcreteModel>(buildModelPreset("all"));
   let selectedElement = $state(2);
   let chosenLayer = $state(2);
@@ -210,9 +214,7 @@
   });
 
   function check(): void {
-    const next = checkExpressions(left, right);
-    result = next;
-    selectedPattern = next.ok ? next.selectedPattern : 0;
+    if (result.ok) selectedPattern = result.selectedPattern;
   }
 
   function applyCase(item: SetCase): void {
@@ -314,12 +316,12 @@
   >
     <label class="sets-expr">
       <span>Левая часть</span>
-      <input id="left-input" type="text" bind:value={left} spellcheck="false" autocomplete="off">
+      <input id="left-input" type="text" bind:value={left} spellcheck="false" autocomplete="off" aria-invalid={!result.ok}>
     </label>
     <span class="sets-equal" aria-hidden="true">=</span>
     <label class="sets-expr">
       <span>Правая часть</span>
-      <input id="right-input" type="text" bind:value={right} spellcheck="false" autocomplete="off">
+      <input id="right-input" type="text" bind:value={right} spellcheck="false" autocomplete="off" aria-invalid={!result.ok}>
     </label>
     <button class="sets-check" id="check" type="submit">Проверить</button>
   </form>
@@ -404,9 +406,7 @@
       </div>
       <div id="witness" aria-live="polite">
         {#if result.ok}
-          {#if !rows.length}
-            <p class="hint">Введите корректные выражения и нажмите «Проверить».</p>
-          {:else if selectedRow}
+          {#if selectedRow}
             {#if !badRows.length}
               <div class="sets-witness-title ok">Тождество</div>
               <p class="sets-witness-copy">

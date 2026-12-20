@@ -893,18 +893,11 @@ export function runTm(machine: TmMachine, input: string, maxSteps = TM_DEFAULT_M
   }
   if (status === "running") {
     status = "limit";
-    if (step === 0) {
-      frames[0] = { ...frames[0], status, action: `лимит ${stepLimit} шагов` };
-    } else {
-      frames.push({
-        state,
-        head,
-        tape: tape.slice(),
-        status,
-        step,
-        action: `лимит ${stepLimit} шагов`,
-        transitionKey: null,
-      });
+    const lastFrame = frames[frames.length - 1];
+    if (lastFrame) {
+      lastFrame.status = status;
+      lastFrame.action = `лимит ${stepLimit} шагов`;
+      lastFrame.transitionKey = null;
     }
   }
   return { frames, status, steps: step, machine };

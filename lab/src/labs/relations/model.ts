@@ -7,6 +7,13 @@ export type Pair = [number, number];
 
 export function defaultMatrix(size: number): Sets.Matrix {
   const matrix: Sets.Matrix = Array.from({ length: size }, () => new Array<boolean>(size).fill(false));
+  for (let i = 0; i + 1 < size; i++) matrix[i][i + 1] = true;
+  return matrix;
+}
+
+/** Equivalence relation with blocks {1,2}, {3,4}, ... and singleton tail. */
+export function blocksMatrix(size: number): Sets.Matrix {
+  const matrix: Sets.Matrix = Array.from({ length: size }, () => new Array<boolean>(size).fill(false));
   for (let i = 0; i < size; i++) {
     matrix[i][i] = true;
     if (i + 1 < size && i % 2 === 0) {
