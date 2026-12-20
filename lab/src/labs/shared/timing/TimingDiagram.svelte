@@ -300,7 +300,7 @@
     for (let index = 0; index < steps; index++) {
       const x = plotLeft + (index + 0.5) * column;
       ctx.fillStyle = activeStep === index ? palette.accent : palette.muted;
-      ctx.fillText(String(index), x, height - 10);
+      ctx.fillText(String(index + 1), x, height - 10);
     }
 
     ctx.lineCap = "round";

@@ -1,5 +1,6 @@
 <script>
   import { onDestroy } from "svelte";
+  import { pluralRu } from "../../domain/counting";
   import Panel from "../shared/Panel.svelte";
   import { CHECKER_MAX_DEPTH, CHECKER_PROPERTIES, countSequences } from "./checker";
   import CheckerWorker from "./checker.worker?worker";
@@ -32,6 +33,10 @@
   const properties = $derived(CHECKER_PROPERTIES[mode]);
   const selectedId = $derived(chosen[mode] ?? properties[0].id);
   const selected = $derived(properties.find((item) => item.id === selectedId) ?? properties[0]);
+  const expectedViolation = $derived(selected.expectViolation === true);
+  const resultOk = $derived(
+    result ? (expectedViolation ? Boolean(result.counterexample) : !result.counterexample) : false,
+  );
   const percent = $derived(total > 0 ? Math.min(100, Math.round((checked / total) * 100)) : 0);
 
   function stop() {
@@ -119,15 +124,6 @@
     return value.toLocaleString("ru-RU");
   }
 
-  function sequencesWord(count) {
-    const mod100 = count % 100;
-    if (mod100 >= 11 && mod100 <= 19) return "последовательностей";
-    const last = mod100 % 10;
-    if (last === 1) return "последовательность";
-    if (last >= 2 && last <= 4) return "последовательности";
-    return "последовательностей";
-  }
-
   function timeLabel(ms) {
     return ms < 1 ? "<1 мс" : `${ms} мс`;
   }
@@ -184,17 +180,16 @@
     {/if}
 
     {#if result}
-      <div
-        class="checker-result"
-        class:is-bad={Boolean(result.counterexample)}
-        class:is-ok={!result.counterexample}
-        role="status"
-      >
+      <div class="checker-result" class:is-bad={!resultOk} class:is-ok={resultOk} role="status">
         {#if result.counterexample}
           <p>
-            <b>Свойство нарушено:</b> найден контрпример длины {result.counterexample.length}.
+            {#if expectedViolation}
+              <b>Миф опровергнут:</b> найден контрпример длины {result.counterexample.length} — при C=1 триггер не прозрачен.
+            {:else}
+              <b>Свойство нарушено:</b> найден контрпример длины {result.counterexample.length}.
+            {/if}
             За {timeLabel(result.elapsedMs)} проверено {countLabel(result.checked)}
-            {sequencesWord(result.checked)}.
+            {pluralRu(result.checked, "последовательность", "последовательности", "последовательностей")}.
           </p>
           <ol class="checker-sequence">
             {#each result.counterexample as step, index}
@@ -204,8 +199,13 @@
           <button type="button" class="btn" onclick={applyCounterexample}>Показать контрпример в лабе</button>
         {:else}
           <p>
-            <b>Свойство подтверждено перебором.</b>
-            Проверены все {countLabel(result.checked)} {sequencesWord(result.checked)} до {result.maxDepth} шагов
+            {#if expectedViolation}
+              <b>Миф подтвердился перебором.</b>
+            {:else}
+              <b>Свойство подтверждено перебором.</b>
+            {/if}
+            Проверены все {countLabel(result.checked)}
+            {pluralRu(result.checked, "последовательность", "последовательности", "последовательностей")} до {result.maxDepth} шагов
             за {timeLabel(result.elapsedMs)} — контрпримера нет.
           </p>
         {/if}

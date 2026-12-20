@@ -84,14 +84,14 @@
                   type="button"
                   class={`seq-step-btn${activeStep === stepIndex ? " is-active" : ""}`}
                   aria-pressed={activeStep === stepIndex}
-                  aria-label={`Показать состояние на шаге ${stepIndex}`}
+                  aria-label={`Показать состояние на шаге ${stepIndex + 1}`}
                   onclick={() => selectStep(stepIndex)}
-                >{stepIndex}</button>
+                >{stepIndex + 1}</button>
                 {#if sequence.length > 1 && (activeStep === stepIndex || (activeStep === null && stepIndex === sequence.length - 1))}
                   <button
                     type="button"
                     class="seq-del-btn"
-                    aria-label={`Удалить шаг ${stepIndex}`}
+                    aria-label={`Удалить шаг ${stepIndex + 1}`}
                     title="Удалить шаг"
                     onclick={() => removeStep(stepIndex)}
                   >×</button>
@@ -122,7 +122,7 @@
                   type="button"
                   class={`seq-bit${bit === 1 ? " is-one" : ""}${activeStep === stepIndex ? " is-active" : ""}`}
                   aria-pressed={bit === 1}
-                  aria-label={`Шаг ${stepIndex}, ${input.label}: ${bit}. Переключить`}
+                  aria-label={`Шаг ${stepIndex + 1}, ${input.label}: ${bit}. Переключить`}
                   onclick={() => toggleCell(stepIndex, input.id)}
                 >{bit}</button>
               </td>

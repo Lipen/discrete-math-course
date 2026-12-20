@@ -62,7 +62,6 @@
   const state = $derived(simulateSequence(mode, sequence));
   const history = $derived(state.history);
   const sample = $derived(history[activeStep] ?? history[history.length - 1]);
-  const isD = $derived(mode !== "sr");
 
   const inputDefs = $derived(
     mode === "sr"
@@ -164,7 +163,7 @@
       </div>
       <div class="seq-inputs">
         <span class="control-label">Показанный шаг</span>
-        <span class="seq-step-chip">шаг {activeStep} из {history.length - 1}</span>
+        <span class="seq-step-chip">шаг {activeStep + 1} из {history.length}</span>
         <button type="button" class="seq-reset" onclick={resetSequence}>Сбросить пример</button>
       </div>
     </div>
@@ -381,10 +380,10 @@
 
   <LatchesChecker {mode} onApply={applyCheckerSequence} />
 
-  {#if isD && mode === "dff"}
+  {#if mode === "dff"}
     <div class="seq-compare-note">
       <b>Чем триггер отличается от защёлки.</b>
-      При C=1 D-защёлка прозрачна и сразу меняет Q, а Master-Slave D-триггер держит Q до фронта. Переключите схему на «D-защёлка» и сравните ту же последовательность.
+      При C=1 D-защёлка прозрачна и сразу меняет Q, а Master-Slave D-триггер держит Q до фронта. Переключите схему на «D-защёлка»: на её примере видно, как Q следует за D при C=1, а здесь ждёт фронт.
     </div>
   {/if}
 </div>

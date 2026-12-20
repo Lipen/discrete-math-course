@@ -7,6 +7,7 @@ export interface CheckerProperty {
   title: string;
   statement: string;
   violated: (previous: Sample, current: Sample) => boolean;
+  expectViolation?: boolean;
 }
 
 export const CHECKER_MAX_DEPTH = 9;
@@ -58,9 +59,11 @@ export const CHECKER_PROPERTIES: Record<Mode, CheckerProperty[]> = {
     },
     {
       id: "transparent-high",
-      title: "C=1: Q=D (как у защёлки)",
-      statement: "Пока C=1, выход Q повторяет D — как у прозрачной D-защёлки.",
+      title: "Миф: C=1, Q=D",
+      statement:
+        "Утверждение защёлки: будто при C=1 D-триггер прозрачен и Q повторяет D. Для Master-Slave триггера оно должно нарушаться.",
       violated: (_previous, current) => Boolean(current.inputs.c) && current.q !== (current.inputs.d ? 1 : 0),
+      expectViolation: true,
     },
   ],
 };

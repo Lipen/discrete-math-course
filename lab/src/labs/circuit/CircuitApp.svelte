@@ -204,13 +204,13 @@
       .join("|");
   }
 
-  function replaceCircuit(nextCircuit, keepSelection = false) {
+  function replaceCircuit(nextCircuit) {
     const keepSequence =
       sequence.length > 0 && inputSignature(circuit) === inputSignature(nextCircuit);
     circuit = nextCircuit;
     presetId = "";
     connectionError = "";
-    if (!keepSelection) selected = null;
+    selected = null;
     if (keepSequence) {
       activeStep = Math.min(activeStep, sequence.length - 1);
     } else {
@@ -422,10 +422,10 @@
       />
       <div class="circ-inputs-block">
         <span class="control-label">Показанный шаг</span>
-        <span class="circ-step-chip">шаг {activeStep} из {sequence.length - 1}</span>
+        <span class="circ-step-chip">шаг {activeStep + 1} из {sequence.length}</span>
       </div>
       <div class="circ-top-actions">
-        <button type="button" onclick={resetExample}>Сбросить пример</button>
+        <button type="button" onclick={resetExample}>Сбросить последовательность</button>
       </div>
     </div>
     <p class="circ-hint">

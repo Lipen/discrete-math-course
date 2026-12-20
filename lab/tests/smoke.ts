@@ -491,14 +491,14 @@ for (const page of pages) {
       await tab.waitForTimeout(60);
       if ((await tab.locator(".modal-panel").count()) !== 0)
         failures.push(`${page}: модалка справки не закрывается по Escape`);
-      await tab.getByRole("button", { name: "Показать состояние на шаге 1" }).click();
+      await tab.getByRole("button", { name: "Показать состояние на шаге 2" }).click();
       await tab.waitForTimeout(60);
-      if ((await qValue()) !== "1") failures.push(`${page}: на шаге 1 SR не установил Q=1`);
-      await tab.locator('.seq-bit[aria-label^="Шаг 0, S: 0"]').click();
+      if ((await qValue()) !== "1") failures.push(`${page}: на шаге 2 SR не установил Q=1`);
+      await tab.locator('.seq-bit[aria-label^="Шаг 1, S: 0"]').click();
       await tab.waitForTimeout(80);
-      if ((await tab.locator('.seq-bit[aria-label^="Шаг 0, S: 1"]').count()) !== 1)
+      if ((await tab.locator('.seq-bit[aria-label^="Шаг 1, S: 1"]').count()) !== 1)
         failures.push(`${page}: клик по клетке последовательности не изменил вход`);
-      if ((await qValue()) !== "1") failures.push(`${page}: выбранный шаг 0 не показал Q=1 после правки S`);
+      if ((await qValue()) !== "1") failures.push(`${page}: выбранный шаг 1 не показал Q=1 после правки S`);
       const stepsBefore = await tab.locator(".seq-step-btn").count();
       await tab.locator(".seq-add-col").click();
       await tab.waitForTimeout(60);
@@ -515,9 +515,9 @@ for (const page of pages) {
       await tab.waitForTimeout(80);
       if ((await tab.locator(".seq-step-btn").count()) !== 10)
         failures.push(`${page}: пример D-триггера не из 10 шагов`);
-      await tab.getByRole("button", { name: "Показать состояние на шаге 5" }).click();
+      await tab.getByRole("button", { name: "Показать состояние на шаге 6" }).click();
       await tab.waitForTimeout(60);
-      if ((await qValue()) !== "0") failures.push(`${page}: D-триггер на шаге 5 не захватил 0`);
+      if ((await qValue()) !== "0") failures.push(`${page}: D-триггер на шаге 6 не захватил 0`);
       await tab.locator("#motion").click();
       await tab.waitForTimeout(40);
       if ((await tab.locator("html").getAttribute("data-motion")) !== "off")
@@ -551,7 +551,7 @@ for (const page of pages) {
       if ((await tab.locator(".seq-bit").count()) !== 8)
         failures.push(`${page}: таблица входов полусумматора не из 2×4 клеток`);
       const waveBefore = await tab.locator(".timing-canvas").getAttribute("aria-label");
-      await tab.locator('.seq-bit[aria-label^="Шаг 0, A: 0"]').click();
+      await tab.locator('.seq-bit[aria-label^="Шаг 1, A: 0"]').click();
       await tab.waitForTimeout(100);
       if ((await tab.locator(".circ-truth-table tbody tr.is-active").count()) !== 1)
         failures.push(`${page}: правка входа не подсветила строку таблицы`);
@@ -566,7 +566,7 @@ for (const page of pages) {
       if ((await tab.locator(".seq-bit").count()) !== 20)
         failures.push(`${page}: таблица входов DFF не из 2×10 клеток`);
       const dffWaveBefore = await tab.locator(".timing-canvas").getAttribute("aria-label");
-      await tab.locator('.seq-bit[aria-label^="Шаг 4, CLK: 0"]').click();
+      await tab.locator('.seq-bit[aria-label^="Шаг 5, CLK: 0"]').click();
       await tab.waitForTimeout(120);
       if ((await tab.locator(".timing-canvas").getAttribute("aria-label")) === dffWaveBefore)
         failures.push(`${page}: правка CLK в DFF не изменила диаграмму`);
