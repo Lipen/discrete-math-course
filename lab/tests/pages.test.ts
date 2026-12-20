@@ -63,11 +63,20 @@ describe("page wiring", () => {
       expect(html).not.toContain("<script>");
       expect(html).not.toContain('src="lab-core.js"');
       expect(html).not.toContain('src="lab-math.js"');
-      expect(html).not.toContain('src="catalog.js"');
+      expect(html).not.toContain("catalog.js");
       expect(html).not.toContain('src="lab-site.js"');
-      expect(html).toContain('<script src="site.js"></script>');
-      expect(html).toContain(`<script src="${file.replace(".html", ".js")}"></script>`);
-      expect(html.indexOf('src="site.js"')).toBeLessThan(html.indexOf(`src="${file.replace(".html", ".js")}"`));
+      const page = file.replace(".html", "");
+      if (html.includes("entries/site.ts")) {
+        const siteScript = '<script type="module" src="../entries/site.ts"></script>';
+        const pageScript = `<script type="module" src="./${page}.ts"></script>`;
+        expect(html).toContain(siteScript);
+        expect(html).toContain(pageScript);
+        expect(html.indexOf(siteScript)).toBeLessThan(html.indexOf(pageScript));
+      } else {
+        expect(html).toContain('<script src="site.js"></script>');
+        expect(html).toContain(`<script src="${page}.js"></script>`);
+        expect(html.indexOf('src="site.js"')).toBeLessThan(html.indexOf(`src="${page}.js"`));
+      }
     }
   });
 
