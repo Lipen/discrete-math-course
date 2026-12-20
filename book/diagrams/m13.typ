@@ -573,6 +573,48 @@
   )
 })
 
+// ── RS-код: значения многочлена в семи точках поля, две ошибки и интерполяция по трём уцелевшим ──
+#let rs-evaluation = canvas({
+  let rad = 2.25
+  let origin = (0, 0)
+  let polar(deg) = (
+    calc.cos(deg * calc.pi / 180) * rad,
+    calc.sin(deg * calc.pi / 180) * rad,
+  )
+  let values = ($alpha^5$, $0$, $alpha^5$, $alpha^6$, $alpha^6$, $1$, $1$)
+  let errors = (1, 5)
+  let chosen = (0, 2, 3)
+  let angle(i) = 90 - i * 360 / 7
+
+  for i in chosen {
+    draw.line(origin, polar(angle(i)), stroke: (paint: c-accent, thickness: t-hi, dash: "dashed"))
+  }
+  draw.rect((-1.2, -0.46), (1.2, 0.46), radius: 4pt, fill: c-conn, stroke: c-bd + t-bd)
+  draw.content(origin, align(center, stack(
+    dir: ttb,
+    spacing: 0.12em,
+    text(size: s-node, fill: c-ink)[$m(x)$],
+    text(size: s-cap, fill: c-muted)[$deg < 3$],
+  )))
+
+  for i in range(7) {
+    let p = polar(angle(i))
+    let bad = i in errors
+    draw.circle(
+      p,
+      radius: 0.55,
+      fill: if bad { c-warn } else { c-fl },
+      stroke: if bad { c-hot + t-hi } else { c-bd + t-bd },
+    )
+    draw.content(p, align(center, stack(
+      dir: ttb,
+      spacing: 0.08em,
+      text(size: s-cap, fill: if bad { c-hot } else { c-muted })[$alpha^#i$],
+      text(size: s-node, fill: c-ink)[#values.at(i)],
+    )))
+  }
+})
+
 // ── Перемежение: пакет ошибок из четырёх подряд символов попадает в четыре слова ──
 #let interleave-grid = canvas({
   let rows = 4
