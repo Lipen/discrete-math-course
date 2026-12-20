@@ -105,66 +105,45 @@ function labNotFound(): Plugin {
           try {
             const shownPath = escapeHtml(pathname);
             const source = `<!doctype html>
-<html lang="ru">
+<html lang="ru" data-section="lab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Лаборатория не найдена · Лаборатории</title>
 <!-- @head -->
 <link rel="stylesheet" href="/src/static/lab.css">
-<style>
-.notfound-kicker {
-  margin: 0 0 14px;
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.notfound-path {
-  display: grid;
-  gap: 5px;
-  max-width: 560px;
-  margin: 22px 0 0;
-  padding: 12px 15px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card);
-}
-.notfound-path span {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.notfound-path code {
-  overflow-wrap: anywhere;
-  font-family: var(--mono);
-  font-size: 13.5px;
-}
-</style>
+<link rel="stylesheet" href="/lab-404.css">
 </head>
-<body class="hub-page">
-<header class="hub-hero">
-  <div>
-    <p class="notfound-kicker">404 · страница не найдена</p>
-    <h1>Такой лаборатории нет</h1>
-    <p class="lead">Страница не входит в каталог или адрес набран с опечаткой. Открой список лабораторий и выбери нужный стенд.</p>
-    <p class="notfound-path"><span>Запрошенный адрес</span><code>${shownPath}</code></p>
-    <div class="hub-actions">
-      <a class="btn btn-primary" href="/src/pages/index.html">К каталогу лабораторий</a>
+<body>
+<div class="lab-404-page" data-404="lab">
+  <header class="lab-404-top">
+    <a class="lab-404-brand" href="/src/pages/index.html">
+      <span class="lab-404-mark" aria-hidden="true">ДМ</span>
+      <span class="lab-404-brand-text"><b>Дискретная математика</b><small>Лаборатории</small></span>
+    </a>
+    <nav class="lab-404-nav" aria-label="Навигация по лабораториям">
+      <a href="/src/pages/index.html">Каталог</a>
+    </nav>
+  </header>
+  <main id="lab-404" class="lab-404">
+    <div class="lab-404-grid">
+      <div class="lab-404-copy">
+        <p class="lab-404-kicker">404 · маршрут не найден</p>
+        <h1>Такой лаборатории нет</h1>
+        <p class="lab-404-lead">Страница не входит в каталог или адрес набран с опечаткой. Открой список лабораторий и выбери нужный стенд.</p>
+        <p class="lab-404-path"><span>Запрошенный адрес</span><code id="lab-404-path">${shownPath}</code></p>
+        <div class="lab-404-actions">
+          <a class="lab-404-btn lab-404-btn-primary" href="/src/pages/index.html">К каталогу лабораторий</a>
+        </div>
+      </div>
+      <div class="lab-404-art" aria-hidden="true">
+        <span class="lab-404-num">404</span>
+        <span class="lab-404-axis">адрес не найден в каталоге</span>
+      </div>
     </div>
-  </div>
-  <div class="hero-poster" aria-hidden="true">
-    <div class="poster-top"><span>маршрут</span><span>ДМ</span></div>
-    <div class="poster-big">404</div>
-    <div class="poster-caption">адреса нет в <b>каталоге</b></div>
-  </div>
-</header>
-<footer class="footer">Лаборатории · Дискретная математика</footer>
-<script type="module" src="/src/entries/site.ts"></script>
+  </main>
+  <footer class="lab-404-foot">Лаборатории · Дискретная математика</footer>
+</div>
 </body>
 </html>`;
             const html = await server.transformIndexHtml(req.url ?? "/", source);

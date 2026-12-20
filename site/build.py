@@ -500,7 +500,7 @@ def not_found() -> str:
             '<meta name="robots" content="noindex">'
             f"{section_script}"
             '<link rel="stylesheet" href="404.css">'
-            '<link rel="stylesheet" href="lab-404.css">'
+            '<link rel="stylesheet" href="lab/lab-404.css">'
             '<script src="404.js" defer></script>'
         ),
     )
@@ -613,7 +613,7 @@ def main() -> int:
         for path in legacy:
             os.symlink(path, DIST / "typst" / path.name)
             linked += 1
-    for name in ("theme.css", "ui.js", "icon.svg", "404.css", "404.js", "lab-404.css"):
+    for name in ("theme.css", "ui.js", "icon.svg", "404.css", "404.js"):
         shutil.copy2(SITE / name, DIST / name)
     lab_build = ROOT / "lab" / "dist"
     if not lab_build.is_dir():
