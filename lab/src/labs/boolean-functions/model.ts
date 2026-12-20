@@ -48,7 +48,7 @@ export function anfCoefficients(values: number[], n: number): number[] {
 export function monomialText(mask: number, n: number): string {
   if (mask === 0) return "1";
   const parts: string[] = [];
-  for (let bit = 0; bit < n; bit++) {
+  for (let bit = n - 1; bit >= 0; bit--) {
     if (mask & (1 << bit)) parts.push(VARS[n - 1 - bit]);
   }
   return parts.join(" \\cdot ");

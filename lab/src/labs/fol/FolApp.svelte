@@ -740,7 +740,7 @@
         {/each}
       </div>
 
-      {#if parsed.ast}
+      {#if parsed.ast && scopeModel.list.length}
         <div class="fol-scope-bar" id="scope-bar" role="group" aria-labelledby="scope-caption">
           <span class="fol-scope-caption" id="scope-caption">Область действия</span>
           <button
@@ -780,7 +780,7 @@
       <div class="fol-trace" id="rows" aria-live="polite">
         {#if trace?.kind === "no-quantifier"}
           <div class="fol-trace-empty">
-            <b>Верхний квантор не один</b>
+            <b>Формула не начинается с квантора</b>
             <p class="fol-why">Значение вычислено по всему дереву формулы.</p>
           </div>
         {:else if trace?.kind === "quantifier"}

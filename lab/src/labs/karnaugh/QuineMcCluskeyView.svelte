@@ -8,6 +8,7 @@
   const greedySteps = $derived(analysis.greedy.steps.filter((step) => step.kind !== "done"));
 
   const essentialText = $derived.by(() => {
+    if (!analysis.columns.length) return "Минтермов нет: существенных строк нет.";
     if (!analysis.essentialPrimes.length) {
       return "Существенных строк нет: каждый столбец покрыт хотя бы двумя строками.";
     }

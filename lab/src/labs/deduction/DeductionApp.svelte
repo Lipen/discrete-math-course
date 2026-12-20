@@ -206,7 +206,7 @@
     if (!state) return;
     pushHistory();
     const lemmaTitle =
-      state.mode === "subproof" || (state.mode === "edit" && state.title !== undefined)
+      state.mode === "subproof" || state.mode === "edit"
         ? (draft.title || "").trim() || undefined
         : undefined;
     if (state.mode === "edit") {

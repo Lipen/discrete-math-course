@@ -43,8 +43,7 @@
 
   let premises = $state(PRESETS[0].premises.join("\n"));
   let conclusion = $state(PRESETS[0].conclusion);
-  let premisesEl = $state<HTMLTextAreaElement | null>(null);
-  let conclusionEl = $state<HTMLInputElement | null>(null);
+
   let probeOverride = $state<{ varsKey: string; bits: number[] } | null>(null);
 
   function assignmentText(names: string[], bits: number[]): string {
@@ -268,10 +267,6 @@
     probeOverride = null;
   }
 
-  function check(): void {
-    if (premisesEl) premises = premisesEl.value;
-    if (conclusionEl) conclusion = conclusionEl.value;
-  }
 </script>
 
 <section class="card">
@@ -281,7 +276,6 @@
         id="premises"
         rows="3"
         spellcheck="false"
-        bind:this={premisesEl}
         bind:value={premises}
       ></textarea>
     </label>
@@ -291,13 +285,9 @@
         class="formula-input"
         spellcheck="false"
         autocomplete="off"
-        bind:this={conclusionEl}
         bind:value={conclusion}
       >
     </label>
-    <div class="btn-row" style="margin-top:10px">
-      <button id="check" class="active" type="button" onclick={check}>Проверить</button>
-    </div>
   </div>
   <div class="btn-row" id="presets">
     {#each PRESETS as preset (preset.name)}

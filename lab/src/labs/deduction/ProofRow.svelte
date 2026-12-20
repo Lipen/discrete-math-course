@@ -147,8 +147,8 @@
         type="button"
         data-action="above"
         data-index={String(index)}
-        aria-label={"Поднять, строка " + (index + 1)}
-        onclick={() => onAction("above", index)}>Поднять</button>
+        aria-label={"Добавить выше, строка " + (index + 1)}
+        onclick={() => onAction("above", index)}>Добавить выше</button>
       <button
         class="fitch-action"
         type="button"

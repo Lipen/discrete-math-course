@@ -473,7 +473,12 @@
         Math.min(previous[index] ?? 2, value - 1),
       );
       if (graphState.degrees.reduce((sum, degree) => sum + degree, 0) % 2 !== 0) {
-        graphState.degrees[0] = Math.min(value - 1, graphState.degrees[0] + 1);
+        const room = graphState.degrees.findIndex((degree) => degree < value - 1);
+        if (room >= 0) graphState.degrees[room] += 1;
+        else {
+          const positive = graphState.degrees.findIndex((degree) => degree > 0);
+          if (positive >= 0) graphState.degrees[positive] -= 1;
+        }
       }
     }
     markEdited();
@@ -485,9 +490,7 @@
     if (mode === "color") {
       const preset = colorPresets.find((item) => item.id === id);
       if (!preset) return;
-      const k = colorState.k;
       colorState = clone(preset.input);
-      colorState.k = k;
       colorView = id.startsWith("petersen") ? "canon" : "circle";
     } else if (mode === "hamilton") {
       const preset = hamiltonPresets.find((item) => item.id === id);
@@ -497,23 +500,17 @@
     } else if (mode === "automaton") {
       const preset = dfaPresets.find((item) => item.id === id);
       if (!preset) return;
-      const k = dfaState.k;
       dfaState = clone(preset.input);
-      dfaState.k = k;
       dfaFilter = "all";
       lastAddedWord = null;
     } else if (mode === "tree") {
       const preset = treePresets.find((item) => item.id === id);
       if (!preset) return;
-      const depth = treeState.depth;
       treeState = clone(preset.input);
-      treeState.depth = depth;
     } else if (mode === "circuit") {
       const preset = circuitPresets.find((item) => item.id === id);
       if (!preset) return;
-      const gates = circuitState.gates;
       circuitState = clone(preset.input);
-      circuitState.gates = gates;
     } else if (mode === "miter") {
       const preset = miterPresets.find((item) => item.id === id);
       if (!preset) return;
@@ -524,7 +521,7 @@
       graphState = clone(preset.input);
     }
     chosen[mode] = id;
-    resetSolution("Экземпляр загружен, бюджет сохранён. Ориентир примера — в названии. Нажмите «Решить».");
+    resetSolution("Пример загружен вместе с его ориентировочным бюджетом.");
     clearWordUi();
     solveCurrent();
   }
@@ -1530,6 +1527,11 @@
               {#if lastMin}
                 <div class="callout enc-min">{lastMin}</div>
               {/if}
+            {:else}
+              <div class="callout bad">
+                <b>Модель найдена, но не декодируется в объект.</b>
+                <span>Проверьте исходные ограничения: это дефект кодировки.</span>
+              </div>
             {/if}
           {:else if lastResult.stats.limitHit}
             <div class="callout warn">Упростите задачу: DPLL не успел закрыть все ветки, а лимит узлов здесь фиксирован.</div>

@@ -104,9 +104,26 @@
     } catch (error) {
       return errorView(messageOf(error));
     }
+    const vars = Logic.allVars(ast);
+    if (vars.length > 6) {
+      return {
+        ast,
+        tex: Logic.toTex(ast),
+        parseStatus: { kind: "ok", text: "Формула разобрана. Переменных: " + vars.length + "." },
+        classification: {
+          kind: "warn",
+          text:
+            "Таблица истинности не строится: переменных " +
+            vars.length +
+            ", максимум 6. Формула разобрана, дерево и таблица скрыты.",
+        },
+        table: null,
+        metrics: null,
+        trail: null,
+        normalForms: null,
+      };
+    }
     try {
-      const vars = Logic.allVars(ast);
-      if (vars.length > 6) throw new Error("Слишком много переменных для таблицы: " + vars.length + ".");
       const info = Logic.classify(ast, vars);
       const total = info.table.rows.length;
       const summary =
@@ -168,7 +185,7 @@
           kind: "bad",
           text:
             "Не эквивалентны. Контрпример: " +
-            vars.map((name, i) => name + "=" + firstBad.row.bits[i]).join(", ") +
+            (vars.length ? vars.map((name, i) => name + "=" + firstBad.row.bits[i]).join(", ") : "без переменных") +
             ". Слева " +
             (firstBad.left ? 1 : 0) +
             ", справа " +
@@ -263,7 +280,6 @@
         }}
       />
     </label>
-    <button id="build" class="active" type="button" onclick={readFormula}>Построить</button>
   </div>
   <div class="btn-row" id="presets">
     {#each presets as [formula, title]}
@@ -628,7 +644,6 @@
         oninput={readLaw}
       />
     </label>
-    <button id="law-check" class="active" type="button" onclick={readLaw}>Сравнить</button>
   </div>
   <div class="btn-row" id="law-presets">
     {#each lawPresets as [left, right, title]}
@@ -659,7 +674,7 @@
         </thead>
         <tbody>
           {#each lawView.rows as row}
-            <tr class={row.bad ? "hl" : ""}>
+            <tr class={row.bad ? "bad-row" : ""}>
               {#each row.bits as bit}
                 <td class="mono">{bit}</td>
               {/each}

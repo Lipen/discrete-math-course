@@ -83,6 +83,8 @@
     clearProgressTimer();
     progressVisible = false;
     if (worker) {
+      worker.onmessage = null;
+      worker.onerror = null;
       worker.terminate();
       worker = null;
     }
@@ -106,6 +108,7 @@
       if (requestId === runToken && worker === currentWorker) progressVisible = true;
     }, 80);
     currentWorker.onmessage = (event) => {
+      if (requestId !== runToken) return;
       const data = event.data;
       if (!data || data.requestId !== requestId) return;
       if (data.type === "progress") {

@@ -34,7 +34,7 @@
   const isSubproof = $derived(mode === "subproof");
   const isClose = $derived(mode === "close");
   const isEdit = $derived(mode === "edit");
-  const showTitle = $derived(isSubproof || (isEdit && initialTitle !== undefined));
+  const showTitle = $derived(isSubproof || isEdit);
 
   const titleText = $derived.by(() => {
     if (mode === "edit") return "Изменить строку " + ((index ?? 0) + 1);
@@ -99,7 +99,7 @@
       stepState = "warning";
       if (!formulaWarning) warning = warning ? warning + " " + refsError : refsError;
     }
-    const titleValue = title || initialTitle || "";
+    const titleValue = title ?? "";
     const draft = {
       ast,
       formula,

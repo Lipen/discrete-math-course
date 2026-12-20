@@ -31,7 +31,7 @@
       {:else}
         <p class="sat-trace-summary">
           <span>{dpll.trace.length} {pluralRu(dpll.trace.length, "шаг", "шага", "шагов")}</span>
-          {#if dpll.traceTruncated}<span>показаны первые 360</span>{/if}
+          {#if dpll.traceTruncated}<span>показаны первые {dpll.trace.length}</span>{/if}
         </p>
         <div class="sat-trace-list">
           {#each dpll.trace as step, index (index)}

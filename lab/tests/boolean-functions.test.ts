@@ -8,6 +8,7 @@ import {
   FUNCTION_PALETTE,
   functionById,
   mergeableNeighbors,
+  monomialText,
   NOT_FUNCTION,
   PRESETS,
   postProfile,
@@ -22,6 +23,12 @@ function spec(id: string) {
   if (!fn) throw new Error(`unknown boolean function: ${id}`);
   return fn;
 }
+
+test("ANF monomial variables keep truth-table variable order", () => {
+  expect(monomialText(0b011, 3)).toBe("B \\cdot C");
+  expect(monomialText(0b101, 3)).toBe("A \\cdot C");
+  expect(monomialText(0b111, 3)).toBe("A \\cdot B \\cdot C");
+});
 
 function constructionFor(ids: string[]) {
   const construction = analyzePostSystem(ids).construction;
