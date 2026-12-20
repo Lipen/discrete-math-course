@@ -172,7 +172,7 @@ function applyFilters(): void {
   }
   const filtered = tokens.length > 0 || activeModule !== "all" || topOnly;
   summaryNode.textContent = filtered
-    ? `Показано ${shown} из ${total} ${pluralRu(total, "лаборатории", "лабораторий", "лабораторий")}`
+    ? `Показано ${shown} из ${total} ${pluralRu(total, "лаборатория", "лаборатории", "лабораторий")}`
     : `В каталоге ${total} ${pluralRu(total, "лаборатория", "лаборатории", "лабораторий")}`;
   emptyNode.hidden = shown > 0;
 }
