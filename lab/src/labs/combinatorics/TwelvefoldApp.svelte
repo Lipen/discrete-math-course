@@ -42,9 +42,7 @@
   );
   const configs = $derived(page.configs);
   const canShowMore = $derived(configs.length < total && limit < CONFIG_CAP);
-  const moreCount = $derived(
-    total > BigInt(configs.length) ? Math.min(12, Number(total - BigInt(configs.length))) : 0,
-  );
+  const moreCount = $derived(Math.min(12, Math.max(0, total - configs.length)));
   const labeledTotal = $derived(countCase("labeled", "labeled", selected.restriction, n, k));
   const orbitTex = $derived(
     selected.balls === "labeled" && selected.boxes === "labeled"
@@ -92,9 +90,6 @@
     return BOX_NAMES[index] ?? String(index + 1);
   }
 
-  function boxesFor(config) {
-    return config.counts;
-  }
 </script>
 
 <div class="tw-app">
@@ -247,7 +242,7 @@
                     </div>
                   {/each}
                 {:else}
-                  {#each boxesFor(config) as count}
+                  {#each config.counts as count}
                     <div class="tw-box">
                       <div class="tw-box-items">
                         {#each Array(count) as _}
