@@ -428,8 +428,20 @@ CAVE_SCENE = """<svg class="cave-scene" viewBox="0 0 600 600" aria-hidden="true"
 
 
 def not_found() -> str:
-    # GitHub Pages serves 404.html at the missing URL's depth, so assets need the site base.
-    body = f"""<div class="torch" aria-hidden="true"><span class="torch-lamp"></span></div>
+    # GitHub Pages serves one root 404.html for every missing URL, so both the site's
+    # Diogenes page and the lab 404 live here and the section is chosen before first paint.
+    section_script = (
+        "<script>"
+        "(() => {"
+        f'const base = "{BASE_PATH}";'
+        "const path = location.pathname;"
+        "document.documentElement.dataset.section ="
+        ' path.startsWith(base + "lab/") || path.startsWith("/lab/") ? "lab" : "site";'
+        "})();"
+        "</script>"
+    )
+    body = f"""<div data-404="site">
+<div class="torch" aria-hidden="true"><span class="torch-lamp"></span></div>
 <main id="main" class="di d1">
   <section class="scene">
     <div class="inner grid">
@@ -446,13 +458,51 @@ def not_found() -> str:
       </div>
     </div>
   </section>
-</main>"""
+</main>
+</div>
+<div class="lab-404-page" data-404="lab">
+  <header class="lab-404-top">
+    <a class="lab-404-brand" href="lab/index.html">
+      <span class="lab-404-mark" aria-hidden="true">ДМ</span>
+      <span class="lab-404-brand-text"><b>Дискретная математика</b><small>Лаборатории</small></span>
+    </a>
+    <nav class="lab-404-nav" aria-label="Навигация по лабораториям">
+      <a href="lab/index.html">Каталог</a>
+      <a href="index.html">К курсу</a>
+    </nav>
+  </header>
+  <main id="lab-404" class="lab-404">
+    <div class="lab-404-grid">
+      <div class="lab-404-copy">
+        <p class="lab-404-kicker">404 · маршрут не найден</p>
+        <h1>Такой лаборатории нет</h1>
+        <p class="lab-404-lead">Страница не входит в каталог или адрес набран с опечаткой. Открой список лабораторий и выбери нужный стенд.</p>
+        <p class="lab-404-path"><span>Запрошенный адрес</span><code id="lab-404-path">—</code></p>
+        <div class="lab-404-actions">
+          <a class="lab-404-btn lab-404-btn-primary" href="lab/index.html">К каталогу лабораторий</a>
+          <a class="lab-404-btn" href="index.html">На главную курса</a>
+        </div>
+      </div>
+      <div class="lab-404-art" aria-hidden="true">
+        <span class="lab-404-num">404</span>
+        <span class="lab-404-axis">адрес не найден в каталоге</span>
+      </div>
+    </div>
+  </main>
+  <footer class="lab-404-foot">Лаборатории · Дискретная математика</footer>
+</div>"""
     return page(
         "Страница не найдена",
         body,
         brand="Дискретная математика",
         base=BASE_PATH,
-        head='<meta name="robots" content="noindex"><link rel="stylesheet" href="404.css"><script src="404.js" defer></script>',
+        head=(
+            '<meta name="robots" content="noindex">'
+            f"{section_script}"
+            '<link rel="stylesheet" href="404.css">'
+            '<link rel="stylesheet" href="lab-404.css">'
+            '<script src="404.js" defer></script>'
+        ),
     )
 
 
@@ -563,7 +613,7 @@ def main() -> int:
         for path in legacy:
             os.symlink(path, DIST / "typst" / path.name)
             linked += 1
-    for name in ("theme.css", "ui.js", "icon.svg", "404.css", "404.js"):
+    for name in ("theme.css", "ui.js", "icon.svg", "404.css", "404.js", "lab-404.css"):
         shutil.copy2(SITE / name, DIST / name)
     lab_build = ROOT / "lab" / "dist"
     if not lab_build.is_dir():
