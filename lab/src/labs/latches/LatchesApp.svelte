@@ -5,6 +5,7 @@
   import SequenceEditor from "../shared/timing/SequenceEditor.svelte";
   import TimingDiagram from "../shared/timing/TimingDiagram.svelte";
   import MemorySchematic from "./MemorySchematic.svelte";
+  import LatchesChecker from "./LatchesChecker.svelte";
   import {
     HISTORY_LIMIT,
     MODE_INFO,
@@ -141,6 +142,11 @@
       c: step.c === 1,
     }));
     activeStep = Math.min(activeStep, sequence.length - 1);
+  }
+
+  function applyCheckerSequence(inputs) {
+    sequence = inputs.map((step) => ({ s: step.s, r: step.r, d: step.d, c: step.c }));
+    activeStep = sequence.length - 1;
   }
 
   function bitText(value) {
@@ -371,6 +377,8 @@
       />
     </Panel>
   </div>
+
+  <LatchesChecker {mode} onApply={applyCheckerSequence} />
 
   {#if isD && mode === "dff"}
     <div class="seq-compare-note">
