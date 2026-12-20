@@ -8,8 +8,8 @@
   "scripts": {
     "build": "bun run build.ts",
     "dev": "bun run dev.ts",
-    "vite:build": "vite build",
-    "vite:dev": "vite",
+    "vite:build": "bunx --bun vite build",
+    "vite:dev": "bunx --bun vite",
     "check": "tsc --noEmit",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
