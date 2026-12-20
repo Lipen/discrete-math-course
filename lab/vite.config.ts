@@ -23,6 +23,7 @@ function inlineTheme(): Plugin {
 export default defineConfig({
   root: labRoot,
   base: "./",
+  appType: "mpa",
   publicDir: resolve(srcDir, "static"),
   plugins: [inlineTheme(), svelte({ configFile: false, compilerOptions: { runes: true } })],
   server: {
