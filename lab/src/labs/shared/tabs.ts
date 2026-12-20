@@ -9,18 +9,7 @@ export function setTabHash(id: string): void {
   if (typeof window === "undefined") return;
   const next = `#${id}`;
   if (window.location.hash === next) return;
-  try {
-    window.history.replaceState(null, "", next);
-  } catch {
-    // History updates can fail in restricted contexts; keep the tab switch working without scrolling.
-    if (!document.getElementById(id)) {
-      try {
-        window.location.hash = id;
-      } catch {
-        // Hash updates are best-effort; the tab state has already changed.
-      }
-    }
-  }
+  window.history.replaceState(null, "", next);
 }
 
 export function listenTabHash(ids: readonly string[], onChange: (id: string) => void): () => void {

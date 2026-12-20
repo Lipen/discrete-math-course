@@ -7,31 +7,6 @@ import { catalog } from "../src/catalog";
 import { launchBrowser } from "./browser";
 
 const dist = resolve(import.meta.dir, "..", "dist");
-const contentTypes: Record<string, string> = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".map": "application/json; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".webp": "image/webp",
-  ".gif": "image/gif",
-  ".ico": "image/x-icon",
-  ".woff": "font/woff",
-  ".woff2": "font/woff2",
-  ".ttf": "font/ttf",
-  ".otf": "font/otf",
-  ".xml": "application/xml; charset=utf-8",
-  ".txt": "text/plain; charset=utf-8",
-};
-
-function contentType(path: string): string {
-  const dot = path.lastIndexOf(".");
-  return (dot >= 0 && contentTypes[path.slice(dot).toLowerCase()]) || "application/octet-stream";
-}
 
 const server = Bun.serve({
   hostname: "127.0.0.1",
@@ -39,12 +14,11 @@ const server = Bun.serve({
   async fetch(request) {
     const pathname = decodeURIComponent(new URL(request.url).pathname);
     if (pathname === "/favicon.ico") return new Response(null, { status: 204 });
-    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-    const target = resolve(dist, relative);
+    const target = resolve(dist, "." + (pathname === "/" ? "/index.html" : pathname));
     if (target !== dist && !target.startsWith(dist + sep)) return new Response("Not found", { status: 404 });
     const file = Bun.file(target);
     if (!(await file.exists())) return new Response("Not found", { status: 404 });
-    return new Response(file, { headers: { "content-type": contentType(target) } });
+    return new Response(file);
   },
 });
 const baseUrl = `http://127.0.0.1:${server.port}`;
