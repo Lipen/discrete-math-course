@@ -10,12 +10,8 @@
     selected = [],
     activePrime = -1,
     highlight = [],
-    covered = [],
-    newOnes = [],
-    remaining = [],
     onCell = () => {},
     onLayer = () => {},
-    compact = false,
   } = $props();
 
   const layout = $derived(mapLayout(model.n));
@@ -94,7 +90,7 @@
   }
 </script>
 
-<div class="kmap-wrap" class:compact>
+<div class="kmap-wrap">
   {#if layout.layerBits > 0}
     <div class="kmap-layers" role="group" aria-label="Слой карты">
       <span class="layer-caption">Слой</span>
@@ -131,9 +127,6 @@
           data-m={minterm}
           class={cellClass(value, minterm)}
           class:is-hl={highlight.includes(minterm)}
-          class:is-covered={covered.includes(minterm)}
-          class:is-new={newOnes.includes(minterm)}
-          class:is-remaining={remaining.includes(minterm)}
           onclick={(event) => onCell(minterm, event.shiftKey)}
           use:longPress={{ onLongPress: () => onCell(minterm, true) }}
           aria-label={`m${minterm}: ${value}; клик — 0 или 1, долгое нажатие, Shift или ПКМ — X`}

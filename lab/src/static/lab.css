@@ -1883,11 +1883,6 @@ color: var(--muted);
 .k-frame[data-selected="false"]:not(.is-active) {
 display: none;
 }
-.k-frame .k-fill {
-fill: var(--term-color);
-  fill-opacity: 0;
-  transition: fill-opacity .16s;
-}
 .k-frame .k-stroke {
 fill: none;
   stroke: var(--term-color);
@@ -1895,20 +1890,11 @@ fill: none;
   opacity: .88;
   transition: stroke-width .16s, opacity .16s;
 }
-.k-frame.is-active .k-fill {
-fill-opacity: .16;
-}
 .k-frame.is-active .k-stroke {
 stroke-width: 3.2; opacity: 1;
 }
-.k-frame[data-selected="false"].is-active .k-fill {
-fill-opacity: .10;
-}
 .k-frame[data-selected="false"].is-active .k-stroke {
 stroke-dasharray: 6 4;
-}
-.k-frame.is-dimmed .k-fill {
-fill-opacity: 0;
 }
 .k-frame.is-dimmed .k-stroke {
 opacity: .28;

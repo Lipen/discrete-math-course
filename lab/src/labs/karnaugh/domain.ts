@@ -162,7 +162,6 @@ export interface ProtoState {
   solution: number;
   view: "map" | "truth" | "cube" | "qm";
   activePrime: number;
-  step: number;
   layer: number;
 }
 
@@ -331,7 +330,6 @@ export function createInitialState(): ProtoState {
     solution: 0,
     view: "map",
     activePrime: -1,
-    step: 0,
     layer: 0,
   };
 }

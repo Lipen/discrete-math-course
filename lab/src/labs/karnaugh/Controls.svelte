@@ -4,7 +4,7 @@
   import Segmented from "../shared/Segmented.svelte";
   import { PRESETS, previewPreset } from "./domain";
 
-  let { state, actions, compact = false } = $props();
+  let { state, actions } = $props();
   const arities = [2, 3, 4, 5, 6].map((n) => ({ id: n, label: String(n) }));
   const sampleGroups = [2, 3, 4, 5, 6]
     .map((n) => ({
@@ -40,7 +40,7 @@
   ];
 </script>
 
-<div class="controls" class:compact>
+<div class="controls">
   <div class="control-group">
     <span class="control-label">Переменные</span>
     <Segmented options={arities} value={state.n} onChange={(n) => actions.setN(Number(n))} label="Число переменных" />

@@ -203,9 +203,6 @@
   let formulaText = $state("A → (B → A)");
   let lawLeftText = $state("¬(A ∧ B)");
   let lawRightText = $state("¬A ∨ ¬B");
-  let formulaInputEl = $state(null);
-  let lawLeftEl = $state(null);
-  let lawRightEl = $state(null);
   let selectedRow = $state(null);
 
   const formulaView = $derived(buildFormulaView(formulaText));
@@ -240,27 +237,14 @@
     selectedRow = index;
   }
 
-  function readFormula() {
-    if (formulaInputEl) formulaText = formulaInputEl.value;
-    selectedRow = null;
-  }
-
-  function readLaw() {
-    if (lawLeftEl) lawLeftText = lawLeftEl.value;
-    if (lawRightEl) lawRightText = lawRightEl.value;
-  }
-
   function applyPreset(formula) {
     formulaText = formula;
     selectedRow = null;
-    if (formulaInputEl) formulaInputEl.value = formula;
   }
 
   function applyLawPreset(left, right) {
     lawLeftText = left;
     lawRightText = right;
-    if (lawLeftEl) lawLeftEl.value = left;
-    if (lawRightEl) lawRightEl.value = right;
   }
 </script>
 
@@ -270,13 +254,11 @@
       <input
         id="formula"
         class="formula-input"
-        value={formulaText}
         spellcheck="false"
         autocomplete="off"
-        bind:this={formulaInputEl}
-        oninput={readFormula}
-        onkeydown={(event) => {
-          if (event.key === "Enter") readFormula();
+        bind:value={formulaText}
+        oninput={() => {
+          selectedRow = null;
         }}
       />
     </label>
@@ -626,22 +608,18 @@
       <input
         id="law-left"
         class="formula-input"
-        value={lawLeftText}
         spellcheck="false"
         autocomplete="off"
-        bind:this={lawLeftEl}
-        oninput={readLaw}
+        bind:value={lawLeftText}
       />
     </label>
     <label class="field grow">Правая часть
       <input
         id="law-right"
         class="formula-input"
-        value={lawRightText}
         spellcheck="false"
         autocomplete="off"
-        bind:this={lawRightEl}
-        oninput={readLaw}
+        bind:value={lawRightText}
       />
     </label>
   </div>

@@ -19,7 +19,6 @@
       basePreset = preset.id;
       state.solution = 0;
       state.activePrime = -1;
-      state.step = 0;
       state.layer = 0;
     },
     setPreset(id) {
@@ -32,7 +31,6 @@
       basePreset = id;
       state.solution = 0;
       state.activePrime = -1;
-      state.step = 0;
       state.layer = 0;
     },
     setLayer(layer) {
@@ -45,12 +43,10 @@
       state.form = form;
       state.solution = 0;
       state.activePrime = -1;
-      state.step = 0;
     },
     setSolution(index) {
       state.solution = Math.max(0, Math.min(index, result.solutions.length - 1));
       state.activePrime = -1;
-      state.step = 0;
     },
     fill(value) {
       state.cells = state.cells.map(() => value);
@@ -58,7 +54,6 @@
       state.preset = "custom";
       state.solution = 0;
       state.activePrime = -1;
-      state.step = 0;
     },
     reset() {
       const preset = PRESETS.find((item) => item.id === "maj3") ?? PRESETS[0];
@@ -69,7 +64,6 @@
       basePreset = preset.id;
       state.solution = 0;
       state.activePrime = -1;
-      state.step = 0;
       state.layer = 0;
     },
     resetExample() {
@@ -97,7 +91,6 @@
       state.preset = "custom";
       state.solution = 0;
       state.activePrime = -1;
-      state.step = 0;
     },
     selectPrime(index) {
       state.activePrime = index;

@@ -95,16 +95,6 @@ color: #8a3a12;
 .lab-app .kmap-cell.is-hl {
 box-shadow: inset 0 0 0 2px var(--accent);
 }
-.lab-app .kmap-cell.is-covered {
-box-shadow: inset 0 0 0 2px var(--ok);
-}
-.lab-app .kmap-cell.is-new {
-box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--accent-soft);
-}
-.lab-app .kmap-cell.is-remaining {
-outline: 2px dashed var(--accent);
-  outline-offset: -4px;
-}
 .lab-app .kmap-legend {
 display: flex;
   flex-wrap: wrap;
@@ -325,26 +315,14 @@ fill: none; stroke-linecap: round; stroke-linejoin: round;
 .lab-app .k-frame[data-selected="false"]:not(.is-active) {
 display: none;
 }
-.lab-app .k-frame .k-fill {
-fill: var(--term-color); fill-opacity: 0; transition: fill-opacity .16s;
-}
 .lab-app .k-frame .k-stroke {
 fill: none; stroke: var(--term-color); stroke-width: 2.4; opacity: .9; transition: stroke-width .16s, opacity .16s;
-}
-.lab-app .k-frame.is-active .k-fill {
-fill-opacity: .15;
 }
 .lab-app .k-frame.is-active .k-stroke {
 stroke-width: 3.4; opacity: 1;
 }
-.lab-app .k-frame[data-selected="false"].is-active .k-fill {
-fill-opacity: .09;
-}
 .lab-app .k-frame[data-selected="false"].is-active .k-stroke {
 stroke-dasharray: 6 4;
-}
-.lab-app .k-frame.is-dimmed .k-fill {
-fill-opacity: 0;
 }
 .lab-app .k-frame.is-dimmed .k-stroke {
 opacity: .3;
@@ -542,13 +520,6 @@ stroke-width: 5.6; opacity: 1;
 }
 .lab-app .k-frame.is-active .k-stroke {
 stroke-width: 4.8; opacity: 1;
-}
-.lab-app .k-fills .k-fill {
-fill: var(--term-color);
-  fill-opacity: .14;
-}
-.lab-app .k-fills .k-fill.is-free {
-fill-opacity: .06;
 }
 .lab-app .k-badge-ring {
 fill: var(--paper); opacity: .97;
