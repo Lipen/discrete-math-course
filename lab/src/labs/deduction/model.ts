@@ -624,6 +624,20 @@ export function lineRefRanges(line: Line, lines: Line[]): RefRange[] {
   return ranges;
 }
 
+export function insertLineAt(lines: Line[], at: number, inserted: Line): void {
+  const position = Math.max(0, Math.min(at, lines.length));
+  for (const line of lines) {
+    const insideRange =
+      inserted.depth >= line.depth + 1 &&
+      lineRefRanges(line, lines).some((range) => position >= range.start && position <= range.end);
+    line.refs = line.refs.map((ref) => (ref > position ? ref + 1 : ref));
+    if (insideRange) line.refs.push(position + 1);
+    line.refs.sort((a, b) => a - b);
+  }
+  inserted.refs = inserted.refs.map((ref) => (ref > position ? ref + 1 : ref));
+  lines.splice(position, 0, inserted);
+}
+
 export function lineRefsLabel(line: Line, lines: Line[]): string {
   if (!line.refs.length) return line.refsRaw || "·";
   if (line.rule === "orE" || line.rule === "iffI") {

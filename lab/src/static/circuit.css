@@ -160,6 +160,14 @@
   cursor: grabbing;
 }
 
+.circ-node:focus-visible {
+  outline: none;
+}
+
+.circ-node:focus-visible .circ-node-outline {
+  opacity: 1;
+}
+
 .circ-node-outline {
   fill: none;
   stroke: var(--accent);
@@ -208,6 +216,13 @@
   stroke-width: 16;
   cursor: pointer;
   pointer-events: stroke;
+  outline: none;
+}
+
+.circ-wire-hit:focus-visible + .circ-wire {
+  stroke: var(--amber);
+  stroke-width: 3;
+  opacity: 1;
 }
 
 .circ-editor-svg .circ-wire {

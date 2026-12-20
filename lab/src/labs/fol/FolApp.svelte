@@ -557,6 +557,7 @@
   <div class="fol-toolbar">
     <div class="field">
       <span class="field-label">Домен</span>
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions (стрелки переключают настоящие кнопки внутри радиогруппы) -->
       <div
         class="segmented"
         id="domain-size"

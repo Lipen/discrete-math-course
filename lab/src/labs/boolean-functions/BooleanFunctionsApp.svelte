@@ -170,15 +170,6 @@
   );
   const activeClassOutside = $derived(new Set(activeClass?.outside ?? []));
   const activeClassMembers = $derived(new Set(activeClass?.members ?? []));
-  const activeFunctionClassIds = $derived(
-    new Set(
-      activeFunctionId && selectedSystemIds.includes(activeFunctionId)
-        ? systemAnalysis.classes
-            .filter((cls) => cls.outside.includes(activeFunctionId))
-            .map((cls) => cls.id)
-        : [],
-    ),
-  );
   const redundantLabels = $derived(
     systemFunctions
       .filter((fn) => systemAnalysis.redundant.includes(fn.id))
@@ -391,6 +382,7 @@
   <div class="controls">
     <div class="field">
       <span class="field-label">Переменных</span>
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions (стрелки переключают настоящие кнопки внутри радиогруппы) -->
       <div
         class="segmented"
         id="arity"

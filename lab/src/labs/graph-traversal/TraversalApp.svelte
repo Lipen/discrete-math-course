@@ -472,7 +472,7 @@
     </div>
     <p class="gt-preset-desc">{presetDesc}</p>
     {#if addNotice}
-      <p class="gt-notice">{addNotice}</p>
+      <p class="gt-notice" role="status" aria-live="polite">{addNotice}</p>
     {/if}
   </Panel>
 
@@ -574,7 +574,7 @@
           </div>
           <span class="gt-phase">{currentPhase}</span>
         </div>
-        <p class="gt-message" role="status">{currentStep?.message ?? "Выберите старт и пройдите обход."}</p>
+        <p class="gt-message" role="status" aria-live="polite">{currentStep?.message ?? "Выберите старт и пройдите обход."}</p>
         <div class="gt-chips-head">
           <span class="gt-panel-label">{isBfs ? "Очередь" : "Стек"}</span>
           <span class="gt-chips-count">{isBfs ? (currentStep?.queue.length ?? 0) : (currentStep?.stack.length ?? 0)}</span>
@@ -687,7 +687,7 @@
           </div>
         {/if}
         {#if atEnd}
-          <div class="gt-verdict" class:is-ok={isBfs || dfsResult.isDag || !dfsResult.cycleWitness} role="status">
+          <div class="gt-verdict" class:is-ok={isBfs || dfsResult.isDag || !dfsResult.cycleWitness} role="status" aria-live="polite">
             {finalVerdict}
           </div>
         {:else}

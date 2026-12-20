@@ -20,11 +20,14 @@
 
   const initialPreset = presetById(CIRCUIT_PRESETS[0].id);
 
+  const initialSequence = defaultCircuitSequence(initialPreset);
   let presetId = $state(initialPreset.id);
+  let basePresetId = $state(initialPreset.id);
   let circuit = $state(cloneCircuit(initialPreset.circuit));
-  let sequence = $state(defaultCircuitSequence(initialPreset));
-  let activeStep = $state(sequence.length - 1);
+  let sequence = $state(initialSequence);
+  let activeStep = $state(initialSequence.length - 1);
   let selected = $state(null);
+  let connectionError = $state("");
   let nodeCounter = $state(0);
   let wireCounter = $state(0);
 
@@ -37,6 +40,7 @@
       "Добавляйте элементы из палитры; узлы перетаскиваются по сетке 8 px.",
       "Кликните выходной порт, затем входной, чтобы провести провод; выбранный провод удаляется кнопкой справа сверху.",
       "Провода обходят корпуса, разветвления отмечаются точками, пересечения - перемычками.",
+      "С клавиатуры: Tab выбирает узел или провод, Enter/Space выделяет, стрелки двигают узел (Shift - крупнее), Delete удаляет выбранное.",
       "Схема показывает состояние на выбранном шаге последовательности; клик по шагу меняет момент времени.",
     ],
   };
@@ -205,6 +209,7 @@
       sequence.length > 0 && inputSignature(circuit) === inputSignature(nextCircuit);
     circuit = nextCircuit;
     presetId = "";
+    connectionError = "";
     if (!keepSelection) selected = null;
     if (keepSequence) {
       activeStep = Math.min(activeStep, sequence.length - 1);
@@ -216,13 +221,15 @@
   function choosePreset(id) {
     const preset = presetById(id);
     presetId = preset.id;
+    basePresetId = preset.id;
+    connectionError = "";
     selected = null;
     circuit = cloneCircuit(preset.circuit);
     resetSequenceFor(circuit, preset.id);
   }
 
   function resetPreset() {
-    choosePreset(presetId || CIRCUIT_PRESETS[0].id);
+    choosePreset(basePresetId || presetId || CIRCUIT_PRESETS[0].id);
   }
 
   function resetExample() {
@@ -267,8 +274,20 @@
     };
   }
 
+  function nodeTitle(id) {
+    const node = circuit.nodes.find((item) => item.id === id);
+    return node?.label || node?.kind || id;
+  }
+
   function connect(from, to) {
-    if (!from || !to || from.node === to.node) return;
+    if (!from || !to) {
+      connectionError = "Провод отклонён: выберите выходной и входной порты.";
+      return;
+    }
+    if (from.node === to.node) {
+      connectionError = `Провод отклонён: нельзя соединить выход и вход одного узла «${nodeTitle(from.node)}».`;
+      return;
+    }
     const filtered = circuit.wires.filter(
       (wire) => !(wire.to.node === to.node && wire.to.port === to.port),
     );
@@ -277,7 +296,11 @@
       from: { ...from },
       to: { ...to },
     };
-    if (!validateWire(circuit, nextWire)) return;
+    if (!validateWire(circuit, nextWire)) {
+      connectionError = "Провод отклонён: соединять можно только выход одного узла со входом другого.";
+      return;
+    }
+    connectionError = "";
     replaceCircuit({ ...circuit, wires: [...filtered, nextWire] });
     selected = { type: "wire", id: nextWire.id };
   }
@@ -347,12 +370,12 @@
     selected = { type: "node", id: node.id };
   }
 
-  function deleteSelected() {
-    if (!selected) return;
-    if (selected.type === "node") {
-      removeNode(selected.id);
-    } else if (selected.type === "wire") {
-      replaceCircuit({ ...circuit, wires: circuit.wires.filter((wire) => wire.id !== selected.id) });
+  function deleteSelected(target = selected) {
+    if (!target) return;
+    if (target.type === "node") {
+      removeNode(target.id);
+    } else if (target.type === "wire") {
+      replaceCircuit({ ...circuit, wires: circuit.wires.filter((wire) => wire.id !== target.id) });
     }
   }
 
@@ -422,7 +445,7 @@
         <h2>Схема и её состояние</h2>
       </div>
       <div class="circ-editor-actions">
-        <button type="button" class="ghost-btn" disabled={!canDelete} onclick={deleteSelected}>
+        <button type="button" class="ghost-btn" disabled={!canDelete} onclick={() => deleteSelected()}>
           {labelFor}
         </button>
       </div>
@@ -451,6 +474,9 @@
       onconnect={connect}
       ondelete={deleteSelected}
     />
+    {#if connectionError}
+      <div class="circ-warning" role="status" aria-live="polite">{connectionError}</div>
+    {/if}
     {#if !converged}
       <div class="circ-warning">
         Схема не сошлась за 64 шага: проверьте обратные связи или удалите цикл.

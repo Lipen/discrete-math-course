@@ -19,6 +19,7 @@
     MATCHING_PRESETS,
     matchingPresetById,
     maxFlow,
+    parseCapacity,
     presetById,
     residualArcs,
     residualReachable,
@@ -59,6 +60,8 @@
   let flowHoverNode = $state(null);
   let showResidual = $state(false);
   let flowEdgeEdit = $state(null);
+  let capacityIssue = $state(null);
+  let capacityDraft = $state(null);
 
   let matchPresetId = $state(initialMatch.id);
   let baseMatchPresetId = $state(initialMatch.id);
@@ -535,6 +538,8 @@
     flowHoverEdge = null;
     flowHoverNode = null;
     flowEdgeEdit = null;
+    capacityIssue = null;
+    capacityDraft = null;
   }
 
   function handleWindowPointerDown(event) {
@@ -563,7 +568,8 @@
     const index = flowEdgeIndexFromId(id);
     if (index === null) return;
     flowSelectedEdge = index;
-    flowEdgeEdit = { index, cap: String(edges[index].cap) };
+    capacityIssue = null;
+    flowEdgeEdit = { index, cap: String(edges[index].cap), error: "" };
   }
 
   function saveFlowEdgeEdit() {
@@ -573,10 +579,17 @@
       flowEdgeEdit = null;
       return;
     }
-    const parsed = Number.parseInt(flowEdgeEdit.cap, 10);
-    if (!Number.isFinite(parsed)) return;
+    const parsed = parseCapacity(flowEdgeEdit.cap);
+    if (!parsed.ok) {
+      flowEdgeEdit.error = parsed.error;
+      return;
+    }
     flowEdgeEdit = null;
-    updateEdge(index, { cap: Math.max(0, Math.min(999, parsed)) });
+    if (edges[index].cap === parsed.cap) {
+      flowSelectedEdge = index;
+      return;
+    }
+    updateEdge(index, { cap: parsed.cap });
     flowSelectedEdge = index;
   }
 
@@ -679,9 +692,16 @@
   }
 
   function setCapacity(index, value) {
-    const parsed = Number.parseInt(value, 10);
-    if (!Number.isFinite(parsed)) return;
-    updateEdge(index, { cap: Math.max(0, Math.min(999, parsed)) });
+    const parsed = parseCapacity(value);
+    if (!parsed.ok) {
+      capacityIssue = { index, message: `Ребро ${index + 1}: ${parsed.error}` };
+      capacityDraft = { index, raw: value };
+      return;
+    }
+    capacityIssue = null;
+    capacityDraft = null;
+    if (!edges[index] || edges[index].cap === parsed.cap) return;
+    updateEdge(index, { cap: parsed.cap });
   }
 
   function setEdgeEndpoint(index, field, value) {
@@ -739,7 +759,9 @@
         : `Максимальный поток = ${result.maxFlow}; минимальный разрез = ${result.cut.capacity}.`;
     }
     if (effectiveStep === 0) {
-      return `Сеть готова. Включите «По шагам», чтобы пройти увеличивающие пути: длина потока 0.`;
+      return stepMode
+        ? `Сеть готова. Шаг 0 из ${stepCount}: нажмите «Следующий шаг», чтобы пройти увеличивающие пути; длина потока 0.`
+        : `Сеть готова. Включите «По шагам», чтобы пройти увеличивающие пути: длина потока 0.`;
     }
     return `Шаг ${effectiveStep} из ${stepCount}: поток увеличился на ${currentStep?.bottleneck ?? 0}, величина ${currentValue}.`;
   });
@@ -1010,6 +1032,7 @@
         </div>
         <div class="flow-edge-list">
           {#each edges as edge, index (index)}
+            <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (строка — контейнер полей; выбор дублируется focusin и клавиатурной навигацией по полям) -->
             <div
               class={`flow-edge-row${flowSelectedEdge === index ? " is-selected" : ""}${flowHoverEdge === index ? " is-hover" : ""}`}
               onmouseenter={() => (flowHoverEdge = index)}
@@ -1039,7 +1062,18 @@
                   <option value={value.toString()}>{name}</option>
                 {/each}
               </select>
-              <input class="flow-edge-cap" type="number" min="0" max="999" aria-label={`Пропускная способность ребра ${index + 1}`} value={edge.cap} oninput={(event) => setCapacity(index, event.currentTarget.value)} />
+              <input
+                class="flow-edge-cap"
+                type="number"
+                min="0"
+                max="999"
+                step="1"
+                aria-label={`Пропускная способность ребра ${index + 1}`}
+                aria-invalid={capacityIssue?.index === index ? "true" : undefined}
+                aria-describedby={capacityIssue?.index === index ? "flow-capacity-error" : undefined}
+                value={capacityDraft?.index === index ? capacityDraft.raw : edge.cap}
+                oninput={(event) => setCapacity(index, event.currentTarget.value)}
+              />
               <button type="button" class="flow-edge-remove" aria-label={`Удалить ребро ${index + 1}`} onclick={() => removeEdge(index)}>×</button>
             </div>
           {/each}
@@ -1049,6 +1083,9 @@
         </div>
         {#if addNotice}
           <p class="flow-editor-note" role="status">{addNotice}</p>
+        {/if}
+        {#if capacityIssue}
+          <div class="flow-error" id="flow-capacity-error" role="alert">{capacityIssue.message}</div>
         {/if}
         {#if !result.ok}
           <div class="flow-error" role="alert">{result.error}</div>
@@ -1456,9 +1493,15 @@
           type="number"
           min="0"
           max="999"
+          step="1"
           value={flowEdgeEdit.cap}
+          aria-invalid={flowEdgeEdit.error ? "true" : undefined}
+          aria-describedby={flowEdgeEdit.error ? "flow-edit-error" : undefined}
           use:focusAndSelect
-          oninput={(event) => (flowEdgeEdit.cap = event.currentTarget.value)}
+          oninput={(event) => {
+            flowEdgeEdit.cap = event.currentTarget.value;
+            flowEdgeEdit.error = "";
+          }}
           onkeydown={(event) => {
             if (event.key === "Enter") {
               event.preventDefault();
@@ -1467,6 +1510,9 @@
           }}
         />
       </label>
+      {#if flowEdgeEdit.error}
+        <p class="flow-error" id="flow-edit-error" role="alert">{flowEdgeEdit.error}</p>
+      {/if}
       {#snippet footer()}
         <button type="button" onclick={() => (flowEdgeEdit = null)}>Отмена</button>
         <button type="button" class="active" onclick={saveFlowEdgeEdit}>Сохранить</button>

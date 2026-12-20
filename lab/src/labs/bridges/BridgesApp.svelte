@@ -73,16 +73,36 @@
     `${presetId}:${edges.map((edge) => `${edge.id}:${edge.from}-${edge.to}`).join(",")}:${bendEpoch}`,
   );
 
-  const removalOptions = $derived([
-    ...result.bridgeEdges.map((edge) => ({
-      id: `edge:${edge.id}`,
-      label: `мост ${vertexName(edge.from)}–${vertexName(edge.to)} (${edge.id})`,
-    })),
-    ...result.articulations.map((vertex) => ({
-      id: `vertex:${vertex}`,
-      label: `вершина ${vertexName(vertex)}`,
-    })),
-  ]);
+  const removalOptions = $derived.by(() => {
+    const bridgeIds = new Set(result.bridgeIds);
+    const articulationSet = new Set(result.articulations);
+    return [
+      ...result.bridgeEdges.map((edge) => ({
+        id: `edge:${edge.id}`,
+        label: `мост ${vertexName(edge.from)}–${vertexName(edge.to)} (${edge.id})`,
+        cut: true,
+      })),
+      ...result.articulations.map((vertex) => ({
+        id: `vertex:${vertex}`,
+        label: `точка сочленения ${vertexName(vertex)}`,
+        cut: true,
+      })),
+      ...edges
+        .filter((edge) => !bridgeIds.has(edge.id))
+        .map((edge) => ({
+          id: `edge:${edge.id}`,
+          label: `ребро ${vertexName(edge.from)}–${vertexName(edge.to)} (${edge.id})`,
+          cut: false,
+        })),
+      ...Array.from({ length: n }, (_, vertex) => vertex)
+        .filter((vertex) => !articulationSet.has(vertex))
+        .map((vertex) => ({
+          id: `vertex:${vertex}`,
+          label: `вершина ${vertexName(vertex)}`,
+          cut: false,
+        })),
+    ];
+  });
 
   const removalSpec = $derived.by(() => {
     if (!removal) return null;
@@ -389,7 +409,7 @@
     </PresetPicker>
     <p class="br-preset-desc">{presetDesc}</p>
     {#if addNotice}
-      <p class="br-notice">{addNotice}</p>
+      <p class="br-notice" role="status" aria-live="polite">{addNotice}</p>
     {/if}
   </Panel>
 
@@ -490,7 +510,7 @@
           </div>
           <span class="br-phase">{currentPhase}</span>
         </div>
-        <p class="br-message" role="status">{currentStep?.message ?? "Запустите шаги DFS."}</p>
+        <p class="br-message" role="status" aria-live="polite">{currentStep?.message ?? "Запустите шаги DFS."}</p>
         <div class="br-chips-head">
           <span class="br-panel-label">Стек DFS</span>
           <span class="br-chips-count">{currentStep?.stack.length ?? 0}</span>
@@ -555,7 +575,7 @@
           </table>
         </div>
         {#if atEnd}
-          <div class={`br-verdict${finalVerdict.includes("нет:") ? " is-ok" : ""}`}>{finalVerdict}</div>
+          <div class={`br-verdict${finalVerdict.includes("нет:") ? " is-ok" : ""}`} role="status" aria-live="polite">{finalVerdict}</div>
         {/if}
       </Panel>
 
@@ -570,18 +590,22 @@
           {/if}
         </div>
         {#if removalOptions.length === 0}
-          <p class="br-note">
-            Мостов и точек сочленения нет: удаление одного ребра или одной вершины не увеличивает число компонент связности.
-          </p>
+          <p class="br-note">В графе нет рёбер и вершин для выемки.</p>
         {:else}
-          <p class="br-note">
-            Выберите мост или точку сочленения, чтобы увидеть результат выемки. Кандидаты найдены полным DFS.
-          </p>
+          {#if result.bridgeEdges.length === 0 && result.articulations.length === 0}
+            <p class="br-note">
+              Мостов и точек сочленения нет — попробуйте любое ребро или вершину: число компонент не изменится.
+            </p>
+          {:else}
+            <p class="br-note">
+              Сначала идут найденные DFS мосты и точки сочленения; остальные рёбра и вершины тоже можно проверить — панель покажет, рвёт ли выемка связность.
+            </p>
+          {/if}
           <div class="br-removal-list" role="group" aria-label="Кандидаты на выемку">
             {#each removalOptions as option (option.id)}
               <button
                 type="button"
-                class={`br-removal-chip${removal === option.id ? " is-active" : ""}`}
+                class={`br-removal-chip${removal === option.id ? " is-active" : ""}${option.cut ? " is-cut" : ""}`}
                 aria-pressed={removal === option.id}
                 onclick={() => toggleRemoval(option.id)}
               >{option.label}</button>
@@ -589,7 +613,7 @@
           </div>
         {/if}
         {#if removal && impact}
-          <div class={`br-impact${impact.broken ? " is-broken" : ""}`}>
+          <div class={`br-impact${impact.broken ? " is-broken" : ""}`} role="status" aria-live="polite">
             <p>{impact.message}</p>
             <div class="br-parts">
               <span class="br-parts-label">после выемки</span>

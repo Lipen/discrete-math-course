@@ -314,6 +314,7 @@
   function toggle(i, j) {
     stopStepper();
     resetDelta();
+    composeStatus = "";
     setClosureStatus("");
     const next = Sets.copyMatrix(R);
     next[i][j] = !next[i][j];
@@ -329,6 +330,7 @@
   function applyClosure(kindName) {
     stopStepper();
     compositionCell = null;
+    composeStatus = "";
     const before = keysOf(Sets.relationPairs(R));
     const messages = {
       reflexive: "Применено рефлексивное замыкание.",
@@ -368,6 +370,7 @@
     if (!stepper || stepper.index >= stepper.steps.length) return;
     selectedWitness = "";
     compositionCell = null;
+    composeStatus = "";
     const step = stepper.steps[stepper.index];
     R = Sets.copyMatrix(step.matrix);
     const index = stepper.index + 1;
@@ -381,6 +384,7 @@
     if (!stepper || stepper.index === 0) return;
     selectedWitness = "";
     compositionCell = null;
+    composeStatus = "";
     const index = stepper.index - 1;
     R = index === 0 ? Sets.copyMatrix(stepper.base) : Sets.copyMatrix(stepper.steps[index - 1].matrix);
     recent = index === 0 ? new Set() : keysOf(stepper.steps[index - 1].added);
@@ -396,6 +400,7 @@
     if (!stepper) return;
     selectedWitness = "";
     compositionCell = null;
+    composeStatus = "";
     const steps = stepper.steps;
     const base = stepper.base;
     R = Sets.copyMatrix(steps[steps.length - 1].matrix);
@@ -415,6 +420,7 @@
     stopStepper();
     resetDelta();
     compositionCell = null;
+    composeStatus = "";
     R = defaultMatrix(n);
     setClosureStatus("Поставлены блоки эквивалентности.", "ok");
   }
@@ -423,6 +429,7 @@
     stopStepper();
     resetDelta();
     compositionCell = null;
+    composeStatus = "";
     R = Array.from({ length: n }, () => new Array(n).fill(false));
     setClosureStatus("Матрица очищена.", "warn");
   }
@@ -431,6 +438,7 @@
     stopStepper();
     resetDelta();
     compositionCell = null;
+    composeStatus = "";
     R = Array.from({ length: n }, () => Array.from({ length: n }, () => Math.random() < 0.35));
     setClosureStatus("Случайное отношение.", "ok");
   }
@@ -439,6 +447,7 @@
     stopStepper();
     resetDelta();
     compositionCell = null;
+    composeStatus = "";
     const { square } = composition(R);
     R = square;
     setClosureStatus("R заменено на R².", "ok");
@@ -448,6 +457,7 @@
     stopStepper();
     resetDelta();
     compositionCell = null;
+    composeStatus = "";
     const { inverse } = composition(R);
     R = inverse;
     setClosureStatus("R заменено на R⁻¹.", "ok");
@@ -468,6 +478,7 @@
   <div class="rel-toolbar">
     <div class="field">
       <span class="field-label">Элементов</span>
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions (стрелки переключают настоящие кнопки внутри радиогруппы) -->
       <div class="segmented" id="size" role="group" aria-label="Число элементов" onkeydown={sizeKeydown}>
         {#each SIZES as size}
           <button

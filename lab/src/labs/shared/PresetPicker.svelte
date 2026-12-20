@@ -1,4 +1,5 @@
 <script>
+  import { untrack } from "svelte";
   import Modal from "./Modal.svelte";
 
   let {
@@ -24,7 +25,7 @@
 
   let open = $state(false);
   let triggerEl = $state(null);
-  const selectDomId = selectId || `preset-select-${Math.random().toString(36).slice(2, 8)}`;
+  const selectDomId = untrack(() => selectId) || `preset-select-${Math.random().toString(36).slice(2, 8)}`;
 
   const items = $derived(groups.flatMap((group) => group.items ?? []));
   const current = $derived(items.find((item) => item.id === value) ?? null);

@@ -324,6 +324,7 @@
             <button
               type="button"
               data-focus-key="scan-best"
+              aria-label="Показать лучший порядок"
               onclick={() => applyOrder(scan.best)}
             >Показать</button>
           </div>
@@ -334,6 +335,7 @@
             <button
               type="button"
               data-focus-key="scan-worst"
+              aria-label="Показать худший порядок"
               onclick={() => applyOrder(scan.worst)}
             >Показать</button>
           </div>

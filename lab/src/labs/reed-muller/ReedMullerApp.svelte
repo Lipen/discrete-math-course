@@ -152,11 +152,15 @@
     return Math.max(2, Math.round((count / maxBucketCount) * 100));
   }
 
+  function markCustom() {
+    presetId = "custom";
+  }
+
   function loadHammingRow(row) {
     m = 3;
     coeffs = row.coeffs.slice();
     errors = [];
-    presetId = "custom";
+    markCustom();
   }
 
   function setM(value) {
@@ -164,13 +168,13 @@
     m = next;
     coeffs = Array.from({ length: next + 1 }, (_, index) => (index === 1 ? 1 : 0));
     errors = [];
-    presetId = "custom";
+    markCustom();
   }
 
   function choosePreset(id) {
     const preset = presetById(id);
     if (!preset) {
-      presetId = "custom";
+      markCustom();
       return;
     }
     presetId = id;
@@ -187,13 +191,14 @@
   function randomFunction() {
     coeffs = Array.from({ length: m + 1 }, () => Math.floor(Math.random() * 2));
     errors = [];
-    presetId = "custom";
+    markCustom();
   }
 
   function toggleError(index) {
     errors = errorSet.has(index)
       ? errors.filter((item) => item !== index)
       : [...errors, index].sort((a, b) => a - b);
+    markCustom();
   }
 
   function randomError() {
@@ -204,6 +209,7 @@
   function randomWithinT() {
     if (t === 0) {
       errors = [];
+      markCustom();
       return;
     }
     const count = Math.floor(Math.random() * (t + 1));
@@ -213,6 +219,12 @@
       [indices[i], indices[j]] = [indices[j], indices[i]];
     }
     errors = indices.slice(0, count).sort((a, b) => a - b);
+    markCustom();
+  }
+
+  function resetErrors() {
+    errors = [];
+    markCustom();
   }
 
   function votePercent(vote) {
@@ -245,7 +257,7 @@
     m = explorerM;
     coeffs = nextCoeffs;
     errors = [];
-    presetId = "custom";
+    markCustom();
     activeTab = "decoder";
     setTabHash("decoder");
   }
@@ -292,7 +304,7 @@
         <button type="button" onclick={randomFunction}>Случайная функция</button>
         <button type="button" onclick={randomError}>Случайная ошибка</button>
         <button type="button" onclick={randomWithinT} title="Случайное число ошибок от 0 до t">Ошибок ≤ t</button>
-        <button type="button" onclick={() => (errors = [])}>Сбросить ошибки</button>
+        <button type="button" onclick={resetErrors}>Сбросить ошибки</button>
       </div>
     </div>
     <p class="rm-preset-desc">{presetDescription}</p>

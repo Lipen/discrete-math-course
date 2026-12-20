@@ -44,6 +44,7 @@
   }
 </script>
 
+<!-- svelte-ignore a11y_no_static_element_interactions (обёртка кнопки справки: наведение и фокус показывают подсказку) -->
 <div class="help" onmouseenter={showTip} onmouseleave={hideTip} onfocusin={showTip} onfocusout={hideTip}>
   <button
     type="button"

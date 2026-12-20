@@ -93,6 +93,9 @@
     const requestId = ++runToken;
     const currentWorker = new SolverWorker();
     worker = currentWorker;
+    dpll = null;
+    walksat = null;
+    strategyRows = [];
     solving = true;
     cancelled = false;
     solveError = "";
@@ -148,8 +151,12 @@
     runToken++;
     stopWorker();
     keepFocus(() => {
+      dpll = null;
+      walksat = null;
+      strategyRows = [];
       solving = false;
       progress = null;
+      solveError = "";
       cancelled = true;
     });
   }
@@ -265,6 +272,10 @@
 
   function selectMode(next) {
     if (!next || next === mode) return;
+    if (next === "2sat") {
+      if (solving) cancelSolve();
+      else stopWorker();
+    }
     keepFocus(() => {
       mode = next;
     });
@@ -273,7 +284,7 @@
   onMount(() => {
     startSolve();
     const onKeyDown = (event) => {
-      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && mode === "sat") {
         event.preventDefault();
         rerun();
       }

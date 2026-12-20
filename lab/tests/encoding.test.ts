@@ -195,9 +195,22 @@ describe("decision tree", () => {
     if (!parity || !majority || !and3) throw new Error("нет пресета");
     const parity2 = encodeTree({ ...parity.input, depth: 2 });
     expect(solve(parity2.formula).model).toBeNull();
-    expect(parity2.unsatReason()).toContain("Постоянных подкубов нет");
-    expect(solve(encodeTree({ ...majority.input, depth: 2 }).formula).model).toBeNull();
-    expect(solve(encodeTree({ ...and3.input, depth: 2 }).formula).model).toBeNull();
+    const parityReason = parity2.unsatReason();
+    expect(parityReason).toContain("Дерево глубины 2 невозможно");
+    expect(parityReason).toContain("Постоянных подкубов нет");
+
+    const majority2 = encodeTree({ ...majority.input, depth: 2 });
+    expect(solve(majority2.formula).model).toBeNull();
+    const majorityReason = majority2.unsatReason();
+    expect(majorityReason).toContain("Дерево глубины 2 невозможно");
+    expect(majorityReason).toContain("x1=0");
+    expect(majorityReason).toContain("x2=1");
+
+    const and3_2 = encodeTree({ ...and3.input, depth: 2 });
+    expect(solve(and3_2.formula).model).toBeNull();
+    const and3Reason = and3_2.unsatReason();
+    expect(and3Reason).toContain("Дерево глубины 2 невозможно");
+    expect(and3Reason).toContain("x1=1");
   });
 });
 

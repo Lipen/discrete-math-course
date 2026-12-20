@@ -54,6 +54,7 @@
     { id: "decimal", label: "Десятичная" },
   ];
   const GROUP_OPTIONS = [2, 3, 4, 5];
+  const INITIAL_GROUP_SIZE = 2;
   const HEADS = Array.from({ length: BUS_SEATS }, (_, i) => i + 1);
   const INTEGER_FORMULA =
     "f(n) = \\begin{cases} 0, & n = 0 \\\\ (n+1)/2, & n \\text{ нечётно} \\\\ -n/2, & n \\text{ чётно} \\end{cases}";
@@ -74,10 +75,10 @@
 
   let activeTab = $state<Tab>(initialTab(TABS.map((item) => item.id), "hotel") as Tab);
   let scenario = $state<Scenario>("one");
-  let step = $state(0);
-  let groupSize = $state(2);
+  let step = $state(stateFor("one", 0, INITIAL_GROUP_SIZE).maxStep);
+  let groupSize = $state(INITIAL_GROUP_SIZE);
   let integerSteps = $state(8);
-  let diagonalStep = $state(0);
+  let diagonalStep = $state(2);
   let diagonalTable = $state.raw<number[][]>(makeDiagonalTable());
   let finiteTried = $state(false);
   let pairRoom = $state(1);
@@ -87,9 +88,10 @@
   let rationalSelected = $state(0);
   let rationalQueryInput = $state("2/4");
   let rationalQueryChecked = $state("2/4");
-  let decimalStep = $state(0);
+  let decimalStep = $state(2);
   let decimalTable = $state.raw<number[][]>(sampleDecimalTable());
   let hotelTimer: number | null = null;
+  let autoPlay = $state(false);
 
   const hotel = $derived(stateFor(scenario, step, groupSize));
   const stepItems = $derived(Array.from({ length: hotel.maxStep + 1 }, (_, i) => i));
@@ -190,6 +192,7 @@
       clearInterval(hotelTimer);
       hotelTimer = null;
     }
+    autoPlay = false;
   }
 
   function startAuto(): void {
@@ -198,32 +201,50 @@
       step = stateFor(scenario, step, groupSize).maxStep;
       return;
     }
+    autoPlay = true;
     hotelTimer = window.setInterval(() => {
       const max = stateFor(scenario, step, groupSize).maxStep;
       step = step >= max ? 0 : step + 1;
     }, 3000);
   }
 
+  function toggleAuto(): void {
+    if (autoPlay) {
+      stopAuto();
+      return;
+    }
+    if (reduceMotion) return;
+    if (step >= hotel.maxStep) step = 0;
+    startAuto();
+  }
+
+  function setHotelStep(index: number): void {
+    stopAuto();
+    step = Math.max(0, Math.min(hotel.maxStep, index));
+  }
+
+  function stepHotel(delta: number): void {
+    setHotelStep(step + delta);
+  }
+
   function showTab(name: Tab): void {
+    stopAuto();
     activeTab = name;
     setTabHash(name);
-    if (name === "hotel") startAuto();
-    else stopAuto();
   }
 
   function setScenario(name: Scenario): void {
     stopAuto();
     scenario = name;
-    step = 0;
-    startAuto();
+    step = stateFor(name, 0, groupSize).maxStep;
   }
 
   function setGroupSize(value: string): void {
     const next = Number(value);
     if (next === groupSize) return;
+    stopAuto();
     groupSize = next;
-    step = 0;
-    startAuto();
+    step = stateFor(scenario, 0, next).maxStep;
   }
 
   function groupKeydown(event: KeyboardEvent): void {
@@ -251,11 +272,15 @@
 
   function newDiagonal(): void {
     diagonalTable = makeDiagonalTable();
-    diagonalStep = 0;
+    diagonalStep = 2;
   }
 
   function stepDiagonal(): void {
     if (diagonalStep < 2) diagonalStep += 1;
+  }
+
+  function prevDiagonal(): void {
+    if (diagonalStep > 0) diagonalStep -= 1;
   }
 
   function selectRational(index: number): void {
@@ -270,9 +295,13 @@
     if (decimalStep < 2) decimalStep += 1;
   }
 
+  function prevDecimal(): void {
+    if (decimalStep > 0) decimalStep -= 1;
+  }
+
   function newDecimal(): void {
     decimalTable = randomDecimalTable();
-    decimalStep = 0;
+    decimalStep = 2;
   }
 
   function selectPairRoom(room: number): void {
@@ -296,9 +325,9 @@
     const sum = pairState?.sum ?? 0;
     stopAuto();
     activeTab = "hotel";
+    setTabHash("hotel");
     scenario = "buses";
-    step = sum + 1;
-    if (!reduceMotion) startAuto();
+    step = Math.min(sum + 1, stateFor("buses", 0, groupSize).maxStep);
   }
 
   function openPairsFromBuses(): void {
@@ -320,7 +349,6 @@
   }
 
   onMount(() => {
-    if (activeTab === "hotel") startAuto();
     return () => stopAuto();
   });
 </script>
@@ -352,6 +380,7 @@
     </div>
     <div class="field hotel-group" id="group-wrap" class:hidden={scenario !== "group"}>
       <span class="field-label">Группа</span>
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions (стрелки переключают настоящие кнопки внутри радиогруппы) -->
       <div
         class="segmented"
         id="group-size"
@@ -436,17 +465,36 @@
 
       <aside class="hotel-aside">
         <h3>Шаги</h3>
+        <div class="btn-row hotel-controls" id="hotel-controls" role="group" aria-label="Управление шагами">
+          <button type="button" id="hotel-prev" onclick={() => stepHotel(-1)} disabled={step <= 0}>Назад</button>
+          <button
+            type="button"
+            id="hotel-next"
+            class="active"
+            onclick={() => stepHotel(1)}
+            disabled={step >= hotel.maxStep}
+          >Следующий шаг</button>
+          {#if !reduceMotion}
+            <button type="button" id="hotel-play" onclick={toggleAuto} aria-pressed={autoPlay}>
+              {autoPlay ? "Пауза" : "Запустить показ"}
+            </button>
+          {/if}
+        </div>
         <ol class="hotel-steps" id="hotel-steps" aria-label="Шаги сценария">
           {#each stepItems as i (i)}
-            <li
-              class={`hotel-step${i === step ? " active" : ""}${i < step ? " done" : ""}`}
-              aria-current={i === step ? "step" : undefined}
-            >
-              <b>{scenario === "buses" ? (i === 0 ? "S" : String(i - 1)) : String(i)}</b>
-              <span>
-                <strong>{stepTitle(scenario, i)}</strong>
-                <small>{stepDetail(scenario, groupSize, i)}</small>
-              </span>
+            <li class={`hotel-step${i === step ? " active" : ""}${i < step ? " done" : ""}`}>
+              <button
+                type="button"
+                class="hotel-step-btn"
+                aria-current={i === step ? "step" : undefined}
+                onclick={() => setHotelStep(i)}
+              >
+                <b>{scenario === "buses" ? (i === 0 ? "S" : String(i - 1)) : String(i)}</b>
+                <span>
+                  <strong>{stepTitle(scenario, i)}</strong>
+                  <small>{stepDetail(scenario, groupSize, i)}</small>
+                </span>
+              </button>
             </li>
           {/each}
         </ol>
@@ -976,6 +1024,12 @@
         </p>
         <div class="btn-row">
           <button
+            id="diagonal-prev"
+            type="button"
+            disabled={diagonalStep <= 0}
+            onclick={prevDiagonal}
+          >Назад</button>
+          <button
             id="diagonal-step"
             type="button"
             class="active"
@@ -1051,6 +1105,12 @@
           если она равна 4.
         </p>
         <div class="btn-row">
+          <button
+            id="decimal-prev"
+            type="button"
+            disabled={decimalStep <= 0}
+            onclick={prevDecimal}
+          >Назад</button>
           <button
             id="decimal-step"
             type="button"

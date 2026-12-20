@@ -1,7 +1,7 @@
 <script>
   import Formula from "../shared/Formula.svelte";
   import * as Logic from "../../domain/logic";
-  import { analyzeFormula, defaultEvaluationRow, evaluateAnnotatedRow } from "./model";
+  import { analyzeFormula, canonicalTermNote, defaultEvaluationRow, evaluateAnnotatedRow } from "./model";
 
   const presets = [
     ["A → (B → A)", "тавтология"],
@@ -592,11 +592,7 @@
         </div>
         <div class="stmt-witness-term">{activeTerm.display}</div>
         <p class="stmt-witness-text">
-          {#if activeTerm.kind === "minterm"}
-            Конъюнкция равна 1 только на этом наборе; f = 1, а на всех остальных строках f = 0.
-          {:else}
-            Дизъюнкция равна 0 только на этом наборе; f = 0, а на всех остальных строках f = 1.
-          {/if}
+          {canonicalTermNote(activeTerm.kind)}
           Всего литер в терме: {activeTerm.literals.length}; переменных в формуле: {varCount}.
         </p>
       </div>

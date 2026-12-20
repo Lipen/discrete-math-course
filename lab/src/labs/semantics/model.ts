@@ -526,7 +526,22 @@ export function computePremiseCore(
   return { core: keep, consistent, witnesses };
 }
 
+export const MAX_ENTAILMENT_VARS = 8;
+
+export function entailmentVarLimitError(premiseAsts: Logic.PropAst[], conclusionAst: Logic.PropAst): string | null {
+  const vars = new Set<string>();
+  for (const ast of premiseAsts) {
+    for (const name of Logic.allVars(ast)) vars.add(name);
+  }
+  for (const name of Logic.allVars(conclusionAst)) vars.add(name);
+  if (vars.size <= MAX_ENTAILMENT_VARS) return null;
+  const limit = 1 << MAX_ENTAILMENT_VARS;
+  return `Слишком много переменных: ${vars.size}. Полный перебор 2^n ограничен ${MAX_ENTAILMENT_VARS} переменными (до ${limit} наборов), чтобы страница не зависла.`;
+}
+
 export function analyzeEntailment(premiseAsts: Logic.PropAst[], conclusionAst: Logic.PropAst): EntailmentAnalysis {
+  const limitError = entailmentVarLimitError(premiseAsts, conclusionAst);
+  if (limitError) throw new Error(limitError);
   const entailment = Logic.entails(premiseAsts, conclusionAst);
   const { vars, rows, holds } = entailment;
   const models = rows.filter((row) => row.premises.every(Boolean));

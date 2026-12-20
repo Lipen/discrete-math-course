@@ -26,7 +26,7 @@
         hint: "Интерфейс не замирает; поиск можно остановить кнопкой «Остановить».",
       };
     }
-    if (cancelled && !dpll) {
+    if (cancelled) {
       return {
         kind: "warn",
         text: "Поиск остановлен.",
@@ -102,8 +102,8 @@
         {/if}
       </div>
       <div class="sat-solver-grid">
-        <SolverCard kind="dpll" result={dpll} {solving} />
-        <SolverCard kind="walksat" result={walksat} {solving} />
+        <SolverCard kind="dpll" result={dpll} {solving} {cancelled} />
+        <SolverCard kind="walksat" result={walksat} {solving} {cancelled} />
       </div>
       <div class="sat-verdict">
         <div class={`callout ${verdict.kind}`.trim()}>{verdict.text}</div>

@@ -53,8 +53,16 @@ export const IE_LIMITS = {
 
 export const IE_WITNESS_CAP = IE_LIMITS.witnessCap;
 
-export const IE_GENERAL_FORMULA =
-  "|A_1 \\cup \\dots \\cup A_n| = \\sum_{k=1}^{n} (-1)^{k+1} \\sum_{1 \\le i_1 < \\dots < i_k \\le n} \\left|A_{i_1} \\cap \\dots \\cap A_{i_k}\\right|";
+export function ieGeneralFormula(eventSymbol: string, subsetSymbol: string = "r"): string {
+  return (
+    `|A_1 \\cup \\dots \\cup A_${eventSymbol}| = ` +
+    `\\sum_{${subsetSymbol}=1}^{${eventSymbol}} (-1)^{${subsetSymbol}+1} ` +
+    `\\sum_{1 \\le i_1 < \\dots < i_${subsetSymbol} \\le ${eventSymbol}} ` +
+    `\\left|A_{i_1} \\cap \\dots \\cap A_{i_${subsetSymbol}}\\right|`
+  );
+}
+
+export const IE_GENERAL_FORMULA = ieGeneralFormula("n");
 
 export interface IeTerm {
   k: number;
@@ -268,7 +276,7 @@ function emptyIeResult(preset: IePresetId, n: number, k: number | null): IeResul
     good: 0n,
     direct: null,
     terms: [],
-    generalFormula: IE_GENERAL_FORMULA,
+    generalFormula: ieGeneralFormula(preset === "derangements" ? "n" : "k"),
     unionFormula: "",
     goodFormula: "",
     why: iePresetById(preset).why,
@@ -323,7 +331,7 @@ export function inclusionExclusion(preset: IePresetId, n: number, k: number = n)
     good,
     direct,
     terms,
-    generalFormula: IE_GENERAL_FORMULA,
+    generalFormula: ieGeneralFormula(isDerangements ? "n" : "k"),
     unionFormula,
     goodFormula,
     why: iePresetById(preset).why,

@@ -602,6 +602,17 @@ export function signedPow(base: bigint, exponent: bigint, modulus: bigint): bigi
 }
 
 export function commonModulus(n: bigint, e1: bigint, e2: bigint, message: bigint): CommonModulusResult {
+  if (n <= 1n) {
+    return {
+      ok: false,
+      error: "Модуль n должен быть больше 1.",
+      c1: 0n,
+      c2: 0n,
+      u: 0n,
+      v: 0n,
+      recovered: -1n,
+    };
+  }
   const m = normalize(message, n);
   const c1 = modPow(m, e1, n);
   const c2 = modPow(m, e2, n);

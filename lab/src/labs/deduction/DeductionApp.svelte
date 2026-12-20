@@ -12,6 +12,8 @@
     exerciseLines,
     exercises,
     goalTex,
+    insertLineAt,
+    isRangeRule,
     lineRefRanges,
     lineRefsLabel,
     plural,
@@ -227,18 +229,11 @@
       return;
     }
     const at = Math.max(0, Math.min(state.at, lines.length));
-    for (const line of lines) {
-      const insideRange = lineRefRanges(line, lines).some((range) => at >= range.start && at <= range.end);
-      line.refs = line.refs.map((ref) => (ref > at ? ref + 1 : ref));
-      if (insideRange) line.refs.push(at + 1);
-      line.refs.sort((a, b) => a - b);
-    }
-    const refs = draft.refs.map((ref) => (ref > at ? ref + 1 : ref));
-    lines.splice(at, 0, {
+    insertLineAt(lines, at, {
       ast: draft.ast,
       formula: draft.formula,
       rule: draft.rule,
-      refs,
+      refs: draft.refs.slice(),
       refsRaw: draft.refsRaw,
       refsError: draft.refsError,
       depth: draft.depth,
@@ -320,7 +315,13 @@
 
   function addAbove(index) {
     const line = lines[index];
-    openComposer("add", { at: index, depth: line.rule === "assumption" ? Math.max(0, line.depth - 1) : line.depth });
+    const depth =
+      line.rule === "assumption"
+        ? Math.max(0, line.depth - 1)
+        : isRangeRule(line.rule)
+          ? line.depth + 1
+          : line.depth;
+    openComposer("add", { at: index, depth });
   }
 
   function addBelow(index) {

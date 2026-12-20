@@ -1,5 +1,5 @@
 <script>
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { parse, toTex } from "../../domain/logic";
   import MathTex from "./MathTex.svelte";
   import { StepError, errorText, parseRefs, rules, validate } from "./model";
@@ -18,10 +18,17 @@
     onSubmit,
   } = $props();
 
-  let formula = $state(initialFormula);
-  let rule = $state(mode === "subproof" ? "assumption" : initialRule);
-  let refsText = $state(mode === "subproof" ? "" : initialRefs);
-  let title = $state(initialTitle ?? "");
+  const initial = untrack(() => ({
+    formula: initialFormula,
+    rule: mode === "subproof" ? "assumption" : initialRule,
+    refs: mode === "subproof" ? "" : initialRefs,
+    title: initialTitle ?? "",
+  }));
+
+  let formula = $state(initial.formula);
+  let rule = $state(initial.rule);
+  let refsText = $state(initial.refs);
+  let title = $state(initial.title);
   let formulaEl = $state(null);
 
   const isSubproof = $derived(mode === "subproof");

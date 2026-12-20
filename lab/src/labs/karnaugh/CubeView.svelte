@@ -1,4 +1,5 @@
 <script>
+  import { untrack } from "svelte";
   import { mapLayout } from "./domain";
   import { buildCubeScene, drawCube } from "./cube";
   import Formula from "../shared/Formula.svelte";
@@ -30,10 +31,11 @@
       : "",
   );
 
+  const initialDim = untrack(() => Math.min(model.n, 4));
   let yaw = $state(-0.55);
-  let pitch = $state(Math.min(model.n, 4) === 4 ? 0 : 0.35);
+  let pitch = $state(initialDim === 4 ? 0 : 0.35);
   let twist = $state(0);
-  let lastDim = Math.min(model.n, 4);
+  let lastDim = initialDim;
   let drag = null;
   let stageEl = $state();
   let canvasEl = $state();
@@ -243,6 +245,7 @@
   {/if}
 
   <div class="cube-stage" bind:this={stageEl}>
+    <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role (холст куба с aria-label; вращение дублируется ползунками) -->
     <canvas
       class="cube-canvas"
       bind:this={canvasEl}

@@ -782,6 +782,13 @@ function makeCanonicalTerm(kind: "minterm" | "maxterm", row: number, vars: strin
   };
 }
 
+export function canonicalTermNote(kind: "minterm" | "maxterm"): string {
+  if (kind === "minterm") {
+    return "Конъюнкция равна 1 только на этом наборе; на нём f = 1. На остальных строках f может быть и 0, и 1: за это отвечают остальные минтермы СДНФ.";
+  }
+  return "Дизъюнкция равна 0 только на этом наборе; на нём f = 0. На остальных строках f может быть и 0, и 1: за это отвечают остальные макстермы СКНФ.";
+}
+
 function renderCanonicalForm(kind: "dnf" | "cnf", terms: CanonicalTerm[]): { display: string; literalCount: number } {
   const literalCount = terms.reduce((sum, term) => sum + term.literalCount, 0);
   if (!terms.length) {

@@ -475,6 +475,28 @@ export function pairBounds(matrix: Matrix, a: number, b: number): PairBounds {
   return { a, b, lower, upper, meet, join };
 }
 
+export interface SubsetBounds {
+  lower: number[];
+  upper: number[];
+  glb: number | null;
+  lub: number | null;
+}
+
+/** Lower/upper bounds and GLB/LUB of a subset (1-based elements). */
+export function subsetBounds(matrix: Matrix, subset: number[]): SubsetBounds {
+  const n = matrix.length;
+  const lower: number[] = [];
+  const upper: number[] = [];
+  for (let x = 1; x <= n; x++) {
+    const row = x - 1;
+    if (subset.every((s) => matrix[row][s - 1])) lower.push(x);
+    if (subset.every((s) => matrix[s - 1][row])) upper.push(x);
+  }
+  const glb = lower.find((candidate) => lower.every((y) => matrix[y - 1][candidate - 1])) ?? null;
+  const lub = upper.find((candidate) => upper.every((y) => matrix[candidate - 1][y - 1])) ?? null;
+  return { lower, upper, glb, lub };
+}
+
 /** Bounds and meet/join for every unordered pair 1 <= a <= b <= n. */
 export function allPairBounds(matrix: Matrix): PairBounds[] {
   const out: PairBounds[] = [];

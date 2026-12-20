@@ -13,7 +13,7 @@
     onselect = (_item) => {},
     onmovenode = (_id, _x, _y) => {},
     onconnect = (_from, _to) => {},
-    ondelete = () => {},
+    ondelete = (_item) => {},
   } = $props();
 
   let svgEl = $state(null);
@@ -134,24 +134,22 @@
     svgEl?.setPointerCapture?.(event.pointerId);
   }
 
+  function boundedNodePosition(node, x, y) {
+    const geometry = nodeGeometry(node);
+    const margin = WIRE_GRID * 3;
+    return {
+      x: clamp(snapToGrid(x), margin, EDITOR_WIDTH - geometry.w - margin),
+      y: clamp(snapToGrid(y), margin, EDITOR_HEIGHT - geometry.h - margin),
+    };
+  }
+
   function moveNode(event) {
     if (!dragging) return;
     const point = toSvg(event);
     const node = circuit.nodes.find((item) => item.id === dragging.id);
     if (!node) return;
-    const geometry = nodeGeometry(node);
-    const margin = WIRE_GRID * 3;
-    const x = clamp(
-      snapToGrid(point.x - dragging.dx),
-      margin,
-      EDITOR_WIDTH - geometry.w - margin,
-    );
-    const y = clamp(
-      snapToGrid(point.y - dragging.dy),
-      margin,
-      EDITOR_HEIGHT - geometry.h - margin,
-    );
-    onmovenode(dragging.id, x, y);
+    const position = boundedNodePosition(node, point.x - dragging.dx, point.y - dragging.dy);
+    onmovenode(dragging.id, position.x, position.y);
   }
 
   function endDrag(event) {
@@ -160,9 +158,76 @@
     dragging = null;
   }
 
+  function focusNode(node) {
+    if (selected?.type === "node" && selected.id === node.id) return;
+    onselect({ type: "node", id: node.id });
+  }
+
+  function focusWire(wire) {
+    if (selected?.type === "wire" && selected.id === wire.id) return;
+    onselect({ type: "wire", id: wire.id });
+  }
+
   function selectWire(event, wire) {
     event.stopPropagation();
-    onselect({ type: "wire", id: wire.id });
+    focusWire(wire);
+  }
+
+  function nodeName(id) {
+    const node = circuit.nodes.find((item) => item.id === id);
+    return node?.label || node?.kind || id;
+  }
+
+  function wireLabel(wire) {
+    return `Провод ${nodeName(wire.from.node)} → ${nodeName(wire.to.node)}`;
+  }
+
+  function moveNodeByKey(event, node) {
+    const step = event.shiftKey ? WIRE_GRID * 3 : WIRE_GRID;
+    let dx = 0;
+    let dy = 0;
+    if (event.key === "ArrowLeft") dx = -step;
+    else if (event.key === "ArrowRight") dx = step;
+    else if (event.key === "ArrowUp") dy = -step;
+    else if (event.key === "ArrowDown") dy = step;
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+    focusNode(node);
+    const position = boundedNodePosition(node, node.x + dx, node.y + dy);
+    onmovenode(node.id, position.x, position.y);
+  }
+
+  function nodeKeydown(event, node) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      event.stopPropagation();
+      focusNode(node);
+      return;
+    }
+    if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault();
+      event.stopPropagation();
+      pendingFrom = null;
+      ondelete({ type: "node", id: node.id });
+      return;
+    }
+    moveNodeByKey(event, node);
+  }
+
+  function wireKeydown(event, wire) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      event.stopPropagation();
+      focusWire(wire);
+      return;
+    }
+    if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault();
+      event.stopPropagation();
+      pendingFrom = null;
+      ondelete({ type: "wire", id: wire.id });
+    }
   }
 
   function clearSelection(event) {
@@ -182,7 +247,7 @@
       onselect({ type: "node", id: node.id });
       return;
     }
-    if (pendingFrom && pendingFrom.node !== node.id) {
+    if (pendingFrom) {
       const from = pendingFrom;
       pendingFrom = null;
       onconnect(from, { node: node.id, port: portId });
@@ -199,13 +264,14 @@
     if ((event.key === "Delete" || event.key === "Backspace") && selected) {
       event.preventDefault();
       pendingFrom = null;
-      ondelete();
+      ondelete(selected);
     }
   }
 
 </script>
 
 <div class="circ-editor-wrap">
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_tabindex (SVG-редактор с role=application, aria-label и обработкой клавиатуры) -->
   <svg
     bind:this={svgEl}
     class="circ-editor-svg"
@@ -236,6 +302,7 @@
       width={EDITOR_WIDTH}
       height={EDITOR_HEIGHT}
       fill="url(#circ-grid-minor)"
+      aria-hidden="true"
       onpointerdown={clearSelection}
     />
     <rect
@@ -249,9 +316,16 @@
     {#each wireViews as view (view.wire.id)}
       {@const selectedWire = selected?.type === "wire" && selected.id === view.wire.id}
       <g class:is-selected={selectedWire}>
+        <!-- svelte-ignore a11y_no_static_element_interactions (хит-область провода внутри SVG-редактора; выбор и удаление доступны с клавиатуры) -->
         <path
           class="circ-wire-hit"
           d={view.path}
+          role="button"
+          tabindex="0"
+          aria-label={wireLabel(view.wire)}
+          aria-pressed={selectedWire ? "true" : "false"}
+          onfocus={() => focusWire(view.wire)}
+          onkeydown={(event) => wireKeydown(event, view.wire)}
           onpointerdown={(event) => selectWire(event, view.wire)}
         />
         <path
@@ -272,8 +346,15 @@
     {/each}
 
     {#each layout as { node, geometry } (node.id)}
+      <!-- svelte-ignore a11y_no_static_element_interactions (узел перетаскивается мышью внутри SVG-редактора; клавиатурные операции на корне редактора) -->
       <g
         class={`circ-node ${selected?.type === "node" && selected.id === node.id ? "is-selected" : ""}`}
+        role="button"
+        tabindex="0"
+        aria-label={`Узел ${node.label || node.kind}`}
+        aria-pressed={selected?.type === "node" && selected.id === node.id ? "true" : "false"}
+        onfocus={() => focusNode(node)}
+        onkeydown={(event) => nodeKeydown(event, node)}
         onpointerdown={(event) => startDrag(event, node)}
       >
         <rect
@@ -374,6 +455,7 @@
   </svg>
   <p class="circ-editor-hint">
     Кликните выходной порт, затем входной, чтобы провести провод. Узлы прилипают к сетке 8 px.
-    Пересечения показываются перемычками, разветвления — точками. Вершины перетаскиваются, Delete удаляет выбранное.
+    Пересечения показываются перемычками, разветвления — точками. С клавиатуры Tab выбирает узел или провод,
+    Enter/Space выделяет, стрелки двигают узел (Shift — крупнее), Delete удаляет выбранное.
   </p>
 </div>

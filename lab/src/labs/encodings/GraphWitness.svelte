@@ -2,7 +2,7 @@
   import { edgeKey } from "../../domain/encoding/graph-utils";
   import { circlePoints, nodeRadius } from "./geometry";
 
-  let { witness, n, triangleFree, smallLabels, highlight = null } = $props();
+  let { witness, n, triangleFree, highlight = null } = $props();
 
   const points = $derived(circlePoints(n));
   const radius = $derived(nodeRadius(n, "circle"));
@@ -39,7 +39,7 @@
       <text
         x={points[vertex].x}
         y={points[vertex].y + 5}
-        class={"enc-node-label" + (smallLabels ? " enc-node-label-sm" : "")}
+        class="enc-node-label"
         text-anchor="middle"
       >{vertex + 1}</text>
     {/each}

@@ -37,6 +37,7 @@
   );
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events, a11y_no_noninteractive_tabindex (строка-группа фокусируема с клавиатуры; клик только переносит фокус) -->
 <div
   class={rowClass}
   role="group"
@@ -57,6 +58,7 @@
       <span class="fitch-level-value" aria-label="Уровень 0">0</span>
     </div>
   {:else}
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex (попап уровня открывается по фокусу; кнопки внутри доступны с клавиатуры) -->
     <div
       class="fitch-level has-pop"
       tabindex="0"

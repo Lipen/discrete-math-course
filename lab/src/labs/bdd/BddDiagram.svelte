@@ -58,6 +58,7 @@
     {/each}
 
     {#each layout.nodes as node (node.id)}
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex (узлы фокусируемы для подсветки с клавиатуры, но не активируются) -->
       <g
         class={`bdd-node${highlight.nodesOn.has(node.id) ? " hl" : ""}${highlight.neighborsOn.has(node.id) ? " neighbor" : ""}`}
         data-id={node.id}

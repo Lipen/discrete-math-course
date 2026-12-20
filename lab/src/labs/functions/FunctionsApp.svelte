@@ -233,11 +233,13 @@
     const pairs = composedPairs.map(([from, to]) => `a_{${from}} \\mapsto b_{${to}}`).join(",\\ ");
     return `h = g \\circ f = \\{${pairs}\\}`;
   });
+  const codomainName = $derived(squeezed ? "im f" : "B");
   const gType = $derived.by(() => {
-    if (gFacts.bijective) return "биекция B → B";
-    if (gFacts.injective) return "инъекция B → B";
-    if (gFacts.surjective) return "сюръекция B → B";
-    return "не инъекция и не сюръекция B → B";
+    const target = `${codomainName} → ${codomainName}`;
+    if (gFacts.bijective) return `биекция ${target}`;
+    if (gFacts.injective) return `инъекция ${target}`;
+    if (gFacts.surjective) return `сюръекция ${target}`;
+    return `не инъекция и не сюръекция ${target}`;
   });
   const composedVerdict = $derived.by(() => {
     if (composedFacts.bijective) {
@@ -284,7 +286,7 @@
     const addedGaps = composedFacts.gaps - facts.gaps;
     if (addedCollisions === 0 && addedGaps === 0) {
       return gFacts.bijective
-        ? "g — биекция B → B: пост-композиция сохраняет склейки и пропуски f."
+        ? `g — биекция ${codomainName} → ${codomainName}: пост-композиция сохраняет склейки и пропуски f.`
         : "Число склеек и пропусков то же, что у f: на образе f отображение g не добавило новых потерь.";
     }
     const parts: string[] = [];
@@ -594,6 +596,7 @@
   <div class="toolbar">
     <div class="field">
       <span class="field-label">Домен |A|</span>
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions (стрелки переключают настоящие кнопки внутри радиогруппы) -->
       <div
         class="segmented"
         id="m-size"
@@ -614,6 +617,7 @@
     </div>
     <div class="field">
       <span class="field-label">Кодомен |B|</span>
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions (стрелки переключают настоящие кнопки внутри радиогруппы) -->
       <div
         class="segmented"
         id="k-size"
@@ -1346,7 +1350,7 @@
     <div style="min-width:0; display:flex; flex-direction:column; gap:10px">
       <h3 style="margin:0">Композиция g ∘ f</h3>
       <div class="field">
-        <span class="field-label">Второе отображение g: B → B</span>
+        <span class="field-label">Второе отображение g: {codomainName} → {codomainName}</span>
         <div
           class="segmented"
           id="compose-map"

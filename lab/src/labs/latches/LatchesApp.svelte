@@ -53,9 +53,10 @@
     ],
   };
 
+  const initialSequence = defaultSequence("sr");
   let mode = $state("sr");
-  let sequence = $state(defaultSequence("sr"));
-  let activeStep = $state(sequence.length - 1);
+  let sequence = $state(initialSequence);
+  let activeStep = $state(initialSequence.length - 1);
 
   const info = $derived(MODE_INFO[mode]);
   const state = $derived(simulateSequence(mode, sequence));

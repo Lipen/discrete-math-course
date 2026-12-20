@@ -97,6 +97,14 @@ describe("RSA", () => {
     expect(result.ok).toBe(true);
     expect(result.recovered).toBe(42n);
     expect(result.u * 17n + result.v * 7n).toBe(1n);
+
+    const zeroModulus = commonModulus(0n, 17n, 7n, 42n);
+    expect(zeroModulus.ok).toBe(false);
+    expect(zeroModulus.recovered).toBe(-1n);
+    expect(zeroModulus.error).toContain("больше 1");
+    expect(commonModulus(1n, 17n, 7n, 42n).ok).toBe(false);
+    expect(rsaKeys(0n, 53n, 17n).ok).toBe(false);
+    expect(rsaKeys(1n, 53n, 17n).ok).toBe(false);
   });
 
   test("factorization and presets", () => {

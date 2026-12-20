@@ -120,8 +120,29 @@ describe("depth-first search", () => {
     expect(result.crossEdges).toEqual(["e7", "e3", "e5"]);
     expect(result.forwardEdges).toEqual([]);
     expect(result.isDag).toBe(true);
-    expect(result.topologicalOrder).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(result.topologicalOrder).toEqual([0, 2, 1, 4, 3, 5]);
     const topo = result.topologicalOrder as number[];
+    const reverseFinishOrder = Array.from({ length: n }, (_, vertex) => vertex).sort(
+      (a, b) => (result.finish[b] as number) - (result.finish[a] as number),
+    );
+    expect(topo).toEqual(reverseFinishOrder);
+    for (const edge of edges) {
+      expect(topo.indexOf(edge.from)).toBeLessThan(topo.indexOf(edge.to));
+    }
+  });
+
+  test("DFS forest topological order includes unreachable vertices", () => {
+    const edges = edgesFromPairs([
+      [0, 1],
+      [1, 3],
+      [2, 3],
+    ]);
+    const result = dfs(4, edges, true, 0);
+    expect(result.unreachable).toEqual([2]);
+    expect(result.isDag).toBe(true);
+    expect(result.topologicalOrder).not.toBeNull();
+    const topo = result.topologicalOrder as number[];
+    expect(topo).toHaveLength(4);
     for (const edge of edges) {
       expect(topo.indexOf(edge.from)).toBeLessThan(topo.indexOf(edge.to));
     }

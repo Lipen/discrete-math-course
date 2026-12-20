@@ -9,9 +9,11 @@ import {
   bitWeight,
   defaultProbeBits,
   type EntailmentAnalysis,
+  entailmentVarLimitError,
   evaluateCnf,
   formatCnf,
   inspectProbe,
+  MAX_ENTAILMENT_VARS,
   PRESETS,
   toCnf,
 } from "../src/labs/semantics/model";
@@ -492,5 +494,24 @@ describe("dual view with empty premises and minimal countermodels", () => {
       [0, 1],
       [1, 0],
     ]);
+  });
+});
+
+describe("variable limit", () => {
+  const names = (count: number) => Array.from({ length: count }, (_, index) => String.fromCharCode(65 + index));
+
+  test("rejects formulas above the cap with a clear error instead of enumerating", () => {
+    const vars = names(MAX_ENTAILMENT_VARS + 1);
+    const premiseAsts = [Logic.parse(vars.slice(0, 4).join(" ∧ "))];
+    const conclusionAst = Logic.parse(vars.slice(4).join(" ∨ "));
+    const error = entailmentVarLimitError(premiseAsts, conclusionAst);
+    expect(error).toContain(String(MAX_ENTAILMENT_VARS + 1));
+    expect(error).toContain(String(MAX_ENTAILMENT_VARS));
+    expect(() => analyzeEntailment(premiseAsts, conclusionAst)).toThrow(/Слишком много переменных/);
+  });
+
+  test("accepts formulas at the cap", () => {
+    const ast = Logic.parse(names(MAX_ENTAILMENT_VARS).join(" ∧ "));
+    expect(entailmentVarLimitError([ast], ast)).toBeNull();
   });
 });

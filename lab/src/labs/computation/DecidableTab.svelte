@@ -33,7 +33,9 @@
         <div class="eyebrow">Классификация</div>
         <h2>Разрешимо, распознаваемо или нет?</h2>
       </div>
-      <span class={`lang-score${checked && score === LANGUAGE_CARDS.length ? " is-perfect" : ""}`}>верно {score} из {LANGUAGE_CARDS.length}</span>
+      <span class={`lang-score${checked && score === LANGUAGE_CARDS.length ? " is-perfect" : ""}`}>
+        {#if checked}верно {score} из {LANGUAGE_CARDS.length}{:else}отвечено {answered} из {LANGUAGE_CARDS.length}{/if}
+      </span>
     </div>
     <p class="theory-note">Распознаваемый язык допускает полурешение: программа останавливается с «да» на словах языка и может работать бесконечно на остальных. Разрешимый обязан остановиться на каждом входе. Расставьте категории и проверьте себя.</p>
     <div class="lang-grid">

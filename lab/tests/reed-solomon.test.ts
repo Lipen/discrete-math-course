@@ -20,6 +20,7 @@ import {
   gfInv,
   gfMul,
   gfPow,
+  kValuesForField,
   PRESETS,
   parameters,
   parityChecks,
@@ -130,6 +131,19 @@ describe("GF(8) and RS(7,k)", () => {
     ]);
     const result = berlekampWelch(received, 3);
     if (result.ok) expect(result.message).not.toEqual(preset.message);
+  });
+
+  test("GF(8) k choices start at 1 and k=1 decodes", () => {
+    expect(kValuesForField("gf8")).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(kValuesForField("gf16")).toEqual(Array.from({ length: 14 }, (_, index) => index + 1));
+    expect(parameters(1)).toEqual({ n: 7, k: 1, d: 7, t: 3, rate: 1 / 7 });
+    const message = [5];
+    const code = encode(message);
+    const noisy = code.slice();
+    noisy[0] = gfAdd(noisy[0], 1);
+    const result = berlekampWelch(noisy, 1);
+    expect(result.ok).toBe(true);
+    expect(result.message).toEqual(message);
   });
 
   test("RS parameters and k=4 preset", () => {

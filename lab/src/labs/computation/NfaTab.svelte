@@ -5,6 +5,7 @@
   import Segmented from "../shared/Segmented.svelte";
   import {
     addNfaState,
+    binaryWordError,
     checkNfaDfaEquivalence,
     cloneNfa,
     formatNfaTargets,
@@ -13,7 +14,6 @@
     NFA_SYMBOLS,
     nfaDiagnostics,
     nfaPresetById,
-    normalizeWord,
     parseNfaTargets,
     removeNfaState,
     runNfa,
@@ -67,9 +67,10 @@
   let cellErrors = $state({});
   let stateError = $state(null);
 
-  const run = $derived(runNfa(nfa, word));
+  const wordError = $derived(binaryWordError(word));
+  const run = $derived(runNfa(nfa, wordError ? "" : word));
   const dfa = $derived(subsetConstruction(nfa));
-  const dfaRun = $derived(runSubsetDfa(dfa, word));
+  const dfaRun = $derived(runSubsetDfa(dfa, wordError ? "" : word));
   const diagnostics = $derived(nfaDiagnostics(nfa));
   const checks = $derived(checkNfaDfaEquivalence(nfa, dfa, 5));
   const maxStep = $derived(run.normalized.length);
@@ -275,7 +276,7 @@
   }
 
   function setWord(value) {
-    word = normalizeWord(value);
+    word = value;
     step = 0;
   }
 
@@ -335,7 +336,7 @@
       />
       <label class="theory-field nfa-word-field">
         <span class="control-label">Входное слово</span>
-        <input class="nfa-word" type="text" inputmode="numeric" value={word} oninput={(event) => setWord(event.currentTarget.value)} placeholder="только 0 и 1" />
+        <input class="nfa-word" type="text" inputmode="numeric" value={word} oninput={(event) => setWord(event.currentTarget.value)} aria-invalid={wordError ? "true" : undefined} placeholder="только 0 и 1" />
       </label>
       <div class="theory-mode-switch">
         <Segmented
@@ -354,10 +355,15 @@
       {/if}
     </div>
     <p class="theory-note">{presetId === "custom" ? "НКА изменён: правьте таблицу, старт и принимающие состояния." : nfaPresetById(presetId)?.description}</p>
-    <div class={`theory-status nfa-result ${atEnd ? (run.accepted ? "is-ok" : "is-bad") : ""}`} role="status">
-      <b>{atEnd ? (run.accepted ? "принято" : "отвергнуто") : "выполняется"}</b>
-      <span>{stepMode ? `шаг ${currentIndex} из ${maxStep} · множество ${formatSet(currentSet, nfa.states)}` : `итог: ${stepsWord(maxStep)} · множество ${formatSet(currentSet, nfa.states)}`}</span>
-      <span class="theory-step-indicator">НКА {formatSet(currentSet, nfa.states)} · ДКА S{currentDfaState}</span>
+    <div class={`theory-status nfa-result ${wordError ? "is-bad" : atEnd ? (run.accepted ? "is-ok" : "is-bad") : ""}`} role="status">
+      {#if wordError}
+        <b>ошибка ввода</b>
+        <span>{wordError}</span>
+      {:else}
+        <b>{atEnd ? (run.accepted ? "принято" : "отвергнуто") : "выполняется"}</b>
+        <span>{stepMode ? `шаг ${currentIndex} из ${maxStep} · множество ${formatSet(currentSet, nfa.states)}` : `итог: ${stepsWord(maxStep)} · множество ${formatSet(currentSet, nfa.states)}`}</span>
+        <span class="theory-step-indicator">НКА {formatSet(currentSet, nfa.states)} · ДКА S{currentDfaState}</span>
+      {/if}
     </div>
   </Panel>
 
@@ -428,6 +434,8 @@
         </div>
         {#if stateError}
           <div class="theory-warning">{stateError}</div>
+        {:else if nfa.states.length >= MAX_EDIT_STATES}
+          <div class="theory-warning nfa-state-limit">Достигнут предел {MAX_EDIT_STATES} состояний: перебор подмножеств станет слишком большим.</div>
         {/if}
         <div class="nfa-table-wrap">
           <table class="data nfa-table nfa-edit-table">

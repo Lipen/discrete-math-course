@@ -7,6 +7,7 @@
     bitsEqual,
     defaultProbeBits,
     type DualAnalysis,
+    entailmentVarLimitError,
     inspectProbe,
     PRESETS,
     type EntailmentAnalysis,
@@ -161,6 +162,8 @@
         .filter(Boolean);
       const premiseAsts = lines.map((line) => Logic.parse(line));
       const conclusionAst = Logic.parse(conclusion);
+      const limitError = entailmentVarLimitError(premiseAsts, conclusionAst);
+      if (limitError) return { ok: false, error: limitError };
       const analysis = analyzeEntailment(premiseAsts, conclusionAst);
       const dual = analyzeDual(premiseAsts, conclusionAst, analysis);
       const premiseTexs = premiseAsts.map((ast) => Logic.toTex(ast));

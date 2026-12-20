@@ -1523,7 +1523,6 @@
                   witness={lastWitness.data}
                   n={graphState.n}
                   triangleFree={graphState.triangleFree}
-                  smallLabels={hamiltonView === "canon" && hamiltonState.n === 10}
                   highlight={inspection?.highlights ?? null}
                 />
               {/if}

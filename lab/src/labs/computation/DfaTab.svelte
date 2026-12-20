@@ -3,7 +3,7 @@
   import PresetPicker from "../shared/PresetPicker.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
   import Segmented from "../shared/Segmented.svelte";
-  import { DFA_PRESETS, dfaPresetById, normalizeWord, runDfa } from "./model";
+  import { binaryWordError, DFA_PRESETS, dfaPresetById, runDfa } from "./model";
 
   const initial = dfaPresetById("ends01") ?? DFA_PRESETS[0];
 
@@ -21,7 +21,8 @@
   let stepMode = $state(false);
 
   const definition = $derived({ id: presetId, label: "", description: "", transitions, accepting });
-  const run = $derived(runDfa(definition, word));
+  const wordError = $derived(binaryWordError(word));
+  const run = $derived(runDfa(definition, wordError ? "" : word));
   const nodes = $derived(
     transitions.map((_, index) => ({
       id: String(index),
@@ -102,7 +103,7 @@
   }
 
   function setWord(value) {
-    word = normalizeWord(value);
+    word = value;
     step = 0;
   }
 
@@ -176,7 +177,7 @@
       />
       <label class="theory-field dfa-word-field">
         <span class="control-label">Входное слово</span>
-        <input class="dfa-word" type="text" inputmode="numeric" value={word} oninput={(event) => setWord(event.currentTarget.value)} placeholder="только 0 и 1" />
+        <input class="dfa-word" type="text" inputmode="numeric" value={word} oninput={(event) => setWord(event.currentTarget.value)} aria-invalid={wordError ? "true" : undefined} placeholder="только 0 и 1" />
       </label>
       <div class="theory-mode-switch">
         <Segmented
@@ -195,10 +196,15 @@
       {/if}
     </div>
     <p class="theory-note">{presetId === "custom" ? "Автомат изменён: отредактируйте переходы или принимающие состояния." : dfaPresetById(presetId)?.description}</p>
-    <div class={`theory-status dfa-result ${atEnd ? (run.accepted ? "is-ok" : "is-bad") : ""}`} role="status">
-      <b>{atEnd ? (run.accepted ? "принято" : "отвергнуто") : "выполняется"}</b>
-      <span>{stepMode ? `шаг ${currentIndex} из ${maxStep} · состояние q${currentState}` : `итог: ${stepsWord(maxStep)} · конечное состояние q${currentState}`}</span>
-      <span class="theory-step-indicator">q0 → … → q{path.at(-1) ?? 0}</span>
+    <div class={`theory-status dfa-result ${wordError ? "is-bad" : atEnd ? (run.accepted ? "is-ok" : "is-bad") : ""}`} role="status">
+      {#if wordError}
+        <b>ошибка ввода</b>
+        <span>{wordError}</span>
+      {:else}
+        <b>{atEnd ? (run.accepted ? "принято" : "отвергнуто") : "выполняется"}</b>
+        <span>{stepMode ? `шаг ${currentIndex} из ${maxStep} · состояние q${currentState}` : `итог: ${stepsWord(maxStep)} · конечное состояние q${currentState}`}</span>
+        <span class="theory-step-indicator">q0 → … → q{path.at(-1) ?? 0}</span>
+      {/if}
     </div>
   </Panel>
 

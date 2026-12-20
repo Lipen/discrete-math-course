@@ -14,6 +14,7 @@
     fieldTex,
     fieldText,
     FIELDS,
+    kValuesForField,
     parameters,
     points,
     polynomialTex,
@@ -30,7 +31,7 @@
     { id: "gf16", label: "GF(16)" },
   ];
   const kOptionsByField = {
-    gf8: [2, 3, 4, 5, 6].map((value) => ({ id: String(value), label: String(value) })),
+    gf8: kValuesForField("gf8").map((value) => ({ id: String(value), label: String(value) })),
   };
   const methodOptionsFor = (field) => [
     { id: "bw", label: "Берлекамп — Уэлч" },
@@ -48,7 +49,7 @@
 
   const fieldInfo = $derived(FIELDS[field]);
   const fieldPresets = $derived(presetsForField(field));
-  const kSelectValues = $derived(Array.from({ length: fieldInfo.n - 1 }, (_, index) => index + 1));
+  const kSelectValues = $derived(kValuesForField(field));
   const methodOptions = $derived(methodOptionsFor(field));
   const fieldPoints = $derived(points(field));
   const preset = $derived(presetById(presetId));

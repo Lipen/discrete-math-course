@@ -186,6 +186,7 @@
   function applyText() {
     try {
       const next = parseFrequencies(freqText);
+      preset = "custom";
       appliedEntries = next;
       step = 0;
       resetStreamFor(next);
@@ -243,7 +244,7 @@
                 y1={edge.y1}
                 x2={edge.x2}
                 y2={edge.y2}
-                stroke="#b7ae9e"
+                stroke="var(--line)"
                 stroke-width="1.5"
               />
               <text
@@ -252,7 +253,7 @@
                 text-anchor="middle"
                 font-family="var(--mono)"
                 font-size="12.5"
-                fill="#4f4a42">{edge.bit}</text>
+                fill="var(--muted)">{edge.bit}</text>
             {/each}
             {#each layout.nodes as node}
               {#if node.isLeaf}
@@ -262,8 +263,8 @@
                   width="60"
                   height="42"
                   rx="9"
-                  fill="#fbf0dc"
-                  stroke="#c79a4e"
+                  fill="var(--amber-soft)"
+                  stroke="var(--amber)"
                   stroke-width="1.5"
                 />
                 <text
@@ -273,21 +274,21 @@
                   font-family="var(--mono)"
                   font-size="12.5"
                   font-weight="700"
-                  fill="#1d2733">{node.symbol}</text>
+                  fill="var(--ink)">{node.symbol}</text>
                 <text
                   x={node.x}
                   y={node.y + 13}
                   text-anchor="middle"
                   font-family="var(--mono)"
                   font-size="12.5"
-                  fill="#7c5210">{node.weight} · {node.code}</text>
+                  fill="var(--amber)">{node.weight} · {node.code}</text>
               {:else}
                 <circle
                   cx={node.x}
                   cy={node.y}
                   r="20"
-                  fill="#f1eee7"
-                  stroke="#8c8374"
+                  fill="var(--paper-deep)"
+                  stroke="var(--muted)"
                   stroke-width="1.4"
                 />
                 <text
@@ -297,7 +298,7 @@
                   font-family="var(--mono)"
                   font-size="12.5"
                   font-weight="650"
-                  fill="#1d2733">{node.weight}</text>
+                  fill="var(--ink)">{node.weight}</text>
               {/if}
             {/each}
           </svg>

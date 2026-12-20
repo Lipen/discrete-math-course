@@ -375,6 +375,21 @@ export function matchingPresetById(id: string): BipartitePreset | undefined {
   return MATCHING_PRESETS.find((preset) => preset.id === id);
 }
 
+export const MAX_FLOW_CAPACITY = 999;
+const CAPACITY_ERROR = `Пропускная способность должна быть целым числом от 0 до ${MAX_FLOW_CAPACITY}.`;
+
+export type CapacityParse = { ok: true; cap: number } | { ok: false; error: string };
+
+export function parseCapacity(raw: string): CapacityParse {
+  const text = raw.trim();
+  if (!/^\d+$/.test(text)) return { ok: false, error: CAPACITY_ERROR };
+  const value = Number(text);
+  if (!Number.isSafeInteger(value) || value < 0 || value > MAX_FLOW_CAPACITY) {
+    return { ok: false, error: CAPACITY_ERROR };
+  }
+  return { ok: true, cap: value };
+}
+
 export function validateNetwork(n: number, edges: FlowEdge[]): string | null {
   if (!Number.isInteger(n) || n < MIN_FLOW_VERTICES)
     return "Нужно хотя бы две вершины: источник и сток должны различаться.";
@@ -383,8 +398,8 @@ export function validateNetwork(n: number, edges: FlowEdge[]): string | null {
     if (!Number.isInteger(edge.from) || !Number.isInteger(edge.to)) return `Ребро ${index + 1}: вершина не целая.`;
     if (edge.from < 0 || edge.from >= n || edge.to < 0 || edge.to >= n) return `Ребро ${index + 1}: вершина вне сети.`;
     if (edge.from === edge.to) return `Ребро ${index + 1}: петля не нужна.`;
-    if (!Number.isInteger(edge.cap) || edge.cap < 0)
-      return `Ребро ${index + 1}: пропускная способность должна быть целой и неотрицательной.`;
+    if (!Number.isInteger(edge.cap) || edge.cap < 0 || edge.cap > MAX_FLOW_CAPACITY)
+      return `Ребро ${index + 1}: ${CAPACITY_ERROR.toLowerCase()}`;
   }
   return null;
 }

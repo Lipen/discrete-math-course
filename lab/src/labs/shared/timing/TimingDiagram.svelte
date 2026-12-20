@@ -453,6 +453,7 @@
     <div class="timing-empty">Пока нет данных для временной диаграммы.</div>
   {:else}
     <div class="timing-scroll" bind:this={scrollEl}>
+      <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role (холст-диаграмма с aria-label; выбор шага дублируется таблицей) -->
       <canvas
         class="timing-canvas"
         bind:this={canvasEl}

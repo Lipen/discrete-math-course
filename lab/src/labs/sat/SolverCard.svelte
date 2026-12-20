@@ -2,12 +2,13 @@
   import { formatMs } from "./model";
   import Sparkline from "./Sparkline.svelte";
 
-  let { kind, result, solving } = $props();
+  let { kind, result, solving, cancelled = false } = $props();
 
   const isDpll = $derived(kind === "dpll");
   const title = $derived(isDpll ? "DPLL" : "WalkSAT");
   const status = $derived.by(() => {
     if (solving) return { text: "поиск...", cls: "warn" };
+    if (cancelled) return { text: "остановлен", cls: "warn" };
     if (!result) return { text: "ждёт", cls: "" };
     if (isDpll) {
       if (result.model) return { text: "SAT", cls: "ok" };

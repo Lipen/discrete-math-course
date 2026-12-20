@@ -35,7 +35,8 @@ describe("inclusion-exclusion and derangements", () => {
       directMaxObjects: 50000,
     });
     expect(IE_WITNESS_CAP).toBe(12);
-    expect(IE_GENERAL_FORMULA).toContain("(-1)^{k+1}");
+    expect(IE_GENERAL_FORMULA).toContain("(-1)^{r+1}");
+    expect(IE_GENERAL_FORMULA).toContain("\\sum_{r=1}^{n}");
     expect(IE_GENERAL_FORMULA).toContain("\\cap");
     expect(IE_GENERAL_FORMULA).toContain("\\cup");
   });
@@ -191,6 +192,10 @@ describe("inclusion-exclusion and derangements", () => {
     expect(fourThree.k).toBe(3);
     expect(fourThree.eventCount).toBe(3);
     expect(fourThree.eventLabel).toBe("пустой ящик");
+    expect(fourThree.generalFormula).toContain("A_k");
+    expect(fourThree.generalFormula).toContain("\\sum_{r=1}^{k}");
+    expect(fourThree.generalFormula).not.toContain("A_n");
+    expect(fourThree.generalFormula).not.toBe(IE_GENERAL_FORMULA);
     expect(fourThree.universe).toBe(81n);
     expect(fourThree.naiveSum).toBe(48n);
     expect(fourThree.union).toBe(45n);

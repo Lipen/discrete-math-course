@@ -1240,6 +1240,23 @@ for (const page of pages) {
       await tab.click("#subset button");
       const selected = await tab.locator("#hasse .selected").count();
       if (selected < 1) failures.push(`${page}: подмножество не подсветилось на диаграмме`);
+      await tab.click("#divisors");
+      await tab.waitForTimeout(60);
+      const setSubset = async (wanted: number[]) => {
+        for (const value of [1, 2, 3, 4]) {
+          const button = tab.locator(`#subset button[data-focus-key="ord-sub-${value}"]`);
+          const pressed = (await button.getAttribute("aria-pressed")) === "true";
+          if (pressed !== wanted.includes(value)) await button.click();
+        }
+      };
+      await setSubset([4]);
+      await tab.waitForTimeout(80);
+      const boundsFour = (await tab.locator("#bounds").textContent()) ?? "";
+      if (!boundsFour.includes("Наибольшая нижняя граница: 4.")) failures.push(`${page}: для S={4} в D4 неверна НКГ`);
+      await setSubset([1, 2]);
+      await tab.waitForTimeout(80);
+      const boundsTwo = (await tab.locator("#bounds").textContent()) ?? "";
+      if (!boundsTwo.includes("Наименьшая верхняя граница: 2.")) failures.push(`${page}: для S={1,2} в D4 неверна НВГ`);
     }
 
     const beforeTheme = await tab.evaluate(() => document.documentElement.dataset.theme);

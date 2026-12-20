@@ -77,15 +77,27 @@
   const phi = $derived((p - 1n) * (q - 1n));
   const keys = $derived(rsaKeys(p, q, e));
   const d = $derived(keys.d ?? 0n);
-  const cipher = $derived(keys.ok && keys.d !== null ? encrypt(message, keys.e, keys.n) : null);
+  const messageValue = $derived.by(() => {
+    const parsed = parseInput(messageText);
+    return clampBig(parsed === null ? message : parsed, n);
+  });
+  const rValue = $derived.by(() => {
+    const parsed = parseInput(rText);
+    return clampBig(parsed === null ? r : parsed, n);
+  });
+  const commonMValue = $derived.by(() => {
+    const parsed = parseInput(commonMText);
+    return clampBig(parsed === null ? commonM : parsed, n);
+  });
+  const cipher = $derived(keys.ok && keys.d !== null ? encrypt(messageValue, keys.e, keys.n) : null);
   const decrypted = $derived(cipher !== null && keys.d !== null ? decrypt(cipher, keys.d, keys.n) : null);
-  const signature = $derived(keys.ok && keys.d !== null ? signatureOf(message, keys.e, keys.d, keys.n) : null);
+  const signature = $derived(keys.ok && keys.d !== null ? signatureOf(messageValue, keys.e, keys.d, keys.n) : null);
   const pow = $derived(cipher !== null && keys.d !== null ? modPowTrace(cipher, keys.d, n) : null);
   const crt = $derived(cipher !== null && keys.d !== null ? crtDecrypt(cipher, keys.d, p, q) : null);
-  const mal = $derived(keys.ok && keys.d !== null ? malleability(n, e, d, message, r) : null);
-  const common = $derived(commonModulus(n, 17n, 7n, commonM));
+  const mal = $derived(keys.ok && keys.d !== null ? malleability(n, e, d, messageValue, rValue) : null);
+  const common = $derived(commonModulus(n, 17n, 7n, commonMValue));
   const factor = $derived(factorize(n));
-  const messageEuler = $derived(keys.ok && keys.d !== null ? modPow(message, e * keys.d, n) : null);
+  const messageEuler = $derived(keys.ok && keys.d !== null ? modPow(messageValue, e * keys.d, n) : null);
   const pResidue = $derived(cipher !== null && keys.d !== null ? modPow(cipher, keys.d % (p - 1n), p) : null);
   const qResidue = $derived(cipher !== null && keys.d !== null ? modPow(cipher, keys.d % (q - 1n), q) : null);
   const factorRecovered = $derived.by(() => {
@@ -95,13 +107,17 @@
     const recovered = rsaKeys(first, second, e);
     return recovered.ok ? recovered.d : null;
   });
-  const invalidField = $derived.by(() => {
-    if (parseInput(pText) === null) return "p";
-    if (parseInput(qText) === null) return "q";
-    if (parseInput(eText) === null) return "e";
-    if (parseInput(messageText) === null) return "m";
-    if (parseInput(rText) === null) return "r";
-    if (parseInput(commonMText) === null) return "m для общей атаки";
+  const inputError = $derived.by(() => {
+    const pValue = parseInput(pText);
+    if (pValue === null) return "Поле p: нужно целое неотрицательное число.";
+    if (pValue < 2n) return "Поле p: простое p должно быть больше 1.";
+    const qValue = parseInput(qText);
+    if (qValue === null) return "Поле q: нужно целое неотрицательное число.";
+    if (qValue < 2n) return "Поле q: простое q должно быть больше 1.";
+    if (parseInput(eText) === null) return "Поле e: нужно целое неотрицательное число.";
+    if (parseInput(messageText) === null) return "Поле m: нужно целое неотрицательное число.";
+    if (parseInput(rText) === null) return "Поле r: нужно целое неотрицательное число.";
+    if (parseInput(commonMText) === null) return "Поле m для общей атаки: нужно целое неотрицательное число.";
     return "";
   });
 
@@ -184,13 +200,24 @@
     return `x = ${x}: h = g^x mod p.`;
   });
 
-  function refreshBounds(nextN = n) {
-    message = clampBig(message, nextN);
-    messageText = message.toString();
-    commonM = clampBig(commonM, nextN);
-    commonMText = commonM.toString();
-    r = clampBig(r, nextN);
-    rText = r.toString();
+  function clampBounds(nextN = n) {
+    if (nextN <= 1n) return;
+    const nextMessage = clampBig(parseInput(messageText) ?? message, nextN);
+    message = nextMessage;
+    messageText = nextMessage.toString();
+    const nextCommonM = clampBig(parseInput(commonMText) ?? commonM, nextN);
+    commonM = nextCommonM;
+    commonMText = nextCommonM.toString();
+    const nextR = clampBig(parseInput(rText) ?? r, nextN);
+    r = nextR;
+    rText = nextR.toString();
+  }
+
+  function commitBounds() {
+    if (p <= 1n || q <= 1n) return;
+    const nextN = p * q;
+    if (nextN <= 1n) return;
+    clampBounds(nextN);
   }
 
   function setPValue(value) {
@@ -198,11 +225,18 @@
     const parsed = parseInput(value);
     if (parsed === null) return;
     p = parsed;
-    refreshBounds(p * q);
     presetId = "custom";
     genBits = 0;
     genAttempts = 0;
     genError = "";
+  }
+
+  function commitPText() {
+    const parsed = parseInput(pText);
+    if (parsed === null) return;
+    p = parsed;
+    pText = parsed.toString();
+    commitBounds();
   }
 
   function setQValue(value) {
@@ -210,11 +244,18 @@
     const parsed = parseInput(value);
     if (parsed === null) return;
     q = parsed;
-    refreshBounds(p * q);
     presetId = "custom";
     genBits = 0;
     genAttempts = 0;
     genError = "";
+  }
+
+  function commitQText() {
+    const parsed = parseInput(qText);
+    if (parsed === null) return;
+    q = parsed;
+    qText = parsed.toString();
+    commitBounds();
   }
 
   function setEValue(value) {
@@ -230,28 +271,46 @@
     messageText = value;
     const parsed = parseInput(value);
     if (parsed === null) return;
+    message = parsed;
+    presetId = "custom";
+  }
+
+  function commitMessage() {
+    const parsed = parseInput(messageText);
+    if (parsed === null || n <= 1n) return;
     const clamped = clampBig(parsed, n);
     message = clamped;
-    if (clamped !== parsed) messageText = clamped.toString();
-    presetId = "custom";
+    messageText = clamped.toString();
   }
 
   function setRValue(value) {
     rText = value;
     const parsed = parseInput(value);
     if (parsed === null) return;
+    r = parsed;
+  }
+
+  function commitR() {
+    const parsed = parseInput(rText);
+    if (parsed === null || n <= 1n) return;
     const clamped = clampBig(parsed, n);
     r = clamped;
-    if (clamped !== parsed) rText = clamped.toString();
+    rText = clamped.toString();
   }
 
   function setCommonMValue(value) {
     commonMText = value;
     const parsed = parseInput(value);
     if (parsed === null) return;
+    commonM = parsed;
+  }
+
+  function commitCommonM() {
+    const parsed = parseInput(commonMText);
+    if (parsed === null || n <= 1n) return;
     const clamped = clampBig(parsed, n);
     commonM = clamped;
-    if (clamped !== parsed) commonMText = clamped.toString();
+    commonMText = clamped.toString();
   }
 
   function choosePreset(id) {
@@ -297,7 +356,7 @@
     const nextN = result.n;
     message = nextN > 4n ? randomBelow(nextN - 2n) + 2n : randomBelow(nextN);
     messageText = message.toString();
-    refreshBounds(nextN);
+    clampBounds(nextN);
     presetId = "custom";
     genBits = result.bits;
     genAttempts = result.attempts;
@@ -408,6 +467,7 @@
           list="rsa-prime-options"
           value={pText}
           oninput={(event) => setPValue(event.currentTarget.value)}
+          onblur={commitPText}
           spellcheck="false"
           autocomplete="off"
         />
@@ -421,6 +481,7 @@
           list="rsa-prime-options"
           value={qText}
           oninput={(event) => setQValue(event.currentTarget.value)}
+          onblur={commitQText}
           spellcheck="false"
           autocomplete="off"
         />
@@ -445,6 +506,7 @@
           inputmode="numeric"
           value={messageText}
           oninput={(event) => setMessageValue(event.currentTarget.value)}
+          onblur={commitMessage}
           spellcheck="false"
           autocomplete="off"
         />
@@ -481,8 +543,8 @@
         <option value={value.toString()}></option>
       {/each}
     </datalist>
-    {#if invalidField}
-      <div class="rsa-error" role="alert">Поле {invalidField}: нужно целое неотрицательное число.</div>
+    {#if inputError}
+      <div class="rsa-error" role="alert">{inputError}</div>
     {:else if !keys.ok}
       <div class="rsa-error" role="alert">{keys.error}</div>
     {/if}
@@ -525,7 +587,7 @@
       <div class="rsa-result-lines">
         <div class="rsa-result-line">
           <span class="rsa-result-label">m</span>
-          <b class="rsa-message-value">{message}</b>
+          <b class="rsa-message-value">{messageValue}</b>
           <span class="rsa-result-tail">исходное</span>
         </div>
         <div class="rsa-result-line">
@@ -537,7 +599,7 @@
           <span class="rsa-result-label"><Formula tex={"c^d \\bmod n"} /></span>
           <b class="rsa-decrypt-value">{decrypted ?? "—"}</b>
           <span class="rsa-result-tail">
-            {#if decrypted !== null && decrypted === message}
+            {#if decrypted !== null && decrypted === messageValue}
               совпало с m
             {:else if keys.ok}
               не совпало
@@ -622,6 +684,7 @@
           inputmode="numeric"
           value={rText}
           oninput={(event) => setRValue(event.currentTarget.value)}
+          onblur={commitR}
           spellcheck="false"
           autocomplete="off"
         />
@@ -659,6 +722,7 @@
           inputmode="numeric"
           value={commonMText}
           oninput={(event) => setCommonMValue(event.currentTarget.value)}
+          onblur={commitCommonM}
           spellcheck="false"
           autocomplete="off"
         />
@@ -670,7 +734,11 @@
           <div><span><Formula tex="u, v" /></span><b>{common.u}, {common.v}</b></div>
           <div><span><Formula tex="c_1^u c_2^v" /></span><b class="rsa-common-recovered">{common.recovered}</b></div>
         </div>
-        <div class="rsa-verdict is-warn">Восстановлено m = {common.recovered}; проверьте, что 17u + 7v = {17n * common.u + 7n * common.v}.</div>
+        {#if common.recovered === commonMValue && 17n * common.u + 7n * common.v === 1n}
+          <div class="rsa-verdict is-warn">Восстановлено m = {common.recovered}; проверьте, что 17u + 7v = {17n * common.u + 7n * common.v}.</div>
+        {:else}
+          <div class="rsa-verdict is-bad rsa-common-mismatch">Атака не подтвердилась: получено {common.recovered}, ожидалось m = {commonMValue} (17u + 7v = {17n * common.u + 7n * common.v}).</div>
+        {/if}
       {:else}
         <div class="rsa-error">{common.error}</div>
       {/if}

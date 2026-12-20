@@ -14,8 +14,10 @@ import {
   flowValue,
   hallWitnesses,
   MATCHING_PRESETS,
+  MAX_FLOW_CAPACITY,
   matchingPresetById,
   maxFlow,
+  parseCapacity,
   presetById,
   residualArcs,
   residualReachable,
@@ -177,7 +179,21 @@ describe("expanded flow networks", () => {
     expect(validateNetwork(3, [{ from: 0, to: 1, cap: 1.5 }])).not.toBeNull();
     expect(validateNetwork(3, [{ from: 0, to: 1, cap: Number.NaN }])).not.toBeNull();
     expect(validateNetwork(3, [{ from: 0, to: 1, cap: Number.POSITIVE_INFINITY }])).not.toBeNull();
+    expect(validateNetwork(3, [{ from: 0, to: 1, cap: MAX_FLOW_CAPACITY + 1 }])).not.toBeNull();
     expect(validateNetwork(3, [{ from: 0, to: 3, cap: 1 }])).not.toBeNull();
+  });
+
+  test("capacity input accepts only integers 0..999 and explains invalid text", () => {
+    expect(MAX_FLOW_CAPACITY).toBe(999);
+    expect(parseCapacity("0")).toEqual({ ok: true, cap: 0 });
+    expect(parseCapacity("7")).toEqual({ ok: true, cap: 7 });
+    expect(parseCapacity(" 42 ")).toEqual({ ok: true, cap: 42 });
+    expect(parseCapacity("999")).toEqual({ ok: true, cap: 999 });
+    for (const raw of ["", "   ", "1.5", "1e3", "-1", "1000", "abc", "+5"]) {
+      const parsed = parseCapacity(raw);
+      expect(parsed.ok).toBe(false);
+      if (!parsed.ok) expect(parsed.error).toContain("целым числом от 0 до 999");
+    }
   });
 
   test("missing-edge finder skips occupied pairs and reports when complete", () => {

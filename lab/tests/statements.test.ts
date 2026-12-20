@@ -6,6 +6,7 @@ import {
   analyzeFormula,
   analyzeNormalForms,
   canonicalForms,
+  canonicalTermNote,
   defaultEvaluationRow,
   evaluateAnnotatedRow,
   formatGrouped,
@@ -233,6 +234,21 @@ describe("canonical DNF and CNF", () => {
     }
     expect(forms.dnf.terms.map((term) => term.row)).toEqual(forms.minterms);
     expect(forms.cnf.terms.map((term) => term.row)).toEqual(forms.maxterms);
+  });
+
+  test("canonical term witness wording stays local to the term row", () => {
+    const forms = canonicalForms(parse("A → B"));
+    expect(forms.minterms.length).toBeGreaterThan(1);
+    const minterm = canonicalTermNote("minterm");
+    expect(minterm).toContain("только на этом наборе");
+    expect(minterm).toContain("на нём f = 1");
+    expect(minterm).toContain("остальных строках f может быть и 0, и 1");
+    expect(minterm).not.toContain("на всех остальных строках f = 0");
+    const maxterm = canonicalTermNote("maxterm");
+    expect(maxterm).toContain("только на этом наборе");
+    expect(maxterm).toContain("на нём f = 0");
+    expect(maxterm).toContain("остальных строках f может быть и 0, и 1");
+    expect(maxterm).not.toContain("на всех остальных строках f = 1");
   });
 
   test("handles tautology, contradiction and constants", () => {

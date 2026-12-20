@@ -4,11 +4,11 @@
   import Segmented from "../shared/Segmented.svelte";
   import {
     addTmState,
+    binaryWordError,
     buildTmFromDraft,
     clampTmStepLimit,
     emptyTmDraft,
     formatTmTransition,
-    normalizeWord,
     removeTmState,
     runTm,
     setTmCell,
@@ -42,14 +42,15 @@
   const maxSteps = $derived(clampTmStepLimit(limitText));
   const hasErrors = $derived(validation.issues.length > 0);
   const isCustom = $derived(machineId === "custom" && Boolean(customDraft));
-  const run = $derived(runTm(machine, input, hasErrors ? 0 : maxSteps));
+  const wordError = $derived(binaryWordError(input));
+  const run = $derived(runTm(machine, wordError ? "" : input, hasErrors || wordError ? 0 : maxSteps));
   const frames = $derived(run.frames);
   const safeCursor = $derived(stepMode ? Math.min(cursor, frames.length - 1) : frames.length - 1);
   const current = $derived(frames[safeCursor] ?? frames[0]);
   const atEnd = $derived(safeCursor >= frames.length - 1);
-  const statusLabel = $derived(hasErrors ? "ошибка программы" : STATUS_LABELS[current.status] ?? current.status);
+  const statusLabel = $derived(wordError ? "ошибка ввода" : hasErrors ? "ошибка программы" : STATUS_LABELS[current.status] ?? current.status);
   const statusTone = $derived(
-    hasErrors ? "bad" : current.status === "accept" ? "ok" : current.status === "reject" ? "bad" : current.status,
+    wordError || hasErrors ? "bad" : current.status === "accept" ? "ok" : current.status === "reject" ? "bad" : current.status,
   );
   const tapeText = $derived(current.tape.join("").replace(/_/g, ""));
   const activeKey = $derived(current.transitionKey ?? "");
@@ -104,7 +105,7 @@
   }
 
   function setInput(value) {
-    input = normalizeWord(value);
+    input = value;
     cursor = 0;
   }
 
@@ -247,7 +248,7 @@
       />
       <label class="theory-field tm-input-field">
         <span class="control-label">Лента на входе</span>
-        <input class="tm-input" type="text" inputmode="numeric" value={input} oninput={(event) => setInput(event.currentTarget.value)} placeholder="0 и 1; пусто = одна пустая клетка" />
+        <input class="tm-input" type="text" inputmode="numeric" value={input} oninput={(event) => setInput(event.currentTarget.value)} aria-invalid={wordError ? "true" : undefined} placeholder="0 и 1; пусто = одна пустая клетка" />
       </label>
       <label class="theory-field tm-limit-field">
         <span class="control-label">Лимит шагов</span>
@@ -282,11 +283,18 @@
     <p class="theory-note">{description}</p>
     <p class="theory-note tm-limit-note">Шагов за запуск: {maxSteps}. Диапазон 1–5000, по умолчанию 300.</p>
     <div class={`theory-status tm-status is-${statusTone}`} role="status">
-      <b>{statusLabel}</b>
-      <span>{stepMode ? `шаг ${current.step} из ${maxSteps}; состояние ${current.state}` : `итог: шаг ${current.step}; состояние ${current.state}`}</span>
-      <span class="theory-step-indicator">лента {tapeText || "—"}</span>
+      {#if wordError}
+        <b>ошибка ввода</b>
+        <span>{wordError}</span>
+      {:else}
+        <b>{statusLabel}</b>
+        <span>{stepMode ? `шаг ${current.step} из ${maxSteps}; состояние ${current.state}` : `итог: шаг ${current.step}; состояние ${current.state}`}</span>
+        <span class="theory-step-indicator">лента {tapeText || "—"}</span>
+      {/if}
     </div>
-    {#if hasErrors}
+    {#if wordError}
+      <div class="theory-warning tm-input-warning" role="alert">{wordError}</div>
+    {:else if hasErrors}
       <div class="theory-warning tm-invalid-warning">Программа не запущена: исправьте ошибки в таблице переходов.</div>
     {:else if current.status === "limit"}
       <div class="theory-warning">Машина не остановилась за {maxSteps} шагов. Это не доказательство незавершения - лишь граница наблюдения.</div>

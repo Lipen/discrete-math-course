@@ -104,71 +104,147 @@ export function encodeTree(input: TreeInput): Built<TreeWitness> {
   };
 }
 
-interface SubcubeWitness {
+interface TreeConflict {
+  kind: "conflict";
   fixed: number[];
-  values: number[];
   rowA: number;
   rowB: number;
 }
 
-function subcubeWitness(f: number[], depth: number): string | null {
-  const targetFixed = Math.min(depth, N);
-  let witness: SubcubeWitness | null = null;
-  for (let mask = 0; mask < 1 << N; mask++) {
-    const fixed: number[] = [];
-    for (let variable = 0; variable < N; variable++) if (mask & (1 << variable)) fixed.push(variable);
-    if (fixed.length > depth) continue;
-    for (let assignment = 0; assignment < 1 << fixed.length; assignment++) {
-      let constant = true;
-      let firstRow = -1;
-      let firstValue = -1;
-      let secondRow = -1;
-      for (let row = 0; row < 1 << N; row++) {
-        let matches = true;
-        for (let index = 0; index < fixed.length; index++) {
-          const value = (assignment >> (fixed.length - 1 - index)) & 1;
-          if (bitAt(row, fixed[index]) !== value) {
-            matches = false;
-            break;
-          }
-        }
-        if (!matches) continue;
-        if (firstRow === -1) {
-          firstRow = row;
-          firstValue = f[row];
-        } else if (f[row] !== firstValue) {
-          constant = false;
-          secondRow = row;
-          break;
-        }
-      }
-      if (constant) return null;
-      if (!witness && secondRow !== -1 && fixed.length === targetFixed) {
-        witness = { fixed, values: assignmentBits(assignment, fixed.length), rowA: firstRow, rowB: secondRow };
-      }
-    }
-  }
-  if (!witness) return null;
-  const fixedText =
-    witness.fixed.length === 0
-      ? "весь куб"
-      : witness.fixed.map((variable, index) => `x${variable + 1}=${witness.values[index]}`).join(", ");
-  const free = [0, 1, 2].filter((variable) => !witness.fixed.includes(variable));
-  const freeText =
-    free.length === 0
-      ? "свободных переменных нет"
-      : `${free.map((variable) => `x${variable + 1}`).join(", ")} ${free.length === 1 ? "свободна" : "свободны"}`;
-  return (
-    `Лист глубины ${depth} фиксирует не больше ${targetFixed === 1 ? "одной переменной" : `${targetFixed} переменных`} и содержит подкуб с ${targetFixed === 1 ? "одной фиксацией" : `${targetFixed} фиксациями`}. ` +
-    `Постоянных подкубов нет: например, ${fixedText} (${freeText}) содержит наборы ` +
-    `${binary(witness.rowA)} и ${binary(witness.rowB)} со значениями ${f[witness.rowA]} и ${f[witness.rowB]}.`
-  );
+interface TreeBranchChild {
+  variable: number;
+  value: 0 | 1;
+  certificate: TreeCertificate;
 }
 
-function assignmentBits(value: number, width: number): number[] {
-  const out: number[] = [];
-  for (let index = width - 1; index >= 0; index--) out.push((value >> index) & 1);
-  return out;
+interface TreeBranch {
+  kind: "branch";
+  depth: number;
+  children: TreeBranchChild[];
+}
+
+type TreeCertificate = TreeConflict | TreeBranch;
+
+function rowsFor(fixed: number[]): number[] {
+  const rows: number[] = [];
+  for (let row = 0; row < 1 << N; row++) {
+    let matches = true;
+    for (let variable = 0; variable < N; variable++) {
+      if (fixed[variable] !== -1 && bitAt(row, variable) !== fixed[variable]) {
+        matches = false;
+        break;
+      }
+    }
+    if (matches) rows.push(row);
+  }
+  return rows;
+}
+
+function impossibilityCertificate(f: number[], depth: number): TreeCertificate | null {
+  const cache = new Map<string, TreeCertificate | null>();
+
+  function solve(fixed: number[], remaining: number): TreeCertificate | null {
+    const key = `${fixed.map((value) => (value === -1 ? "*" : String(value))).join("")}:${remaining}`;
+    if (cache.has(key)) return cache.get(key) ?? null;
+    const rows = rowsFor(fixed);
+    const firstValue = f[rows[0]];
+    const differing = rows.find((row) => f[row] !== firstValue);
+    if (differing === undefined) {
+      cache.set(key, null);
+      return null;
+    }
+    if (remaining === 0) {
+      const conflict: TreeConflict = {
+        kind: "conflict",
+        fixed: fixed.slice(),
+        rowA: rows[0],
+        rowB: differing,
+      };
+      cache.set(key, conflict);
+      return conflict;
+    }
+    const children: TreeBranchChild[] = [];
+    for (let variable = 0; variable < N; variable++) {
+      if (fixed[variable] !== -1) continue;
+      const branch0 = fixed.slice();
+      branch0[variable] = 0;
+      const cert0 = solve(branch0, remaining - 1);
+      const branch1 = fixed.slice();
+      branch1[variable] = 1;
+      const cert1 = solve(branch1, remaining - 1);
+      let value: 0 | 1;
+      let certificate: TreeCertificate;
+      if (cert0 !== null) {
+        value = 0;
+        certificate = cert0;
+      } else if (cert1 !== null) {
+        value = 1;
+        certificate = cert1;
+      } else {
+        cache.set(key, null);
+        return null;
+      }
+      children.push({ variable, value, certificate });
+    }
+    const branch: TreeBranch = { kind: "branch", depth: remaining, children };
+    cache.set(key, branch);
+    return branch;
+  }
+
+  return solve(new Array<number>(N).fill(-1), depth);
+}
+
+function hasConstantSubcubeAtDepth(f: number[], depth: number): boolean {
+  const codimension = Math.min(depth, N);
+  for (let mask = 0; mask < 1 << N; mask++) {
+    const fixedVariables: number[] = [];
+    for (let variable = 0; variable < N; variable++) if (mask & (1 << variable)) fixedVariables.push(variable);
+    if (fixedVariables.length !== codimension) continue;
+    for (let assignment = 0; assignment < 1 << fixedVariables.length; assignment++) {
+      const fixed = new Array<number>(N).fill(-1);
+      for (let index = 0; index < fixedVariables.length; index++) {
+        fixed[fixedVariables[index]] = (assignment >> (fixedVariables.length - 1 - index)) & 1;
+      }
+      const rows = rowsFor(fixed);
+      const firstValue = f[rows[0]];
+      if (rows.every((row) => f[row] === firstValue)) return true;
+    }
+  }
+  return false;
+}
+
+function fixedText(fixed: number[]): string {
+  const parts: string[] = [];
+  for (let variable = 0; variable < N; variable++) {
+    if (fixed[variable] !== -1) parts.push(`x${variable + 1}=${fixed[variable]}`);
+  }
+  return parts.length === 0 ? "весь куб" : parts.join(", ");
+}
+
+function describeCertificate(certificate: TreeCertificate, f: number[], top = false): string {
+  if (certificate.kind === "conflict") {
+    return `подкуб ${fixedText(certificate.fixed)} непостоянен: набор ${binary(certificate.rowA)} даёт ${f[certificate.rowA]}, а ${binary(certificate.rowB)} даёт ${f[certificate.rowB]}`;
+  }
+  const branches = certificate.children
+    .map((child) => {
+      const name = `x${child.variable + 1}`;
+      return `при тесте ${name} ветка ${name}=${child.value} оставляет глубину ${certificate.depth - 1}, где ${describeCertificate(child.certificate, f)}`;
+    })
+    .join("; ");
+  return top
+    ? `Дерево глубины ${certificate.depth} невозможно: для любого первого теста остаётся неразрешимая ветка (${branches})`
+    : `ни один из оставшихся тестов не спасает (${branches})`;
+}
+
+function subcubeWitness(f: number[], depth: number): string | null {
+  const certificate = impossibilityCertificate(f, depth);
+  if (!certificate) return null;
+  const description =
+    certificate.kind === "conflict"
+      ? `Дерево глубины 0 невозможно: ${describeCertificate(certificate, f)}`
+      : describeCertificate(certificate, f, true);
+  const noConstantSubcubes = hasConstantSubcubeAtDepth(f, depth) ? "" : " Постоянных подкубов нет.";
+  return `${description}.${noConstantSubcubes}`;
 }
 
 function binary(row: number): string {

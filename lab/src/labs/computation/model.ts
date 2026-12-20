@@ -58,6 +58,10 @@ export function normalizeWord(word: string): string {
   return word.replace(/[^01]/g, "");
 }
 
+export function binaryWordError(word: string): string {
+  return /^[01]*$/.test(word) ? "" : "Слово должно состоять только из символов 0 и 1.";
+}
+
 export function runDfa(definition: DfaDefinition, word: string): DfaRun {
   const normalized = normalizeWord(word);
   let state = 0;
@@ -929,7 +933,7 @@ export const LANGUAGE_CARDS: LanguageCard[] = [
     title: "HALT",
     description: "{<M, w> | машина M останавливается на w}",
     answer: "recognizable",
-    why: "Симуляция останавливается и принимает, если M остановилась. Неразрешим диагонализацией: HALT ≤ Aₜₘ и Aₜₘ неразрешим.",
+    why: "Симуляция останавливается и принимает, если M остановилась. Неразрешим сведением Aₜₘ ≤ HALT: из решателя HALT строится решатель Aₜₘ.",
   },
   {
     id: "e-tm",

@@ -93,6 +93,7 @@
     <button type="button" class="ghost" onclick={resetView}>Сброс ракурса</button>
   </div>
 
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_no_noninteractive_tabindex (вращение гиперкуба с клавиатуры; svg не входит в интерактивные роли Svelte) -->
   <svg
     class="hc4-svg"
     viewBox={`0 0 ${width} ${height}`}

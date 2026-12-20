@@ -59,7 +59,7 @@
     if (event.target === event.currentTarget) onClose();
   }}
 >
-  <section bind:this={panel} class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="lab-modal-title">
+  <div bind:this={panel} class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="lab-modal-title">
     <header class="modal-head">
       <div>
         {#if eyebrow}<div class="eyebrow">{eyebrow}</div>{/if}
@@ -76,5 +76,5 @@
         {@render footer()}
       </footer>
     {/if}
-  </section>
+  </div>
 </div>

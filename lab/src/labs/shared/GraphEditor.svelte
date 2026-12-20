@@ -660,15 +660,15 @@
   });
 </script>
 
-<div
-  class={`graph-editor${connectMode ? " is-connecting" : ""}`}
+<svelte:window
   onkeydown={(event) => {
     if (event.key === "Escape" && connectMode) {
       event.preventDefault();
       cancelConnect();
     }
   }}
->
+/>
+<div class={`graph-editor${connectMode ? " is-connecting" : ""}`}>
   {#if layoutEnabled}
     <div class="graph-toolbar">
       <div class="graph-mode" role="group" aria-label="Режим раскладки графа">
@@ -729,6 +729,7 @@
         <text class={`graph-start-label ${startLabelClass}`} x={startNode.x - nodeRadius - 72} y={startNode.y - 9}>старт</text>
       {/if}
       {#each edgeViews as view (view.edge.id)}
+        <!-- svelte-ignore a11y_no_static_element_interactions (группа только синхронизирует подсветку ребра при наведении) -->
         <g
           class={`graph-edge-group${view.edge.groupClass ? " " + view.edge.groupClass : ""}`}
           onpointerenter={() => {
@@ -760,6 +761,7 @@
             >{view.edge.label}</text>
           {/if}
           {#if view.edge.id !== undefined && view.edge.interactive !== false && (edgeHitInteractive || (edgeDragEnabled && typeof view.edge.path !== "string"))}
+            <!-- svelte-ignore a11y_no_noninteractive_tabindex (хит-область получает role=button и tabindex по одному условию, Svelte не связывает их) -->
             <path
               class={`graph-edge-hit${view.edge.hitClass ? " " + view.edge.hitClass : ""}`}
               d={view.d}
@@ -809,6 +811,7 @@
         />
       {/if}
       {#each nodes as node (node.id)}
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex (роль узла вычисляется из флагов draggable/allowConnect; tabindex включается только для интерактивного режима) -->
         <g
           class={`graph-node ${nodeClass}${node.className ? " " + node.className : ""}${activeNodeHover === node.id ? " is-hover" : ""}${connectAnchor === node.id ? " is-connect-source" : ""}${currentNodeId === node.id ? " is-current" : ""}${node.accepting ? " is-accepting" : ""}${interactiveNodes ? "" : " is-static"}`}
           transform={`translate(${node.x} ${node.y})`}

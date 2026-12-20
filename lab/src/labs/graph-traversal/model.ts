@@ -329,32 +329,36 @@ export interface DfsResult {
   cycleWitness: { edge: string; from: number; to: number } | null;
 }
 
-function kahnOrder(n: number, edges: RawEdge[]): number[] | null {
+function dfsForestTopologicalOrder(n: number, edges: RawEdge[], source: number): number[] | null {
   const safeN = Math.max(0, n);
-  const adj: number[][] = Array.from({ length: safeN }, () => []);
-  const indegree = new Array<number>(safeN).fill(0);
-  for (const edge of edges) {
-    if (!Number.isInteger(edge.from) || !Number.isInteger(edge.to)) continue;
-    if (edge.from < 0 || edge.to < 0 || edge.from >= safeN || edge.to >= safeN) continue;
-    adj[edge.from].push(edge.to);
-    indegree[edge.to] += 1;
-  }
-  const queue: number[] = [];
-  for (let v = 0; v < safeN; v++) if (indegree[v] === 0) queue.push(v);
-  queue.sort((a, b) => a - b);
-  const order: number[] = [];
-  while (queue.length > 0) {
-    const u = queue.shift() as number;
-    order.push(u);
-    for (const v of adj[u] ?? []) {
-      indegree[v] -= 1;
-      if (indegree[v] === 0) {
-        queue.push(v);
-        queue.sort((a, b) => a - b);
+  const adj = adjacencyList(safeN, edges, true);
+  const color: DfsColor[] = new Array(safeN).fill("white");
+  const finish: number[] = [];
+  let acyclic = true;
+  const visit = (u: number) => {
+    color[u] = "gray";
+    for (const entry of adj[u] ?? []) {
+      const v = entry.to;
+      if (color[v] === "gray") {
+        acyclic = false;
+        return;
       }
+      if (color[v] === "white") visit(v);
+      if (!acyclic) return;
     }
+    color[u] = "black";
+    finish.push(u);
+  };
+  const roots: number[] = [];
+  if (Number.isInteger(source) && source >= 0 && source < safeN) roots.push(source);
+  for (let v = 0; v < safeN; v++) {
+    if (v !== source) roots.push(v);
   }
-  return order.length === safeN ? order : null;
+  for (const root of roots) {
+    if (color[root] === "white") visit(root);
+    if (!acyclic) return null;
+  }
+  return finish.reverse();
 }
 
 export function dfs(n: number, edges: RawEdge[], directed: boolean, source: number): DfsResult {
@@ -391,7 +395,7 @@ export function dfs(n: number, edges: RawEdge[], directed: boolean, source: numb
 
   if (!Number.isInteger(source) || source < 0 || source >= safeN) {
     snapshot("done", "Источник вне графа: обход не начат.");
-    const topo = directed ? kahnOrder(safeN, edges) : null;
+    const topo = directed ? dfsForestTopologicalOrder(safeN, edges, source) : null;
     return {
       directed,
       source,
@@ -468,7 +472,7 @@ export function dfs(n: number, edges: RawEdge[], directed: boolean, source: numb
   activeEdge = null;
   const unreachable: number[] = [];
   for (let v = 0; v < safeN; v++) if (discovery[v] === null) unreachable.push(v);
-  const topo = directed ? kahnOrder(safeN, edges) : null;
+  const topo = directed ? dfsForestTopologicalOrder(safeN, edges, source) : null;
   const isDag = directed ? topo !== null : null;
   if (directed) {
     snapshot(

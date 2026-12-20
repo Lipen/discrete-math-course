@@ -6,6 +6,7 @@ import {
   analyzeLines,
   exerciseLines,
   exercises,
+  insertLineAt,
   type Line,
   lineRefRanges,
   lineRefsLabel,
@@ -502,6 +503,34 @@ describe("iff introduction", () => {
     ];
     const message = errorOf({ formula: "A ↔ B", rule: "iffI", refs: [3, 4, 5, 6], depth: 0 }, previous);
     expect(message).toMatch(/глубин/i);
+  });
+});
+
+describe("inserting proof rows", () => {
+  test("a top-level row before a closing rule does not extend the subproof range", () => {
+    const lines = [
+      premise("A → B"),
+      line("A", "assumption", [], 1),
+      line("B", "implE", [1, 2], 1),
+      line("A → B", "implI", [2, 3]),
+    ];
+    insertLineAt(lines, 3, line("A", "reiterate", [1], 0));
+    expect(lines).toHaveLength(5);
+    expect(lines[4].rule).toBe("implI");
+    expect(lines[4].refs).toEqual([2, 3]);
+  });
+
+  test("a row inserted inside the subproof extends the closing range and stays valid", () => {
+    const lines = [
+      premise("A → B"),
+      line("A", "assumption", [], 1),
+      line("B", "implE", [1, 2], 1),
+      line("A → B", "implI", [2, 3]),
+    ];
+    insertLineAt(lines, 3, line("B", "reiterate", [3], 1));
+    expect(lines.map((item) => item.rule)).toEqual(["premise", "assumption", "implE", "reiterate", "implI"]);
+    expect(lines[4].refs).toEqual([2, 3, 4]);
+    expect(analyzeLines(lines).map((item) => item.status)).toEqual(lines.map(() => "ok"));
   });
 });
 

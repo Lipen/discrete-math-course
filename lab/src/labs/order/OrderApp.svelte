@@ -181,15 +181,8 @@
     if (!dec) return { kind: "no-poset", chosen: [], lower: [], upper: [], glb: null, lub: null };
     const chosen = [...selected].sort((a, b) => a - b);
     if (!chosen.length) return { kind: "empty", chosen, lower: [], upper: [], glb: null, lub: null };
-    const lower = [];
-    const upper = [];
-    for (let x = 1; x <= n; x++) {
-      if (chosen.every((s) => R[x - 1][s - 1])) lower.push(x);
-      if (chosen.every((s) => R[s - 1][x - 1])) upper.push(x);
-    }
-    const glb = lower.find((x) => lower.every((y) => R[x - 1][y - 1])) ?? null;
-    const lub = upper.find((x) => upper.every((y) => R[y - 1][x - 1])) ?? null;
-    return { kind: "ready", chosen, lower, upper, glb, lub };
+    const bounds = Order.subsetBounds(R, chosen);
+    return { kind: "ready", chosen, ...bounds };
   });
 
   const subsetKindText = $derived.by(() => {

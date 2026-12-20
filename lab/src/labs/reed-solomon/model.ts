@@ -376,6 +376,11 @@ export function receivedFor(message: number[], errors: ErrorEntry[], field: Fiel
   return out;
 }
 
+/** Valid message lengths for the UI: 1 <= k < n (k = n has no redundancy). */
+export function kValuesForField(field: FieldId = "gf8"): number[] {
+  return Array.from({ length: getField(field).n - 1 }, (_, index) => index + 1);
+}
+
 export function parameters(
   k: number,
   field: FieldId = "gf8",

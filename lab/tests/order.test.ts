@@ -23,6 +23,7 @@ import {
   presetN5,
   strictDerivative,
   strictPairs,
+  subsetBounds,
   widestAntichain,
 } from "../src/domain/order";
 import { type Matrix, transitiveClosure } from "../src/domain/sets";
@@ -492,6 +493,18 @@ describe("lattice inspector", () => {
       join: 6,
     });
     expect(pairBounds(matrix, 2, 2)).toMatchObject({ meet: 2, join: 2 });
+    expect(subsetBounds(matrix, [2, 3])).toEqual({
+      lower: [1],
+      upper: [5, 6],
+      glb: 1,
+      lub: 5,
+    });
+    expect(subsetBounds(matrix, [4, 5])).toEqual({
+      lower: [1, 2],
+      upper: [6],
+      glb: 2,
+      lub: 6,
+    });
     const pairs = allPairBounds(matrix);
     expect(pairs.length).toBe(21);
     expect(pairs.filter((item) => item.meet === null || item.join === null)).toEqual([]);

@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   addNfaState,
   addTmState,
+  binaryWordError,
   buildTmFromDraft,
   checkNfaDfaEquivalence,
   clampTmStepLimit,
@@ -88,6 +89,13 @@ describe("automata", () => {
     expect(runDfa(one1, "00100").accepted).toBe(true);
     expect(runDfa(one1, "00101").accepted).toBe(false);
     expect(DFA_PRESETS.length).toBe(3);
+  });
+
+  test("binary word validation rejects non-binary input explicitly", () => {
+    expect(binaryWordError("")).toBe("");
+    expect(binaryWordError("0101")).toBe("");
+    expect(binaryWordError("10x1")).toContain("0 и 1");
+    expect(binaryWordError("101 ")).toContain("0 и 1");
   });
 });
 
@@ -396,6 +404,9 @@ describe("undecidability cards", () => {
     expect(LANGUAGE_CARDS.find((card) => card.id === "a-tm")?.answer).toBe("recognizable");
     expect(LANGUAGE_CARDS.find((card) => card.id === "e-tm")?.answer).toBe("not-recognizable");
     expect(LANGUAGE_CARDS.find((card) => card.id === "sat")?.answer).toBe("decidable");
+    const halt = LANGUAGE_CARDS.find((card) => card.id === "halt");
+    expect(halt?.why).toContain("Aₜₘ ≤ HALT");
+    expect(halt?.why).not.toContain("HALT ≤ Aₜₘ");
     expect(Object.keys(LANGUAGE_KIND_LABELS).length).toBe(3);
   });
 });
