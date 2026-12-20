@@ -430,8 +430,7 @@
 </div>
 
 {#if singleView === "function"}
-<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role (панель вкладки — раздел содержимого, role="tabpanel" допустим на section) -->
-<section class="card" role="tabpanel" id="panel-bools-view-function" aria-labelledby="tab-bools-view-function">
+<div class="card" role="tabpanel" id="panel-bools-view-function" aria-labelledby="tab-bools-view-function">
   <div class="split">
     <div>
       <h3>Таблица истинности</h3>
@@ -532,12 +531,11 @@
       >{verdict.text}</div>
     </div>
   </div>
-</section>
+</div>
 {/if}
 
 {#if singleView === "canonical"}
-<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role (панель вкладки — раздел содержимого, role="tabpanel" допустим на section) -->
-<section class="card" id="canonical" role="tabpanel" aria-labelledby="tab-bools-view-canonical">
+<div class="card" id="canonical" role="tabpanel" aria-labelledby="tab-bools-view-canonical">
   <h2>Канонические формы: по терму на строку</h2>
   <p class="canon-note">
     СДНФ перечисляет единицы, СКНФ — нули. Вместе они дают ровно <Formula tex="2^n" /> термов и <Formula tex={"n \\cdot 2^n"} /> литералов при любом <Formula tex="n" />: каждая строка получает собственный терм, а соседство наборов из куба и карты в формулы не попадает.
@@ -645,12 +643,11 @@
       </p>
     </div>
   {/if}
-</section>
+</div>
 {/if}
 
 {#if singleView === "cube"}
-<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role (панель вкладки — раздел содержимого, role="tabpanel" допустим на section) -->
-<section class="card" role="tabpanel" id="panel-bools-view-cube" aria-labelledby="tab-bools-view-cube">
+<div class="card" role="tabpanel" id="panel-bools-view-cube" aria-labelledby="tab-bools-view-cube">
   <h2>Куб и карта</h2>
   <div class="split">
     <div>
@@ -758,7 +755,7 @@
       <p class="hint">Клетка задаёт минтерм, нажатие переключает значение. Строки и столбцы упорядочены по коду Грея, поэтому соседние клетки отличаются одной переменной.</p>
     </div>
   </div>
-</section>
+</div>
 {/if}
 {:else}
   <section class="card" id="system">
