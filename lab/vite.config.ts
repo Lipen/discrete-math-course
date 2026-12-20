@@ -108,7 +108,7 @@ function labNotFound(): Plugin {
               .replaceAll("{{catalog}}", "/src/pages/index.html")
               .replaceAll("{{course_nav}}", "")
               .replaceAll("{{course_action}}", "")
-              .replaceAll("{{path}}", shownPath);
+              .replaceAll("{{path}}", () => shownPath);
             if (lab404.includes("{{")) throw new Error("lab-404.html: остался незаполненный плейсхолдер");
             const source = `<!doctype html>
 <html lang="ru" data-section="lab">
@@ -122,6 +122,7 @@ function labNotFound(): Plugin {
 </head>
 <body>
 ${lab404}
+<script type="module" src="/src/entries/site.ts"></script>
 </body>
 </html>`;
             const html = await server.transformIndexHtml(req.url ?? "/", source);

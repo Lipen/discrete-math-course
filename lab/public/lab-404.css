@@ -56,7 +56,6 @@ html[data-section="lab"] body > .skip {
   min-height: 100vh;
   flex-direction: column;
 }
-.lab-404-top,
 .lab-404,
 .lab-404-foot {
   box-sizing: border-box;
@@ -64,75 +63,152 @@ html[data-section="lab"] body > .skip {
   max-width: 1120px;
   margin: 0 auto;
 }
-.lab-404-top {
+.sitebar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-sizing: border-box;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-  padding: 22px 24px 18px;
+  gap: 20px;
+  padding: 9px 26px;
+  background: color-mix(in srgb, var(--lab-paper) 88%, transparent);
   border-bottom: 1px solid var(--lab-line);
+  backdrop-filter: blur(14px);
 }
-.lab-404-brand {
-  display: inline-flex;
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  z-index: 2;
+  padding: 7px 12px;
+  border: 1px solid var(--lab-accent);
+  border-radius: 2px;
+  background: var(--lab-card);
+  color: var(--lab-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.12s ease;
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--lab-accent);
+  outline-offset: 2px;
+}
+.sitebar-brand {
+  display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   color: var(--lab-ink);
   text-decoration: none;
 }
-.lab-404-mark {
+.sitebar-mark {
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   flex: none;
   place-items: center;
+  border: 1px solid var(--lab-ink);
   border-radius: 2px;
-  background: var(--lab-accent);
-  color: var(--lab-on-accent);
+  background: var(--lab-acid);
+  color: #101216;
   font-family: var(--lab-mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: -0.04em;
+  letter-spacing: 0.01em;
 }
-.lab-404-brand-text {
+.sitebar-title {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  line-height: 1.15;
+  line-height: 1.05;
 }
-.lab-404-brand-text b {
-  font-size: 15px;
-  font-weight: 650;
+.sitebar-title b {
+  font-family: var(--lab-sans);
+  font-size: 14px;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
-.lab-404-brand-text small {
+.sitebar-title small {
   color: var(--lab-muted);
   font-family: var(--lab-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
 }
-.lab-404-nav {
+.sitebar-nav {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 18px;
+}
+.sitebar-nav a {
+  color: var(--lab-muted);
+  text-decoration: none;
   font-family: var(--lab-mono);
-  font-size: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.lab-404-nav a {
-  color: var(--lab-muted);
-  text-decoration: none;
-}
-.lab-404-nav a:hover {
+.sitebar-nav a:hover {
   color: var(--lab-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.lab-404-nav a:focus-visible {
+.sitebar-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+.sitebar-gh,
+.sitebar-theme,
+.sitebar-motion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--lab-muted);
+  cursor: pointer;
+}
+.sitebar-gh svg,
+.sitebar-theme svg,
+.sitebar-motion svg {
+  width: 17px;
+  height: 17px;
+}
+.sitebar-gh:hover,
+.sitebar-theme:hover,
+.sitebar-motion:hover {
+  border-color: var(--lab-line);
+  background: var(--lab-card);
+  color: var(--lab-ink);
+}
+.sitebar-theme,
+.sitebar-motion {
+  border-color: var(--lab-line);
+  background: var(--lab-card);
+}
+.sitebar-motion[aria-pressed="false"] {
+  opacity: 0.48;
+}
+.sitebar-theme svg {
+  display: none;
+}
+:root[data-pref="light"] .sitebar-theme .i-light,
+:root[data-pref="dark"] .sitebar-theme .i-dark {
+  display: block;
+}
+.sitebar-gh:focus-visible,
+.sitebar-theme:focus-visible,
+.sitebar-motion:focus-visible {
   outline: 2px solid var(--lab-ink);
-  outline-offset: 3px;
+  outline-offset: 2px;
   box-shadow: 0 0 0 4px var(--lab-acid);
 }
 .lab-404 {
@@ -296,6 +372,11 @@ html[data-section="lab"] body > .skip {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+@media (max-width: 900px) {
+  .sitebar-nav {
+    display: none;
+  }
+}
 @media (max-width: 760px) {
   .lab-404-grid {
     grid-template-columns: 1fr;
@@ -307,8 +388,25 @@ html[data-section="lab"] body > .skip {
     font-size: clamp(64px, 20vw, 100px);
   }
 }
+@media (max-width: 620px) {
+  .sitebar {
+    padding: 8px 16px;
+  }
+  .sitebar-mark {
+    width: 33px;
+    height: 33px;
+  }
+  .sitebar-actions {
+    gap: 4px;
+  }
+  .sitebar-gh,
+  .sitebar-theme,
+  .sitebar-motion {
+    width: 34px;
+    height: 34px;
+  }
+}
 @media (max-width: 440px) {
-  .lab-404-top,
   .lab-404,
   .lab-404-foot {
     padding-right: 16px;

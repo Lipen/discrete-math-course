@@ -11,6 +11,52 @@
         path.textContent = location.pathname;
       }
     }
+    const themeButton = document.querySelector(".lab-404-page .sitebar-theme");
+    const themeApi = window.__theme;
+    if (themeButton && themeApi) {
+      const names = { light: "светлая", dark: "тёмная" };
+      const order = ["light", "dark"];
+      const label = () => {
+        const pref = themeApi.get();
+        themeButton.title = `Тема: ${names[pref]}`;
+        themeButton.setAttribute("aria-label", `Тема оформления: ${names[pref]}. Переключить`);
+      };
+      label();
+      themeButton.addEventListener("click", () => {
+        const pref = themeApi.get();
+        themeApi.set(order[(order.indexOf(pref) + 1) % order.length]);
+        label();
+      });
+    }
+    const motion = document.querySelector(".lab-404-page .sitebar-motion");
+    if (motion) {
+      const key = "dm-motion";
+      let on = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      try {
+        const stored = localStorage.getItem(key);
+        if (stored === "on") on = true;
+        else if (stored === "off") on = false;
+      } catch {
+        // The default preference still applies when storage is unavailable.
+      }
+      const sync = () => {
+        document.documentElement.dataset.motion = on ? "on" : "off";
+        motion.classList.toggle("is-on", on);
+        motion.setAttribute("aria-pressed", String(on));
+        motion.title = `Анимация переходов: ${on ? "включена" : "выключена"}`;
+        motion.setAttribute("aria-label", `Анимация переходов: ${on ? "включена" : "выключена"}. Переключить`);
+      };
+      motion.addEventListener("click", () => {
+        on = !on;
+        try {
+          localStorage.setItem(key, on ? "on" : "off");
+        } catch {
+          // Preference still applies for the current page.
+        }
+        sync();
+      });
+      sync();
+    }
     return;
   }
 

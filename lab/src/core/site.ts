@@ -29,6 +29,10 @@ export function mountSiteBar(catalog: Catalog): void {
   }
 
   if (!document.querySelector(".sitebar")) sitebar();
+  else {
+    const bar = document.querySelector<HTMLElement>(".sitebar");
+    if (bar) bindSitebar(bar);
+  }
   prepareMain();
   if (!isHub) pager(catalog, currentLab);
   if (currentLab) {
@@ -61,8 +65,12 @@ export function mountSiteBar(catalog: Catalog): void {
       </div>
     `;
     document.body.insertBefore(bar, document.body.firstChild);
-    bindTheme(bar.querySelector<HTMLButtonElement>("#theme"));
-    bindMotion(bar.querySelector<HTMLButtonElement>("#motion"));
+    bindSitebar(bar);
+  }
+
+  function bindSitebar(bar: HTMLElement): void {
+    bindTheme(bar.querySelector<HTMLButtonElement>(".sitebar-theme"));
+    bindMotion(bar.querySelector<HTMLButtonElement>(".sitebar-motion"));
   }
 
   function bindMotion(button: HTMLButtonElement | null): void {
