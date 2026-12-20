@@ -272,6 +272,7 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
   const probability = options.probability ?? 0.45;
   const restartEvery = options.restartEvery ?? 800;
   const traceLimit = options.traceLimit ?? 200;
+  const progressEvery = Math.max(250, Math.ceil(maxFlips / 20));
   const rng = mulberry32(options.seed ?? 20261212);
   const n = formula.vars.length;
   const clauses = formula.clauses.map((clause) => clause.lits);
@@ -376,7 +377,7 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
     }
     assignment[Math.abs(chosen)] = !assignment[Math.abs(chosen)];
     stats.flips++;
-    if (options.onProgress && (stats.flips % 250 === 0 || stats.flips === maxFlips)) {
+    if (options.onProgress && (stats.flips % progressEvery === 0 || stats.flips === maxFlips)) {
       options.onProgress(stats.flips, maxFlips);
     }
     if (trace.length < traceLimit) {

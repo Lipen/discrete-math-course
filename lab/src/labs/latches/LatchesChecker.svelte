@@ -20,11 +20,13 @@
 
   let chosen = $state({});
   let running = $state(false);
+  let showProgress = $state(false);
   let checked = $state(0);
   let total = $state(0);
   let result = $state(null);
   let errorText = $state("");
   let worker = null;
+  let progressTimer = 0;
   let requestSeq = 0;
 
   const properties = $derived(CHECKER_PROPERTIES[mode]);
@@ -33,6 +35,11 @@
   const percent = $derived(total > 0 ? Math.min(100, Math.round((checked / total) * 100)) : 0);
 
   function stop() {
+    if (progressTimer) {
+      clearTimeout(progressTimer);
+      progressTimer = 0;
+    }
+    showProgress = false;
     if (worker) {
       worker.terminate();
       worker = null;
@@ -56,9 +63,14 @@
     checked = 0;
     total = countSequences(maxDepth);
     running = true;
+    showProgress = false;
     const current = new CheckerWorker();
     const requestId = ++requestSeq;
     worker = current;
+    progressTimer = window.setTimeout(() => {
+      progressTimer = 0;
+      if (running && worker === current) showProgress = true;
+    }, 150);
     current.onmessage = (event) => {
       const data = event.data;
       if (!data || data.requestId !== requestId) return;
@@ -68,6 +80,11 @@
         return;
       }
       if (data.type === "result") {
+        if (progressTimer) {
+          clearTimeout(progressTimer);
+          progressTimer = 0;
+        }
+        showProgress = false;
         checked = data.checked;
         total = data.total;
         result = data;
@@ -77,6 +94,11 @@
       }
     };
     current.onerror = (event) => {
+      if (progressTimer) {
+        clearTimeout(progressTimer);
+        progressTimer = 0;
+      }
+      showProgress = false;
       errorText = event.message || "Не удалось выполнить проверку.";
       running = false;
       current.terminate();
@@ -123,15 +145,15 @@
 </script>
 
 <Panel class="seq-checker-panel" help={checkerHelp}>
-  <div class="checker">
-    <div class="panel-head">
-      <div>
-        <div class="eyebrow">Проверка</div>
-        <h2>Перебор последовательностей</h2>
-      </div>
-      <span class="checker-limit">до {maxDepth} шагов</span>
+  <div class="panel-head">
+    <div>
+      <div class="eyebrow">Проверка</div>
+      <h2>Перебор последовательностей</h2>
     </div>
+    <span class="checker-limit">до {maxDepth} шагов</span>
+  </div>
 
+  <div class="checker">
     <div class="checker-props" role="group" aria-label="Проверяемые свойства">
       {#each properties as property}
         <button
@@ -146,12 +168,12 @@
     <p class="checker-statement">{selected.statement}</p>
 
     <div class="checker-actions">
-      <button type="button" class="btn btn-primary" onclick={run} disabled={running}>
-        {running ? "Идёт перебор…" : "Проверить перебором"}
+      <button type="button" class="btn btn-primary" onclick={run} disabled={running} aria-busy={running}>
+        Проверить перебором
       </button>
-      {#if running}
+      {#if running && showProgress}
         <div class="checker-progress" role="status" aria-live="polite">
-          <span>{countLabel(checked)} / {countLabel(total)}</span>
+          <span>Проверено: {countLabel(checked)} / {countLabel(total)}</span>
           <span class="checker-bar" aria-hidden="true"><i style={`width: ${percent}%`}></i></span>
         </div>
       {/if}

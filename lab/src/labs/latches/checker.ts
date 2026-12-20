@@ -125,6 +125,7 @@ export function runCheck(request: CheckerRequest, onProgress?: (progress: Checke
   const property = properties.find((item) => item.id === request.propertyId) ?? properties[0];
   const vectors = inputVectors(request.mode);
   const total = countSequences(maxDepth);
+  const progressEvery = Math.max(2048, Math.ceil(total / 20));
   let checked = 0;
   let counterexample: Inputs[] | null = null;
 
@@ -136,7 +137,7 @@ export function runCheck(request: CheckerRequest, onProgress?: (progress: Checke
         const current = lastSample(state);
         const previous = state.history.length >= 2 ? state.history[state.history.length - 2] : current;
         if (property.violated(previous, current)) return path;
-        if (onProgress && checked % 2048 === 0) {
+        if (onProgress && checked % progressEvery === 0) {
           onProgress({ type: "progress", requestId: request.requestId, checked, total });
         }
         return null;

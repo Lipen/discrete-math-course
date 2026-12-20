@@ -31,10 +31,12 @@
   let candidate = $state.raw(null);
   let solving = $state(true);
   let progress = $state(null);
+  let progressVisible = $state(false);
   let cancelled = $state(false);
   let solveError = $state("");
   let runToken = 0;
   let worker = null;
+  let progressTimer = 0;
 
   function keepFocus(update) {
     const active = document.activeElement;
@@ -70,7 +72,16 @@
     };
   }
 
+  function clearProgressTimer() {
+    if (progressTimer) {
+      clearTimeout(progressTimer);
+      progressTimer = 0;
+    }
+  }
+
   function stopWorker() {
+    clearProgressTimer();
+    progressVisible = false;
     if (worker) {
       worker.terminate();
       worker = null;
@@ -85,7 +96,12 @@
     solving = true;
     cancelled = false;
     solveError = "";
+    progressVisible = false;
     progress = { label: "Запуск решателей…", fraction: 0 };
+    progressTimer = window.setTimeout(() => {
+      progressTimer = 0;
+      if (requestId === runToken && worker === currentWorker) progressVisible = true;
+    }, 80);
     currentWorker.onmessage = (event) => {
       const data = event.data;
       if (!data || data.requestId !== requestId) return;
@@ -94,6 +110,8 @@
         return;
       }
       if (data.type === "result") {
+        clearProgressTimer();
+        progressVisible = false;
         keepFocus(() => {
           dpll = data.dpll;
           walksat = data.walksat;
@@ -115,6 +133,8 @@
     };
     currentWorker.onerror = (event) => {
       if (requestId !== runToken) return;
+      clearProgressTimer();
+      progressVisible = false;
       solveError = event.message || "Не удалось выполнить поиск.";
       solving = false;
       progress = null;
@@ -154,9 +174,6 @@
       return;
     }
     keepFocus(() => {
-      dpll = null;
-      walksat = null;
-      strategyRows = [];
       cancelled = false;
       solveError = "";
       solving = true;
@@ -324,7 +341,7 @@
       {dpll}
       {walksat}
       {solving}
-      {progress}
+      progress={progressVisible ? progress : null}
       {cancelled}
       {solveError}
       onRun={rerun}

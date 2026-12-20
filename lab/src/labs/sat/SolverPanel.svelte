@@ -22,8 +22,8 @@
     if (solving) {
       return {
         kind: "warn",
-        text: progress ? `Идёт поиск: ${progress.label}.` : "Идёт поиск: DPLL и WalkSAT запускаются на текущей формуле.",
-        hint: "Солверы работают в отдельном Web Worker: интерфейс не замирает, поиск можно остановить.",
+        text: "Идёт поиск: DPLL и WalkSAT работают в отдельном Web Worker.",
+        hint: "Интерфейс не замирает; поиск можно остановить кнопкой «Остановить».",
       };
     }
     if (cancelled && !dpll) {
@@ -81,24 +81,26 @@
           data-focus-key="walk-seed"
           onclick={onWalkSeed}
         >Новый WalkSAT seed</button>
-        {#if solving}
-          <button
-            type="button"
-            class="ghost"
-            data-action="cancel"
-            data-focus-key="cancel"
-            onclick={onCancel}
-          >Остановить</button>
+        <button
+          type="button"
+          class="ghost sat-cancel"
+          class:is-idle={!solving}
+          data-action="cancel"
+          data-focus-key="cancel"
+          disabled={!solving}
+          onclick={onCancel}
+        >Остановить</button>
+      </div>
+      <div class="sat-progress-slot">
+        {#if solving && progress}
+          <div class="sat-progress" role="status" aria-live="polite">
+            <span>{progress.label}</span>
+            <span class="sat-progress-track" aria-hidden="true">
+              <i style={`width: ${Math.round(Math.min(1, Math.max(0, progress.fraction)) * 100)}%`}></i>
+            </span>
+          </div>
         {/if}
       </div>
-      {#if solving && progress}
-        <div class="sat-progress" role="status" aria-live="polite">
-          <span>{progress.label}</span>
-          <span class="sat-progress-track" aria-hidden="true">
-            <i style={`width: ${Math.round(Math.min(1, Math.max(0, progress.fraction)) * 100)}%`}></i>
-          </span>
-        </div>
-      {/if}
       <div class="sat-solver-grid">
         <SolverCard kind="dpll" result={dpll} {solving} />
         <SolverCard kind="walksat" result={walksat} {solving} />
@@ -114,12 +116,24 @@
 </section>
 
 <style>
+  .sat-cancel.is-idle {
+    visibility: hidden;
+  }
+  .sat-verdict {
+    min-height: 108px;
+  }
+  .sat-progress-slot {
+    display: flex;
+    align-items: center;
+    height: 18px;
+    margin: 0 0 6px;
+  }
   .sat-progress {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 12px;
-    margin: 0 0 10px;
+    margin: 0;
     color: var(--muted);
     font-family: var(--mono);
     font-size: 12px;

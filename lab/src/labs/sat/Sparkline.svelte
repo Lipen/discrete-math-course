@@ -18,7 +18,9 @@
     return out.join(" ");
   });
   const label = $derived(
-    `неудовлетворённых клауз: минимум ${Math.min(...history)} · ${history.length} ${plural(history.length, "шаг", "шага", "шагов")}`,
+    history.length
+      ? `неудовлетворённых клауз: минимум ${Math.min(...history)} · ${history.length} ${plural(history.length, "шаг", "шага", "шагов")}`
+      : "график появится после решения",
   );
 </script>
 
@@ -35,7 +37,5 @@
       <polyline points={points} class="sat-spark-line" />
     {/if}
   </svg>
-  {#if history.length}
-    <p class="sat-spark-label">{label}</p>
-  {/if}
+  <p class="sat-spark-label">{label}</p>
 </div>

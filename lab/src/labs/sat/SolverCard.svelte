@@ -17,26 +17,22 @@
     return result.model ? { text: "SAT", cls: "ok" } : { text: "не нашёл", cls: "warn" };
   });
   const metrics = $derived.by(() => {
-    if (isDpll && result) {
-      const stats = result.stats;
+    const stats = result?.stats;
+    if (isDpll) {
       return [
-        { label: "узлов", value: String(stats.nodes) },
-        { label: "ветвлений", value: String(stats.decisions) },
-        { label: "пропагаций", value: String(stats.propagations) },
-        { label: "конфликтов", value: String(stats.conflicts) },
-        { label: "время", value: formatMs(result.elapsed) },
+        { label: "узлов", value: stats ? String(stats.nodes) : "—" },
+        { label: "ветвлений", value: stats ? String(stats.decisions) : "—" },
+        { label: "пропагаций", value: stats ? String(stats.propagations) : "—" },
+        { label: "конфликтов", value: stats ? String(stats.conflicts) : "—" },
+        { label: "время", value: result ? formatMs(result.elapsed) : "—" },
       ];
     }
-    if (!isDpll && result) {
-      const stats = result.stats;
-      return [
-        { label: "флипов", value: String(stats.flips) },
-        { label: "рестартов", value: String(stats.restarts) },
-        { label: "минимум", value: String(stats.best) },
-        { label: "время", value: formatMs(result.elapsed) },
-      ];
-    }
-    return [{ label: "состояние", value: "—" }];
+    return [
+      { label: "флипов", value: stats ? String(stats.flips) : "—" },
+      { label: "рестартов", value: stats ? String(stats.restarts) : "—" },
+      { label: "минимум", value: stats ? String(stats.best) : "—" },
+      { label: "время", value: result ? formatMs(result.elapsed) : "—" },
+    ];
   });
   const history = $derived(!isDpll && result ? result.history : []);
 </script>
