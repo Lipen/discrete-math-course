@@ -1,4 +1,20 @@
 (function () {
+  var baseEl = document.querySelector("base");
+  var base = baseEl ? new URL(baseEl.href).pathname : "/";
+  if (!base.endsWith("/")) base += "/";
+  if (location.pathname.indexOf(base + "lab/") === 0) {
+    var heading = document.querySelector(".d1 .copy h1");
+    var sub = document.querySelector(".d1 .copy .sub");
+    var primary = document.querySelector(".d1 .actions .btn.primary");
+    if (heading) heading.innerHTML = "Диоген искал <em>лабораторию</em>";
+    if (sub) sub.textContent = "Мы искали лабораторию. Ни человека, ни страницы.";
+    if (primary) {
+      primary.setAttribute("href", "lab/index.html");
+      var label = primary.lastChild;
+      if (label && label.nodeType === 3) label.textContent = " К каталогу лабораторий";
+    }
+  }
+
   var torch = document.querySelector(".torch");
   if (!torch) return;
   var cave = document.querySelector(".d1 .cave");

@@ -10,6 +10,15 @@ const PREFIX = "/discrete-math-course";
 
 if (!Number.isInteger(port) || port <= 0) throw new Error(`Плохой порт: ${portArg}`);
 
+async function notFound(): Promise<Response> {
+  const file = Bun.file(resolve(base, "404.html"));
+  if (!(await file.exists())) return new Response("Not found", { status: 404 });
+  return new Response(file, {
+    status: 404,
+    headers: { "cache-control": "no-store", "content-type": "text/html; charset=utf-8" },
+  });
+}
+
 let server;
 try {
   server = Bun.serve({
@@ -27,14 +36,14 @@ try {
       if (path === PREFIX || path.startsWith(`${PREFIX}/`)) path = path.slice(PREFIX.length) || "/";
       if (path.endsWith("/")) path += "index.html";
       let target = resolve(base, "." + path);
-      if (target !== base && !target.startsWith(base + sep)) return new Response("Not found", { status: 404 });
+      if (target !== base && !target.startsWith(base + sep)) return notFound();
 
       let file = Bun.file(target);
       if (!(await file.exists())) {
         target = resolve(target, "index.html");
-        if (!target.startsWith(base + sep)) return new Response("Not found", { status: 404 });
+        if (!target.startsWith(base + sep)) return notFound();
         file = Bun.file(target);
-        if (!(await file.exists())) return new Response("Not found", { status: 404 });
+        if (!(await file.exists())) return notFound();
       }
       return new Response(file, { headers: { "cache-control": "no-store" } });
     },
