@@ -1,7 +1,8 @@
 <script>
   import { constraintLabel, encodingLabel } from "../../domain/sat/cardinality";
   import GraphView from "./GraphView.svelte";
-  import { colorPreset, plural, range, scenarioLabel, subscript } from "./model";
+  import { pluralRu } from "../../domain/counting";
+  import { colorPreset, range, scenarioLabel, subscript } from "./model";
 
   let { current, dpll, walksat, candidate, state, onBit, onTakeModel } = $props();
 
@@ -87,8 +88,8 @@
 
         <div class={`callout ${constraintSatisfied ? "ok" : "bad"}`}>
           {constraintSatisfied
-            ? `Кандидат удовлетворяет ограничению: ${constraintCount} ${plural(constraintCount, "единица", "единицы", "единиц")}.`
-            : `Кандидат нарушает ограничение: ${constraintCount} ${plural(constraintCount, "единица", "единицы", "единиц")}.`}
+            ? `Кандидат удовлетворяет ограничению: ${constraintCount} ${pluralRu(constraintCount, "единица", "единицы", "единиц")}.`
+            : `Кандидат нарушает ограничение: ${constraintCount} ${pluralRu(constraintCount, "единица", "единицы", "единиц")}.`}
         </div>
 
         {#if dpll?.model}

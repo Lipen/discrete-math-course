@@ -10,7 +10,7 @@
     satisfiesTwoSat,
     solveTwoSat,
   } from "../../domain/sat/twosat";
-  import { plural } from "./model";
+  import { pluralRu } from "../../domain/counting";
   import TwoSatGraph from "./TwoSatGraph.svelte";
 
   let input = $state(TWO_SAT_PRESETS[0].input);
@@ -207,9 +207,9 @@
     <p class="twosat-parsed">
       <span>
         {solution.formula.variables.length}
-        {plural(solution.formula.variables.length, "переменная", "переменные", "переменных")} ·
+        {pluralRu(solution.formula.variables.length, "переменная", "переменные", "переменных")} ·
         {solution.formula.clauses.length}
-        {plural(solution.formula.clauses.length, "дизъюнкт", "дизъюнкта", "дизъюнктов")}
+        {pluralRu(solution.formula.clauses.length, "дизъюнкт", "дизъюнкта", "дизъюнктов")}
       </span>
       <span class="twosat-formula-text">{formulaText(solution.formula)}</span>
     </p>

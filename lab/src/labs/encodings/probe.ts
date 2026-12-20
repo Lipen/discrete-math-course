@@ -1,11 +1,11 @@
 /* Minimum-budget probes run after a successful solve. */
 
+import { pluralRu } from "../../domain/counting";
 import { type DfaInput, encodeDfa } from "../../domain/encoding/automaton";
 import { type CircuitInput, encodeCircuit } from "../../domain/encoding/circuit";
 import { solve } from "../../domain/encoding/cnf";
 import { type ColorInput, encodeColoring } from "../../domain/encoding/color";
 import { encodeTree, type TreeInput } from "../../domain/encoding/tree";
-import { plural } from "./geometry";
 import type { Mode } from "./scenarios";
 
 export interface ProbeInputs {
@@ -35,7 +35,7 @@ export function probeMinimum(mode: Mode, inputs: ProbeInputs): string | null {
       if (result.model) best = k;
       else if (result.stats.limitHit) return null;
     }
-    return `Минимальное число состояний: ${best} ${plural(best, "состояние", "состояния", "состояний")}.`;
+    return `Минимальное число состояний: ${best} ${pluralRu(best, "состояние", "состояния", "состояний")}.`;
   }
   if (mode === "tree") {
     const state = inputs.tree;
@@ -55,7 +55,7 @@ export function probeMinimum(mode: Mode, inputs: ProbeInputs): string | null {
       if (result.model) best = gates;
       else if (result.stats.limitHit) return null;
     }
-    return `Минимальное число вентилей: ${best} ${plural(best, "вентиль", "вентиля", "вентилей")}.`;
+    return `Минимальное число вентилей: ${best} ${pluralRu(best, "вентиль", "вентиля", "вентилей")}.`;
   }
   return null;
 }

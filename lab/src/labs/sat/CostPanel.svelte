@@ -1,5 +1,5 @@
 <script>
-  import { plural } from "./model";
+  import { pluralRu } from "../../domain/counting";
 
   let { current, strategyRows, strategy, solving, onStrategy } = $props();
 
@@ -42,7 +42,7 @@
             </div>
             <div class="sat-cost-measured">
               в CNF: {row.measuredClauses}
-              {plural(row.measuredClauses, "клауза", "клаузы", "клауз")} · {row.measuredAux} aux
+              {pluralRu(row.measuredClauses, "клауза", "клаузы", "клауз")} · {row.measuredAux} aux
             </div>
           </div>
         {/each}

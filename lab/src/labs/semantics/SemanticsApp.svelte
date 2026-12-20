@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pluralRu } from "../../domain/counting";
   import * as Logic from "../../domain/logic";
   import Formula from "../shared/Formula.svelte";
   import {
@@ -53,15 +54,6 @@
 
   function varsKey(names: string[]): string {
     return names.join("\u0000");
-  }
-
-  function plural(count: number, one: string, few: string, many: string): string {
-    const mod100 = Math.abs(count) % 100;
-    const mod10 = mod100 % 10;
-    if (mod100 >= 11 && mod100 <= 14) return many;
-    if (mod10 === 1) return one;
-    if (mod10 >= 2 && mod10 <= 4) return few;
-    return many;
   }
 
   function premiseList(indices: number[]): string {
@@ -451,9 +443,9 @@
                   <div class="sem-layer-head">
                     <b>Вес {layer.weight}</b>
                     <span>
-                      {layer.total} {plural(layer.total, "набор", "набора", "наборов")}:
-                      {layer.blockedByPremises} {plural(layer.blockedByPremises, "нарушает", "нарушают", "нарушают")} посылку,
-                      {layer.conclusionModels} {plural(layer.conclusionModels, "даёт", "дают", "дают")} φ = 1
+                      {layer.total} {pluralRu(layer.total, "набор", "набора", "наборов")}:
+                      {layer.blockedByPremises} {pluralRu(layer.blockedByPremises, "нарушает", "нарушают", "нарушают")} посылку,
+                      {layer.conclusionModels} {pluralRu(layer.conclusionModels, "даёт", "дают", "дают")} φ = 1
                     </span>
                   </div>
                   <div class="sem-layer-rows">

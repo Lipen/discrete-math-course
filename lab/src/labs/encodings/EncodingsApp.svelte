@@ -19,7 +19,8 @@
   import PresetPicker from "../shared/PresetPicker.svelte";
   import GraphPreview from "./GraphPreview.svelte";
   import GraphWitness from "./GraphWitness.svelte";
-  import { bitAt, clone, gateValue, plural, randomEdges, timeLabel, toggleEdge, trimEdges } from "./geometry";
+  import { pluralRu } from "../../domain/counting";
+  import { bitAt, clone, gateValue, randomEdges, timeLabel, toggleEdge, trimEdges } from "./geometry";
   import HamiltonWitness from "./HamiltonWitness.svelte";
   import { probeMinimum } from "./probe";
   import RichText from "./RichText.svelte";
@@ -92,16 +93,16 @@
 
   function scenarioLabel() {
     if (mode === "color")
-      return `${colorState.n} ${plural(colorState.n, "вершина", "вершины", "вершин")} · ${colorState.k} ${plural(colorState.k, "цвет", "цвета", "цветов")}`;
+      return `${colorState.n} ${pluralRu(colorState.n, "вершина", "вершины", "вершин")} · ${colorState.k} ${pluralRu(colorState.k, "цвет", "цвета", "цветов")}`;
     if (mode === "hamilton")
-      return `${hamiltonState.n} ${plural(hamiltonState.n, "вершина", "вершины", "вершин")} · ${hamiltonState.edges.length} ${plural(hamiltonState.edges.length, "ребро", "ребра", "рёбер")}`;
+      return `${hamiltonState.n} ${pluralRu(hamiltonState.n, "вершина", "вершины", "вершин")} · ${hamiltonState.edges.length} ${pluralRu(hamiltonState.edges.length, "ребро", "ребра", "рёбер")}`;
     if (mode === "automaton")
-      return `${dfaState.words.length} ${plural(dfaState.words.length, "слово", "слова", "слов")} · ${dfaState.k} сост.`;
+      return `${dfaState.words.length} ${pluralRu(dfaState.words.length, "слово", "слова", "слов")} · ${dfaState.k} сост.`;
     if (mode === "tree") return `3 переменные · глубина ${treeState.depth}`;
     if (mode === "circuit") return `3 переменные · ${circuitState.gates} вент.`;
     if (mode === "miter")
-      return `${miterState.n} ${plural(miterState.n, "вход", "входа", "входов")} · ${miterState.left.length + miterState.right.length} вент.`;
-    return `${graphState.n} ${plural(graphState.n, "вершина", "вершины", "вершин")} · ${graphState.triangleFree ? "без треугольников" : "степени"}`;
+      return `${miterState.n} ${pluralRu(miterState.n, "вход", "входа", "входов")} · ${miterState.left.length + miterState.right.length} вент.`;
+    return `${graphState.n} ${pluralRu(graphState.n, "вершина", "вершины", "вершин")} · ${graphState.triangleFree ? "без треугольников" : "степени"}`;
   }
 
   function witnessLabel() {
@@ -109,21 +110,21 @@
     const witness = lastWitness.data;
     if (mode === "color") {
       const colors = new Set(witness.colors).size;
-      return `${colors} ${plural(colors, "цвет", "цвета", "цветов")}`;
+      return `${colors} ${pluralRu(colors, "цвет", "цвета", "цветов")}`;
     }
     if (mode === "hamilton") return `порядок из ${witness.order.length}`;
     if (mode === "automaton") {
       const states = witness.reachable.filter(Boolean).length;
-      return `ДКА на ${states} ${plural(states, "состояние", "состояния", "состояний")}`;
+      return `ДКА на ${states} ${pluralRu(states, "состояние", "состояния", "состояний")}`;
     }
     if (mode === "tree") return `дерево глубины ${witness.depth}`;
     if (mode === "circuit") {
       const gates = witness.gates.length;
-      return `${gates} ${plural(gates, "вентиль", "вентиля", "вентилей")}`;
+      return `${gates} ${pluralRu(gates, "вентиль", "вентиля", "вентилей")}`;
     }
     if (mode === "miter") return `вход ${witness.inputs.join("")}`;
     const edges = witness.edges.length;
-    return `${edges} ${plural(edges, "ребро", "ребра", "рёбер")}`;
+    return `${edges} ${pluralRu(edges, "ребро", "ребра", "рёбер")}`;
   }
 
   const formulaInfo = $derived.by(() => {
@@ -158,7 +159,7 @@
         title: group.title,
         rule: group.rule,
         amount,
-        amountLabel: plural(amount, "клауза", "клаузы", "клауз"),
+        amountLabel: pluralRu(amount, "клауза", "клаузы", "клауз"),
         clauses: clauses
           .slice(0, 6)
           .map(({ clause, clauseIndex }) => ({ index: clauseIndex, tex: clauseTex(formula, clause) })),
@@ -172,9 +173,9 @@
     const variableCount = formula.vars.length;
     const clauseCount = formula.clauses.length;
     const headText =
-      `${variableCount} ${plural(variableCount, "переменная", "переменные", "переменных")} · ` +
-      `${clauseCount} ${plural(clauseCount, "клауза", "клаузы", "клауз")} · ` +
-      `${index} ${plural(index, "группа", "группы", "групп")}`;
+      `${variableCount} ${pluralRu(variableCount, "переменная", "переменные", "переменных")} · ` +
+      `${clauseCount} ${pluralRu(clauseCount, "клауза", "клаузы", "клауз")} · ` +
+      `${index} ${pluralRu(index, "группа", "группы", "групп")}`;
     const lines = [`p cnf ${variableCount} ${clauseCount}`];
     for (const clause of formula.clauses) lines.push(clause.lits.join(" ") + " 0");
     const rawText = lines.slice(0, 302).join("\n") + (lines.length > 302 ? "\n…" : "");
@@ -259,7 +260,7 @@
       { title: "Корректность", text: spec.correctness },
       {
         title: "Цена",
-        text: `${spec.complexity} Сейчас: ${vars} ${plural(vars, "переменная", "переменные", "переменных")}, ${clauses} ${plural(clauses, "клауза", "клаузы", "клауз")}, ${nonEmpty} ${plural(nonEmpty, "группа", "группы", "групп")}.`,
+        text: `${spec.complexity} Сейчас: ${vars} ${pluralRu(vars, "переменная", "переменные", "переменных")}, ${clauses} ${pluralRu(clauses, "клауза", "клаузы", "клауз")}, ${nonEmpty} ${pluralRu(nonEmpty, "группа", "группы", "групп")}.`,
       },
       {
         title: "Проверка",

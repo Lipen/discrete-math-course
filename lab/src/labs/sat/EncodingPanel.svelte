@@ -3,7 +3,8 @@
   import Formula from "../shared/Formula.svelte";
   import EncodingCard from "./EncodingCard.svelte";
   import Modal from "../shared/Modal.svelte";
-  import { clauseTex, plural } from "./model";
+  import { pluralRu } from "../../domain/counting";
+  import { clauseTex } from "./model";
 
   let { current, encoding, onEncoding } = $props();
   let openKey = $state(null);
@@ -99,10 +100,10 @@
       <div class="sat-formula-head">
         <b>CNF</b>
         <span>
-          {formula.vars.length} {plural(formula.vars.length, "переменная", "переменные", "переменных")}
+          {formula.vars.length} {pluralRu(formula.vars.length, "переменная", "переменные", "переменных")}
         </span>
         <span>
-          {formula.clauses.length} {plural(formula.clauses.length, "клауза", "клаузы", "клауз")}
+          {formula.clauses.length} {pluralRu(formula.clauses.length, "клауза", "клаузы", "клауз")}
         </span>
         <span class="sat-muted">{auxCount} aux</span>
       </div>
@@ -136,7 +137,7 @@
       </details>
       {#if openGroup}
         <Modal
-          eyebrow={`Группа · ${openGroup.count} ${plural(openGroup.count, "клауза", "клаузы", "клауз")}`}
+          eyebrow={`Группа · ${openGroup.count} ${pluralRu(openGroup.count, "клауза", "клаузы", "клауз")}`}
           title={openGroup.title}
           description="Принцип ограничения и все клаузы группы."
           onClose={() => (openKey = null)}

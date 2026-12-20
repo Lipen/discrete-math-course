@@ -1,5 +1,6 @@
 /* Step-by-step parse/evaluation trail and precedence diagnostics for propositional formulas. */
 
+import { pluralRu } from "../../domain/counting";
 import * as Logic from "../../domain/logic";
 
 export type BinaryConnective = "and" | "or" | "impl" | "iff";
@@ -93,14 +94,6 @@ function isBinaryType(type: TrailTokenType): type is BinaryConnective {
 
 function isBinaryAst(ast: Logic.PropAst): boolean {
   return ast.type === "and" || ast.type === "or" || ast.type === "impl" || ast.type === "iff";
-}
-
-function plural(count: number, one: string, few: string, many: string): string {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  if (mod10 === 1 && mod100 !== 11) return one;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
-  return many;
 }
 
 interface TokenizedFormula {
@@ -974,7 +967,7 @@ export function analyzeFormula(
   const tokenDetail =
     tokens.length +
     " " +
-    plural(tokens.length, "токен", "токена", "токенов") +
+    pluralRu(tokens.length, "токен", "токена", "токенов") +
     ": " +
     names +
     " перем., " +
@@ -1015,7 +1008,7 @@ export function analyzeFormula(
       detail:
         stats.nodes +
         " " +
-        plural(stats.nodes, "узел", "узла", "узлов") +
+        pluralRu(stats.nodes, "узел", "узла", "узлов") +
         ", глубина " +
         stats.depth +
         ", листьев " +

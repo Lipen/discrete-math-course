@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { pluralRu } from "../src/domain/counting";
 import {
   busGridData,
   busRoom,
@@ -18,7 +19,6 @@ import {
   pairingState,
   pairingWitness,
   pairWindow,
-  plural,
   randomDecimalTable,
   rationalAt,
   rationalGroup,
@@ -78,7 +78,7 @@ describe("Hilbert hotel diagram", () => {
     expect(stepDetail("group", 2, 2)).toBe("первые 2 комнаты заняты");
     expect(stepDetail("group", 5, 0)).toBe("снаружи 5 гостей");
     expect(stepDetail("group", 5, 2)).toBe("первые 5 комнат заняты");
-    expect(plural(21, "гость", "гостя", "гостей")).toBe("гость");
+    expect(pluralRu(21, "гость", "гостя", "гостей")).toBe("гость");
   });
 });
 

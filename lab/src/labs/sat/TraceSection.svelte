@@ -1,6 +1,7 @@
 <script>
   import { literalText } from "../../domain/encoding/cnf";
-  import { plural, traceType } from "./model";
+  import { pluralRu } from "../../domain/counting";
+  import { traceType } from "./model";
 
   let { current, dpll, walksat } = $props();
 
@@ -29,7 +30,7 @@
         <p class="hint">Трасса появится после решения.</p>
       {:else}
         <p class="sat-trace-summary">
-          <span>{dpll.trace.length} {plural(dpll.trace.length, "шаг", "шага", "шагов")}</span>
+          <span>{dpll.trace.length} {pluralRu(dpll.trace.length, "шаг", "шага", "шагов")}</span>
           {#if dpll.traceTruncated}<span>показаны первые 360</span>{/if}
         </p>
         <div class="sat-trace-list">
@@ -51,9 +52,9 @@
         <p class="hint">Трасса WalkSAT появится после решения.</p>
       {:else}
         <p class="sat-trace-summary">
-          <span>{walksat.stats.flips} {plural(walksat.stats.flips, "флип", "флипа", "флипов")}</span>
+          <span>{walksat.stats.flips} {pluralRu(walksat.stats.flips, "флип", "флипа", "флипов")}</span>
           <span>
-            {walksat.stats.restarts} {plural(walksat.stats.restarts, "рестарт", "рестарта", "рестартов")}
+            {walksat.stats.restarts} {pluralRu(walksat.stats.restarts, "рестарт", "рестарта", "рестартов")}
           </span>
           <span>лучшее: {walksat.stats.best}</span>
         </p>

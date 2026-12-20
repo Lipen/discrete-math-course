@@ -1,5 +1,6 @@
 <script>
   import { onMount } from "svelte";
+  import { pluralRu } from "../../domain/counting";
   import { parse, toTex } from "../../domain/logic";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import MathTex from "./MathTex.svelte";
@@ -16,7 +17,6 @@
     isRangeRule,
     lineRefRanges,
     lineRefsLabel,
-    plural,
     same,
     semanticCheck,
     scopeContext,
@@ -87,10 +87,10 @@
     const errorCount = checked.filter((item) => item.status === "error").length;
     const warningCount = checked.filter((item) => item.status === "warning").length;
     const count = lines.length;
-    const parts = [count + " " + plural(count, "строка", "строки", "строк")];
+    const parts = [count + " " + pluralRu(count, "строка", "строки", "строк")];
     if (warningCount)
-      parts.push(warningCount + " " + plural(warningCount, "предупреждение", "предупреждения", "предупреждений"));
-    if (errorCount) parts.push(errorCount + " " + plural(errorCount, "ошибка", "ошибки", "ошибок"));
+      parts.push(warningCount + " " + pluralRu(warningCount, "предупреждение", "предупреждения", "предупреждений"));
+    if (errorCount) parts.push(errorCount + " " + pluralRu(errorCount, "ошибка", "ошибки", "ошибок"));
     else if (!warningCount) parts.push("ошибок нет");
     const reached =
       bad < 0 &&
@@ -626,7 +626,7 @@
       {:else if semantics.kind === "entails"}
         <p class="semantic-lead ok">
           Контрмодели нет: при всех {semantics.checked}
-          {plural(semantics.checked, "оценке", "оценках", "оценках")} из указанных строк следует заключение.
+          {pluralRu(semantics.checked, "оценке", "оценках", "оценках")} из указанных строк следует заключение.
         </p>
         {#if inspection.status && inspection.status.status !== "ok"}
           <p class="semantic-detail bad">

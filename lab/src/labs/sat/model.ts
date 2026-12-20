@@ -1,5 +1,6 @@
 /* SAT playground model: scenarios, instances, formatting and pipeline stages. */
 
+import { pluralRu } from "../../domain/counting";
 import type { Clause, Formula } from "../../domain/encoding/cnf";
 import { petersenEdges } from "../../domain/encoding/petersen";
 import {
@@ -187,15 +188,6 @@ export function clauseTex(formula: Formula, clause: Clause): string {
     .join(" \\lor ");
 }
 
-export function plural(count: number, one: string, few: string, many: string): string {
-  const mod100 = count % 100;
-  const mod10 = count % 10;
-  if (mod100 >= 11 && mod100 <= 14) return many;
-  if (mod10 === 1) return one;
-  if (mod10 >= 2 && mod10 <= 4) return few;
-  return many;
-}
-
 export function formatMs(ms: number): string {
   if (ms < 1) return "<1 мс";
   if (ms < 10) return `${ms.toFixed(1)} мс`;
@@ -279,7 +271,7 @@ export function buildCurrent(state: SatState): BuiltView {
       formula: built.formula,
       inputs,
       inputCount: inputs.length,
-      label: `${state.pigeon.pigeons} ${plural(state.pigeon.pigeons, "голубь", "голубя", "голубей")} · ${state.pigeon.holes} ${plural(state.pigeon.holes, "нора", "норы", "нор")}`,
+      label: `${state.pigeon.pigeons} ${pluralRu(state.pigeon.pigeons, "голубь", "голубя", "голубей")} · ${state.pigeon.holes} ${pluralRu(state.pigeon.holes, "нора", "норы", "нор")}`,
       encoding,
       pigeon: built,
       comparison,
@@ -311,7 +303,7 @@ export function buildCurrent(state: SatState): BuiltView {
       formula: built.formula,
       inputs,
       inputCount: inputs.length,
-      label: `${preset.label} · ${state.color.colors} ${plural(state.color.colors, "цвет", "цвета", "цветов")}`,
+      label: `${preset.label} · ${state.color.colors} ${pluralRu(state.color.colors, "цвет", "цвета", "цветов")}`,
       encoding,
       coloring: built,
       comparison,
@@ -342,7 +334,7 @@ export function buildCurrent(state: SatState): BuiltView {
       formula: built.formula,
       inputs,
       inputCount: inputs.length,
-      label: `${state.queens.n} ${plural(state.queens.n, "ферзь", "ферзя", "ферзей")}`,
+      label: `${state.queens.n} ${pluralRu(state.queens.n, "ферзь", "ферзя", "ферзей")}`,
       encoding,
       queens: built,
       comparison,
@@ -359,7 +351,7 @@ export function buildCurrent(state: SatState): BuiltView {
     formula: built.formula,
     inputs,
     inputCount: inputs.length,
-    label: `${built.n} ${plural(built.n, "переменная", "переменные", "переменных")} · ${built.m} клауз`,
+    label: `${built.n} ${pluralRu(built.n, "переменная", "переменные", "переменных")} · ${built.m} клауз`,
     encoding: null,
     random: built,
     comparison: [],
@@ -426,8 +418,8 @@ export function pipelineStages(
     : !w
       ? "ждёт"
       : w.model
-        ? `SAT · ${w.stats.flips} ${plural(w.stats.flips, "флип", "флипа", "флипов")} · ${formatMs(w.elapsed)}`
-        : `не нашёл · ${w.stats.flips} ${plural(w.stats.flips, "флип", "флипа", "флипов")}`;
+        ? `SAT · ${w.stats.flips} ${pluralRu(w.stats.flips, "флип", "флипа", "флипов")} · ${formatMs(w.elapsed)}`
+        : `не нашёл · ${w.stats.flips} ${pluralRu(w.stats.flips, "флип", "флипа", "флипов")}`;
   const dpllState = solving ? "idle" : !d ? "idle" : d.model ? "done" : d.stats.limitHit ? "warn" : "fail";
   const walkState = solving ? "idle" : !w ? "idle" : w.model ? "done" : "warn";
   const modelValue = solving
@@ -453,7 +445,7 @@ export function pipelineStages(
     { label: "Инстанс", value: current.label, state: "done" },
     {
       label: "CNF",
-      value: `${current.formula.vars.length} пер. · ${current.formula.clauses.length} ${plural(
+      value: `${current.formula.vars.length} пер. · ${current.formula.clauses.length} ${pluralRu(
         current.formula.clauses.length,
         "клауза",
         "клаузы",

@@ -13,14 +13,6 @@ export function clone<T>(value: T): T {
   return structuredClone(value);
 }
 
-export function plural(value: number, one: string, few: string, many: string): string {
-  const mod10 = value % 10;
-  const mod100 = value % 100;
-  if (mod10 === 1 && mod100 !== 11) return one;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
-  return many;
-}
-
 export function timeLabel(elapsed: number): string {
   return elapsed < 1 ? "<1 мс" : elapsed < 10 ? `${elapsed.toFixed(1)} мс` : `${Math.round(elapsed)} мс`;
 }

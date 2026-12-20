@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import Formula from "../shared/Formula.svelte";
+  import { pluralRu } from "../../domain/counting";
   import { initialTab, setTabHash } from "../shared/tabs";
   import {
     ARITHMETIC_ROWS,
@@ -22,7 +23,6 @@
     pairingWitness,
     pairIntegerOf,
     pairWindow,
-    plural,
     RATIONAL_WINDOW_HEIGHT,
     rationalAt,
     rationalWindow,
@@ -110,8 +110,8 @@
   );
   const pairWindowText = $derived(
     pairGrid.contiguous
-      ? `В окне ${pairGrid.count} ${plural(pairGrid.count, "пара", "пары", "пар")}, ${pairGrid.distinct} ${plural(pairGrid.distinct, "разная комната", "разные комнаты", "разных комнат")}: номера 1–${PAIR_WINDOW_COUNT} идут подряд.`
-      : `В окне ${pairGrid.count} ${plural(pairGrid.count, "пара", "пары", "пар")}, ${pairGrid.distinct} ${plural(pairGrid.distinct, "разная комната", "разные комнаты", "разных комнат")}: в номерах есть пропуск.`,
+      ? `В окне ${pairGrid.count} ${pluralRu(pairGrid.count, "пара", "пары", "пар")}, ${pairGrid.distinct} ${pluralRu(pairGrid.distinct, "разная комната", "разные комнаты", "разных комнат")}: номера 1–${PAIR_WINDOW_COUNT} идут подряд.`
+      : `В окне ${pairGrid.count} ${pluralRu(pairGrid.count, "пара", "пары", "пар")}, ${pairGrid.distinct} ${pluralRu(pairGrid.distinct, "разная комната", "разные комнаты", "разных комнат")}: в номерах есть пропуск.`,
   );
   const probeResult = $derived(checkRoomQuery(pairProbeChecked));
   const probeState = $derived(probeResult.ok ? probeResult.state : null);
@@ -129,8 +129,8 @@
   );
   const rationalWindowText = $derived(
     rationalData.contiguous && rationalData.distinct === rationalData.count
-      ? `В окне ${rationalData.count} ${plural(rationalData.count, "дробь", "дроби", "дробей")}: индексы 0–${rationalData.count - 1} идут подряд без пропусков и повторов.`
-      : `В окне ${rationalData.count} ${plural(rationalData.count, "дробь", "дроби", "дробей")}: в индексах есть пропуск или повтор.`,
+      ? `В окне ${rationalData.count} ${pluralRu(rationalData.count, "дробь", "дроби", "дробей")}: индексы 0–${rationalData.count - 1} идут подряд без пропусков и повторов.`
+      : `В окне ${rationalData.count} ${pluralRu(rationalData.count, "дробь", "дроби", "дробей")}: в индексах есть пропуск или повтор.`,
   );
   const decimalData = $derived(decimalDiagonal(decimalTable));
   const decimalProof = $derived(decimalWitness(decimalData));
@@ -856,7 +856,7 @@
                 <tr>
                   <th class="left" scope="row">
                     <b>h = {group.height}</b>
-                    <small>{group.count} {plural(group.count, "дробь", "дроби", "дробей")}</small>
+                    <small>{group.count} {pluralRu(group.count, "дробь", "дроби", "дробей")}</small>
                   </th>
                   <td class="left">
                     <div class="rational-cells">
@@ -909,7 +909,7 @@
         </div>
         <p class="hint" id="rational-window-note" style="margin-top:10px">
           {rationalWindowText} Пропущено сократимых записей в окне: {rationalData.skippedCount}
-          ({plural(rationalData.skippedCount, "дубль", "дубля", "дублей")}).
+          ({pluralRu(rationalData.skippedCount, "дубль", "дубля", "дублей")}).
         </p>
       </div>
       <div class="rational-side">

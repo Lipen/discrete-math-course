@@ -1,5 +1,5 @@
 <script>
-  import { plural } from "./model";
+  import { pluralRu } from "../../domain/counting";
 
   let { card, onSelect } = $props();
 </script>
@@ -21,7 +21,7 @@
   <span class="sat-enc-short">{card.short}</span>
   <span class="sat-enc-stats">
     <span>{card.vars} пер.</span>
-    <span>{card.clauses} {plural(card.clauses, "клауза", "клаузы", "клауз")}</span>
+    <span>{card.clauses} {pluralRu(card.clauses, "клауза", "клаузы", "клауз")}</span>
   </span>
   <span class="sat-enc-bar"><i style={`width: ${card.bar}%`}></i></span>
 </button>

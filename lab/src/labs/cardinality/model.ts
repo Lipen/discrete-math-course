@@ -1,19 +1,13 @@
 /* Cardinality lab model: Hilbert hotel layouts, integer numbering, diagonal table. */
 
+import { pluralRu } from "../../domain/counting";
+
 export const ROOM_COUNT = 10;
 export const BUS_ROWS = 4;
 export const BUS_SEATS = 4;
 export const PAIR_WINDOW_SUM = 3;
 export const PAIR_WINDOW_COUNT = ((PAIR_WINDOW_SUM + 1) * (PAIR_WINDOW_SUM + 2)) / 2;
 export const MAX_ROOM_QUERY = 1_000_000;
-export function plural(n: number, one: string, few: string, many: string): string {
-  const mod100 = Math.abs(n) % 100;
-  const mod10 = mod100 % 10;
-  if (mod100 >= 11 && mod100 <= 14) return many;
-  if (mod10 === 1) return one;
-  if (mod10 >= 2 && mod10 <= 4) return few;
-  return many;
-}
 
 export const COLORS = {
   old: "var(--blue)",
@@ -117,8 +111,8 @@ export function stateFor(s: Scenario, currentStep: number, groupSize: number): H
     sources = currentStep < 2 ? Array.from({ length: k }, (_, i) => ({ row: "new", label: "N" + (i + 1) })) : [];
     localHint = "Сдвиг освобождает начало ряда.";
     if (currentStep === 0) {
-      const guestForms = k + " " + plural(k, "новый гость", "новых гостя", "новых гостей");
-      note = "Все комнаты заняты. Снаружи " + plural(k, "ждёт", "ждут", "ждут") + " " + guestForms + ".";
+      const guestForms = k + " " + pluralRu(k, "новый гость", "новых гостя", "новых гостей");
+      note = "Все комнаты заняты. Снаружи " + pluralRu(k, "ждёт", "ждут", "ждут") + " " + guestForms + ".";
       equationTex = "\\left|\\mathbb{N}\\right| + " + k + " = \\left|\\mathbb{N}\\right|";
       formulaTex = "g(n) = n + " + k;
     } else if (currentStep === 1) {
@@ -126,7 +120,7 @@ export function stateFor(s: Scenario, currentStep: number, groupSize: number): H
       for (let i = k; i < ROOM_COUNT; i++) rooms[i] = { guest: "G" + (i - k + 1), kind: "old" };
       for (let i = 1; i <= ROOM_COUNT - k; i++)
         arrows.push({ row: "old", label: "G" + i, fromRoom: i, room: i + k, kind: "old" });
-      const freeRooms = k + " " + plural(k, "комната", "комнаты", "комнат");
+      const freeRooms = k + " " + pluralRu(k, "комната", "комнаты", "комнат");
       note =
         "Жильцы сдвигаются вправо. " +
         (k === 1 ? "Первая " + freeRooms + " свободна" : "Первые " + freeRooms + " свободны") +
@@ -140,7 +134,7 @@ export function stateFor(s: Scenario, currentStep: number, groupSize: number): H
         const guest: Transfer = { row: "new", label: "N" + i, fromIndex: i - 1, room: i, kind: "new" };
         arrows.push(guest);
       }
-      const occupiedRooms = k + " " + plural(k, "комнату", "комнаты", "комнат");
+      const occupiedRooms = k + " " + pluralRu(k, "комнату", "комнаты", "комнат");
       note = "Новые гости занимают первые " + occupiedRooms + ". Жильцы остаются в сдвинутых комнатах.";
       equationTex = "\\left|\\mathbb{N}\\right| + " + k + " = \\left|\\mathbb{N}\\right|";
       formulaTex = "G_n \\mapsto n + " + k + ", \\quad N_j \\mapsto j";
@@ -527,9 +521,9 @@ export function stepDetail(scenario: Scenario, groupSize: number, index: number)
   if (scenario === "group") {
     return (
       [
-        "снаружи " + groupSize + " " + plural(groupSize, "гость", "гостя", "гостей"),
+        "снаружи " + groupSize + " " + pluralRu(groupSize, "гость", "гостя", "гостей"),
         "сдвиг на " + groupSize,
-        "первые " + groupSize + " " + plural(groupSize, "комната", "комнаты", "комнат") + " заняты",
+        "первые " + groupSize + " " + pluralRu(groupSize, "комната", "комнаты", "комнат") + " заняты",
       ][index] ?? ""
     );
   }
@@ -719,7 +713,7 @@ export interface PairingWitness {
 }
 
 export function pairingWitness(state: PairingState): PairingWitness {
-  const pairs = (n: number) => `${n} ${plural(n, "пара", "пары", "пар")}`;
+  const pairs = (n: number) => `${n} ${pluralRu(n, "пара", "пары", "пар")}`;
   const pairLabel = `B${state.bus}·${state.seat}`;
   const sumLine = `s = b + n − 1 = ${state.bus} + ${state.seat} − 1 = ${state.sum}`;
   const formulaLine = `T${subscriptNumber(state.sum)} + b + 1 = ${state.before} + ${state.bus} + 1 = ${state.room}`;
@@ -1007,7 +1001,7 @@ export function rationalWitness(term: RationalTerm): RationalWitness {
   const firstIndex = group?.firstIndex ?? term.index;
   const lastIndex = group?.lastIndex ?? term.index;
   const before = rationalsBeforeHeight(term.height);
-  const fractions = (n: number) => `${n} ${plural(n, "дробь", "дроби", "дробей")}`;
+  const fractions = (n: number) => `${n} ${pluralRu(n, "дробь", "дроби", "дробей")}`;
   const fractionLine = `Дробь ${term.label}: p = ${signedNumber(term.p)}, q = ${term.q}.`;
   const heightLine = `Высота h = |p| + q = ${Math.abs(term.p)} + ${term.q} = ${term.height}.`;
   const indexLine = `Индекс в перечислении: n = ${term.index} (считаем с нуля).`;

@@ -1,5 +1,5 @@
 <script>
-  import { plural } from "./model";
+  import { pluralRu } from "../../domain/counting";
 
   let { history = [] } = $props();
 
@@ -19,7 +19,7 @@
   });
   const label = $derived(
     history.length
-      ? `неудовлетворённых клауз: минимум ${Math.min(...history)} · ${history.length} ${plural(history.length, "шаг", "шага", "шагов")}`
+      ? `неудовлетворённых клауз: минимум ${Math.min(...history)} · ${history.length} ${pluralRu(history.length, "шаг", "шага", "шагов")}`
       : "график появится после решения",
   );
 </script>
