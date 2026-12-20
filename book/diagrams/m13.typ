@@ -620,3 +620,234 @@
     text(size: s-cap, fill: c-muted)[столбцы передаются подряд],
   )
 })
+
+// ── Карта классификации кодов ──
+#let code-taxonomy-map = canvas({
+  let map-stroke = c-bd + t-bd
+  let map-edge = (paint: c-edge, thickness: t-ed)
+  let card-title = 0.74em
+  let card-body = 0.55em
+  let lane-title = 0.88em
+
+  let card(
+    x0,
+    y0,
+    x1,
+    y1,
+    title,
+    body,
+    fill,
+    title-dy: 0.18,
+    body-dy: -0.25,
+    body-size: card-body,
+  ) = {
+    draw.rect(
+      (x0, y0),
+      (x1, y1),
+      radius: 3pt,
+      fill: fill,
+      stroke: map-stroke,
+    )
+    let cx = (x0 + x1) / 2
+    let cy = (y0 + y1) / 2
+    draw.content(
+      (cx, cy + title-dy),
+      block(
+        width: 3.85cm,
+        {
+          set text(hyphenate: false)
+          set par(justify: false)
+          align(center, text(size: card-title, fill: c-ink, weight: "semibold")[#title])
+        },
+      ),
+    )
+    draw.content(
+      (cx, cy + body-dy),
+      block(
+        width: 3.85cm,
+        {
+          set text(hyphenate: false)
+          set par(justify: false)
+          align(center, text(size: body-size, fill: c-muted)[#body])
+        },
+      ),
+    )
+  }
+
+  let lane(x0, x1, y0, y1, title, fill) = {
+    draw.rect(
+      (x0, y0),
+      (x1, y1),
+      radius: 3pt,
+      fill: fill,
+      stroke: map-stroke,
+    )
+    draw.content(
+      ((x0 + x1) / 2, (y0 + y1) / 2),
+      text(size: lane-title, fill: c-ink, weight: "bold")[#title],
+    )
+  }
+
+  let proc(x0, x1, label) = {
+    draw.rect(
+      (x0, 8.35),
+      (x1, 9.20),
+      radius: 4pt,
+      fill: c-fl,
+      stroke: map-stroke,
+    )
+    draw.content(
+      ((x0 + x1) / 2, 8.775),
+      text(size: 0.82em, fill: c-ink, weight: "semibold")[#label],
+    )
+  }
+
+  let proc-arrow(x0, x1) = draw.line(
+    (x0, 8.775),
+    (x1, 8.775),
+    stroke: map-edge,
+    mark: (end: "stealth", fill: c-edge),
+  )
+
+  let col-a = (-7.2, -2.6)
+  let col-b = (-2.4, 2.2)
+  let col-c = (2.4, 7.0)
+  let top = 6.55
+  let h = 1.28
+  let gap = 0.15
+  let step = h + gap
+
+  proc(-6.6, -4.4, [Сообщение])
+  proc(-3.85, -1.65, [Кодер])
+  proc(-1.1, 1.1, [Канал])
+  proc(1.65, 3.85, [Декодер])
+  proc(4.4, 6.6, [Сообщение])
+  proc-arrow(-4.35, -3.90)
+  proc-arrow(-1.60, -1.15)
+  proc-arrow(1.15, 1.60)
+  proc-arrow(3.90, 4.35)
+
+  draw.content(
+    (0, 9.55),
+    text(size: 0.65em, fill: c-muted)[шум],
+  )
+  draw.line(
+    (0, 9.45),
+    (0, 9.23),
+    stroke: map-edge,
+    mark: (end: "stealth", fill: c-edge),
+  )
+
+  lane(col-a.at(0), col-a.at(1), 7.45, 6.75, [1. Признаки кода], c-atom)
+  lane(col-b.at(0), col-b.at(1), 7.45, 6.75, [2. Как строится слово], c-fl)
+  lane(col-c.at(0), col-c.at(1), 7.45, 6.75, [3. Как декодируется], c-conn)
+
+  let a = (
+    ([Алфавит и устройство], [двоичный/$q$-ичный, блочный/свёрточный]),
+    ([Линейность], [замкнут по сложению и скаляру]),
+    ([Систематичность], [сообщение в фиксированных позициях]),
+    ([Расстояние], [$d$ --- обнаружение и исправление]),
+    ([Совершенные и MDS], [шар накрывает всё \ MDS: $d = n - k + 1$]),
+    ([Назначение], [обнаружение, исправление, сжатие]),
+  )
+  for (i, (title, body)) in a.enumerate() {
+    let y = top - i * step
+    card(col-a.at(0), y, col-a.at(1), y - h, title, body, c-atom)
+  }
+
+  let b = (
+    ([Табличный], [готовая таблица слов \ короткие коды]),
+    ([Матричный], [$c = m G$ \ линейные коды]),
+    ([Многочленный], [$m(x) g(x)$ или $m(alpha^i)$ \ CRC, БЧХ, RS]),
+    ([Автоматный], [поток через регистр состояний \ свёрточные коды]),
+    ([Проверочный], [$H c^T = 0$ или разреженный граф \ LDPC]),
+    ([Поляризующий], [преобразование Арикана \ полярные коды]),
+    ([Словарный], [дерево префиксов или ссылки \ Хаффман, LZ77, LZ78]),
+  )
+  for (i, (title, body)) in b.enumerate() {
+    let y = top - i * step
+    card(col-b.at(0), y, col-b.at(1), y - h, title, body, c-fl)
+  }
+
+  let c = (
+    ([По ближайшему слову], [$min d(r, c)$ \ короткие коды]),
+    ([Синдромное], [$s = H r^T$ \ Хэмминг, линейные]),
+    ([Непосредственное], [чтение данных \ систематический код]),
+    ([Мажоритарное], [голосование по парам \ $"RM"(1, m)$]),
+    ([Алгебраическое], [локатор и интерполяция \ RS, БЧХ]),
+    ([Решётчатое], [путь по решётке \ свёрточные, Витерби]),
+    ([Последовательное], [исключение по позициям \ полярные коды]),
+    ([Итеративное], [мягкие оценки по графу \ LDPC, турбо]),
+  )
+  for (i, (title, body)) in c.enumerate() {
+    let y = top - i * step
+    card(col-c.at(0), y, col-c.at(1), y - h, title, body, c-conn)
+  }
+
+  draw.rect(
+    (col-a.at(0), -2.10),
+    (col-a.at(1), -3.60),
+    radius: 3pt,
+    fill: none,
+    stroke: (paint: c-muted, thickness: t-hr, dash: "dashed"),
+  )
+  draw.content(
+    ((col-a.at(0) + col-a.at(1)) / 2, -2.85),
+    block(
+      width: 4.1cm,
+      {
+        set par(justify: false)
+        align(center, text(size: 0.56em, fill: c-muted)[
+          Признаки независимы: один код получает несколько характеристик сразу.
+          Классификация помогает выбрать подходящий декодер.
+        ])
+      },
+    ),
+  )
+
+  lane(-7.2, 7.0, -5.30, -5.82, [4. Семейства и где встречаются], c-fl)
+
+  let families = (
+    (-7.2, -5.98, [Линейные], [Хэмминг, SECDED, Голей \ коррекция ошибок в памяти]),
+    (-2.4, -5.98, [Циклические], [CRC, БЧХ, RS \ Ethernet, CD/DVD, QR, RAID]),
+    (2.4, -5.98, [Мажоритарные], [$"RM"(1, m)$ \ голосование по парам]),
+    (-7.2, -7.74, [Потоковые], [свёрточные, Витерби \ GSM, WiFi]),
+    (-2.4, -7.74, [Современные], [LDPC, турбо, полярные \ стандарты связи]),
+    (2.4, -7.74, [Сжатие], [Хаффман, Шеннона --- Фано, арифметическое, LZ \ сжатие без потерь]),
+  )
+  for (x0, y, title, body) in families {
+    card(
+      x0,
+      y,
+      x0 + 4.6,
+      y - 1.56,
+      title,
+      body,
+      c-fl,
+      title-dy: 0.32,
+      body-dy: -0.32,
+      body-size: 0.52em,
+    )
+  }
+
+  draw.rect(
+    (-7.2, -9.50),
+    (7.0, -9.95),
+    radius: 2pt,
+    fill: c-fl,
+    stroke: map-stroke,
+  )
+  draw.content(
+    (-0.1, -9.725),
+    block(
+      width: 13.8cm,
+      {
+        set par(justify: false)
+        align(center, text(size: 0.60em, fill: c-ink)[
+          Жёсткое декодирование --- готовые биты и расстояние Хэмминга.
+          Мягкое --- оценки надёжности и итеративное уточнение.
+        ])
+      },
+    ),
+  )
+})
