@@ -70,10 +70,19 @@ function labNotFound(): Plugin {
           } catch {
             return next();
           }
-          if (!pathname.endsWith(".html")) return next();
-          const pageName = pathname.startsWith("/src/pages/")
-            ? pathname.slice("/src/pages/".length)
-            : pathname.slice(1);
+          const isPageDir = pathname.startsWith("/src/pages/");
+          const looksLikeAsset = pathname.includes(".") && !pathname.endsWith(".html");
+          if (looksLikeAsset || pathname.startsWith("/@")) return next();
+          if (
+            !isPageDir &&
+            (pathname.startsWith("/src/") ||
+              pathname.startsWith("/node_modules/") ||
+              pathname.startsWith("/vendor/") ||
+              pathname.startsWith("/public/"))
+          ) {
+            return next();
+          }
+          const pageName = isPageDir ? pathname.slice("/src/pages/".length) : pathname.slice(1);
           const target = resolve(pagesDir, pageName);
           if (target.startsWith(pagesDir + sep) && existsSync(target)) return next();
           try {
@@ -82,15 +91,15 @@ function labNotFound(): Plugin {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Страница не найдена · Лаборатории</title>
+<title>Лаборатория не найдена · Лаборатории</title>
 <!-- @head -->
 <link rel="stylesheet" href="/src/static/lab.css">
 </head>
 <body class="hub-page">
 <header class="hub-hero">
   <div>
-    <h1>404</h1>
-    <p class="lead">Такой страницы нет в каталоге лабораторий. Проверь адрес или вернись к списку.</p>
+    <h1>Такой лаборатории нет</h1>
+    <p class="lead">404 · страница не входит в каталог или адрес набран с опечаткой. Вернись к списку лабораторий.</p>
     <div class="hub-actions">
       <a class="btn btn-primary" href="/src/pages/index.html">К каталогу лабораторий</a>
     </div>
