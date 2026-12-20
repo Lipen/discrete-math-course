@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "tests", "build.ts", "dev.ts"]
+  "include": ["src", "tests", "build.ts", "dev.ts", "vite.config.ts"]
 }
