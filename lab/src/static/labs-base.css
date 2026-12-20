@@ -636,8 +636,9 @@ html[data-theme="dark"] .lab-app .tag-alt {
 }
 
 .lab-app .panel.has-help > .panel-head,
-.lab-app .panel.has-help > .controls {
-  padding-right: 34px;
+.lab-app .panel.has-help > .controls,
+.lab-app .panel.has-help > .panel-help + * {
+  padding-right: 42px;
 }
 
 .lab-app .panel-help {
@@ -722,8 +723,9 @@ html[data-theme="dark"] .lab-app .tag-alt {
 
 @media (max-width: 620px) {
   .lab-app .panel.has-help > .panel-head,
-  .lab-app .panel.has-help > .controls {
-    padding-right: 34px;
+  .lab-app .panel.has-help > .controls,
+  .lab-app .panel.has-help > .panel-help + * {
+    padding-right: 40px;
   }
 
   .lab-app .panel-help {

@@ -1,5 +1,6 @@
 <script>
-  import { onDestroy, onMount } from "svelte";
+  import { onMount } from "svelte";
+  import { lockBodyScroll } from "./scroll-lock";
 
   let { eyebrow = "", title, description = "", onClose, children, footer } = $props();
   let closeButton = $state();
@@ -7,12 +8,13 @@
   let previousFocus = null;
 
   onMount(() => {
+    const unlock = lockBodyScroll();
     previousFocus = document.activeElement;
-    closeButton?.focus();
-  });
-
-  onDestroy(() => {
-    if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    closeButton?.focus({ preventScroll: true });
+    return () => {
+      unlock();
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
+    };
   });
 
   $effect(() => {
