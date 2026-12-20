@@ -5,15 +5,32 @@ import {
   epsilonClosure,
   equivalenceCounterexample,
   MAX_REGEX_LENGTH,
+  matchAst,
   minimizeDfa,
   normalizeInputWord,
   parseRegex,
   RegexSyntaxError,
   runDfa,
+  runNfa,
   subsetConstruction,
   subsetLabel,
   wordError,
 } from "../src/domain/regex";
+import { REGEX_PRESETS } from "../src/labs/regex/model";
+
+function wordsUpTo(maxLength: number): string[] {
+  const words = [""];
+  let layer = [""];
+  for (let length = 1; length <= maxLength; length += 1) {
+    const next: string[] = [];
+    for (const word of layer) {
+      next.push(word + "a", word + "b");
+    }
+    words.push(...next);
+    layer = next;
+  }
+  return words;
+}
 
 function accepts(source: string, words: string[]): boolean[] {
   const analysis = analyzeRegex(source);
@@ -93,6 +110,59 @@ describe("Thompson NFA and subset construction", () => {
     }
     expect(subsetLabel([])).toBe("∅");
     expect(subsetLabel([0, 2, 5])).toBe("{0,2,5}");
+  });
+
+  test("NFA, DFA and minimized DFA agree with the direct AST matcher on every preset and word up to length 6", () => {
+    const words = wordsUpTo(6);
+    expect(words).toHaveLength(127);
+    for (const preset of REGEX_PRESETS) {
+      const analysis = analyzeRegex(preset.source);
+      expect(analysis.minimizedEquivalent).toBe(true);
+      for (const word of words) {
+        const expected = matchAst(analysis.ast, word);
+        if (runNfa(analysis.nfa, word).accepted !== expected) {
+          throw new Error(`${preset.id}: NFA mismatch on "${word}"`);
+        }
+        if (runDfa(analysis.dfa, word).accepted !== expected) {
+          throw new Error(`${preset.id}: DFA mismatch on "${word}"`);
+        }
+        if (runDfa(analysis.minDfa, word).accepted !== expected) {
+          throw new Error(`${preset.id}: minimized DFA mismatch on "${word}"`);
+        }
+      }
+    }
+  });
+
+  test("equivalenceCounterexample finds valid witnesses between preset languages", () => {
+    const words = wordsUpTo(6);
+    const analyses = REGEX_PRESETS.map((preset) => analyzeRegex(preset.source));
+    for (let i = 0; i < analyses.length; i += 1) {
+      for (let j = i + 1; j < analyses.length; j += 1) {
+        const first = analyses[i] as (typeof analyses)[number];
+        const second = analyses[j] as (typeof analyses)[number];
+        const witness = equivalenceCounterexample(first.minDfa, second.minDfa);
+        if (witness === null) {
+          for (const word of words) {
+            expect(runDfa(first.minDfa, word).accepted).toBe(runDfa(second.minDfa, word).accepted);
+          }
+        } else {
+          expect(runDfa(first.minDfa, witness).accepted).not.toBe(runDfa(second.minDfa, witness).accepted);
+        }
+      }
+    }
+  });
+
+  test("matchAst and runNfa handle empty words and invalid input consistently", () => {
+    const ast = parseRegex("a?");
+    expect(matchAst(ast, "")).toBe(true);
+    expect(matchAst(ast, "ε")).toBe(true);
+    expect(matchAst(ast, "aa")).toBe(false);
+    expect(matchAst(ast, "c")).toBe(false);
+    const nfa = astToNfa(parseRegex("ab*"));
+    expect(runNfa(nfa, "a").accepted).toBe(true);
+    expect(runNfa(nfa, "abbb").accepted).toBe(true);
+    expect(runNfa(nfa, "ba").accepted).toBe(false);
+    expect(runNfa(nfa, "abc").accepted).toBe(false);
   });
 });
 

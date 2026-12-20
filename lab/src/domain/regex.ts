@@ -329,6 +329,60 @@ export function subsetLabel(members: readonly number[]): string {
   return members.length === 0 ? "∅" : `{${members.join(",")}}`;
 }
 
+function astEnds(ast: RegexAst, word: string, start: number): Set<number> {
+  if (ast.kind === "empty") return new Set([start]);
+  if (ast.kind === "symbol") return word[start] === ast.symbol ? new Set([start + 1]) : new Set();
+  if (ast.kind === "union") {
+    return new Set([...astEnds(ast.left, word, start), ...astEnds(ast.right, word, start)]);
+  }
+  if (ast.kind === "concat") {
+    const ends = new Set<number>();
+    for (const middle of astEnds(ast.left, word, start)) {
+      for (const end of astEnds(ast.right, word, middle)) ends.add(end);
+    }
+    return ends;
+  }
+  const ends = new Set<number>([start]);
+  const queue = [start];
+  for (let head = 0; head < queue.length; head += 1) {
+    const position = queue[head] as number;
+    for (const next of astEnds(ast.child, word, position)) {
+      if (!ends.has(next)) {
+        ends.add(next);
+        queue.push(next);
+      }
+    }
+  }
+  return ends;
+}
+
+/** Reference matcher on the AST: independent of Thompson, subset construction and minimization. */
+export function matchAst(ast: RegexAst, word: string): boolean {
+  const input = normalizeInputWord(word);
+  return astEnds(ast, input, 0).has(input.length);
+}
+
+export interface NfaRun {
+  word: string;
+  accepted: boolean;
+  states: number[][];
+}
+
+export function runNfa(nfa: Nfa, word: string): NfaRun {
+  const input = normalizeInputWord(word);
+  let current = epsilonClosure(nfa, [nfa.start]);
+  const states: number[][] = [current];
+  for (const char of input) {
+    current = epsilonClosure(nfa, moveOnSymbol(nfa, current, char as RegexSymbol));
+    states.push(current);
+  }
+  return {
+    word: input,
+    accepted: current.some((id) => nfa.states[id]?.accepting === true),
+    states,
+  };
+}
+
 export function wordError(word: string, alphabet: readonly string[] = REGEX_ALPHABET): string | null {
   const value = word.trim();
   if (value === "" || value === "ε") return null;
