@@ -9,6 +9,7 @@
     clampBig,
     commonModulus,
     crtDecrypt,
+    crtResidue,
     decrypt,
     DH_PRESETS,
     dhExchange,
@@ -98,8 +99,8 @@
   const common = $derived(commonModulus(n, 17n, 7n, commonMValue));
   const factor = $derived(factorize(n));
   const messageEuler = $derived(keys.ok && keys.d !== null ? modPow(messageValue, e * keys.d, n) : null);
-  const pResidue = $derived(cipher !== null && keys.d !== null ? modPow(cipher, keys.d % (p - 1n), p) : null);
-  const qResidue = $derived(cipher !== null && keys.d !== null ? modPow(cipher, keys.d % (q - 1n), q) : null);
+  const pResidue = $derived(cipher !== null && keys.d !== null ? crtResidue(cipher, keys.d, p) : null);
+  const qResidue = $derived(cipher !== null && keys.d !== null ? crtResidue(cipher, keys.d, q) : null);
   const factorRecovered = $derived.by(() => {
     if (!factor.complete || factor.factors.length !== 2) return null;
     const [first, second] = factor.factors;

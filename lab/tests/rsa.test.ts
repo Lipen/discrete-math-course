@@ -79,6 +79,7 @@ describe("RSA", () => {
     expect(trace.result).toBe(65n);
     expect(modPow(2790n, 2753n, 3233n)).toBe(65n);
     expect(crtDecrypt(2790n, 2753n, 61n, 53n)).toBe(65n);
+    expect(crtDecrypt(8n, 3n, 2n, 5n)).toBe(2n);
   });
 
   test("signature and malleability", () => {

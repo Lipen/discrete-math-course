@@ -428,14 +428,20 @@
         </small>
       </div>
     </div>
-    {#if decoded.locator}
+    {#if activeMethod === "bw" && errorCount > 0 && errorCount < params.t}
+      <p class="rs-note">
+        Ошибок {errorCount} меньше t = {params.t}: система Берлекампа — Уэлча недоопределена, поэтому локатор E(x)
+        определён неоднозначно. Позиции ошибок по кодовому слову: {errorPositions.map((position) => `i=${position}`).join(", ")}.
+      </p>
+    {/if}
+    {#if decoded.locator && (errorCount >= params.t || !decoded.ok)}
       <div class="rs-formula"><Formula tex={polynomialTex(decoded.locator, "E", "x", field)} /></div>
       <p class="rs-note">
         Корни локатора <Formula tex="E(x)" /> среди <Formula tex={"\\alpha^i"} />:
         {decoded.roots.length ? decoded.roots.map((position) => `i=${position}`).join(", ") : "нет"}.
       </p>
     {/if}
-    {#if decoded.Q}
+    {#if decoded.Q && (errorCount >= params.t || !decoded.ok)}
       <details class="rs-details">
         <summary>Многочлен Q(x) из системы Берлекампа — Уэлча</summary>
         <div class="rs-formula"><Formula tex={polynomialTex(decoded.Q, "Q", "x", field)} /></div>
@@ -485,7 +491,7 @@
         <small>ошибок при e = 0</small>
       </div>
       <div class="rs-metric">
-        <span>t при e</span>
+        <span>запас t</span>
         <b class:is-bad={residualErrorBudget === null}>{residualErrorBudget ?? "—"}</b>
         <small>из 2t + e ≤ n − k</small>
       </div>
@@ -503,8 +509,8 @@
         Сейчас e = {erasureCount} &gt; n − k = {erasureCapacity}: даже чистых стираний слишком много, восстановление
         невозможно.
       {:else}
-        Сейчас e = {erasureCount}; общий бюджет 2t + e ≤ n − k оставляет не более t = {residualErrorBudget} неизвестных
-        ошибок, а без стираний текущий t = {params.t}.
+        Сейчас e = {erasureCount}; теоретический запас 2t + e ≤ n − k допускает ещё t = {residualErrorBudget} неизвестных
+        ошибок, но эта панель исправляет только известные стирания без неизвестных ошибок.
       {/if}
     </p>
     <div class="rs-result-grid">

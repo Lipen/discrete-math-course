@@ -202,8 +202,13 @@
   }
 
   function randomError() {
-    const index = Math.floor(Math.random() * sent.length);
-    toggleError(index);
+    const available = Array.from({ length: sent.length }, (_, index) => index).filter(
+      (index) => !errorSet.has(index),
+    );
+    if (!available.length) return;
+    const index = available[Math.floor(Math.random() * available.length)];
+    errors = [...errors, index].sort((a, b) => a - b);
+    markCustom();
   }
 
   function randomWithinT() {

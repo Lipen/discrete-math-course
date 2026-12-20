@@ -349,7 +349,13 @@
   }
   function randomError() {
     const length = extended ? 8 : 7;
-    errorMask ^= 1 << Math.floor(Math.random() * length);
+    const available = Array.from({ length }, (_, index) => index).filter(
+      (index) => (errorMask & (1 << index)) === 0,
+    );
+    if (!available.length) return;
+    const index = available[Math.floor(Math.random() * available.length)];
+    errorMask |= 1 << index;
+    selectedPos = index;
   }
   function randomTwoErrors() {
     const length = extended ? 8 : 7;

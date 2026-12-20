@@ -563,10 +563,16 @@ export function signatureOf(message: bigint, e: bigint, d: bigint, n: bigint): S
   return { signature, verified, ok: verified === normalize(message, n) };
 }
 
+export function crtResidue(cipher: bigint, d: bigint, prime: bigint): bigint {
+  const residue = normalize(cipher, prime);
+  if (residue === 0n) return 0n;
+  return modPow(residue, d % (prime - 1n), prime);
+}
+
 export function crtDecrypt(cipher: bigint, d: bigint, p: bigint, q: bigint): bigint {
   const n = p * q;
-  const mp = modPow(cipher, d % (p - 1n), p);
-  const mq = modPow(cipher, d % (q - 1n), q);
+  const mp = crtResidue(cipher, d, p);
+  const mq = crtResidue(cipher, d, q);
   const invP = modInverse(p % q, q);
   if (invP === null) return 0n;
   const t = normalize((mq - mp) * invP, q);
