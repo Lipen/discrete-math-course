@@ -416,6 +416,46 @@ for (const page of pages) {
       await tab.waitForTimeout(80);
     }
 
+    if (page === "generating-functions.html") {
+      const status = (await tab.locator("#gf-status").textContent()) ?? "";
+      if (!status.includes("совпали") || !status.includes("16"))
+        failures.push(`${page}: стартовая проверка P/Q не прошла`);
+      if ((await tab.locator("#gf-sequence-table tbody tr").count()) !== 16)
+        failures.push(`${page}: таблица последовательности не из 16 членов`);
+      const fibRow = await tab.locator("#gf-sequence-table tbody tr").nth(4).locator("td").allTextContents();
+      if (fibRow.join("|") !== "3|7") failures.push(`${page}: Fibonacci a_4/S_4 неверны: ${fibRow.join("|")}`);
+      await tab.locator("#gf-preset").selectOption("geometric");
+      await tab.waitForTimeout(100);
+      const geoRow = await tab.locator("#gf-sequence-table tbody tr").nth(4).locator("td").allTextContents();
+      if (geoRow.join("|") !== "16|31") failures.push(`${page}: геометрическая a_4/S_4 неверны: ${geoRow.join("|")}`);
+      await tab.fill("#gf-coeff-0", "x");
+      await tab.waitForTimeout(100);
+      if (!((await tab.locator("#gf-status").textContent()) ?? "").includes("Ошибка"))
+        failures.push(`${page}: неверный коэффициент не объяснён`);
+      if ((await tab.locator("#gf-coeff-0").getAttribute("aria-invalid")) !== "true")
+        failures.push(`${page}: неверный коэффициент не помечен aria-invalid`);
+      await tab.fill("#gf-coeff-0", "3");
+      await tab.waitForTimeout(100);
+      if (!((await tab.locator("#gf-status").textContent()) ?? "").includes("совпали"))
+        failures.push(`${page}: проверка P/Q не восстановилась после исправления`);
+      await tab.getByRole("tab", { name: "Комбинаторные семейства", exact: true }).click();
+      await tab.waitForTimeout(100);
+      if (!((await tab.locator("#gf-central-status").textContent()) ?? "").includes("одинаковые"))
+        failures.push(`${page}: центральные биномиальные коэффициенты не сошлись`);
+      if ((await tab.locator("#gf-central-table tbody tr").count()) !== 12)
+        failures.push(`${page}: таблица центральных биномиальных коэффициентов не из 12 строк`);
+      if ((await tab.locator("#gf-coins-table tbody tr").count()) !== 14)
+        failures.push(`${page}: таблица разбиений монетами не из 14 строк`);
+      const beforeCoin = await tab.locator("#gf-coins-table tbody tr").nth(5).locator("td").first().textContent();
+      if (beforeCoin !== "4") failures.push(`${page}: для монет 1,2,5 число разбиений 5 не 4`);
+      await tab.getByRole("button", { name: "Монета 2", exact: true }).click();
+      await tab.waitForTimeout(100);
+      if (!((await tab.locator("#gf-coins-status").textContent()) ?? "").includes("совпала"))
+        failures.push(`${page}: проверка разбиений монетами не прошла`);
+      const afterCoin = await tab.locator("#gf-coins-table tbody tr").nth(5).locator("td").first().textContent();
+      if (afterCoin !== "2") failures.push(`${page}: после снятия монеты 2 разбиений 5 не 2`);
+    }
+
     if (page === "graph-traversal.html") {
       if ((await tab.locator(".graph-node").count()) !== 6) failures.push(`${page}: стартовый граф не из 6 вершин`);
       if ((await tab.locator(".gt-edge").count()) !== 7) failures.push(`${page}: стартовый граф не из 7 рёбер`);
@@ -1433,6 +1473,13 @@ for (const page of pages) {
       await tab.locator(".ie-preset-control select").selectOption("surjections");
       await tab.waitForTimeout(80);
       await checkStateOverflow("сюръекции");
+    }
+    if (page === "generating-functions.html") {
+      await tab.locator("#gf-preset").selectOption("binomial");
+      await tab.waitForTimeout(80);
+      await checkStateOverflow("биномиальные");
+      await activateState(tab.getByRole("tab", { name: "Комбинаторные семейства", exact: true }), "семейства");
+      await activateState(tab.getByRole("button", { name: "Монета 6", exact: true }), "монета 6");
     }
     if (page === "graph-traversal.html") {
       await activateState(tab.getByRole("button", { name: "DFS · рекурсия", exact: true }), "DFS");

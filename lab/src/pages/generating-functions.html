@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Производящие функции и рекуррентности · лаборатория</title>
+<!-- @head -->
+<link rel="stylesheet" href="../static/lab.css">
+<link rel="stylesheet" href="/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../static/labs-base.css">
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html">← Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Комбинаторика</span>
+  </nav>
+  <h1>Производящие функции и рекуррентности</h1>
+  <p class="lead">
+    Последовательность коэффициентов, линейная рекуррентность и рациональная функция <span data-tex="P(x)/Q(x)"></span> —
+    три записи одного объекта.
+    Меняйте коэффициенты рекуррентности и начальные значения: знаменатель, числитель, первые члены и проверка развёрткой
+    пересчитываются сразу.
+  </p>
+</header>
+<main class="lab-main">
+  <div id="generating-functions-app" class="lab-app"></div>
+
+  <section class="card">
+    <h2>Почему знаменатель задаёт рекуррентность?</h2>
+    <p>
+      Производящая функция последовательности <span data-tex="(a_n)_{n \ge 0}"></span> — это формальный ряд
+      <span data-tex="A(x) = \sum_{n \ge 0} a_n x^n"></span>.
+      Умножение ряда на <span data-tex="x"></span> сдвигает коэффициенты на один шаг, поэтому линейная рекуррентность
+      <span data-tex="a_n = c_1 a_{n-1} + c_2 a_{n-2} + \dots + c_k a_{n-k}"></span> равносильна тождеству
+      <span data-tex="Q(x)A(x) = P(x)"></span> с
+      <span data-tex="Q(x) = 1 - c_1x - c_2x^2 - \dots - c_kx^k"></span>.
+    </p>
+    <p>
+      Многочлен <span data-tex="P(x)"></span> степени меньше <span data-tex="k"></span> собирает первые <span data-tex="k"></span>
+      значений последовательности и поправки на рекуррентность.
+      Поэтому коэффициент при <span data-tex="x^n"></span> в частном <span data-tex="P/Q"></span> обязан совпадать с
+      <span data-tex="a_n"></span> при всех <span data-tex="n"></span>; лаборатория проверяет это независимо: члены строятся
+      рекуррентностью, а ряд — делением <span data-tex="P"></span> на <span data-tex="Q"></span>.
+    </p>
+    <p>
+      Обратная задача тоже важна: если известна производящая функция, разложение в ряд даёт коэффициенты, а знаменатель
+      показывает рекуррентность. Для комбинаторных семейств множитель <span data-tex="1/(1-x^w)"></span> означает
+      неограниченное число монет номинала <span data-tex="w"></span>, поэтому произведение таких множителей считает
+      разбиения с ограниченными номиналами.
+    </p>
+    <p>
+      Центральные биномиальные коэффициенты <span data-tex="\binom{2n}{n}"></span> дают пример нерациональной производящей
+      функции: <span data-tex="\sum_n \binom{2n}{n} x^n = (1 - 4x)^{-1/2}"></span>.
+      Отношение соседних коэффициентов <span data-tex="a_n/a_{n-1} = (4n-2)/n"></span> не постоянно, поэтому одной
+      рекуррентностью с постоянными коэффициентами здесь не обойтись.
+    </p>
+  </section>
+</main>
+<footer class="footer">Лаборатория · Комбинаторика</footer>
+<script src="/vendor/katex/katex.min.js"></script>
+<script type="module" src="../entries/site.ts"></script>
+<script type="module" src="./generating-functions.ts"></script>
+</body>
+</html>
