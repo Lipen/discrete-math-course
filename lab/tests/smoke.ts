@@ -152,6 +152,36 @@ for (const page of pages) {
       );
       if (visible !== expectedLogic)
         failures.push(`${page}: фильтр логики показал ${visible} карточек, ожидалось ${expectedLogic}`);
+      await tab.locator('.poster-module[href="#module-structures"]').click();
+      await tab.waitForTimeout(120);
+      const posterVisible = await tab.evaluate(
+        () => Array.from(document.querySelectorAll<HTMLElement>(".lab-card")).filter((card) => !card.hidden).length,
+      );
+      if (posterVisible !== expectedLabs)
+        failures.push(`${page}: клик по разделу на постере показал ${posterVisible}, ожидалось ${expectedLabs}`);
+      const structuresBlockVisible = await tab
+        .locator("#module-structures")
+        .evaluate((node) => !node.classList.contains("is-hidden"));
+      if (!structuresBlockVisible) failures.push(`${page}: раздел структур скрыт после клика по постеру`);
+      await tab.fill("#lab-search", "гильберт");
+      await tab.waitForTimeout(60);
+      const searchVisible = await tab.evaluate(
+        () => Array.from(document.querySelectorAll<HTMLElement>(".lab-card")).filter((card) => !card.hidden).length,
+      );
+      if (searchVisible !== 1) failures.push(`${page}: поиск «гильберт» показал ${searchVisible}, ожидалось 1`);
+      if (await tab.locator("#catalog-empty").isVisible())
+        failures.push(`${page}: пустой результат показан при найденной лабе`);
+      await tab.fill("#lab-search", "нетакойлабы");
+      await tab.waitForTimeout(60);
+      if (!(await tab.locator("#catalog-empty").isVisible()))
+        failures.push(`${page}: пустой результат поиска не показан`);
+      await tab.click("#catalog-reset");
+      await tab.waitForTimeout(60);
+      const resetVisible = await tab.evaluate(
+        () => Array.from(document.querySelectorAll<HTMLElement>(".lab-card")).filter((card) => !card.hidden).length,
+      );
+      if (resetVisible !== expectedLabs)
+        failures.push(`${page}: сброс поиска показал ${resetVisible}, ожидалось ${expectedLabs}`);
       const tagCount = await tab.locator(".lab-card .tag").count();
       if (tagCount !== expectedLabs * 3)
         failures.push(`${page}: бейджей на карточках ${tagCount}, ожидалось ${expectedLabs * 3}`);
@@ -189,6 +219,9 @@ for (const page of pages) {
       if ((await tab.locator("#pattern-table tr.is-mismatch").count()) !== 0)
         failures.push(`${page}: у тождества остались различия`);
       await tab.fill("#right-input", "A ∩");
+      await tab.waitForTimeout(60);
+      const liveError = await tab.locator("#identity-status").textContent();
+      if (!liveError?.includes("Ошибка")) failures.push(`${page}: битое выражение не объяснено сразу`);
       await tab.press("#right-input", "Enter");
       const error = await tab.locator("#identity-status").textContent();
       if (!error?.includes("Ошибка")) failures.push(`${page}: битое выражение не объяснено`);
@@ -484,7 +517,7 @@ for (const page of pages) {
         failures.push(`${page}: при наведении на знак вопроса не появилась подсказка`);
       await helpTrigger.click();
       await tab.waitForSelector(".modal-panel");
-      const helpTitle = (await tab.locator("#lab-modal-title").textContent()) ?? "";
+      const helpTitle = (await tab.locator(".modal-panel h2").textContent()) ?? "";
       if (!helpTitle.includes("Последовательность входов"))
         failures.push(`${page}: модалка справки открылась не для того блока`);
       await tab.keyboard.press("Escape");
