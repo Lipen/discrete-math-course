@@ -2,7 +2,8 @@
   import { onMount } from "svelte";
   import { lockBodyScroll } from "./scroll-lock";
 
-  let { eyebrow = "", title, description = "", onClose, children, footer } = $props();
+  let { eyebrow = "", title, description = "", onClose, children, footer, focusSelector = "" } = $props();
+  const titleId = $props.id();
   let closeButton = $state();
   let panel = $state();
   let previousFocus = null;
@@ -10,7 +11,9 @@
   onMount(() => {
     const unlock = lockBodyScroll();
     previousFocus = document.activeElement;
-    closeButton?.focus({ preventScroll: true });
+    const preferred = focusSelector ? panel?.querySelector(focusSelector) : null;
+    const initial = preferred instanceof HTMLElement ? preferred : closeButton;
+    initial?.focus({ preventScroll: true });
     return () => {
       unlock();
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
@@ -59,11 +62,11 @@
     if (event.target === event.currentTarget) onClose();
   }}
 >
-  <div bind:this={panel} class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="lab-modal-title">
+  <div bind:this={panel} class="modal-panel" role="dialog" aria-modal="true" aria-labelledby={titleId}>
     <header class="modal-head">
       <div>
         {#if eyebrow}<div class="eyebrow">{eyebrow}</div>{/if}
-        <h2 id="lab-modal-title">{title}</h2>
+        <h2 id={titleId}>{title}</h2>
         {#if description}<p>{description}</p>{/if}
       </div>
       <button bind:this={closeButton} type="button" class="modal-close" aria-label="Закрыть" onclick={onClose}>×</button>

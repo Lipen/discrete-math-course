@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import Modal from "./Modal.svelte";
 
   interface HelpContent {
@@ -13,7 +14,7 @@
     details?: string[];
     help?: HelpContent | null;
     label?: string;
-    children?: unknown;
+    children?: Snippet;
   }
 
   let {

@@ -27,9 +27,9 @@
   import Hypercube4 from "./Hypercube4.svelte";
 
   const SINGLE_VIEWS = [
-    { id: "function", label: "Таблица и полином" },
-    { id: "cube", label: "Куб и карта" },
-    { id: "canonical", label: "Канонические формы" },
+    { id: "function", label: "Таблица и полином", panelId: "panel-bools-view-function" },
+    { id: "cube", label: "Куб и карта", panelId: "panel-bools-view-cube" },
+    { id: "canonical", label: "Канонические формы", panelId: "canonical" },
   ];
 
   let singleView = $state(initialTab(SINGLE_VIEWS.map((view) => view.id), "function"));
@@ -430,7 +430,7 @@
 </div>
 
 {#if singleView === "function"}
-<section class="card">
+<section class="card" role="tabpanel" id="panel-bools-view-function" aria-labelledby="tab-bools-view-function">
   <div class="split">
     <div>
       <h3>Таблица истинности</h3>
@@ -535,7 +535,7 @@
 {/if}
 
 {#if singleView === "canonical"}
-<section class="card" id="canonical">
+<section class="card" id="canonical" role="tabpanel" aria-labelledby="tab-bools-view-canonical">
   <h2>Канонические формы: по терму на строку</h2>
   <p class="canon-note">
     СДНФ перечисляет единицы, СКНФ — нули. Вместе они дают ровно <Formula tex="2^n" /> термов и <Formula tex={"n \\cdot 2^n"} /> литералов при любом <Formula tex="n" />: каждая строка получает собственный терм, а соседство наборов из куба и карты в формулы не попадает.
@@ -647,7 +647,7 @@
 {/if}
 
 {#if singleView === "cube"}
-<section class="card">
+<section class="card" role="tabpanel" id="panel-bools-view-cube" aria-labelledby="tab-bools-view-cube">
   <h2>Куб и карта</h2>
   <div class="split">
     <div>

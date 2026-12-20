@@ -1,14 +1,15 @@
 <script lang="ts">
+  import { pluralRu } from "../../domain/counting";
   import * as F from "../../domain/functions";
   import Formula from "../shared/Formula.svelte";
   import Tabs from "../shared/Tabs.svelte";
   import { initialTab } from "../shared/tabs";
 
   const FUNCTION_VIEWS = [
-    { id: "image", label: "Образ и прообраз" },
-    { id: "kernel", label: "Ядро" },
-    { id: "inverse", label: "Обратная и композиция" },
-    { id: "counts", label: "Комбинаторика" },
+    { id: "image", label: "Образ и прообраз", panelId: "image-preimage" },
+    { id: "kernel", label: "Ядро", panelId: "kernel" },
+    { id: "inverse", label: "Обратная и композиция", panelId: "inverse-compose" },
+    { id: "counts", label: "Комбинаторика", panelId: "panel-functions-view-counts" },
   ];
 
   let functionView = $state(initialTab(FUNCTION_VIEWS.map((view) => view.id), "image"));
@@ -86,7 +87,7 @@
           "Инъекция, но не сюръекция: " +
           facts.gaps +
           " " +
-          plural(facts.gaps, "значение", "значения", "значений") +
+          pluralRu(facts.gaps, "значение", "значения", "значений") +
           " без прообраза.",
       };
     }
@@ -98,7 +99,7 @@
           "Сюръекция, но не инъекция: " +
           facts.collisions +
           " " +
-          plural(facts.collisions, "склейка", "склейки", "склеек") +
+          pluralRu(facts.collisions, "склейка", "склейки", "склеек") +
           ".",
       };
     }
@@ -109,11 +110,11 @@
         "Ни инъекция, ни сюръекция: " +
         facts.collisions +
         " " +
-        plural(facts.collisions, "склейка", "склейки", "склеек") +
+        pluralRu(facts.collisions, "склейка", "склейки", "склеек") +
         " и " +
         facts.gaps +
         " " +
-        plural(facts.gaps, "значение", "значения", "значений") +
+        pluralRu(facts.gaps, "значение", "значения", "значений") +
         " без прообраза.",
     };
   });
@@ -252,7 +253,7 @@
           "g∘f — инъекция, но не сюръекция: " +
           composedFacts.gaps +
           " " +
-          plural(composedFacts.gaps, "значение", "значения", "значений") +
+          pluralRu(composedFacts.gaps, "значение", "значения", "значений") +
           " без прообраза.",
       };
     }
@@ -263,7 +264,7 @@
           "g∘f — сюръекция, но не инъекция: " +
           composedFacts.collisions +
           " " +
-          plural(composedFacts.collisions, "склейка", "склейки", "склеек") +
+          pluralRu(composedFacts.collisions, "склейка", "склейки", "склеек") +
           ".",
       };
     }
@@ -273,11 +274,11 @@
         "g∘f: " +
         composedFacts.collisions +
         " " +
-        plural(composedFacts.collisions, "склейка", "склейки", "склеек") +
+        pluralRu(composedFacts.collisions, "склейка", "склейки", "склеек") +
         " и " +
         composedFacts.gaps +
         " " +
-        plural(composedFacts.gaps, "значение", "значения", "значений") +
+        pluralRu(composedFacts.gaps, "значение", "значения", "значений") +
         " без прообраза.",
     };
   });
@@ -402,14 +403,6 @@
 
   function term(value: number): string {
     return "term-" + ((value - 1) % 12);
-  }
-
-  function plural(n: number, one: string, few: string, many: string): string {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return one;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
-    return many;
   }
 
   function fmtDomain(values: number[]): string {
@@ -833,7 +826,7 @@
 </div>
 
 {#if functionView === "image"}
-<section class="card ip-card" id="image-preimage">
+<section class="card ip-card" id="image-preimage" role="tabpanel" aria-labelledby="tab-functions-view-image">
   <h2>Образы и прообразы множеств</h2>
   <p class="hint">
     Выберите подмножества X₁, X₂ ⊆ A и Y₁, Y₂ ⊆ B.
@@ -1108,7 +1101,7 @@
 {/if}
 
 {#if functionView === "kernel"}
-<section class="card ip-kernel-card" id="kernel">
+<section class="card ip-kernel-card" id="kernel" role="tabpanel" aria-labelledby="tab-functions-view-kernel">
   <h2>Ядро функции</h2>
   <p class="hint">
     Ядро ker f = &#123;(a₁, a₂) | f(a₁) = f(a₂)&#125; — отношение эквивалентности на A.
@@ -1173,7 +1166,7 @@
 {/if}
 
 {#if functionView === "inverse"}
-<section class="card" id="inverse-compose">
+<section class="card" id="inverse-compose" role="tabpanel" aria-labelledby="tab-functions-view-inverse">
   <h2>Обратная функция и композиция</h2>
   <p class="hint">
     Обратная функция f⁻¹ существует только у биекции: она возвращает единственный прообраз каждого значения.
@@ -1413,7 +1406,7 @@
 {/if}
 
 {#if functionView === "counts"}
-<section class="card">
+<section class="card" role="tabpanel" id="panel-functions-view-counts" aria-labelledby="tab-functions-view-counts">
   <h2>Сколько таких отображений</h2>
   <p class="hint" id="counts-caption">{countsCaption}</p>
   <div class="fun-table-wrap">

@@ -101,6 +101,7 @@
     title={modalTitle}
     description={modalDescription}
     onClose={closePicker}
+    focusSelector=".preset-picker-card.is-current"
   >
     {#snippet footer()}
       <button type="button" class="ghost-btn" onclick={closePicker}>Закрыть</button>

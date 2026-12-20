@@ -5,6 +5,7 @@
   interface TabOption {
     id: string;
     label: string;
+    panelId?: string;
   }
 
   let {
@@ -62,7 +63,7 @@
       role="tab"
       id={`tab-${group}-${option.id}`}
       aria-selected={value === option.id}
-      aria-controls={`panel-${group}-${option.id}`}
+      aria-controls={option.panelId ?? `panel-${group}-${option.id}`}
       tabindex={value === option.id ? 0 : -1}
       class:active={value === option.id}
       onclick={() => select(option)}
