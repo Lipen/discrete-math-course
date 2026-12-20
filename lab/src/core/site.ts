@@ -13,6 +13,21 @@ const THEME_ICONS = `
 const THEME_NAMES = { light: "светлая", dark: "тёмная" } as const;
 const THEME_ORDER = ["light", "dark"] as const;
 
+function recordVisit(id: string): void {
+  try {
+    localStorage.setItem("dm-lab-last", id);
+    const raw = localStorage.getItem("dm-lab-visited");
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    const ids = Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+    if (!ids.includes(id)) {
+      ids.push(id);
+      localStorage.setItem("dm-lab-visited", JSON.stringify(ids));
+    }
+  } catch {
+    // Storage can be unavailable; visiting a lab still works without progress memory.
+  }
+}
+
 export function mountSiteBar(catalog: Catalog): void {
   initMotion();
   const page = (location.pathname.split("/").pop() || "index.html").toLowerCase();
@@ -26,6 +41,7 @@ export function mountSiteBar(catalog: Catalog): void {
     document.body.style.setProperty("--module-soft", moduleInfo.soft);
     document.body.style.setProperty("--accent", moduleInfo.accent);
     document.body.style.setProperty("--accent-soft", moduleInfo.soft);
+    recordVisit(currentLab.id);
   }
 
   if (!document.querySelector(".sitebar")) sitebar();

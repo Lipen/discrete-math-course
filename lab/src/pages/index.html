@@ -17,7 +17,7 @@
       В каждой один объект, его представления и проверяемый инвариант: таблица, граф, вывод, код или автомат.
       Эталонные лаборатории отмечены звездой.
     </p>
-    <div class="hub-actions">
+    <div class="hub-actions" id="hero-actions">
       <a class="btn btn-primary" href="#labs">Открыть каталог</a>
     </div>
   </div>
@@ -35,8 +35,23 @@
         <h2>Каталог</h2>
         <p>Каталог по разделам курса. В каждой лаборатории один объект и его проверка.</p>
       </div>
-      <div class="filters" id="filters"></div>
+      <div class="catalog-tools">
+        <label class="catalog-search">
+          <span class="sr-only">Поиск по лабораториям</span>
+          <input
+            id="lab-search"
+            type="search"
+            placeholder="Поиск: тема, объект, тег"
+            autocomplete="off"
+            spellcheck="false"
+            aria-controls="module-list"
+          >
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <div class="filters" id="filters"></div>
+      </div>
     </div>
+    <p class="catalog-summary" id="catalog-summary" role="status" aria-live="polite"></p>
     <div class="tag-legend" aria-label="Система бейджей лабораторий">
       <span class="tag facet-object" title="Объект: что находится на столе"><span class="facet-glyph" aria-hidden="true">◆</span>объект</span>
       <span class="tag facet-lever" title="Рычаг: что меняет пользователь"><span class="facet-glyph" aria-hidden="true">↻</span>рычаг</span>
@@ -44,6 +59,11 @@
       <span class="tag-legend-note">у каждой лаборатории: что на столе → что вы меняете → что проверяется</span>
     </div>
     <div id="module-list"></div>
+    <div class="catalog-empty" id="catalog-empty" hidden>
+      <b>Ничего не нашлось.</b>
+      <span>Попробуйте другой запрос или сбросьте фильтры.</span>
+      <button type="button" class="btn" id="catalog-reset">Сбросить фильтры</button>
+    </div>
   </section>
 </main>
 

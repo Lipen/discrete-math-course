@@ -6067,3 +6067,117 @@ font-size: 12.5px; text-transform: none;
   .lab-app .tree-wrap svg { min-width: 560px; }
   .lab-app #kraft-intervals svg text { font-size: 16px; }
 }
+
+.catalog-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: min(100%, 520px);
+}
+.catalog-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(100%, 360px);
+}
+.catalog-search input {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 36px 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.catalog-search input::placeholder {
+  color: var(--muted);
+}
+.catalog-search input:hover {
+  border-color: var(--muted);
+}
+.catalog-search input:focus-visible {
+  border-color: var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--acid);
+}
+.catalog-search kbd {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper-deep);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.catalog-summary {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+}
+.catalog-empty {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin-top: 14px;
+  padding: 22px;
+  border: 1px dashed var(--line);
+  background: var(--card);
+}
+.catalog-empty[hidden] {
+  display: none;
+}
+.catalog-empty b {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 600;
+}
+.catalog-empty span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.catalog-empty .btn {
+  margin-top: 6px;
+}
+.lab-card .go .visited-flag {
+  color: var(--m, var(--accent));
+  font-weight: 650;
+}
+.continue-kicker {
+  color: var(--muted);
+  font-weight: 600;
+}
+.module-progress {
+  color: var(--m, var(--accent));
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .catalog-tools {
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+  }
+  .catalog-search {
+    width: 100%;
+  }
+}

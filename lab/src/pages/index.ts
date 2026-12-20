@@ -1,22 +1,72 @@
-/* Hub page: catalog by module, filters, poster. */
+/* Hub page: catalog by module, search, filters, poster and visited progress. */
 
 import type { ModuleEntry } from "../catalog";
 import { catalog } from "../catalog";
 import { el, must } from "../core/dom";
+import { getMotion } from "../core/motion";
 import { FACETS } from "../core/tags";
+import { pluralRu } from "../domain/counting";
 
 const listNode = must<HTMLElement>("#module-list");
 const filtersNode = must<HTMLElement>("#filters");
 const posterModules = must<HTMLElement>("#poster-modules");
+const heroActions = must<HTMLElement>("#hero-actions");
+const searchNode = must<HTMLInputElement>("#lab-search");
+const summaryNode = must<HTMLElement>("#catalog-summary");
+const emptyNode = must<HTMLElement>("#catalog-empty");
+const resetButton = must<HTMLButtonElement>("#catalog-reset");
+
+function readIds(key: string): string[] {
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function readLastLabId(): string {
+  try {
+    return localStorage.getItem("dm-lab-last") ?? "";
+  } catch {
+    return "";
+  }
+}
+
+const visitedIds = new Set(readIds("dm-lab-visited"));
+const lastLab = catalog.byId.get(readLastLabId());
+
+if (lastLab) {
+  const continueLink = el("a", { class: "btn continue-btn", href: lastLab.file });
+  continueLink.innerHTML = `<span class="continue-kicker">Продолжить:</span> ${lastLab.title}`;
+  heroActions.insertBefore(continueLink, heroActions.firstChild);
+}
 
 function moduleVars(moduleInfo: ModuleEntry): string {
   return "--m:" + moduleInfo.accent + ";--m-soft:" + moduleInfo.soft;
+}
+
+function normalize(value: string): string {
+  return value.toLowerCase().replaceAll("ё", "е").replace(/\s+/g, " ").trim();
 }
 
 for (const moduleInfo of catalog.modules) {
   const row = el("a", { class: "poster-module", href: "#module-" + moduleInfo.id });
   row.style.cssText = moduleVars(moduleInfo);
   row.innerHTML = `<i></i><span>${moduleInfo.short}</span>`;
+  row.addEventListener("click", (event) => {
+    event.preventDefault();
+    activeModule = "all";
+    topOnly = false;
+    syncFilters();
+    applyFilters();
+    document.getElementById("module-" + moduleInfo.id)?.scrollIntoView({
+      behavior: getMotion() ? "smooth" : "auto",
+      block: "start",
+    });
+    history.replaceState(null, "", "#module-" + moduleInfo.id);
+  });
   posterModules.appendChild(row);
 }
 
@@ -24,25 +74,37 @@ catalog.modules.forEach((moduleInfo, moduleIndex) => {
   const block = el("section", { class: "module-block", id: "module-" + moduleInfo.id });
   block.dataset.module = moduleInfo.id;
   block.style.cssText = moduleVars(moduleInfo);
+  const labs = catalog.labsOf(moduleInfo.id);
+  const seen = labs.filter((lab) => visitedIds.has(lab.id)).length;
+  const progress = seen > 0 ? ` <span class="module-progress">· просмотрено ${seen} из ${labs.length}</span>` : "";
   block.innerHTML = `
     <div class="module-head">
       <span class="module-index" aria-hidden="true">${String(moduleIndex + 1).padStart(2, "0")}</span>
       <div>
         <h3>${moduleInfo.name}</h3>
-        <p>${moduleInfo.blurb}</p>
+        <p>${moduleInfo.blurb}${progress}</p>
       </div>
     </div>
     <div class="module-grid"></div>
   `;
   const grid = block.querySelector<HTMLElement>(".module-grid");
   if (!grid) throw new Error("Нет сетки карточек для модуля " + moduleInfo.id);
-  for (const lab of catalog.labsOf(moduleInfo.id)) {
+  for (const lab of labs) {
+    const visited = visitedIds.has(lab.id);
     const tagMarkup = FACETS.map(
       (facet) =>
         `<span class="tag facet-${facet.key}" title="${facet.label}: ${facet.hint}"><span class="facet-glyph" aria-hidden="true">${facet.glyph}</span>${lab.tags[facet.key]}</span>`,
     ).join("");
-    const card = el("a", { class: "lab-card" + (lab.top ? " is-top" : ""), href: lab.file });
+    const card = el("a", {
+      class: "lab-card" + (lab.top ? " is-top" : "") + (visited ? " is-visited" : ""),
+      href: lab.file,
+    });
     card.dataset.top = lab.top ? "1" : "0";
+    card.dataset.search = normalize(
+      [lab.id, lab.title, lab.topic, lab.blurb, moduleInfo.name, moduleInfo.short, ...Object.values(lab.tags)].join(
+        " ",
+      ),
+    );
     card.style.cssText = moduleVars(moduleInfo);
     card.innerHTML = `
       ${lab.top ? '<span class="top-star" title="Эталонная лаборатория"><span aria-hidden="true">★</span><span class="sr-only">эталонная лаборатория</span></span>' : ""}
@@ -51,7 +113,7 @@ catalog.modules.forEach((moduleInfo, moduleIndex) => {
       <h4>${lab.title}</h4>
       <p>${lab.blurb}</p>
       <div class="tags">${tagMarkup}</div>
-      <span class="go">Открыть →</span>
+      <span class="go">${visited ? '<span class="visited-flag">✓ просмотрено</span> · ' : ""}Открыть →</span>
     `;
     grid.appendChild(card);
   }
@@ -80,18 +142,39 @@ filtersNode.appendChild(topButton);
 let activeModule = "all";
 let topOnly = false;
 
+function syncFilters(): void {
+  for (const item of Array.from(filtersNode.querySelectorAll<HTMLElement>(".filter"))) {
+    const active = topOnly ? item.dataset.top === "1" : !topOnly && item.dataset.module === activeModule;
+    item.classList.toggle("active", active);
+    item.setAttribute("aria-pressed", String(active));
+  }
+}
+
 function applyFilters(): void {
+  const tokens = normalize(searchNode.value).split(" ").filter(Boolean);
+  let shown = 0;
+  let total = 0;
   for (const block of Array.from(listNode.querySelectorAll<HTMLElement>(".module-block"))) {
     let visible = 0;
     for (const card of Array.from(block.querySelectorAll<HTMLElement>(".lab-card"))) {
+      total++;
       const moduleOk = activeModule === "all" || block.dataset.module === activeModule;
       const topOk = !topOnly || card.dataset.top === "1";
-      const show = moduleOk && topOk;
+      const searchOk = tokens.every((token) => (card.dataset.search ?? "").includes(token));
+      const show = moduleOk && topOk && searchOk;
       card.hidden = !show;
-      if (show) visible++;
+      if (show) {
+        visible++;
+        shown++;
+      }
     }
     block.classList.toggle("is-hidden", visible === 0);
   }
+  const filtered = tokens.length > 0 || activeModule !== "all" || topOnly;
+  summaryNode.textContent = filtered
+    ? `Показано ${shown} из ${total} ${pluralRu(total, "лаборатории", "лабораторий", "лабораторий")}`
+    : `В каталоге ${total} ${pluralRu(total, "лаборатория", "лаборатории", "лабораторий")}`;
+  emptyNode.hidden = shown > 0;
 }
 
 filtersNode.addEventListener("click", (event) => {
@@ -108,10 +191,47 @@ filtersNode.addEventListener("click", (event) => {
     activeModule = button.dataset.module || "all";
     topOnly = false;
   }
-  for (const item of Array.from(filtersNode.querySelectorAll<HTMLElement>(".filter"))) {
-    const active = item === button;
-    item.classList.toggle("active", active);
-    item.setAttribute("aria-pressed", String(active));
+  syncFilters();
+  applyFilters();
+});
+
+searchNode.addEventListener("input", () => {
+  if (searchNode.value) {
+    activeModule = "all";
+    topOnly = false;
+    syncFilters();
   }
   applyFilters();
 });
+
+searchNode.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !searchNode.value) return;
+  event.preventDefault();
+  searchNode.value = "";
+  activeModule = "all";
+  topOnly = false;
+  syncFilters();
+  applyFilters();
+});
+
+window.addEventListener("keydown", (event) => {
+  const target = event.target;
+  const editing =
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+  if (event.key === "/" && !editing) {
+    event.preventDefault();
+    searchNode.focus();
+    searchNode.select();
+  }
+});
+
+resetButton.addEventListener("click", () => {
+  searchNode.value = "";
+  activeModule = "all";
+  topOnly = false;
+  syncFilters();
+  applyFilters();
+});
+
+applyFilters();
