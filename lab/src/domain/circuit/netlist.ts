@@ -386,6 +386,61 @@ export function simulateCircuitSequence(
   return { steps, state };
 }
 
+/* Longest combinational path in gates from inputs or state to every node. */
+export function nodeDepths(circuit: Circuit): Record<string, number> {
+  const incoming = wireMap(circuit);
+  const byId: Record<string, CircuitNode> = {};
+  const depths: Record<string, number> = {};
+  const pending = new Set<string>();
+  for (const node of circuit.nodes) {
+    byId[node.id] = node;
+    if (node.kind === "input") depths[node.id] = 0;
+    else if (isSequentialKind(node.kind)) depths[node.id] = 1;
+    else pending.add(node.id);
+  }
+
+  const sourceDepth = (nodeId: string, port: string): number | undefined => {
+    const wire = incoming[`${nodeId}:${port}`];
+    if (!wire) return 0;
+    return depths[wire.from.node];
+  };
+
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const id of Array.from(pending)) {
+      const node = byId[id];
+      const ports = nodePorts(node.kind);
+      let max = 0;
+      let ready = true;
+      for (const port of ports.inputs) {
+        const depth = sourceDepth(id, port.id);
+        if (depth === undefined) {
+          ready = false;
+          break;
+        }
+        if (depth > max) max = depth;
+      }
+      if (!ready) continue;
+      depths[id] = node.kind === "output" ? max : max + 1;
+      pending.delete(id);
+      changed = true;
+    }
+  }
+
+  for (const id of pending) {
+    const node = byId[id];
+    const ports = nodePorts(node.kind);
+    let max = 0;
+    for (const port of ports.inputs) {
+      const depth = sourceDepth(id, port.id);
+      if (depth !== undefined && depth > max) max = depth;
+    }
+    depths[id] = node.kind === "output" ? max : max + 1;
+  }
+  return depths;
+}
+
 export function buildTruthTable(circuit: Circuit): TruthTableResult {
   const inputs = circuit.nodes.filter((node) => node.kind === "input");
   const outputs = circuit.nodes.filter((node) => node.kind === "output");

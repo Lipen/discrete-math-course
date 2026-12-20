@@ -3,6 +3,7 @@ import {
   buildTruthTable,
   type Circuit,
   defaultInputs,
+  nodeDepths,
   nodeValue,
   resetState,
   settle,
@@ -95,6 +96,37 @@ describe("combinational presets", () => {
     expect(validateWire(circuit, circuit.wires[0])).toBe(true);
     const bad: Wire = { id: "bad", from: { node: "a", port: "y" }, to: { node: "y1", port: "missing" } };
     expect(validateWire(circuit, bad)).toBe(false);
+  });
+});
+
+describe("node depths", () => {
+  test("longest path through gates sets depths", () => {
+    expect(nodeDepths(presetById("half-adder").circuit)).toMatchObject({ a: 0, b: 0, x1: 1, s: 1, c: 1 });
+    expect(nodeDepths(presetById("parity").circuit)).toMatchObject({ x1: 1, x2: 2, s: 2 });
+    expect(nodeDepths(presetById("dff").circuit)).toMatchObject({ d: 0, c: 0, ff: 1, q: 1, qb: 1 });
+  });
+
+  test("feedback loops and unwired outputs stay bounded", () => {
+    const circuit: Circuit = {
+      nodes: [
+        { id: "a", kind: "input", x: 0, y: 0, label: "A" },
+        { id: "n1", kind: "nor", x: 100, y: 0, label: "" },
+        { id: "n2", kind: "nor", x: 200, y: 0, label: "" },
+        { id: "y", kind: "output", x: 300, y: 0, label: "Y" },
+        { id: "z", kind: "output", x: 300, y: 60, label: "Z" },
+      ],
+      wires: [
+        { id: "wa", from: { node: "a", port: "y" }, to: { node: "n1", port: "a" } },
+        { id: "w1", from: { node: "n1", port: "y" }, to: { node: "n2", port: "a" } },
+        { id: "w2", from: { node: "n2", port: "y" }, to: { node: "n1", port: "b" } },
+        { id: "w3", from: { node: "n2", port: "y" }, to: { node: "y", port: "a" } },
+      ],
+    };
+    const depths = nodeDepths(circuit);
+    expect(depths.n1).toBeGreaterThanOrEqual(1);
+    expect(depths.n2).toBeGreaterThanOrEqual(1);
+    expect(depths.y).toBeGreaterThanOrEqual(depths.n2);
+    expect(depths.z).toBe(0);
   });
 });
 

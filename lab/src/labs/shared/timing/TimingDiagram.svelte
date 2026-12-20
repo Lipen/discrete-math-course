@@ -47,6 +47,7 @@
   let hostEl = $state<HTMLDivElement | null>(null);
   let scrollEl = $state<HTMLDivElement | null>(null);
   let canvasEl = $state<HTMLCanvasElement | null>(null);
+  let transient = $state(false);
   let available = $state(0);
   let palette = $state<Palette>({
     ink: "#1d2733",
@@ -93,6 +94,90 @@
     if (kind === "input") return palette.accent;
     if (kind === "output") return palette.green;
     return palette.ink;
+  }
+
+  function signalDelay(signal: TimingSignal): number {
+    const fallback = signal.kind === "input" ? 0 : signal.kind === "state" ? 0.08 : 0.14;
+    return Math.min(0.34, Math.max(0, signal.delay ?? fallback));
+  }
+
+  function drawTransientRow(
+    ctx: CanvasRenderingContext2D,
+    signal: TimingSignal,
+    values: number[],
+    rowTop: number,
+    yHigh: number,
+    yLow: number,
+    plotLeft: number,
+    plotRight: number,
+    column: number,
+    color: string,
+  ): void {
+    const count = Math.max(0, steps);
+    if (count === 0) return;
+    const delay = column * signalDelay(signal);
+    const edge = Math.min(10, column * 0.18);
+    const clampX = (x: number) => Math.max(plotLeft, Math.min(plotRight, x));
+    const bitAt = (index: number): TimingBit => signal.samples[index] ?? 0;
+    const yOf = (value: number) => yLow - value * (yLow - yHigh);
+    const centerY = rowTop + rowHeight / 2 + 1;
+    const runs: Array<{ start: number; end: number; bit: TimingBit; y: number }> = [];
+
+    for (let index = 0; index < count; ) {
+      const bit = bitAt(index);
+      let end = index;
+      while (end + 1 < count && bitAt(end + 1) === bit) end++;
+      runs.push({ start: index, end, bit, y: yOf(values[index] ?? levelOf(bit)) });
+      index = end + 1;
+    }
+
+    for (const run of runs) {
+      if (run.bit !== "X") continue;
+      const left = clampX(run.start === 0 ? plotLeft : plotLeft + run.start * column + delay);
+      const right = clampX(run.end === count - 1 ? plotRight : plotLeft + (run.end + 1) * column + delay);
+      if (right <= left) continue;
+      ctx.save();
+      ctx.globalAlpha = 0.15;
+      ctx.fillStyle = palette.amber;
+      ctx.fillRect(left, yHigh - 1, right - left, yLow - yHigh + 2);
+      ctx.restore();
+    }
+
+    let previousY: number | null = null;
+    for (const run of runs) {
+      const isX = run.bit === "X";
+      ctx.strokeStyle = isX ? palette.amber : color;
+      ctx.lineWidth = isX ? 1.8 : 2.2;
+      ctx.setLineDash(isX ? [5, 4] : []);
+
+      if (run.start > 0 && previousY !== null) {
+        const start = clampX(plotLeft + run.start * column + delay);
+        const end = clampX(start + edge);
+        ctx.beginPath();
+        ctx.moveTo(start, previousY);
+        ctx.lineTo(end, run.y);
+        ctx.stroke();
+      }
+
+      const segStart = clampX(run.start === 0 ? plotLeft : plotLeft + run.start * column + delay + edge);
+      const segEnd = clampX(run.end === count - 1 ? plotRight : plotLeft + (run.end + 1) * column + delay);
+      if (segEnd > segStart) {
+        ctx.beginPath();
+        ctx.moveTo(segStart, run.y);
+        ctx.lineTo(segEnd, run.y);
+        ctx.stroke();
+      }
+      previousY = run.y;
+    }
+    ctx.setLineDash([]);
+    ctx.fillStyle = palette.amber;
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    for (const run of runs) {
+      if (run.bit !== "X") continue;
+      for (let index = run.start; index <= run.end; index++) {
+        ctx.fillText("×", plotLeft + (index + 0.5) * column, centerY);
+      }
+    }
   }
 
   function readPalette(): void {
@@ -195,6 +280,10 @@
       const yLow = rowTop + rowHeight - 10;
       const values = rows[rowIndex] ?? [];
       const color = kindColor(signal.kind);
+      if (transient) {
+        drawTransientRow(ctx, signal, values, rowTop, yHigh, yLow, plotLeft, plotRight, column, color);
+        continue;
+      }
 
       let previousY = yLow - (values[0] ?? 0) * (yLow - yHigh);
       for (let index = 0; index < steps; index++) {
@@ -289,6 +378,11 @@
   });
 
   $effect(() => {
+    void transient;
+    requestDraw();
+  });
+
+  $effect(() => {
     void width;
     void height;
     requestDraw();
@@ -332,7 +426,7 @@
         bind:this={canvasEl}
         style={`width:${width}px;height:${height}px`}
         role="img"
-        aria-label={`${ariaLabel}. ${summary}`}
+        aria-label={`${ariaLabel}. ${summary}${transient ? ". Переходный процесс: наклонные фронты и задержка распространения." : ""}`}
         onclick={selectAt}
       ></canvas>
     </div>
@@ -346,9 +440,18 @@
       {#if signals.some((signal) => signal.samples.includes("X"))}
         <span><i class="timing-key is-x"></i>X — гонка</span>
       {/if}
-      {#if onSelectStep}
-        <span class="timing-hint">Клик по столбцу выбирает шаг.</span>
-      {/if}
+      <div class="timing-legend-tail">
+        {#if onSelectStep}
+          <span class="timing-hint">Клик по столбцу выбирает шаг.</span>
+        {/if}
+        <button
+          type="button"
+          class="timing-toggle"
+          aria-pressed={transient}
+          title="Наклонные фронты и задержка распространения"
+          onclick={() => (transient = !transient)}
+        >Переходный процесс</button>
+      </div>
     </div>
   {/if}
 </div>

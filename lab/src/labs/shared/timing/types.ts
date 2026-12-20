@@ -8,6 +8,8 @@ export interface TimingSignal {
   label: string;
   kind: TimingSignalKind;
   samples: TimingBit[];
+  /** Задержка фронта в долях столбца для режима переходного процесса. */
+  delay?: number;
 }
 
 export interface SequenceInput {

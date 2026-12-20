@@ -442,6 +442,20 @@ for (const page of pages) {
       const qValue = async () => (await tab.locator(".seq-q-value").textContent())?.trim();
       if ((await tab.locator(".timing-canvas").count()) !== 1)
         failures.push(`${page}: временная диаграмма не показана сразу`);
+      const transientButton = tab.getByRole("button", { name: "Переходный процесс", exact: true });
+      if ((await transientButton.count()) !== 1) failures.push(`${page}: нет переключателя переходного процесса`);
+      const waveLabelIdeal = await tab.locator(".timing-canvas").getAttribute("aria-label");
+      await transientButton.click();
+      await tab.waitForTimeout(60);
+      if ((await transientButton.getAttribute("aria-pressed")) !== "true")
+        failures.push(`${page}: переключатель переходного процесса не включился`);
+      const waveLabelTransient = await tab.locator(".timing-canvas").getAttribute("aria-label");
+      if (!waveLabelTransient?.includes("Переходный процесс") || waveLabelTransient === waveLabelIdeal)
+        failures.push(`${page}: переходный процесс не отразился на диаграмме`);
+      await transientButton.click();
+      await tab.waitForTimeout(40);
+      if ((await transientButton.getAttribute("aria-pressed")) !== "false")
+        failures.push(`${page}: переключатель переходного процесса не выключился`);
       if ((await tab.locator(".seq-step-btn").count()) !== 8)
         failures.push(`${page}: стартовый пример SR не из 8 шагов`);
       if ((await tab.locator(".seq-bit").count()) !== 16) failures.push(`${page}: таблица входов SR не из 2×8 клеток`);
@@ -505,6 +519,17 @@ for (const page of pages) {
         failures.push(`${page}: нет микро-сетки редактора`);
       if ((await tab.locator(".timing-canvas").count()) !== 1)
         failures.push(`${page}: временная диаграмма схемы не показана сразу`);
+      const circuitTransient = tab.getByRole("button", { name: "Переходный процесс", exact: true });
+      if ((await circuitTransient.count()) !== 1) failures.push(`${page}: нет переключателя переходного процесса`);
+      await circuitTransient.click();
+      await tab.waitForTimeout(60);
+      if ((await circuitTransient.getAttribute("aria-pressed")) !== "true")
+        failures.push(`${page}: переключатель переходного процесса не включился`);
+      const circuitWaveLabel = await tab.locator(".timing-canvas").getAttribute("aria-label");
+      if (!circuitWaveLabel?.includes("Переходный процесс"))
+        failures.push(`${page}: переходный процесс не отразился на диаграмме схемы`);
+      await circuitTransient.click();
+      await tab.waitForTimeout(40);
       if ((await tab.locator(".seq-step-btn").count()) !== 4)
         failures.push(`${page}: стартовая последовательность полусумматора не из 4 шагов`);
       if ((await tab.locator(".seq-bit").count()) !== 8)

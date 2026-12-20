@@ -49,8 +49,30 @@
   border-color: var(--amber);
   border-top-style: dashed;
 }
-.timing-hint {
+.timing-legend-tail {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
   margin-left: auto;
+}
+.timing-hint {
+  margin-left: 0;
+}
+.timing .timing-toggle {
+  min-height: 26px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.timing .timing-toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .seq-edit {
@@ -188,7 +210,7 @@
   line-height: 1.45;
 }
 @media (max-width: 620px) {
-  .timing-hint {
+  .timing-legend-tail {
     margin-left: 0;
   }
 }
