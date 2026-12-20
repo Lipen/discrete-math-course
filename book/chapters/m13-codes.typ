@@ -3,7 +3,7 @@
 #import "../notation.typ": *
 #import cetz: canvas, draw
 #import "../diagrams/m13.typ": (
-  code-lattice, code-taxonomy-map, codes-bounds, hamming-groups,
+  code-lattice, codes-bounds, hamming-groups,
   hamming-spheres, huffman-tree, interleave-grid, systematic-blocks,
   viterbi-trellis,
 )
@@ -2556,14 +2556,6 @@ Raptor-код добавляет к LT-коду внешний код для у�
   [Последовательное], [исключение по позициям], [полярные коды],
   [Итеративное], [мягкие оценки по графу], [LDPC, турбо],
 )
-
-Три таблицы выше --- срезы одной карты.
-На рис.~@fig:code-taxonomy-map признаки кода, способы построения слова, методы декодирования и семейства кодов собраны в один маршрут от задачи до применения.
-
-#figure(
-  code-taxonomy-map,
-  caption: [Карта классификации кодов и методов декодирования.],
-) <fig:code-taxonomy-map>
 
 #note[Жёсткие и мягкие решения][
   Жёсткое декодирование получает готовые биты и считает расстояние Хэмминга.
