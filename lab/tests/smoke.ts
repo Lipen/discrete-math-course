@@ -918,6 +918,46 @@ for (const page of pages) {
       if (!status.includes("двойную")) failures.push(`${page}: двойная ошибка не обнаружена`);
     }
 
+    if (page === "regular-expressions.html") {
+      const summary = (await tab.locator("#regex-status").textContent()) ?? "";
+      if (!summary.includes("Автомат построен") || !summary.includes("14"))
+        failures.push(`${page}: стартовый автомат для (a|b)*abb не построен`);
+      if ((await tab.locator(".graph-node").count()) !== 4)
+        failures.push(`${page}: минимальный ДКА (a|b)*abb не из 4 состояний`);
+      const wordStatus = (await tab.locator("#regex-word-status").textContent()) ?? "";
+      if (!wordStatus.includes("принято")) failures.push(`${page}: слово abb не принято`);
+      if (!((await tab.locator(".regex-trace").textContent()) ?? "").includes("q0"))
+        failures.push(`${page}: трасса слова не показана`);
+      await tab.locator("#regex-preset").selectOption("all-words");
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".graph-node").count()) !== 1)
+        failures.push(`${page}: (a|b)* не свернулся в один минимальный ДКА`);
+      await tab.getByRole("button", { name: "ДКА до минимизации", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".graph-node").count()) !== 3)
+        failures.push(`${page}: ДКА до минимизации для (a|b)* не из 3 состояний`);
+      await tab.fill("#regex-source", "(a|b");
+      await tab.waitForTimeout(80);
+      if (!((await tab.locator("#regex-status").textContent()) ?? "").includes("Ошибка"))
+        failures.push(`${page}: синтаксическая ошибка regex не показана`);
+      await tab.fill("#regex-source", "(a|b)*abb");
+      await tab.waitForTimeout(80);
+      await tab.fill("#regex-word", "abc");
+      await tab.waitForTimeout(80);
+      if (!((await tab.locator("#regex-word-status").textContent()) ?? "").includes("вне алфавита"))
+        failures.push(`${page}: недопустимый символ слова не объяснён`);
+      await tab.fill("#regex-word", "aabb");
+      await tab.waitForTimeout(80);
+      if (!((await tab.locator("#regex-word-status").textContent()) ?? "").includes("принято"))
+        failures.push(`${page}: слово aabb не принято после исправления regex`);
+      await tab.getByRole("button", { name: "Минимальный ДКА", exact: true }).click();
+      await tab.waitForTimeout(80);
+      await tab.getByRole("button", { name: "ab", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if (!((await tab.locator("#regex-word-status").textContent()) ?? "").includes("отвергнуто"))
+        failures.push(`${page}: слово ab не отвергнуто`);
+    }
+
     if (page === "deduction.html") {
       const options = await tab.locator("#exercise option").allTextContents();
       if (options.length < 11) failures.push(`${page}: новых упражнений не 4`);
@@ -1426,6 +1466,12 @@ for (const page of pages) {
     }
     if (page === "sat.html") {
       await activateState(tab.getByText("2-SAT: граф импликаций", { exact: true }), "2-SAT");
+    }
+    if (page === "regular-expressions.html") {
+      await tab.locator("#regex-preset").selectOption("all-words");
+      await tab.waitForTimeout(80);
+      await checkStateOverflow("все слова");
+      await activateState(tab.getByRole("button", { name: "ДКА до минимизации", exact: true }), "ДКА до минимизации");
     }
   } catch (error) {
     failures.push(`${page} (390px): ${String(error)}`);

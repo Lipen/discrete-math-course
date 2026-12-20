@@ -376,6 +376,17 @@ const labs: LabEntry[] = [
     tags: { object: "автоматы и МТ", lever: "состояния и ленты", check: "язык и разрешимость" },
   },
   {
+    id: "regular-expressions",
+    file: "regular-expressions.html",
+    module: "computation",
+    mark: ".*",
+    topic: "Регулярные языки",
+    title: "Регулярные выражения и автомат",
+    blurb:
+      "Регулярное выражение, ε-NFA Томпсона, ДКА по подмножествам и минимальный ДКА: классы Майхилла — Нерода и трасса слова.",
+    tags: { object: "регулярное выражение", lever: "синтаксис и слово", check: "Томпсон, ДКА, минимизация" },
+  },
+  {
     id: "combinatorics",
     file: "combinatorics.html",
     module: "combinatorics",

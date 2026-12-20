@@ -1,0 +1,645 @@
+<script lang="ts">
+  import { pluralRu } from "../../domain/counting";
+  import {
+    analyzeRegex,
+    normalizeInputWord,
+    runDfa,
+    subsetLabel,
+    wordError,
+    type Dfa,
+    type DfaRun,
+    type RegexAnalysis,
+  } from "../../domain/regex";
+  import Formula from "../shared/Formula.svelte";
+  import GraphEditor from "../shared/GraphEditor.svelte";
+  import Panel from "../shared/Panel.svelte";
+  import PresetPicker from "../shared/PresetPicker.svelte";
+  import Segmented from "../shared/Segmented.svelte";
+  import { circularLayout } from "../shared/graph-layout";
+  import { DEFAULT_REGEX_PRESET, REGEX_PRESETS, presetById } from "./model";
+
+  const initialPreset = presetById(DEFAULT_REGEX_PRESET) ?? REGEX_PRESETS[0];
+  const presetItems = REGEX_PRESETS.map((preset) => ({ id: preset.id, label: preset.label }));
+  const diagramOptions = [
+    { id: "min", label: "Минимальный ДКА" },
+    { id: "dfa", label: "ДКА до минимизации" },
+  ];
+  const alphabetTex = "\\Sigma = \\{a,b\\}";
+  const fallbackSamples = ["", "a", "b", "ab", "abb", "ba"];
+
+  let source = $state(initialPreset?.source ?? "(a|b)*abb");
+  let presetId = $state(initialPreset?.id ?? DEFAULT_REGEX_PRESET);
+  let word = $state(initialPreset?.sampleWords[0] ?? "abb");
+  let diagramView = $state("min");
+
+  const parsed = $derived.by((): { analysis: RegexAnalysis | null; error: string } => {
+    try {
+      return { analysis: analyzeRegex(source), error: "" };
+    } catch (error) {
+      return { analysis: null, error: error instanceof Error ? error.message : String(error) };
+    }
+  });
+  const analysis = $derived(parsed.analysis);
+  const currentPreset = $derived(presetById(presetId));
+  const samples = $derived(currentPreset?.sampleWords ?? fallbackSamples);
+  const diagramDfa = $derived<Dfa | null>(analysis ? (diagramView === "min" ? analysis.minDfa : analysis.dfa) : null);
+  const wordIssue = $derived(analysis ? wordError(word, analysis.alphabet) : null);
+  const run = $derived.by((): DfaRun | null => {
+    if (!diagramDfa || wordIssue) return null;
+    try {
+      return runDfa(diagramDfa, word);
+    } catch {
+      return null;
+    }
+  });
+  const graphNodes = $derived.by(() => {
+    if (!diagramDfa) return [];
+    return circularLayout(
+      diagramDfa.states.map((state) => ({
+        id: String(state.id),
+        label: `q${state.id}`,
+        accepting: state.accepting,
+        x: 0,
+        y: 0,
+      })),
+      { width: 660, height: 330, padding: 54 },
+    );
+  });
+  const graphEdges = $derived.by(() => {
+    if (!diagramDfa) return [];
+    const edges: Array<{ id: string; from: string; to: string; label: string }> = [];
+    for (const state of diagramDfa.states) {
+      for (const symbol of diagramDfa.alphabet) {
+        const to = state.transitions[symbol];
+        if (to === undefined) continue;
+        edges.push({ id: `${state.id}:${symbol}`, from: String(state.id), to: String(to), label: symbol });
+      }
+    }
+    return edges;
+  });
+  const currentNodeId = $derived(run && run.states.length > 0 ? String(run.states[run.states.length - 1]) : null);
+  const activeEdgeId = $derived.by(() => {
+    if (!run || run.steps.length === 0) return null;
+    const last = run.steps[run.steps.length - 1];
+    return last ? `${last.from}:${last.symbol}` : null;
+  });
+  const trace = $derived(run ? run.states.map((state) => `q${state}`).join(" → ") : "");
+  const finalState = $derived(run && run.states.length > 0 ? `q${run.states[run.states.length - 1]}` : "q0");
+
+  function updateSource(value: string): void {
+    source = value;
+    presetId = REGEX_PRESETS.find((preset) => preset.source === value)?.id ?? "custom";
+  }
+
+  function choosePreset(id: string): void {
+    const preset = presetById(id);
+    if (!preset) return;
+    source = preset.source;
+    presetId = preset.id;
+    word = preset.sampleWords[0] ?? "";
+    diagramView = "min";
+  }
+
+  function updateWord(value: string): void {
+    word = value;
+  }
+</script>
+
+<div class="regex-app">
+  <Panel
+    class="regex-controls-panel"
+    help={{
+      title: "Регулярное выражение и автомат",
+      summary: "Введите выражение над алфавитом a, b; ниже появятся ε-NFA, ДКА и его минимизация.",
+      details: [
+        "Синтаксис: a и b — буквы; ε — пустое слово; конкатенация записывается подряд; | — объединение; * — ноль или больше; + — один или больше; ? — ноль или один; скобки группируют.",
+        "По конструкции Томпсона выражение собирается в ε-NFA: каждой операции соответствует свой фрагмент с эпсилон-переходами.",
+        "Детерминизация берёт ε-замыкания множеств состояний; пустое множество даёт тупиковое состояние, поэтому таблица ДКА полная.",
+        "Минимизация по разбиению Майхилла — Нерода объединяет состояния с одинаковым будущим; число классов равно числу состояний минимального ДКА.",
+        "В поле слова можно проверить слово; для пустого слова введите ε.",
+      ],
+    }}
+  >
+    <div class="panel-head">
+      <div>
+        <div class="eyebrow">Регулярный язык</div>
+        <h2>Выражение и автомат</h2>
+      </div>
+      <span class="regex-alphabet"><Formula tex={alphabetTex} /></span>
+    </div>
+    <div class="controls regex-source-row">
+      <PresetPicker
+        mode="select"
+        label="Пример"
+        value={presetId}
+        selectId="regex-preset"
+        selectAriaLabel="Пример регулярного выражения"
+        customLabel="Свой regex"
+        groups={[{ items: presetItems }]}
+        onChoose={choosePreset}
+      />
+      <label class="regex-source-field">
+        <span class="control-label">Регулярное выражение</span>
+        <input
+          id="regex-source"
+          class="regex-source"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          value={source}
+          aria-invalid={parsed.error ? "true" : undefined}
+          aria-describedby="regex-status"
+          oninput={(event) => updateSource(event.currentTarget.value)}
+        />
+      </label>
+    </div>
+    <p class="hint regex-preset-note">
+      {currentPreset?.description ?? "Своё выражение: измените строку выше, и автомат перестроится сразу."}
+    </p>
+    <div
+      class={`status regex-status ${parsed.error ? "bad" : analysis?.minimizedEquivalent ? "ok" : "warn"}`}
+      id="regex-status"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      {#if parsed.error}
+        <b>Ошибка в выражении</b>
+        <span>{parsed.error}</span>
+      {:else if analysis}
+        <b>Автомат построен</b>
+        <span>
+          {analysis.stats.nfaStates}
+          {pluralRu(analysis.stats.nfaStates, "состояние", "состояния", "состояний")} ε-NFA ·
+          {analysis.stats.dfaStates}
+          {pluralRu(analysis.stats.dfaStates, "состояние", "состояния", "состояний")} ДКА ·
+          {analysis.stats.minStates}
+          {pluralRu(analysis.stats.minStates, "состояние", "состояния", "состояний")} в минимальном ДКА
+        </span>
+      {/if}
+    </div>
+    {#if analysis}
+      <div class="metric-row regex-metrics">
+        <div class="metric">
+          <span class="k">ε-NFA</span>
+          <span class="v">{analysis.stats.nfaStates}</span>
+        </div>
+        <div class="metric">
+          <span class="k">ДКА</span>
+          <span class="v">{analysis.stats.dfaStates}</span>
+        </div>
+        <div class="metric">
+          <span class="k">минимальный</span>
+          <span class="v">{analysis.stats.minStates}</span>
+        </div>
+        <div class="metric">
+          <span class="k">убрано</span>
+          <span class="v">{analysis.stats.saved}</span>
+        </div>
+      </div>
+    {/if}
+  </Panel>
+
+  <div class="regex-work">
+    <Panel class="regex-diagram-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">Диаграмма</div>
+          <h2>{diagramView === "min" ? "Минимальный ДКА" : "ДКА до минимизации"}</h2>
+        </div>
+        {#if analysis}
+          <Segmented
+            options={diagramOptions}
+            value={diagramView}
+            onChange={(value) => (diagramView = value)}
+            label="Какой автомат показать"
+          />
+        {/if}
+      </div>
+      {#if analysis && diagramDfa}
+        {#if diagramDfa.states.length === 0}
+          <p class="empty">В автомате нет состояний.</p>
+        {:else}
+          <GraphEditor
+            nodes={graphNodes}
+            edges={graphEdges}
+            width={660}
+            height={330}
+            nodeRadius={26}
+            startNodeId={String(diagramDfa.start)}
+            currentNodeId={currentNodeId}
+            activeEdgeId={activeEdgeId}
+            allowAddNodes={false}
+            allowConnect={false}
+            draggable={false}
+            layoutEnabled={false}
+            svgClass="regex-graph-svg"
+            svgAriaLabel={diagramView === "min" ? "Диаграмма минимального ДКА" : "Диаграмма ДКА до минимизации"}
+          />
+        {/if}
+        <p class="hint regex-diagram-note">
+          Двойной круг отмечает принимающее состояние, стрелка «старт» — начальное. Активное ребро и вершина
+          подсвечивают последний шаг проверенного слова; переключите вид, чтобы сравнить ДКА до и после минимизации.
+        </p>
+      {:else}
+        <p class="empty">Исправьте выражение, чтобы построить диаграмму.</p>
+      {/if}
+    </Panel>
+
+    <div class="regex-side">
+      <Panel class="regex-word-panel">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Проверка</div>
+            <h2>Слово и трасса</h2>
+          </div>
+        </div>
+        <label class="regex-word-field">
+          <span class="control-label">Проверить слово</span>
+          <input
+            id="regex-word"
+            class="regex-word"
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            value={word}
+            aria-invalid={wordIssue ? "true" : undefined}
+            aria-describedby="regex-word-status"
+            oninput={(event) => updateWord(event.currentTarget.value)}
+          />
+        </label>
+        <div class="regex-samples" role="group" aria-label="Примеры слов">
+          {#each samples as sample (sample || "epsilon")}
+            <button
+              type="button"
+              class:active={normalizeInputWord(word) === sample && word.trim() === (sample || "ε")}
+              aria-pressed={normalizeInputWord(word) === sample}
+              onclick={() => (word = sample)}
+            >{sample || "ε"}</button>
+          {/each}
+        </div>
+        <div
+          class={`status regex-word-status ${wordIssue ? "bad" : run ? (run.accepted ? "ok" : "bad") : ""}`}
+          id="regex-word-status"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {#if !analysis}
+            <b>Нет автомата</b>
+            <span>Сначала исправьте выражение.</span>
+          {:else if wordIssue}
+            <b>Ошибка в слове</b>
+            <span>{wordIssue}</span>
+          {:else if run}
+            <b>{run.accepted ? "Слово принято" : "Слово отвергнуто"}</b>
+            <span>Конечное состояние: {finalState}</span>
+          {/if}
+        </div>
+        {#if run}
+          <div class="regex-trace">
+            <span class="control-label">Трасса</span>
+            <b>{trace || "q0"}</b>
+          </div>
+        {/if}
+      </Panel>
+
+      <Panel class="regex-min-panel">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Минимизация</div>
+            <h2>Классы эквивалентности</h2>
+          </div>
+        </div>
+        {#if analysis}
+          <div class={`regex-min-check ${analysis.minimizedEquivalent ? "ok" : "bad"}`} role="status">
+            <b>{analysis.minimizedEquivalent ? "Язык сохранён" : "Найден контрпример"}</b>
+            <span>
+              {analysis.minimizedEquivalent
+                ? "ДКА до и после минимизации эквивалентны."
+                : `Контрпример: ${analysis.counterexample === "" ? "ε" : analysis.counterexample}`}
+            </span>
+          </div>
+          <p class="hint">
+            Состояния минимального ДКА и их классы из ДКА до минимизации; внутри класса состояния неразличимы по
+            продолжениям слов.
+          </p>
+          <div class="regex-classes">
+            {#each analysis.minDfa.states as state (state.id)}
+              <div class="regex-class">
+                <b>q{state.id}</b>
+                <span>{state.members.map((id) => `q${id}`).join(", ")}</span>
+                {#if state.accepting}<em>принимает</em>{/if}
+              </div>
+            {/each}
+          </div>
+        {:else}
+          <p class="empty">Минимизация появится после исправления выражения.</p>
+        {/if}
+      </Panel>
+    </div>
+  </div>
+
+  {#if analysis}
+    <Panel class="regex-tables-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">Таблицы</div>
+          <h2>Переходы автоматов</h2>
+        </div>
+      </div>
+      <div class="regex-tables">
+        <div class="regex-table-block">
+          <h3>
+            ε-NFA Томпсона
+            <span class="regex-count">{analysis.nfa.states.length} состояний</span>
+          </h3>
+          <div class="regex-table-wrap">
+            <table class="data regex-table">
+              <thead>
+                <tr>
+                  <th scope="col">состояние</th>
+                  {#each analysis.alphabet as symbol (symbol)}
+                    <th scope="col">{symbol}</th>
+                  {/each}
+                  <th scope="col">ε</th>
+                </tr>
+              </thead>
+              <tbody>
+                {#each analysis.nfa.states as state (state.id)}
+                  <tr class:is-accept={state.accepting}>
+                    <th scope="row">
+                      s{state.id}
+                      {#if state.id === analysis.nfa.start}<span class="regex-mark">старт</span>{/if}
+                      {#if state.accepting}<span class="regex-mark">финал</span>{/if}
+                    </th>
+                    {#each analysis.alphabet as symbol (symbol)}
+                      <td class="mono">
+                        {state.transitions
+                          .filter((transition) => transition.symbol === symbol)
+                          .map((transition) => `s${transition.to}`)
+                          .join(", ") || "—"}
+                      </td>
+                    {/each}
+                    <td class="mono">{state.epsilon.map((id) => `s${id}`).join(", ") || "—"}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="regex-table-block">
+          <h3>
+            ДКА по подмножествам
+            <span class="regex-count">{analysis.dfa.states.length} состояний</span>
+          </h3>
+          <div class="regex-table-wrap">
+            <table class="data regex-table">
+              <thead>
+                <tr>
+                  <th scope="col">состояние</th>
+                  {#each analysis.alphabet as symbol (symbol)}
+                    <th scope="col">{symbol}</th>
+                  {/each}
+                </tr>
+              </thead>
+              <tbody>
+                {#each analysis.dfa.states as state (state.id)}
+                  <tr class:is-accept={state.accepting}>
+                    <th scope="row">
+                      q{state.id}
+                      <span class="regex-subset">{subsetLabel(state.members)}</span>
+                      {#if state.id === analysis.dfa.start}<span class="regex-mark">старт</span>{/if}
+                      {#if state.accepting}<span class="regex-mark">финал</span>{/if}
+                    </th>
+                    {#each analysis.alphabet as symbol (symbol)}
+                      <td class="mono">q{state.transitions[symbol]}</td>
+                    {/each}
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </Panel>
+  {/if}
+</div>
+
+<style>
+  .regex-app {
+    display: grid;
+    gap: 16px;
+  }
+  .regex-alphabet {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .regex-source-row {
+    align-items: flex-end;
+    gap: 10px 16px;
+  }
+  .regex-source-field {
+    display: flex;
+    flex: 1 1 320px;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .regex-source,
+  .regex-word {
+    width: 100%;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 15px;
+  }
+  .regex-preset-note {
+    margin: 10px 0 0;
+  }
+  .regex-status {
+    margin-top: 10px;
+  }
+  .regex-metrics {
+    margin-top: 10px;
+    margin-bottom: 0;
+  }
+  .regex-work {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .regex-side {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+  .regex-diagram-panel :global(.regex-graph-svg) {
+    min-height: 260px;
+  }
+  .regex-diagram-note {
+    margin-top: 8px;
+  }
+  .regex-word-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .regex-samples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .regex-samples button {
+    min-height: 28px;
+    padding: 4px 9px;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .regex-samples button.active {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .regex-word-status {
+    margin-top: 10px;
+  }
+  .regex-trace {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .regex-trace b {
+    font-family: var(--mono);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .regex-min-check {
+    display: grid;
+    gap: 3px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--green);
+    background: var(--green-soft);
+    font-size: 13px;
+  }
+  .regex-min-check.ok {
+    border-left-color: var(--green);
+    background: var(--green-soft);
+  }
+  .regex-min-check.bad {
+    border-left-color: var(--red);
+    background: var(--red-soft);
+  }
+  .regex-min-check span {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .regex-classes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .regex-class {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 5px;
+    max-width: 100%;
+    padding: 5px 8px;
+    border: 1px solid var(--line-soft);
+    background: var(--paper-deep);
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+  .regex-class b {
+    color: var(--accent);
+  }
+  .regex-class em {
+    color: var(--green);
+    font-style: normal;
+    font-weight: 600;
+  }
+  .regex-tables {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+  }
+  .regex-table-block {
+    min-width: 0;
+  }
+  .regex-table-block h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
+    margin-bottom: 8px;
+  }
+  .regex-count {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .regex-table-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .regex-table {
+    min-width: 420px;
+    width: 100%;
+  }
+  .regex-table th[scope="row"] {
+    min-width: 130px;
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .regex-table td {
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .regex-table tr.is-accept th[scope="row"] {
+    background: var(--green-soft);
+  }
+  .regex-subset {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 12px;
+  }
+  .regex-mark {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 5px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+  }
+  @media (max-width: 900px) {
+    .regex-work {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 620px) {
+    .regex-source-row {
+      align-items: stretch;
+      flex-direction: column;
+    }
+    .regex-source-field {
+      flex-basis: auto;
+    }
+    .regex-diagram-panel :global(.regex-graph-svg) {
+      min-height: 210px;
+    }
+  }
+</style>
