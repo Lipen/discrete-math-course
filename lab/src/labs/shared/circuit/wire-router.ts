@@ -8,6 +8,8 @@ const STUB = WIRE_GRID * 2;
 const BEND_COST = 3.5;
 const CROSS_PENALTY = 14;
 const OVERLAP_PENALTY = 70;
+const CENTER_WEIGHT = 0.04;
+const CENTER_RANGE = 16;
 const HOP_RADIUS = 5;
 
 export interface RouterWire {
@@ -251,8 +253,8 @@ export function routeWires(
 
   const usedH = new Int16Array(gridSize).fill(-1);
   const usedV = new Int16Array(gridSize).fill(-1);
-  const vertexH = new Uint8Array(gridSize);
-  const vertexV = new Uint8Array(gridSize);
+  const vertexH = new Int16Array(gridSize).fill(-1);
+  const vertexV = new Int16Array(gridSize).fill(-1);
   const netIds = new Map<string, number>();
   let nextNetId = 0;
   const netIdFor = (sourceKey: string): number => {
@@ -278,11 +280,11 @@ export function routeWires(
       const endIx = Math.min(cols - 2, Math.floor(maxX / WIRE_GRID + 1e-6));
       for (let ix = startIx; ix <= endIx; ix++) {
         const gIndex = gridIndex(ix, iy);
-        if (vertexV[gIndex]) penalty += CROSS_PENALTY;
+        if (vertexV[gIndex] !== -1 && vertexV[gIndex] !== netIndex) penalty += CROSS_PENALTY;
         if (ix < endIx) {
           const edge = iy * cols + ix;
           const owner = usedH[edge];
-          if (owner !== -1) penalty += owner === netIndex ? 0.15 : OVERLAP_PENALTY;
+          if (owner !== -1 && owner !== netIndex) penalty += OVERLAP_PENALTY;
         }
       }
     } else if (vertical && isGridValue(a.x)) {
@@ -293,11 +295,11 @@ export function routeWires(
       const endIy = Math.min(rows - 2, Math.floor(maxY / WIRE_GRID + 1e-6));
       for (let iy = startIy; iy <= endIy; iy++) {
         const gIndex = gridIndex(ix, iy);
-        if (vertexH[gIndex]) penalty += CROSS_PENALTY;
+        if (vertexH[gIndex] !== -1 && vertexH[gIndex] !== netIndex) penalty += CROSS_PENALTY;
         if (iy < endIy) {
           const edge = iy * cols + ix;
           const owner = usedV[edge];
-          if (owner !== -1) penalty += owner === netIndex ? 0.15 : OVERLAP_PENALTY;
+          if (owner !== -1 && owner !== netIndex) penalty += OVERLAP_PENALTY;
         }
       }
     }
@@ -316,7 +318,7 @@ export function routeWires(
       const startIx = Math.max(1, Math.ceil(minX / WIRE_GRID - 1e-6));
       const endIx = Math.min(cols - 2, Math.floor(maxX / WIRE_GRID + 1e-6));
       for (let ix = startIx; ix <= endIx; ix++) {
-        vertexH[gridIndex(ix, iy)] = 1;
+        vertexH[gridIndex(ix, iy)] = netIndex;
         if (ix < endIx) {
           const edge = iy * cols + ix;
           if (usedH[edge] === -1 || usedH[edge] === netIndex) usedH[edge] = netIndex;
@@ -330,7 +332,7 @@ export function routeWires(
       const startIy = Math.max(1, Math.ceil(minY / WIRE_GRID - 1e-6));
       const endIy = Math.min(rows - 2, Math.floor(maxY / WIRE_GRID + 1e-6));
       for (let iy = startIy; iy <= endIy; iy++) {
-        vertexV[gridIndex(ix, iy)] = 1;
+        vertexV[gridIndex(ix, iy)] = netIndex;
         if (iy < endIy) {
           const edge = iy * cols + ix;
           if (usedV[edge] === -1 || usedV[edge] === netIndex) usedV[edge] = netIndex;
@@ -352,6 +354,12 @@ export function routeWires(
     const from = wire.from;
     const to = wire.to;
     const netIndex = netIdFor(wire.sourceKey);
+    const midX = to.x > from.x ? (from.x + to.x) / 2 : null;
+    const centerBias = (x: number): number => {
+      if (midX === null) return 0;
+      const cells = Math.min(Math.abs(x - midX) / WIRE_GRID, CENTER_RANGE);
+      return cells * CENTER_WEIGHT;
+    };
     const terminalObstacles = rawObstacles.filter(
       (obstacle) => (!wire.fromNode || obstacle.id !== wire.fromNode) && (!wire.toNode || obstacle.id !== wire.toNode),
     );
@@ -385,7 +393,7 @@ export function routeWires(
       const cost =
         Math.abs(sx - from.x) / WIRE_GRID +
         Math.abs(iy * WIRE_GRID - from.y) / WIRE_GRID +
-        (Math.abs(iy * WIRE_GRID - from.y) > 0.01 ? BEND_COST : 0) +
+        (Math.abs(iy * WIRE_GRID - from.y) > 0.01 ? BEND_COST + centerBias(sx) : 0) +
         segmentInteractionPenalty(from, { x: sx, y: from.y }, netIndex) +
         segmentInteractionPenalty({ x: sx, y: from.y }, { x: sx, y: iy * WIRE_GRID }, netIndex);
       if (cost < gScore[state]) {
@@ -416,19 +424,24 @@ export function routeWires(
         const rawVerticalOk = segmentClear({ x: tx, y: gy }, { x: tx, y: to.y }, terminalObstacles);
         const rawHorizontalOk = segmentClear({ x: tx, y: to.y }, { x: to.x, y: to.y }, terminalObstacles);
         if (rawVerticalOk && rawHorizontalOk) {
-          const verticalDelta = Math.abs(gy - to.y) / WIRE_GRID;
+          const verticalDistance = Math.abs(gy - to.y);
+          const verticalDelta = verticalDistance / WIRE_GRID;
           let bends = 0;
-          if (Math.abs(gy - to.y) > 0.01) {
+          let finishBias = 0;
+          if (verticalDistance > 0.01) {
             const moveDir = to.y > gy ? 1 : 3;
             bends += dir === moveDir ? 0 : 1;
             bends += 1;
+            if (verticalDistance > WIRE_GRID / 2 + 0.01) finishBias = centerBias(tx) * bends;
           } else if (dir !== 0) {
             bends += 1;
+            finishBias = centerBias(tx);
           }
           const stubPenalty =
             segmentInteractionPenalty({ x: tx, y: gy }, { x: tx, y: to.y }, netIndex) +
             segmentInteractionPenalty({ x: tx, y: to.y }, { x: to.x, y: to.y }, netIndex);
-          const total = current + verticalDelta + Math.abs(to.x - tx) / WIRE_GRID + bends * BEND_COST + stubPenalty;
+          const total =
+            current + verticalDelta + Math.abs(to.x - tx) / WIRE_GRID + bends * BEND_COST + finishBias + stubPenalty;
           if (total < bestTotal) {
             bestTotal = total;
             bestState = state;
@@ -457,15 +470,15 @@ export function routeWires(
         if (edgeBlocked) continue;
 
         let stepCost = 1;
-        if (moveDir !== dir) stepCost += BEND_COST;
+        if (moveDir !== dir) stepCost += BEND_COST + centerBias(ix * WIRE_GRID);
         if (moveDir === 0 || moveDir === 2) {
           const owner = usedH[edgeIndex];
-          if (owner !== -1) stepCost += owner === netIndex ? 0.15 : OVERLAP_PENALTY;
-          if (vertexV[nIndex]) stepCost += CROSS_PENALTY;
+          if (owner !== -1 && owner !== netIndex) stepCost += OVERLAP_PENALTY;
+          if (vertexV[nIndex] !== -1 && vertexV[nIndex] !== netIndex) stepCost += CROSS_PENALTY;
         } else {
           const owner = usedV[edgeIndex];
-          if (owner !== -1) stepCost += owner === netIndex ? 0.15 : OVERLAP_PENALTY;
-          if (vertexH[nIndex]) stepCost += CROSS_PENALTY;
+          if (owner !== -1 && owner !== netIndex) stepCost += OVERLAP_PENALTY;
+          if (vertexH[nIndex] !== -1 && vertexH[nIndex] !== netIndex) stepCost += CROSS_PENALTY;
         }
         const nextState = nIndex * 4 + moveDir;
         const nextScore = current + stepCost;

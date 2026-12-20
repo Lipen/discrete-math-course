@@ -188,6 +188,101 @@ describe("grid wire router", () => {
     }
   });
 
+  test("bends a zigzag near the middle between the ports", () => {
+    const source = { id: "src", x: 40, y: 80, w: 80, h: 48 };
+    const sink = { id: "dst", x: 360, y: 112, w: 80, h: 48 };
+    const result = routeWires(
+      [
+        {
+          id: "w",
+          from: { x: 120, y: 104 },
+          to: { x: 360, y: 136 },
+          sourceKey: "src:y",
+          fromNode: "src",
+          toNode: "dst",
+        },
+      ],
+      [source, sink],
+      { width: 960, height: 480 },
+    );
+    expect(result.wires.w.points).toEqual([
+      { x: 120, y: 104 },
+      { x: 240, y: 104 },
+      { x: 240, y: 136 },
+      { x: 360, y: 136 },
+    ]);
+  });
+
+  test("shares a trunk near the middle for same-source branches", () => {
+    const obstacles = [
+      { id: "src", x: 40, y: 80, w: 80, h: 48 },
+      { id: "d1", x: 360, y: 112, w: 80, h: 48 },
+      { id: "d2", x: 360, y: 176, w: 80, h: 48 },
+    ];
+    const result = routeWires(
+      [
+        {
+          id: "a",
+          from: { x: 120, y: 104 },
+          to: { x: 360, y: 136 },
+          sourceKey: "src:y",
+          fromNode: "src",
+          toNode: "d1",
+        },
+        {
+          id: "b",
+          from: { x: 120, y: 104 },
+          to: { x: 360, y: 200 },
+          sourceKey: "src:y",
+          fromNode: "src",
+          toNode: "d2",
+        },
+      ],
+      obstacles,
+      { width: 960, height: 480 },
+    );
+    expect(result.wires.a.points).toEqual([
+      { x: 120, y: 104 },
+      { x: 240, y: 104 },
+      { x: 240, y: 136 },
+      { x: 360, y: 136 },
+    ]);
+    expect(result.wires.b.points).toEqual([
+      { x: 120, y: 104 },
+      { x: 240, y: 104 },
+      { x: 240, y: 200 },
+      { x: 360, y: 200 },
+    ]);
+    expect(result.junctions).toContainEqual({ x: 240, y: 136, wireId: "a", sourceKey: "src:y" });
+  });
+
+  test("keeps parallel zigzags near center without overlapping", () => {
+    const obstacles = [
+      { id: "s1", x: 40, y: 80, w: 80, h: 48 },
+      { id: "s2", x: 40, y: 112, w: 80, h: 48 },
+      { id: "d1", x: 360, y: 176, w: 80, h: 48 },
+      { id: "d2", x: 360, y: 144, w: 80, h: 48 },
+    ];
+    const result = routeWires(
+      [
+        { id: "a", from: { x: 120, y: 104 }, to: { x: 360, y: 200 }, sourceKey: "s1:y", fromNode: "s1", toNode: "d1" },
+        { id: "b", from: { x: 120, y: 136 }, to: { x: 360, y: 168 }, sourceKey: "s2:y", fromNode: "s2", toNode: "d2" },
+      ],
+      obstacles,
+      { width: 960, height: 480 },
+    );
+    const verticalX = (points: Array<{ x: number; y: number }>) =>
+      segments(points)
+        .filter((segment) => Math.abs(segment.a.x - segment.b.x) < 0.01)
+        .map((segment) => segment.a.x);
+    const ax = verticalX(result.wires.a.points);
+    const bx = verticalX(result.wires.b.points);
+    expect(ax.length).toBeGreaterThan(0);
+    expect(bx.length).toBeGreaterThan(0);
+    for (const x of [...ax, ...bx]) expect(Math.abs(x - 240)).toBeLessThanOrEqual(WIRE_GRID * 2);
+    expect(ax.some((x) => bx.includes(x))).toBe(false);
+  });
+
   test("marks perpendicular wire crossings with hops", () => {
     const routes: DenseRoute[] = [
       {
