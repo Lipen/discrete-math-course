@@ -430,6 +430,7 @@
 </div>
 
 {#if singleView === "function"}
+<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role (панель вкладки — раздел содержимого, role="tabpanel" допустим на section) -->
 <section class="card" role="tabpanel" id="panel-bools-view-function" aria-labelledby="tab-bools-view-function">
   <div class="split">
     <div>
@@ -535,6 +536,7 @@
 {/if}
 
 {#if singleView === "canonical"}
+<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role (панель вкладки — раздел содержимого, role="tabpanel" допустим на section) -->
 <section class="card" id="canonical" role="tabpanel" aria-labelledby="tab-bools-view-canonical">
   <h2>Канонические формы: по терму на строку</h2>
   <p class="canon-note">
@@ -647,6 +649,7 @@
 {/if}
 
 {#if singleView === "cube"}
+<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role (панель вкладки — раздел содержимого, role="tabpanel" допустим на section) -->
 <section class="card" role="tabpanel" id="panel-bools-view-cube" aria-labelledby="tab-bools-view-cube">
   <h2>Куб и карта</h2>
   <div class="split">

@@ -825,6 +825,7 @@
 </div>
 
 {#if functionView === "image"}
+<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role (панель вкладки — раздел содержимого, role="tabpanel" допустим на section) -->
 <section class="card ip-card" id="image-preimage" role="tabpanel" aria-labelledby="tab-functions-view-image">
   <h2>Образы и прообразы множеств</h2>
   <p class="hint">
@@ -1100,6 +1101,7 @@
 {/if}
 
 {#if functionView === "kernel"}
+<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role (панель вкладки — раздел содержимого, role="tabpanel" допустим на section) -->
 <section class="card ip-kernel-card" id="kernel" role="tabpanel" aria-labelledby="tab-functions-view-kernel">
   <h2>Ядро функции</h2>
   <p class="hint">
@@ -1165,6 +1167,7 @@
 {/if}
 
 {#if functionView === "inverse"}
+<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role (панель вкладки — раздел содержимого, role="tabpanel" допустим на section) -->
 <section class="card" id="inverse-compose" role="tabpanel" aria-labelledby="tab-functions-view-inverse">
   <h2>Обратная функция и композиция</h2>
   <p class="hint">
@@ -1405,6 +1408,7 @@
 {/if}
 
 {#if functionView === "counts"}
+<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role (панель вкладки — раздел содержимого, role="tabpanel" допустим на section) -->
 <section class="card" role="tabpanel" id="panel-functions-view-counts" aria-labelledby="tab-functions-view-counts">
   <h2>Сколько таких отображений</h2>
   <p class="hint" id="counts-caption">{countsCaption}</p>
