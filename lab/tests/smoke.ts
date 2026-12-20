@@ -1,13 +1,53 @@
 /* Smoke pass over the built lab: every page loads clean and the shared layer works. */
 
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { join, resolve, sep } from "node:path";
 import type { Locator, Page } from "playwright";
 import { catalog } from "../src/catalog";
 import { launchBrowser } from "./browser";
 
-const dist = join(import.meta.dir, "..", "dist");
+const dist = resolve(import.meta.dir, "..", "dist");
+const contentTypes: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".map": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".ico": "image/x-icon",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+  ".otf": "font/otf",
+  ".xml": "application/xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+};
+
+function contentType(path: string): string {
+  const dot = path.lastIndexOf(".");
+  return (dot >= 0 && contentTypes[path.slice(dot).toLowerCase()]) || "application/octet-stream";
+}
+
+const server = Bun.serve({
+  hostname: "127.0.0.1",
+  port: 0,
+  async fetch(request) {
+    const pathname = decodeURIComponent(new URL(request.url).pathname);
+    if (pathname === "/favicon.ico") return new Response(null, { status: 204 });
+    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+    const target = resolve(dist, relative);
+    if (target !== dist && !target.startsWith(dist + sep)) return new Response("Not found", { status: 404 });
+    const file = Bun.file(target);
+    if (!(await file.exists())) return new Response("Not found", { status: 404 });
+    return new Response(file, { headers: { "content-type": contentType(target) } });
+  },
+});
+const baseUrl = `http://127.0.0.1:${server.port}`;
 const failures: string[] = [];
 const rows: string[] = [];
 const expectedLabs = catalog.labs.length;
@@ -64,7 +104,7 @@ for (const page of pages) {
   });
 
   try {
-    await tab.goto(pathToFileURL(join(dist, page)).href);
+    await tab.goto(`${baseUrl}/${page}`);
     if (page !== "index.html") await tab.waitForSelector("main .lab-app > *");
     if (page === "minimization.html") await tab.waitForSelector(".kmap-cell");
     if (page === "rsa.html") await tab.waitForSelector(".rsa-key-n");
@@ -1245,7 +1285,7 @@ for (const page of pages) {
 for (const page of pages) {
   const tab = await browser.newPage({ viewport: { width: 390, height: 844 } });
   try {
-    await tab.goto(pathToFileURL(join(dist, page)).href);
+    await tab.goto(`${baseUrl}/${page}`);
     await tab.waitForTimeout(150);
     const overflow = await tab.evaluate(() => {
       const root = document.documentElement;
@@ -1370,7 +1410,7 @@ for (const page of pages) {
 
 const wide = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 try {
-  await wide.goto(pathToFileURL(join(dist, "index.html")).href);
+  await wide.goto(`${baseUrl}/index.html`);
   await wide.waitForTimeout(150);
   const collision = await wide.evaluate(() => {
     const heading = document.querySelector("h1");
@@ -1386,6 +1426,7 @@ try {
 }
 
 await browser.close();
+await server.stop(true);
 
 console.log(rows.join("\n"));
 if (failures.length) {

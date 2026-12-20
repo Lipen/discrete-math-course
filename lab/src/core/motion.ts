@@ -9,7 +9,7 @@ function storedPreference(): boolean | null {
     if (stored === "on") return true;
     if (stored === "off") return false;
   } catch {
-    // Storage can be unavailable on file:// with strict privacy settings.
+    // Storage can be unavailable in private mode or with strict privacy settings.
   }
   return null;
 }

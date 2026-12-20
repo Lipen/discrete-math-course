@@ -12,7 +12,7 @@ export function setTabHash(id: string): void {
   try {
     window.history.replaceState(null, "", next);
   } catch {
-    // file:// can have an opaque origin; keep the tab switch working without scrolling.
+    // History updates can fail in restricted contexts; keep the tab switch working without scrolling.
     if (!document.getElementById(id)) {
       try {
         window.location.hash = id;
