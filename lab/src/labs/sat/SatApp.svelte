@@ -1,6 +1,5 @@
 <script>
   import { onMount, tick } from "svelte";
-  import { compareDpllStrategies, solveWalkSat } from "../../domain/sat/solvers";
   import { buildCurrent, clamp, exampleCandidate } from "./model";
   import ControlsCard from "./ControlsCard.svelte";
   import CostPanel from "./CostPanel.svelte";
@@ -8,6 +7,7 @@
   import InstancePanel from "./InstancePanel.svelte";
   import ScenariosCard from "./ScenariosCard.svelte";
   import SolverPanel from "./SolverPanel.svelte";
+  import SolverWorker from "./solver.worker?worker";
   import TraceSection from "./TraceSection.svelte";
   import TwoSatPanel from "./TwoSatPanel.svelte";
 
@@ -30,8 +30,11 @@
   let strategyRows = $state.raw([]);
   let candidate = $state.raw(null);
   let solving = $state(true);
+  let progress = $state(null);
+  let cancelled = $state(false);
+  let solveError = $state("");
   let runToken = 0;
-  let timer = 0;
+  let worker = null;
 
   function keepFocus(update) {
     const active = document.activeElement;
@@ -53,45 +56,96 @@
     });
   }
 
-  function runSolvers(token) {
-    if (!current || token !== runToken) return;
-    const built = current;
-    const strategies = compareDpllStrategies(built.formula, { nodeLimit: 120000, traceLimit: 360 });
-    const dpllResult =
-      strategies.find((row) => row.strategy === state.strategy)?.result ?? strategies[0].result;
-    const walkResult = solveWalkSat(built.formula, {
-      maxFlips: 12000,
-      seed: state.walkSeed,
-      restartEvery: 800,
-    });
-    if (token !== runToken) return;
-    keepFocus(() => {
-      dpll = dpllResult;
-      walksat = walkResult;
-      strategyRows = strategies;
-      solving = false;
-      if (built.scenario === "constraint" && built.cardinality) {
-        if (candidate === null || candidate.length !== built.cardinality.inputs.length) {
-          candidate = exampleCandidate(built.cardinality);
-        }
-      } else {
-        candidate = null;
+  function stateSnapshot() {
+    return {
+      scenario: state.scenario,
+      constraint: { n: state.constraint.n, kind: state.constraint.kind, k: state.constraint.k },
+      pigeon: { pigeons: state.pigeon.pigeons, holes: state.pigeon.holes },
+      color: { preset: state.color.preset, colors: state.color.colors },
+      queens: { n: state.queens.n },
+      random: { n: state.random.n, m: state.random.m, seed: state.random.seed },
+      encoding: state.encoding,
+      strategy: state.strategy,
+      walkSeed: state.walkSeed,
+    };
+  }
+
+  function stopWorker() {
+    if (worker) {
+      worker.terminate();
+      worker = null;
+    }
+  }
+
+  function startSolve() {
+    stopWorker();
+    const requestId = ++runToken;
+    const currentWorker = new SolverWorker();
+    worker = currentWorker;
+    solving = true;
+    cancelled = false;
+    solveError = "";
+    progress = { label: "Запуск решателей…", fraction: 0 };
+    currentWorker.onmessage = (event) => {
+      const data = event.data;
+      if (!data || data.requestId !== requestId) return;
+      if (data.type === "progress") {
+        progress = { label: data.label, fraction: data.fraction };
+        return;
       }
+      if (data.type === "result") {
+        keepFocus(() => {
+          dpll = data.dpll;
+          walksat = data.walksat;
+          strategyRows = data.strategies;
+          solving = false;
+          progress = null;
+          const built = current;
+          if (built && built.scenario === "constraint" && built.cardinality) {
+            if (candidate === null || candidate.length !== built.cardinality.inputs.length) {
+              candidate = exampleCandidate(built.cardinality);
+            }
+          } else {
+            candidate = null;
+          }
+        });
+        currentWorker.terminate();
+        if (worker === currentWorker) worker = null;
+      }
+    };
+    currentWorker.onerror = (event) => {
+      if (requestId !== runToken) return;
+      solveError = event.message || "Не удалось выполнить поиск.";
+      solving = false;
+      progress = null;
+      currentWorker.terminate();
+      if (worker === currentWorker) worker = null;
+    };
+    currentWorker.postMessage({ requestId, state: stateSnapshot() });
+  }
+
+  function cancelSolve() {
+    runToken++;
+    stopWorker();
+    keepFocus(() => {
+      solving = false;
+      progress = null;
+      cancelled = true;
     });
   }
 
   function rebuild(preserveCandidate = false) {
-    const token = ++runToken;
     keepFocus(() => {
       current = buildCurrent(state);
       dpll = null;
       walksat = null;
       strategyRows = [];
       if (!preserveCandidate) candidate = null;
+      cancelled = false;
+      solveError = "";
       solving = true;
     });
-    clearTimeout(timer);
-    timer = window.setTimeout(() => runSolvers(token), 16);
+    startSolve();
   }
 
   function rerun() {
@@ -99,15 +153,15 @@
       rebuild();
       return;
     }
-    const token = ++runToken;
     keepFocus(() => {
       dpll = null;
       walksat = null;
       strategyRows = [];
+      cancelled = false;
+      solveError = "";
       solving = true;
     });
-    clearTimeout(timer);
-    timer = window.setTimeout(() => runSolvers(token), 16);
+    startSolve();
   }
 
   function selectStrategy(next) {
@@ -200,8 +254,7 @@
   }
 
   onMount(() => {
-    const token = ++runToken;
-    timer = window.setTimeout(() => runSolvers(token), 16);
+    startSolve();
     const onKeyDown = (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
         event.preventDefault();
@@ -210,7 +263,8 @@
     };
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      clearTimeout(timer);
+      runToken++;
+      stopWorker();
       document.removeEventListener("keydown", onKeyDown);
     };
   });
@@ -265,7 +319,18 @@
       onTakeModel={takeModel}
     />
     <EncodingPanel {current} encoding={state.encoding} onEncoding={selectEncoding} />
-    <SolverPanel {current} {dpll} {walksat} {solving} onRun={rerun} onWalkSeed={newWalkSeed} />
+    <SolverPanel
+      {current}
+      {dpll}
+      {walksat}
+      {solving}
+      {progress}
+      {cancelled}
+      {solveError}
+      onRun={rerun}
+      onWalkSeed={newWalkSeed}
+      onCancel={cancelSolve}
+    />
   </div>
 
   <CostPanel

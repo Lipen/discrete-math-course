@@ -203,11 +203,16 @@ export interface StrategyComparison {
   result: DpllResult;
 }
 
-export function compareDpllStrategies(formula: Formula, options: DpllOptions = {}): StrategyComparison[] {
-  return DPLL_STRATEGIES.map((info) => {
+export function compareDpllStrategies(
+  formula: Formula,
+  options: DpllOptions = {},
+  onProgress?: (done: number, total: number, info: DpllStrategyInfo) => void,
+): StrategyComparison[] {
+  const total = DPLL_STRATEGIES.length;
+  return DPLL_STRATEGIES.map((info, index) => {
     const result = solveDpll(formula, { ...options, strategy: info.id });
     const decision = result.trace.find((step) => step.type === "decision");
-    return {
+    const row = {
       strategy: info.id,
       label: info.label,
       short: info.short,
@@ -220,6 +225,8 @@ export function compareDpllStrategies(formula: Formula, options: DpllOptions = {
       firstDecision: decision?.text ?? null,
       result,
     };
+    onProgress?.(index + 1, total, info);
+    return row;
   });
 }
 
@@ -229,6 +236,7 @@ export interface WalkSatOptions {
   seed?: number;
   restartEvery?: number;
   traceLimit?: number;
+  onProgress?: (flips: number, maxFlips: number) => void;
 }
 
 export interface WalkSatStep {
@@ -368,6 +376,9 @@ export function solveWalkSat(formula: Formula, options: WalkSatOptions = {}): Wa
     }
     assignment[Math.abs(chosen)] = !assignment[Math.abs(chosen)];
     stats.flips++;
+    if (options.onProgress && (stats.flips % 250 === 0 || stats.flips === maxFlips)) {
+      options.onProgress(stats.flips, maxFlips);
+    }
     if (trace.length < traceLimit) {
       trace.push({
         flip: stats.flips,

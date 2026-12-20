@@ -36,6 +36,7 @@ export default defineConfig({
       input: {
         index: resolve(labRoot, "index.html"),
         latches: resolve(labRoot, "latches.html"),
+        sat: resolve(labRoot, "sat.html"),
       },
     },
   },

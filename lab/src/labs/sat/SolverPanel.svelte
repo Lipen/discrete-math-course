@@ -2,14 +2,35 @@
   import { modelSatisfies } from "../../domain/sat/solvers";
   import SolverCard from "./SolverCard.svelte";
 
-  let { current, dpll, walksat, solving, onRun, onWalkSeed } = $props();
+  let {
+    current,
+    dpll,
+    walksat,
+    solving,
+    progress = null,
+    cancelled = false,
+    solveError = "",
+    onRun,
+    onWalkSeed,
+    onCancel,
+  } = $props();
 
   const verdict = $derived.by(() => {
+    if (solveError) {
+      return { kind: "bad", text: `Ошибка поиска: ${solveError}`, hint: null };
+    }
     if (solving) {
       return {
         kind: "warn",
-        text: "Идёт поиск: DPLL и WalkSAT запускаются на текущей формуле.",
-        hint: null,
+        text: progress ? `Идёт поиск: ${progress.label}.` : "Идёт поиск: DPLL и WalkSAT запускаются на текущей формуле.",
+        hint: "Солверы работают в отдельном Web Worker: интерфейс не замирает, поиск можно остановить.",
+      };
+    }
+    if (cancelled && !dpll) {
+      return {
+        kind: "warn",
+        text: "Поиск остановлен.",
+        hint: "Кнопка «Решить заново» запустит решатели ещё раз.",
       };
     }
     if (!dpll) return { kind: "", text: "Результата пока нет.", hint: null };
@@ -60,7 +81,24 @@
           data-focus-key="walk-seed"
           onclick={onWalkSeed}
         >Новый WalkSAT seed</button>
+        {#if solving}
+          <button
+            type="button"
+            class="ghost"
+            data-action="cancel"
+            data-focus-key="cancel"
+            onclick={onCancel}
+          >Остановить</button>
+        {/if}
       </div>
+      {#if solving && progress}
+        <div class="sat-progress" role="status" aria-live="polite">
+          <span>{progress.label}</span>
+          <span class="sat-progress-track" aria-hidden="true">
+            <i style={`width: ${Math.round(Math.min(1, Math.max(0, progress.fraction)) * 100)}%`}></i>
+          </span>
+        </div>
+      {/if}
       <div class="sat-solver-grid">
         <SolverCard kind="dpll" result={dpll} {solving} />
         <SolverCard kind="walksat" result={walksat} {solving} />
@@ -74,3 +112,31 @@
     {/if}
   </div>
 </section>
+
+<style>
+  .sat-progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .sat-progress-track {
+    display: inline-block;
+    flex: 1 1 140px;
+    max-width: 260px;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--line-soft);
+  }
+  .sat-progress-track i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width 80ms linear;
+  }
+</style>
