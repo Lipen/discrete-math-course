@@ -1,5 +1,6 @@
 <script>
   import { onDestroy } from "svelte";
+  import { getMotion } from "../../core/motion";
   import Modal from "./Modal.svelte";
   import { circularLayout, forceLayout } from "./graph-layout";
 
@@ -31,7 +32,7 @@
     svgClass = "",
     backdrop = null,
     svgAriaLabel = "Редактор графа",
-    onNodesChange = () => {},
+    onNodesChange = null,
     onAddNode = () => {},
     onCreateEdge = () => {},
     onNodeHover = null,
@@ -70,7 +71,8 @@
   const nodeById = $derived(new Map(nodes.map((node) => [node.id, node])));
   const draftFrom = $derived(dragging?.kind === "connect" ? (nodeById.get(dragging.from) ?? null) : null);
   const startNode = $derived(startNodeId === null ? null : (nodeById.get(startNodeId) ?? null));
-  const interactiveNodes = $derived(Boolean(draggable || allowConnect || onNodeHover));
+  const canDrag = $derived(Boolean(draggable && onNodesChange));
+  const interactiveNodes = $derived(Boolean(canDrag || allowConnect || onNodeHover));
   const activeNodeHover = $derived.by(() => {
     const id = nodeHoverPointer ?? nodeHoverFocus;
     return id !== null && nodes.some((node) => node.id === id) ? id : null;
@@ -337,11 +339,7 @@
   function springEdgeBend(edge, current) {
     cancelBendAnimation(edge.id);
     const target = { x: current.x * 0.62, y: current.y * 0.62 };
-    const reduced =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || Math.hypot(current.x, current.y) < 1) {
+    if (!getMotion() || Math.hypot(current.x, current.y) < 1) {
       setEdgeBend(edge, target.x, target.y);
       return;
     }
@@ -444,7 +442,7 @@
       if (allowConnect) beginConnect(event, node);
       return;
     }
-    if (!draggable || !onNodesChange) return;
+    if (!canDrag) return;
     event.preventDefault();
     event.stopPropagation();
     const start = toPoint(event);
@@ -573,7 +571,7 @@
       }
       return;
     }
-    if (!draggable) return;
+    if (!canDrag) return;
     const step = event.shiftKey ? 16 : 6;
     let dx = 0;
     let dy = 0;
@@ -689,10 +687,10 @@
           {connectAnchor === null ? "кликните первую вершину" : "кликните вторую вершину · Esc отменить"}
         {:else}
           {#if allowAddNodes}двойной клик — вершина{/if}
-          {#if allowAddNodes && (allowConnect || draggable)} · {/if}
+          {#if allowAddNodes && (allowConnect || canDrag)} · {/if}
           {#if allowConnect}Ctrl-протяжка — ребро{/if}
-          {#if allowConnect && draggable} · {/if}
-          {#if draggable}перетаскивание / стрелки{/if}
+          {#if allowConnect && canDrag} · {/if}
+          {#if canDrag}перетаскивание / стрелки{/if}
         {/if}
       </span>
     </div>
@@ -815,12 +813,12 @@
         <g
           class={`graph-node ${nodeClass}${node.className ? " " + node.className : ""}${activeNodeHover === node.id ? " is-hover" : ""}${connectAnchor === node.id ? " is-connect-source" : ""}${currentNodeId === node.id ? " is-current" : ""}${node.accepting ? " is-accepting" : ""}${interactiveNodes ? "" : " is-static"}`}
           transform={`translate(${node.x} ${node.y})`}
-          role={draggable || allowConnect ? "button" : interactiveNodes ? "img" : undefined}
+          role={canDrag || allowConnect ? "button" : interactiveNodes ? "img" : undefined}
           tabindex={interactiveNodes ? 0 : undefined}
           aria-label={node.ariaLabel ?? `Вершина ${node.label ?? node.id}`}
           data-node-id={node.id}
           data-focus-key={node.focusKey}
-          onpointerdown={draggable || allowConnect ? (event) => beginNodeDrag(event, node) : undefined}
+          onpointerdown={canDrag || allowConnect ? (event) => beginNodeDrag(event, node) : undefined}
           onkeydown={interactiveNodes ? (event) => moveNodeByKey(event, node) : undefined}
           onpointerenter={() => {
             nodeHoverPointer = node.id;
