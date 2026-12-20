@@ -27,6 +27,8 @@
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import Segmented from "../shared/Segmented.svelte";
+  import Tabs from "../shared/Tabs.svelte";
+  import { initialTab } from "../shared/tabs";
 
   let data = $state([1, 0, 1, 1]);
   let errorMask = $state(0);
@@ -39,14 +41,127 @@
     { id: "hamming", label: "(7,4)" },
     { id: "extended", label: "(8,4,4)" },
   ];
-  const presets = [
-    { id: "1011", label: "1011" },
-    { id: "0000", label: "0000" },
-  ];
   const orderOptions = [
     { id: "natural", label: "Позиции кода" },
     { id: "systematic", label: "Данные сначала" },
   ];
+  const labTabs = [
+    { id: "word", label: "Код и синдром", panelId: "panel-hamming-word" },
+    { id: "matrices", label: "Матрицы H и G", panelId: "panel-hamming-matrices" },
+    { id: "codebook", label: "Кодовые слова", panelId: "panel-hamming-codebook" },
+  ];
+  let activeTab = $state(initialTab(labTabs.map((tab) => tab.id), "word"));
+
+  const presetSpecs = [
+    {
+      group: "Показательные",
+      id: "1011",
+      label: "1011 · классический",
+      description: "Классический пример из лекций: три единицы, кодовое слово (7,4) веса 4.",
+    },
+    {
+      group: "Показательные",
+      id: "1000",
+      label: "1000 · минимальный вес",
+      description: "Одна единица в d₁: слово (7,4) равно 1110000 веса 3 — граница d = 3.",
+    },
+    {
+      group: "Показательные",
+      id: "0110",
+      label: "0110 · две единицы",
+      description: "Единицы в d₂ и d₃: слово (7,4) равно 1100110 веса 4.",
+    },
+    {
+      group: "Показательные",
+      id: "0101",
+      label: "0101 · диагональ",
+      description: "Единицы в d₂ и d₄: слово (7,4) равно 0100101 веса 3.",
+    },
+    {
+      group: "Крайние",
+      id: "1111",
+      label: "1111 · все единицы",
+      description: "Все информационные биты равны 1: слово (7,4) равно 1111111, дополнение нулевого.",
+    },
+    {
+      group: "Крайние",
+      id: "0000",
+      label: "0000 · нулевое",
+      description: "Нулевое сообщение: кодовое слово и синдром нулевые, удобная отправная точка.",
+    },
+  ];
+  const presetGroups = ["Показательные", "Крайние"].map((title) => ({
+    title,
+    items: presetSpecs
+      .filter((preset) => preset.group === title)
+      .map((preset) => ({
+        id: preset.id,
+        label: preset.label,
+        description: preset.description,
+        meta: [`${[...preset.id].filter((bit) => bit === "1").length} из 4 единиц`],
+      })),
+  }));
+  const presetNote = $derived(
+    presetSpecs.find((preset) => preset.id === data.join(""))?.description ??
+      "Своё сообщение: биты d₁…d₄ заданы вручную; выбор примера заменит их.",
+  );
+
+  const controlsHelp = {
+    title: "Код, сообщение и ошибки",
+    summary: "Выберите вариант кода и сообщение, затем внесите ошибки: все вкладки пересчитаются синхронно.",
+    details: [
+      "Код (7,4) — классический код Хэмминга с исправлением одной ошибки; (8,4,4) добавляет общий бит чётности и работает как SECDED.",
+      "Биты d₁…d₄ — сообщение. Кнопки данных и примеры меняют его и сбрасывают внесённые ошибки.",
+      "«Случайная ошибка» добавляет одну ошибку в случайную незатронутую позицию, «Две ошибки» ставит ровно две, «Сбросить ошибки» очищает маску.",
+      "Ошибки также переключаются кликом по битам в строке r на вкладке «Код и синдром».",
+    ],
+  };
+  const wordHelp = {
+    title: "Кодовое слово и синдром",
+    summary: "Четыре бита сообщения дополняются проверочными битами; синдром показывает, какой бит принятого слова сломан.",
+    details: [
+      "Проверочные p₁, p₂, p₄ вычисляются по контрольным группам: p₁ = d₁ ⊕ d₂ ⊕ d₄, p₂ = d₁ ⊕ d₃ ⊕ d₄, p₄ = d₂ ⊕ d₃ ⊕ d₄.",
+      "Бит p₀ расширенного кода — общая чётность: он делает вес каждого слова чётным и превращает (7,4,3) в SECDED-код (8,4,4).",
+      "В строке r нажмите на любую клетку, чтобы перевернуть принятый бит. Синдром s = H rᵀ — двоичная запись позиции одиночной ошибки.",
+      "Клик по номеру или клетке позиции фиксирует столбец: подсвечиваются его вклад в синдром, столбец H и строка векторной диаграммы.",
+    ],
+  };
+  const matrixHelp = {
+    title: "Матрицы H и G",
+    summary: "H задаёт проверки (ядро H — код), G кодирует сообщение; перестановка столбцов приводит код к систематическому виду.",
+    details: [
+      "В естественном порядке столбцы H — двоичные записи номеров позиций 1…7 (младший бит в строке s₁); поэтому синдром одиночной ошибки совпадает с её столбцом.",
+      "G Hᵀ = 0: каждая строка G лежит в ядре H. Строки G — кодовые слова единичных сообщений e₁…e₄.",
+      "Систематический порядок ставит данные первыми: G′ = (I₄ | P), H′ = (Pᵀ | I₃), а для расширенного кода H′ = (Pᵀ | I₄).",
+      "Нажмите заголовок столбца, чтобы выбрать позицию; строки ниже показывают m, c, r, s и исправленное слово в выбранном порядке координат.",
+    ],
+  };
+  const codebookHelp = {
+    title: "Кодовые слова, веса и расстояние",
+    summary: "Линейный код — 16 слов; минимальное расстояние d равно минимальному весу ненулевого слова.",
+    details: [
+      "Расстояние Хэмминга — число различающихся позиций; для двоичных слов это вес XOR.",
+      "Спектр весов (7,4,3): 1 + 7z³ + 7z⁴ + z⁷, откуда d = 3; у расширенного (8,4,4): 1 + 14z⁴ + z⁸, d = 4.",
+      "Шар радиуса 1 в (7,4,3) содержит 8 строк, а 16 слов покрывают 16·8 = 128 = 2⁷ строк — код совершенный.",
+      "Таблица выделяет переданное слово c и ближайшие к принятому r слова; при двух ошибках ближайших слов несколько и коррекция невозможна.",
+    ],
+  };
+
+  const positionChecks = {
+    1: "проверяет d₁, d₂, d₄ (строка s₁)",
+    2: "проверяет d₁, d₃, d₄ (строка s₂)",
+    3: "входит в проверки s₁ и s₂",
+    4: "проверяет d₂, d₃, d₄ (строка s₄)",
+    5: "входит в проверки s₁ и s₄",
+    6: "входит в проверки s₂ и s₄",
+    7: "входит в проверки s₁, s₂ и s₄",
+    8: "общая чётность всего слова (строка p₀)",
+  };
+  const dataIndexByPosition = { 3: 0, 5: 1, 6: 2, 7: 3 };
+
+  function positionHelp(pos) {
+    return positionChecks[pos] ?? "";
+  }
 
   const positions = $derived(extended ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 4, 5, 6, 7]);
   const systematicIndices = $derived(systematicOrder(extended));
@@ -79,6 +194,8 @@
   const ext = $derived(extended ? decodeExtended(row) : null);
   const fixed = $derived(ext ? ext.word : corrected(row, syn.value));
   const actualErrors = $derived(errorCount(errorMask));
+  const decodedMessage = $derived([fixed[2], fixed[4], fixed[5], fixed[6]].join(""));
+  const decodedMatches = $derived(decodedMessage === data.join(""));
   const correctedPos = $derived.by(() => {
     if (actualErrors !== 1) return null;
     return extended ? (ext?.position ?? null) : syn.value;
@@ -161,6 +278,11 @@
   const focusColumn = $derived(
     focusPos ? parityCheckFor(extended).map((matrixRow) => matrixRow[focusPos - 1] & 1) : null,
   );
+  const displayFocusColumn = $derived(
+    focusPos
+      ? displayH.map((matrixRow) => matrixRow[displayPositions.indexOf(focusPos)] & 1)
+      : null,
+  );
 
   const syndromeChips = $derived.by(() => {
     const items = [
@@ -224,47 +346,62 @@
       {
         id: "m",
         labelTex: "m",
-        bits: data,
-        labels: ["d_1", "d_2", "d_3", "d_4"],
-        positions: null,
-        errors: null,
         cls: "message",
+        cells: displayPositions.map((pos) => {
+          const index = dataIndexByPosition[pos];
+          if (index === undefined) {
+            return { empty: true, bit: 0, labelTex: "", pos: null, error: false };
+          }
+          return { empty: false, bit: data[index], labelTex: roleOf(pos).tex, pos, error: false };
+        }),
       },
       {
         id: "c",
         labelTex: cName,
-        bits: displayCode,
-        labels: displayPositions.map(String),
-        positions: displayPositions,
-        errors: null,
         cls: "code",
+        cells: displayPositions.map((pos, index) => ({
+          empty: false,
+          bit: displayCode[index],
+          labelTex: String(pos),
+          pos,
+          error: false,
+        })),
       },
       {
         id: "r",
         labelTex: "r = c + e",
-        bits: displayRow,
-        labels: displayPositions.map(String),
-        positions: displayPositions,
-        errors: orderedMask,
-        cls: "received",
+        cls: "recv",
+        cells: displayPositions.map((pos, index) => ({
+          empty: false,
+          bit: displayRow[index],
+          labelTex: String(pos),
+          pos,
+          error: orderedMask[index],
+        })),
       },
       {
         id: "s",
         labelTex: sName,
-        bits: displaySyndrome,
-        labels: syndromeLabels,
-        positions: null,
-        errors: null,
         cls: "syndrome",
+        cells: displaySyndrome.map((bit, index) => ({
+          empty: false,
+          bit,
+          labelTex: syndromeLabels[index],
+          pos: null,
+          error: false,
+        })),
       },
       {
         id: "fixed",
         labelTex: "\\hat c",
-        bits: displayFixed,
-        labels: displayPositions.map(String),
-        positions: displayPositions,
-        errors: null,
         cls: "fixed",
+        cells: displayPositions.map((pos, index) => ({
+          empty: false,
+          bit: displayFixed[index],
+          labelTex: String(pos),
+          pos,
+          error: false,
+        })),
       },
     ];
   });
@@ -325,9 +462,20 @@
     };
   });
 
+  function matrixCellTitle(view, rowIndex, columnIndex, value) {
+    const pos = displayPositions[columnIndex];
+    const rowLabel = String(view.rowLabels[rowIndex]).replaceAll("_", "");
+    const role = roleOf(pos);
+    if (view.kind === "H") {
+      return `Строка ${rowLabel}, столбец ${columnIndex + 1} (позиция ${pos}, ${role.label}): H = ${value}. ${positionHelp(pos)}`;
+    }
+    return `Строка ${rowLabel}, столбец ${columnIndex + 1} (позиция ${pos}, ${role.label}): G = ${value}`;
+  }
+
   function toggleBit(position) {
     errorMask ^= 1 << (position - 1);
   }
+
   function selectPosition(position) {
     selectedPos = position;
     hoverPos = null;
@@ -355,7 +503,7 @@
     if (!available.length) return;
     const index = available[Math.floor(Math.random() * available.length)];
     errorMask |= 1 << index;
-    selectedPos = index;
+    selectedPos = index + 1;
   }
   function randomTwoErrors() {
     const length = extended ? 8 : 7;
@@ -363,11 +511,16 @@
     let second = Math.floor(Math.random() * (length - 1));
     if (second >= first) second += 1;
     errorMask = (1 << first) | (1 << second);
+    selectedPos = null;
   }
   function setPreset(id) {
     data = id.split("").map(Number);
     errorMask = 0;
     selectedPos = null;
+    hoverPos = null;
+  }
+  function resetExample() {
+    setPreset("1011");
   }
   function setMode(id) {
     const next = id === "extended";
@@ -383,607 +536,770 @@
   }
 </script>
 
-<Panel class="hamming-panel">
-  <div class="controls">
-    <div class="control-group">
-      <span class="control-label">Код</span>
-      <Segmented
-        options={modes}
-        value={extended ? "extended" : "hamming"}
-        onChange={setMode}
-        label="Код Хэмминга"
-      />
-    </div>
-    <div class="control-group">
-      <span class="control-label">Данные</span>
-      <div class="bit-row">
-        {#each data as bit, index}
-          <button
-            type="button"
-            class="bit"
-            class:on={bit === 1}
-            aria-label={`d${index + 1} = ${bit}, переключить`}
-            aria-pressed={bit === 1}
-            title={`d${index + 1}`}
-            onclick={() => toggleData(index)}
-          >{bit}</button>
-          <span class="small muted"><Formula tex={`d_${index + 1}`} /></span>
-        {/each}
+<div class="hamming-app">
+  <Panel class="hamming-panel hamming-controls-panel" help={controlsHelp}>
+    <div class="hamming-toolbar">
+      <div class="control-group">
+        <span class="control-label">Код</span>
+        <Segmented
+          options={modes}
+          value={extended ? "extended" : "hamming"}
+          onChange={setMode}
+          label="Код Хэмминга"
+        />
       </div>
-    </div>
-    <PresetPicker
-      mode="select"
-      label="Пресет"
-      className="control-group hamming-preset-control"
-      value={data.join("")}
-      groups={[{ items: presets }]}
-      customLabel="своя"
-      onChoose={setPreset}
-    />
-    <div class="btn-row">
-      <button type="button" onclick={randomError}>Случайная ошибка</button>
-      <button type="button" onclick={randomTwoErrors}>Две ошибки</button>
-      <button type="button" onclick={() => { errorMask = 0; }}>Сбросить ошибки</button>
-    </div>
-  </div>
-
-  <div class="split-wide-left">
-    <div>
-      <h3>Кодовое слово</h3>
-      <div class="anf"><Formula tex={formulas} display /></div>
-      {#if extended}
-        <p class="hint">
-          Расширенный код <Formula tex="(8,4,4)" /> добавляет к слову <Formula tex="(7,4)" /> бит общей чётности
-          <Formula tex={"p_0 = c_1 \\oplus \\dots \\oplus c_7"} />, поэтому всё слово содержит
-          чётное число единиц. Это SECDED (single-error correction, double-error detection):
-          одну ошибку код исправляет, две обнаруживает, но <strong>не исправляет</strong>.
-        </p>
-      {/if}
-      <div class="word-table">
-        <div class="word-row head">
-          <span class="word-label"></span>
-          <div class="word-cells">
-            {#each positions as pos}
-              {@const role = roleOf(pos)}
-              <div
-                class={`pos head ${role.cls}`}
-                class:active={focusPos === pos}
-                role="button"
-                tabindex="0"
-                aria-label={`Позиция ${pos}, ${role.label}, выбрать столбец`}
-                title={`Позиция ${pos}, ${role.label}`}
-                onclick={() => selectPosition(pos)}
-                onmouseenter={() => hoverPosition(pos)}
-                onmouseleave={() => clearHover(pos)}
-                onkeydown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    selectPosition(pos);
-                  }
-                }}
-              >
-                <span class="pnum">{pos}</span>
-                <span class="prole"><Formula tex={role.tex} /></span>
-              </div>
-            {/each}
-          </div>
-        </div>
-        <div class="word-row">
-          <span class="word-label"><Formula tex="c" /><small>передано</small></span>
-          <div class="word-cells">
-            {#each code as bit, index}
-              {@const role = roleOf(index + 1)}
-              <div
-                class={`pos ${role.cls}`}
-                class:active={focusPos === index + 1}
-                role="button"
-                tabindex="0"
-                aria-label={`Позиция ${index + 1}, ${role.label}, передано ${bit}, выбрать столбец`}
-                title="Передано, нажмите, чтобы выбрать позицию"
-                onclick={() => selectPosition(index + 1)}
-                onmouseenter={() => hoverPosition(index + 1)}
-                onmouseleave={() => clearHover(index + 1)}
-                onkeydown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    selectPosition(index + 1);
-                  }
-                }}
-              ><div class="pbit">{bit}</div></div>
-            {/each}
-          </div>
-        </div>
-        <div class="word-row received">
-          <span class="word-label"><Formula tex="r" /><small>принято · нажмите</small></span>
-          <div class="word-cells">
-            {#each row as bit, index}
-              {@const pos = index + 1}
-              {@const role = roleOf(pos)}
-              {@const hasError = Boolean(errorMask & (1 << index))}
-              <div
-                class={`pos ${role.cls}${hasError ? " error" : ""}`}
-                class:active={focusPos === pos}
-                role="button"
-                tabindex="0"
-                aria-pressed={hasError}
-                aria-label={`Позиция ${pos}, ${role.label}, принятый бит ${bit}${hasError ? ", ошибка" : ", без ошибки"}, переключить`}
-                title="Принято, нажатие переворачивает"
-                onclick={() => toggleReceived(pos)}
-                onmouseenter={() => hoverPosition(pos)}
-                onmouseleave={() => clearHover(pos)}
-                onkeydown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    toggleReceived(pos);
-                  }
-                }}
-              ><div class="pbit">{bit}</div></div>
-            {/each}
-          </div>
-        </div>
-        <div class="word-row">
-          <span class="word-label"><Formula tex={"\\hat c"} /><small>после декодера</small></span>
-          <div class="word-cells">
-            {#each fixed as bit, index}
-              {@const pos = index + 1}
-              {@const role = roleOf(pos)}
-              <div
-                class={`pos ${role.cls}${correctedPos === pos ? " corrected" : ""}`}
-                class:active={focusPos === pos}
-                role="button"
-                tabindex="0"
-                aria-label={`Позиция ${pos}, ${role.label}, после декодера ${bit}, выбрать столбец`}
-                title="После декодера, нажмите, чтобы выбрать позицию"
-                onclick={() => selectPosition(pos)}
-                onmouseenter={() => hoverPosition(pos)}
-                onmouseleave={() => clearHover(pos)}
-                onkeydown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    selectPosition(pos);
-                  }
-                }}
-              ><div class="pbit">{bit}</div></div>
-            {/each}
-          </div>
+      <div class="control-group">
+        <span class="control-label">Сообщение</span>
+        <div class="bit-row">
+          {#each data as bit, index}
+            <span class="hamming-data-cell">
+              <button
+                type="button"
+                class="bit"
+                class:on={bit === 1}
+                aria-label={`d${index + 1} = ${bit}, переключить`}
+                aria-pressed={bit === 1}
+                title={`d${index + 1}: нажмите, чтобы переключить бит`}
+                onclick={() => toggleData(index)}
+              >{bit}</button>
+              <span class="hamming-data-label"><Formula tex={`d_${index + 1}`} /></span>
+            </span>
+          {/each}
         </div>
       </div>
-    </div>
-    <div>
-      <h3>Синдром</h3>
-      <div class="syndrome-bits">
-        {#each syndromeChips as chip}
-          <span class="sbit" class:on={chip.on} class:contrib={chip.contrib}>
-            <Formula tex={chip.tex} />
+      <PresetPicker
+        mode="cards"
+        label="Пример"
+        className="control-group hamming-preset-control"
+        value={data.join("")}
+        groups={presetGroups}
+        customLabel="Свои данные"
+        resetLabel="Сброс"
+        resetTitle="Вернуть пример 1011 и сбросить ошибки"
+        modalEyebrow="примеры"
+        modalTitle="Выбрать сообщение"
+        modalDescription="Готовые четырёхбитные сообщения: крайние случаи и сообщения с разным весом."
+        footerNote="Выбор примера заменит сообщение и сбросит ошибки."
+        customFooterNote="Сейчас заданы свои биты; выбор примера заменит их."
+        onChoose={setPreset}
+        onReset={resetExample}
+      >
+        {#snippet preview(item)}
+          <span class="hamming-preset-bits" aria-hidden="true">
+            {#each [...item.id] as bit}
+              <span class:one={bit === "1"}>{bit}</span>
+            {/each}
           </span>
-        {/each}
+        {/snippet}
+      </PresetPicker>
+    </div>
+    <div class="hamming-action-row">
+      <div class="btn-row hamming-error-actions">
+        <button
+          type="button"
+          onclick={randomError}
+          title="Перевернуть случайный ещё не испорченный бит"
+        >Случайная ошибка</button>
+        <button type="button" onclick={randomTwoErrors} title="Перевернуть ровно два бита">
+          Две ошибки
+        </button>
+        <button
+          type="button"
+          onclick={() => {
+            errorMask = 0;
+          }}
+          title="Вернуть принятое слово к переданному"
+        >Сбросить ошибки</button>
       </div>
-      <div class={`status ${check.kind}`} role="status">{check.text}</div>
-      <div class="anf" style="margin-top:10px">
-        Информационные биты: {data.join("")} → после декодера {[fixed[2], fixed[4], fixed[5], fixed[6]].join("")}
-      </div>
+      <p class="hamming-preset-note">{presetNote}</p>
     </div>
-  </div>
-</Panel>
+  </Panel>
 
-<Panel class="hamming-panel">
-  <div class="panel-head">
-    <div>
-      <div class="eyebrow"><Formula tex={"\\mathrm{GF}(2)"} /> · матрицы кода</div>
-      <h2>Матрицы H и G, синдром и перестановка координат</h2>
-    </div>
-    <div class="control-group">
-      <span class="control-label">Порядок столбцов матриц</span>
-      <Segmented
-        options={orderOptions}
-        value={matrixOrder}
-        onChange={setMatrixOrder}
-        label="Порядок координат"
-      />
-    </div>
-  </div>
+  <Tabs
+    options={labTabs}
+    value={activeTab}
+    onChange={(id) => (activeTab = id)}
+    label="Разделы лаборатории"
+    group="hamming"
+  />
 
-  <div class="hm-badges">
-    <span class="hm-badge" class:ok={displayCodeValid} class:bad={!displayCodeValid}>
-      <Formula tex={"H c^T = 0"} /> {displayCodeValid ? "✓" : "≠ 0"}
-    </span>
-    <span class="hm-badge" class:ok={displayOrthogonal} class:bad={!displayOrthogonal}>
-      <Formula tex={"G H^T = 0"} /> {displayOrthogonal ? "✓" : "≠ 0"}
-    </span>
-    <span class="hm-badge" class:ok={displayFixedValid} class:warn={!displayFixedValid}>
-      <Formula tex={"H \\hat c^T = 0"} /> {displayFixedValid ? "✓" : "≠ 0"}
-    </span>
-    <span class="hm-badge neutral">
-      <Formula tex={`s = H r^T = (${displaySyndrome.join(" ")})_2`} />
-    </span>
-  </div>
-
-  <p class="hint hm-matrix-intro">
-    Двоичные строки длины {extended ? 8 : 7} образуют пространство <Formula tex={extended ? "\\mathrm{GF}(2)^8" : "\\mathrm{GF}(2)^7"} />.
-    Код — его линейное подпространство: уравнение <Formula tex={"H c^T = 0"} /> задаёт ядро
-    <Formula tex={"\\ker H"} />, а четыре строки <Formula tex={"G"} /> образуют базис из образов единичных сообщений.
-    Так как <Formula tex={"r = c + e"} /> и <Formula tex={"H c^T = 0"} />, синдром
-    <Formula tex={"s = H r^T = H e^T"} /> зависит только от ошибки. Нажимайте позиции и столбцы,
-    чтобы связать таблицу слова, матрицы и синдром.
-  </p>
-
-  <div class="hm-matrix-layout">
-    {#each matrixViews as view (view.id)}
-      <div class="hm-matrix-card">
-        <div class="hm-matrix-head">
-          <span class="hm-matrix-title"><Formula tex={view.title} /></span>
-          <span class="hm-matrix-dims">{view.matrix.length} × {view.matrix[0].length}</span>
-          <span class="hm-matrix-caption">
-            {#if view.captionTex}
-              <Formula tex={view.captionTex} />
-            {:else}
-              {view.caption}
-            {/if}
-          </span>
+  {#if activeTab === "word"}
+    <div class="tab-panel" role="tabpanel" id="panel-hamming-word" aria-labelledby="tab-hamming-word">
+      <Panel class="hamming-panel" help={wordHelp}>
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Кодер и декодер</div>
+            <h2>Кодовое слово, ошибка и синдром</h2>
+          </div>
         </div>
-        <div class="hm-matrix-scroll">
-          <table class="hm-matrix">
-            <thead>
-              <tr>
-                <th class="hm-corner"></th>
-                {#each displayPositions as pos, columnIndex}
-                  {@const role = roleOf(pos)}
-                  <th
-                    class:col-active={focusPos === pos}
-                    class:col-match={view.kind === "H" && matchColumn === columnIndex + 1}
-                  >
-                    <button
-                      type="button"
-                      class="hm-col-btn"
-                      aria-label={`Столбец ${columnIndex + 1}, позиция ${pos}, ${role.label}`}
-                      aria-pressed={selectedPos === pos}
+
+        <div class="hamming-word-layout">
+          <div class="hamming-word-col">
+            <div class="hamming-formula-box">
+              <Formula tex={formulas} display />
+            </div>
+            <div class="hamming-legend">
+              <span class="hamming-legend-item">
+                <i class="hamming-swatch parity"></i> проверочные p
+              </span>
+              <span class="hamming-legend-item">
+                <i class="hamming-swatch data"></i> данные d
+              </span>
+              <span class="hamming-legend-item">
+                <i class="hamming-swatch received"></i> принято: клик переворачивает бит
+              </span>
+            </div>
+
+            <div class="word-table">
+              <div class="word-row head">
+                <span class="word-label"></span>
+                <div class="word-cells">
+                  {#each positions as pos}
+                    {@const role = roleOf(pos)}
+                    <div
+                      class={`pos head ${role.cls}`}
+                      class:active={focusPos === pos}
+                      role="button"
+                      tabindex="0"
+                      aria-label={`Позиция ${pos}, ${role.label}: ${positionHelp(pos)}. Выбрать столбец`}
+                      title={`Позиция ${pos} · ${role.label}: ${positionHelp(pos)}`}
                       onclick={() => selectPosition(pos)}
                       onmouseenter={() => hoverPosition(pos)}
                       onmouseleave={() => clearHover(pos)}
+                      onkeydown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          selectPosition(pos);
+                        }
+                      }}
                     >
-                      <span class="hm-pnum">{pos}</span>
-                      <span class="hm-prole"><Formula tex={role.tex} /></span>
-                    </button>
-                  </th>
-                {/each}
-              </tr>
-            </thead>
-            <tbody>
-              {#each view.matrix as matrixRow, rowIndex}
-                {@const syndromeOn =
-                  view.kind === "H" && displaySyndrome[rowIndex] === 1}
-                <tr>
-                  <th class="hm-row-head" class:syndrome-on={syndromeOn}>
-                    <Formula tex={view.rowLabels[rowIndex]} />
-                  </th>
-                  {#each matrixRow as value, columnIndex}
-                    {@const pos = displayPositions[columnIndex]}
-                    {@const inP =
-                      matrixOrder === "systematic" &&
-                      ((view.kind === "G" && columnIndex >= 4) ||
-                        (view.kind === "H" && columnIndex < 4))}
-                    {@const inI =
-                      matrixOrder === "systematic" &&
-                      ((view.kind === "G" && columnIndex < 4) ||
-                        (view.kind === "H" && columnIndex >= 4))}
-                    <td
-                      class="hm-cell"
-                      class:one={value === 1}
-                      class:zero={value === 0}
-                      class:col-active={focusPos === pos}
-                      class:col-match={view.kind === "H" && matchColumn === columnIndex + 1}
-                      class:block-p={inP}
-                      class:block-i={inI}
-                      onclick={() => selectPosition(pos)}
-                      onmouseenter={() => hoverPosition(pos)}
-                      onmouseleave={() => clearHover(pos)}
-                    >{value}</td>
+                      <span class="pnum">{pos}</span>
+                      <span class="prole"><Formula tex={role.tex} /></span>
+                    </div>
                   {/each}
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    {/each}
-  </div>
+                </div>
+              </div>
 
-  {#if matrixOrder === "systematic"}
-    <div class="hm-systematic-box">
-      <div class="hm-systematic-info">
-        <h3>Систематическая форма</h3>
-        <p class="hint">
-          Перестановка координат ставит данные первыми:
-          <Formula tex={`(${naturalRoleTex.join(", ")}) \\to (${dataFirstRoleTex.join(", ")})`} />,
-          то есть позиции <Formula tex={`(${positions.join(", ")}) \\to (${dataFirstPositions.join(", ")})`} />.
-          После неё <Formula tex={"G' = (I_4 \\mid P)"} /> и
-          <Formula tex={extended ? "H' = (P^T \\mid I_4)" : "H' = (P^T \\mid I_3)"} />.
-          {#if extended}
-            Строки матрицы <Formula tex={"H'"} /> — другая система тех же проверок; синдром пересчитан в новых координатах.
-          {/if}
-        </p>
-        <p class="hint">
-          Кодовое слово в новых координатах: <span class="mono">{displayCode.join("")}</span>,
-          первые четыре бита совпадают с сообщением <span class="mono">{data.join("")}</span>.
-          При декодировании сообщение читается прямо из информационных позиций.
-        </p>
-      </div>
-      <div class="hm-p-card">
-        <div class="hm-matrix-head">
-          <span class="hm-matrix-title"><Formula tex="P" /></span>
-          <span class="hm-matrix-dims">{P.length} × {P[0].length}</span>
-          <span class="hm-matrix-caption">блок проверочных столбцов</span>
-        </div>
-        <div class="hm-matrix-scroll">
-          <table class="hm-matrix hm-p-matrix">
-            <thead>
-              <tr>
-                <th class="hm-corner"></th>
-                {#each displayPositions.slice(4) as pos, columnIndex}
-                  {@const role = roleOf(pos)}
-                  <th
-                    class:col-active={focusPos === pos}
-                  >
-                    <span class="hm-col-label">
-                      <span class="hm-pnum">{pos}</span>
-                      <span class="hm-prole"><Formula tex={role.tex} /></span>
-                    </span>
-                  </th>
-                {/each}
-              </tr>
-            </thead>
-            <tbody>
-              {#each P as pRow, rowIndex}
-                <tr>
-                  <th class="hm-row-head"><Formula tex={`e_${rowIndex + 1}`} /></th>
-                  {#each pRow as value, columnIndex}
-                    {@const pos = displayPositions[columnIndex + 4]}
-                    <td
-                      class="hm-cell"
-                      class:one={value === 1}
-                      class:zero={value === 0}
-                      class:col-active={focusPos === pos}
+              <div class="word-row">
+                <span class="word-label"><Formula tex="c" /><small>передано</small></span>
+                <div class="word-cells">
+                  {#each code as bit, index}
+                    {@const pos = index + 1}
+                    {@const role = roleOf(pos)}
+                    <div
+                      class={`pos ${role.cls}`}
+                      class:active={focusPos === pos}
+                      role="button"
+                      tabindex="0"
+                      aria-label={`Позиция ${pos}, ${role.label}, передано ${bit}: ${positionHelp(pos)}`}
+                      title={`Позиция ${pos} · ${role.label}: ${positionHelp(pos)}`}
                       onclick={() => selectPosition(pos)}
                       onmouseenter={() => hoverPosition(pos)}
                       onmouseleave={() => clearHover(pos)}
-                    >{value}</td>
+                      onkeydown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          selectPosition(pos);
+                        }
+                      }}
+                    ><div class="pbit">{bit}</div></div>
                   {/each}
-                </tr>
+                </div>
+              </div>
+
+              <div class="word-row received">
+                <span class="word-label"><Formula tex="r" /><small>принято · нажмите</small></span>
+                <div class="word-cells">
+                  {#each row as bit, index}
+                    {@const pos = index + 1}
+                    {@const role = roleOf(pos)}
+                    {@const hasError = Boolean(errorMask & (1 << index))}
+                    <div
+                      class={`pos ${role.cls}${hasError ? " error" : ""}`}
+                      class:active={focusPos === pos}
+                      role="button"
+                      tabindex="0"
+                      aria-pressed={hasError}
+                      aria-label={`Позиция ${pos}, ${role.label}, принятый бит ${bit}${hasError ? ", ошибка" : ", без ошибки"}. Нажмите, чтобы ${hasError ? "убрать ошибку" : "перевернуть бит"}. ${positionHelp(pos)}`}
+                      title={`Позиция ${pos} · ${role.label}: нажмите, чтобы ${hasError ? "убрать ошибку" : "перевернуть бит"}`}
+                      onclick={() => toggleReceived(pos)}
+                      onmouseenter={() => hoverPosition(pos)}
+                      onmouseleave={() => clearHover(pos)}
+                      onkeydown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          toggleReceived(pos);
+                        }
+                      }}
+                    ><div class="pbit">{bit}</div></div>
+                  {/each}
+                </div>
+              </div>
+
+              <div class="word-row">
+                <span class="word-label"><Formula tex={"\\hat c"} /><small>после декодера</small></span>
+                <div class="word-cells">
+                  {#each fixed as bit, index}
+                    {@const pos = index + 1}
+                    {@const role = roleOf(pos)}
+                    <div
+                      class={`pos ${role.cls}${correctedPos === pos ? " corrected" : ""}`}
+                      class:active={focusPos === pos}
+                      role="button"
+                      tabindex="0"
+                      aria-label={`Позиция ${pos}, ${role.label}, после декодера ${bit}: ${positionHelp(pos)}`}
+                      title={`Позиция ${pos} · ${role.label}${correctedPos === pos ? " — исправлена декодером" : ""}`}
+                      onclick={() => selectPosition(pos)}
+                      onmouseenter={() => hoverPosition(pos)}
+                      onmouseleave={() => clearHover(pos)}
+                      onkeydown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          selectPosition(pos);
+                        }
+                      }}
+                    ><div class="pbit">{bit}</div></div>
+                  {/each}
+                </div>
+              </div>
+            </div>
+
+            <p class="hint hamming-word-hint">
+              Клик по клетке в строке r переворачивает бит. Выбранная позиция подсвечивается во всех
+              строках и связывает слово с матрицей H и вектором синдрома.
+            </p>
+            {#if extended}
+              <p class="hint">
+                Расширенный код <Formula tex="(8,4,4)" /> добавляет бит общей чётности
+                <Formula tex={"p_0 = c_1 \\oplus \\dots \\oplus c_7"} />: вес каждого слова чётен,
+                одна ошибка исправляется, две обнаруживаются, но <strong>не исправляются</strong>.
+              </p>
+            {/if}
+          </div>
+
+          <div class="hamming-syndrome-col">
+            <h3>Синдром</h3>
+            <div class="syndrome-bits">
+              {#each syndromeChips as chip}
+                <span class="sbit" class:on={chip.on} class:contrib={chip.contrib}>
+                  <Formula tex={chip.tex} />
+                </span>
               {/each}
-            </tbody>
-          </table>
+            </div>
+            <div class={`status ${check.kind}`} role="status">{check.text}</div>
+
+            <div class="hamming-decoded">
+              <div class="hamming-decoded-head">
+                <span class="control-label">Сообщение</span>
+                <span class={`hm-state ${decodedMatches ? "ok" : "warn"}`}>
+                  {decodedMatches ? "совпало" : "искажено"}
+                </span>
+              </div>
+              <div class="hamming-decoded-row">
+                <span class="hamming-decoded-cell">
+                  <small>передано</small>
+                  <b>{data.join("")}</b>
+                </span>
+                <span class="hamming-decoded-arrow" aria-hidden="true">→</span>
+                <span class="hamming-decoded-cell">
+                  <small>после декодера</small>
+                  <b>{decodedMessage}</b>
+                </span>
+              </div>
+            </div>
+
+            <div class="hamming-position-card">
+              <span class="control-label">{focusPos ? `Позиция ${focusPos}` : "Позиция"}</span>
+              {#if focusPos}
+                {@const role = roleOf(focusPos)}
+                <div class="hamming-position-line">
+                  <b><Formula tex={role.tex} /></b>
+                  <span>{positionHelp(focusPos)}</span>
+                </div>
+                {#if displayFocusColumn}
+                  <div class="hamming-position-column">
+                    Столбец <Formula tex={matrixOrder === "systematic" ? "H'" : "H"} />:
+                    <span class="mono">({displayFocusColumn.join(" ")})₂</span>
+                  </div>
+                {/if}
+              {:else}
+                <span class="hint">
+                  Наведите или выберите позицию — здесь появятся её роль и проверки.
+                </span>
+              {/if}
+            </div>
+          </div>
         </div>
-      </div>
+      </Panel>
     </div>
   {/if}
 
-  <div class="hm-vector-block">
-    <h3>Векторы в выбранном порядке координат</h3>
-    <div class="hm-vectors">
-      {#each vectorRows as vector (vector.id)}
-        <div class={`hm-vector-row ${vector.cls}`}>
-          <span class="hm-vector-label"><Formula tex={vector.labelTex} /></span>
-          <div class="hm-vector-bits">
-            {#each vector.bits as bit, index}
-              {@const pos = vector.positions ? vector.positions[index] : null}
-              <span
-                class="hm-vec-bit"
-                class:active={pos !== null && focusPos === pos}
-                class:error={Boolean(vector.errors?.[index])}
-              >
-                <small>
-                  {#if /^\d+$/.test(vector.labels[index])}
-                    {vector.labels[index]}
-                  {:else}
-                    <Formula tex={vector.labels[index]} />
-                  {/if}
-                </small>
-                <b>{bit}</b>
-              </span>
-            {/each}
+  {#if activeTab === "matrices"}
+    <div
+      class="tab-panel"
+      role="tabpanel"
+      id="panel-hamming-matrices"
+      aria-labelledby="tab-hamming-matrices"
+    >
+      <Panel class="hamming-panel" help={matrixHelp}>
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow"><Formula tex={"\\mathrm{GF}(2)"} /> · матрицы кода</div>
+            <h2>Матрицы H и G, синдром и перестановка координат</h2>
+          </div>
+          <div class="control-group">
+            <span class="control-label">Порядок столбцов матриц</span>
+            <Segmented
+              options={orderOptions}
+              value={matrixOrder}
+              onChange={setMatrixOrder}
+              label="Порядок координат"
+            />
           </div>
         </div>
-      {/each}
-    </div>
-    <div class="hm-lookup">
-      <span class="hm-lookup-title">Поиск по столбцу <Formula tex="H" /></span>
-      {#if matchColumn === null}
-        {#if displaySyndrome.every((bit) => bit === 0)}
-          <span>синдром нулевой — ошибок не обнаружено</span>
-        {:else}
-          <span>
-            синдром <Formula tex={`(${displaySyndrome.join(" ")})_2`} /> не совпадает ни с одним столбцом
-            <Formula tex="H" /> — это не одиночная ошибка
+
+        <div class="hm-badges">
+          <span class="hm-badge" class:ok={displayCodeValid} class:bad={!displayCodeValid}>
+            <Formula tex={"H c^T = 0"} /> {displayCodeValid ? "✓" : "≠ 0"}
           </span>
-        {/if}
-      {:else}
-        <span>
-          столбец <b>{matchColumn}</b>
-          {#if matrixOrder === "systematic"}в упорядоченной <Formula tex="H" />{/if}
-          → позиция <b>{matchPosition}</b>
-          (<Formula tex={roleOf(matchPosition).tex} />)
-        </span>
-      {/if}
-    </div>
-    <p class="hint">
-      {#if matrixOrder === "natural"}
-        В естественном порядке столбцы H — двоичные записи номеров позиций 1…7
-        (младший бит в строке <Formula tex="s_1" />). Поэтому синдром одиночной ошибки
-        совпадает со столбцом её позиции.
-      {:else}
-        Столбцы перенумерованы в порядке данных; нажмите столбец или позицию в таблице
-        кодового слова, чтобы увидеть соответствие. <Formula tex={"P"} /> и <Formula tex={"P^T"} /> — взаимно транспонированные
-        блоки проверочных столбцов.
-      {/if}
-      {#if extended}
-        В расширенном коде четвёртая строка исходной матрицы <Formula tex={"H"} /> — общая чётность; её столбец
-        ненулевой только в позиции 8. Двойная ошибка даёт ненулевой синдром без
-        подходящего столбца исходной <Formula tex={"H"} />, поэтому она обнаруживается, но не исправляется.
-      {/if}
-    </p>
-  </div>
-</Panel>
-
-<Panel class="hamming-panel">
-  <div class="panel-head">
-    <div>
-      <div class="eyebrow">Код как множество · расстояние Хэмминга</div>
-      <h2>Все 16 кодовых слов, веса и ближайшее слово</h2>
-    </div>
-  </div>
-
-  <div class="hm-metrics">
-    <div class="hm-metric">
-      <span>параметры <Formula tex="(n, k, d)" /></span>
-      <b><Formula tex={`(${packing.n}, ${packing.k}, ${minDistance})`} /></b>
-      <small>{extended ? "расширенный, SECDED" : "код Хэмминга"}</small>
-    </div>
-    <div class="hm-metric">
-      <span>кодовых слов</span>
-      <b>16</b>
-      <small><Formula tex="2^4" /></small>
-    </div>
-    <div class="hm-metric">
-      <span>минимум веса</span>
-      <b><Formula tex={`d = ${minDistance}`} /></b>
-      <small><Formula tex={"\\operatorname{wt}"} /> ненулевого слова</small>
-    </div>
-    <div class="hm-metric">
-      <span>скорость</span>
-      <b>{rate.toFixed(2)}</b>
-      <small><Formula tex={`R = 4/${packing.n}`} /></small>
-    </div>
-  </div>
-
-  <div class="hm-distance-grid">
-    <div>
-      <h3>Спектр весов и расстояние</h3>
-      <div class="hm-formula">
-        <Formula tex={"d = \\min\\{ \\operatorname{wt}(c) \\mid c \\in C,\\ c \\ne 0 \\}"} display />
-      </div>
-      <div class="anf"><Formula tex={weightPolynomial} display /></div>
-      <div class="hm-weight-chips">
-        {#each weights as bucket}
-          <span class="hm-chip"><b><Formula tex={`\\operatorname{wt} = ${bucket.weight}`} /></b> · {bucket.count}</span>
-        {/each}
-      </div>
-      <p class="hint">
-        Расстояние Хэмминга <Formula tex="d(x, y)" /> — число позиций, где слова различаются.
-        В каждой позиции бит <Formula tex={"x_i \\oplus y_i"} /> равен 1 ровно при различии битов, поэтому
-        <Formula tex={"d(x, y) = \\operatorname{wt}(x \\oplus y)"} />.
-        Это не равенство <Formula tex={"\\operatorname{wt}(x \\oplus y) = \\operatorname{wt}(x) + \\operatorname{wt}(y)"} />:
-        общие единицы при XOR взаимно уничтожаются.
-        Код линеен, поэтому <Formula tex={"x \\oplus y"} /> двух кодовых слов снова лежит в коде, и минимальное
-        расстояние равно минимальному весу ненулевого кодового слова. Здесь <Formula tex={`d = ${minDistance}`} />:
-        {#if extended}
-          код исправляет одну ошибку и обнаруживает две (SECDED); шары радиуса 1
-          не пересекаются, но и не покрывают всё пространство.
-        {:else}
-          код исправляет одну ошибку (<Formula tex={"2 \\cdot 1 + 1 \\le 3"} />), а две ошибки маскирует под одну:
-          при <Formula tex="d = 3" /> они не обнаруживаются надёжно. Шары радиуса 1 вокруг 16 слов покрывают
-          всё пространство <Formula tex="2^7" /> без остатка.
-        {/if}
-      </p>
-    </div>
-    <div class="hm-packing-box">
-      <h3>Граница Хэмминга</h3>
-      <div class="hm-formula"><Formula tex={packingTex} display /></div>
-      <p class="hint">
-        В шаре радиуса 1 вокруг слова длины <Formula tex="n" /> лежит <Formula tex="1 + n" /> строк. Всего слов <Formula tex="2^4 = 16" />.
-      </p>
-      {#if extended}
-        <p class="hint">
-          Базовый код <Formula tex="(7,4,3)" /> совершенен: <Formula tex={"16 \\cdot (1 + 7) = 128 = 2^7"} />.
-          Добавление <Formula tex="p_0" /> увеличивает расстояние до 4, но совершенность теряется.
-        </p>
-        <table class="hm-outcomes">
-          <thead>
-            <tr><th>синдром</th><th>чётность</th><th>решение декодера</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><Formula tex="s = 0" /></td><td>сошлась</td><td>ошибок нет</td></tr>
-            <tr><td><Formula tex="s = 0" /></td><td>не сошлась</td><td>испорчен <Formula tex="p_0" />, позиция 8</td></tr>
-            <tr><td><Formula tex={"s \\neq 0"} /></td><td>не сошлась</td><td>одна ошибка, позиция <Formula tex="s" /></td></tr>
-            <tr><td><Formula tex={"s \\neq 0"} /></td><td>сошлась</td><td>две ошибки — не исправлять</td></tr>
-          </tbody>
-        </table>
-      {:else}
-        <div class="hm-lesson ok">
-          Равенство выполняется: код совершенный. Каждая двоичная строка длины 7 лежит
-          ровно в одном шаре радиуса 1, поэтому ближайшее кодовое слово всегда единственно.
+          <span class="hm-badge" class:ok={displayOrthogonal} class:bad={!displayOrthogonal}>
+            <Formula tex={"G H^T = 0"} /> {displayOrthogonal ? "✓" : "≠ 0"}
+          </span>
+          <span class="hm-badge" class:ok={displayFixedValid} class:warn={!displayFixedValid}>
+            <Formula tex={"H \\hat c^T = 0"} /> {displayFixedValid ? "✓" : "≠ 0"}
+          </span>
+          <span class="hm-badge neutral">
+            <Formula tex={`s = H r^T = (${displaySyndrome.join(" ")})_2`} />
+          </span>
         </div>
-      {/if}
-    </div>
-  </div>
 
-  <div class="split-wide-left hm-codebook-layout">
-    <div>
-      <h3>Таблица кодовых слов</h3>
-      <p class="hint">
-        Строки отсортированы по сообщению <Formula tex="m" />. Красным отмечены позиции, где слово отличается
-        от текущего принятого <Formula tex="r" />; число таких позиций — столбец <Formula tex={"d(r, \\cdot)"} />.
-      </p>
-      <div class="hm-codebook-wrap">
-        <table class="hm-codebook">
-          <thead>
-            <tr>
-              <th><Formula tex="m" /></th>
-              <th>кодовое слово</th>
-              <th><Formula tex={"\\operatorname{wt}"} /></th>
-              <th><Formula tex={"d(r, \\cdot)"} /></th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each codeEntries as entry}
-              {@const isTransmitted = entry.message.join("") === data.join("")}
-              {@const isNearest = entry.distance === nearestMin}
-              <tr class:transmitted={isTransmitted} class:nearest={isNearest}>
-                <td class="mono">{entry.message.join("")}</td>
-                <td class="hm-word-bits">
-                  {#each entry.word as bit, bitIndex}
-                    <span class:one={bit === 1} class:diff={bit !== row[bitIndex]}>{bit}</span>
-                  {/each}
-                </td>
-                <td class="mono">{entry.weight}</td>
-                <td class="mono">{entry.distance}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
-      <p class="hint hm-codebook-legend">
-        Рамка — ближайшее к <Formula tex="r" /> слово (минимум <Formula tex={`d(r, \\cdot) = ${nearestMin}`} />); зелёная метка — переданное <Formula tex="c" />.
-      </p>
-    </div>
-    <div class="hm-nearest-box">
-      <h3>Ближайшее кодовое слово</h3>
-      <div class="hm-nearest-word">
-        <div><small><Formula tex="m" /></small><b class="mono">{data.join("")}</b></div>
-        <div><small><Formula tex="c" /></small><b class="mono">{code.join("")}</b></div>
-        <div><small><Formula tex="r" /></small><b class="mono">{row.join("")}</b></div>
-        <div><small><Formula tex={"\\hat c"} /></small><b class="mono">{fixed.join("")}</b></div>
-      </div>
-      <div class={`hm-lesson ${nearestInfo.kind}`}>{nearestInfo.text}</div>
-      <div class="hm-nearest-list">
-        <span class="control-label">Минимум на расстоянии {nearestMin}</span>
-        {#each nearest as entry}
-          <div class="hm-nearest-item">
-            <span class="mono">{entry.message.join("")}</span>
-            <span class="mono">{entry.word.join("")}</span>
-            <span><Formula tex={`\\operatorname{wt} = ${entry.weight}`} /></span>
+        <p class="hint hm-matrix-intro">
+          Код — ядро проверочной матрицы: <Formula tex={"H c^T = 0"} />, а строки
+          <Formula tex="G" /> — образы единичных сообщений. Синдром
+          <Formula tex={"s = H r^T = H e^T"} /> зависит только от ошибки. Нажимайте позиции и
+          столбцы, чтобы связать слово, матрицы и вектор синдрома.
+        </p>
+
+        <div class="hm-matrix-layout">
+          {#each matrixViews as view (view.id)}
+            <div class="hm-matrix-card">
+              <div class="hm-matrix-head">
+                <span class="hm-matrix-title"><Formula tex={view.title} /></span>
+                <span class="hm-matrix-dims">{view.matrix.length} × {view.matrix[0].length}</span>
+                <span class="hm-matrix-caption">
+                  {#if view.captionTex}
+                    <Formula tex={view.captionTex} />
+                  {:else}
+                    {view.caption}
+                  {/if}
+                </span>
+              </div>
+              <div class="hm-matrix-scroll">
+                <table class="hm-matrix">
+                  <thead>
+                    <tr>
+                      <th class="hm-corner"></th>
+                      {#each displayPositions as pos, columnIndex}
+                        {@const role = roleOf(pos)}
+                        <th
+                          class:col-active={focusPos === pos}
+                          class:col-match={view.kind === "H" && matchColumn === columnIndex + 1}
+                        >
+                          <button
+                            type="button"
+                            class="hm-col-btn"
+                            aria-label={`Столбец ${columnIndex + 1}, позиция ${pos}, ${role.label}: ${positionHelp(pos)}. Выбрать позицию`}
+                            aria-pressed={selectedPos === pos}
+                            title={`Позиция ${pos} · ${role.label}: ${positionHelp(pos)}`}
+                            onclick={() => selectPosition(pos)}
+                            onmouseenter={() => hoverPosition(pos)}
+                            onmouseleave={() => clearHover(pos)}
+                          >
+                            <span class="hm-pnum">{pos}</span>
+                            <span class="hm-prole"><Formula tex={role.tex} /></span>
+                          </button>
+                        </th>
+                      {/each}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {#each view.matrix as matrixRow, rowIndex}
+                      {@const syndromeOn = view.kind === "H" && displaySyndrome[rowIndex] === 1}
+                      <tr>
+                        <th class="hm-row-head" class:syndrome-on={syndromeOn}>
+                          <Formula tex={view.rowLabels[rowIndex]} />
+                        </th>
+                        {#each matrixRow as value, columnIndex}
+                          {@const pos = displayPositions[columnIndex]}
+                          {@const inP =
+                            matrixOrder === "systematic" &&
+                            ((view.kind === "G" && columnIndex >= 4) ||
+                              (view.kind === "H" && columnIndex < 4))}
+                          {@const inI =
+                            matrixOrder === "systematic" &&
+                            ((view.kind === "G" && columnIndex < 4) ||
+                              (view.kind === "H" && columnIndex >= 4))}
+                          <td
+                            class="hm-cell"
+                            class:one={value === 1}
+                            class:zero={value === 0}
+                            class:col-active={focusPos === pos}
+                            class:col-match={view.kind === "H" && matchColumn === columnIndex + 1}
+                            class:block-p={inP}
+                            class:block-i={inI}
+                            title={matrixCellTitle(view, rowIndex, columnIndex, value)}
+                            onclick={() => selectPosition(pos)}
+                            onmouseenter={() => hoverPosition(pos)}
+                            onmouseleave={() => clearHover(pos)}
+                          >{value}</td>
+                        {/each}
+                      </tr>
+                    {/each}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          {/each}
+        </div>
+
+        {#if matrixOrder === "systematic"}
+          <div class="hm-systematic-box">
+            <div class="hm-systematic-info">
+              <h3>Систематическая форма</h3>
+              <p class="hint">
+                Перестановка координат ставит данные первыми:
+                <Formula tex={`(${naturalRoleTex.join(", ")}) \\to (${dataFirstRoleTex.join(", ")})`} />,
+                то есть позиции
+                <Formula tex={`(${positions.join(", ")}) \\to (${dataFirstPositions.join(", ")})`} />.
+                После неё <Formula tex={"G' = (I_4 \\mid P)"} /> и
+                <Formula tex={extended ? "H' = (P^T \\mid I_4)" : "H' = (P^T \\mid I_3)"} />.
+                {#if extended}
+                  Строки <Formula tex={"H'"} /> — другая система тех же проверок; синдром
+                  пересчитан в новых координатах.
+                {/if}
+              </p>
+              <p class="hint">
+                Кодовое слово в новых координатах: <span class="mono">{displayCode.join("")}</span>,
+                первые четыре бита совпадают с сообщением <span class="mono">{data.join("")}</span>.
+                При декодировании сообщение читается прямо из информационных позиций.
+              </p>
+            </div>
+            <div class="hm-p-card">
+              <div class="hm-matrix-head">
+                <span class="hm-matrix-title"><Formula tex="P" /></span>
+                <span class="hm-matrix-dims">{P.length} × {P[0].length}</span>
+                <span class="hm-matrix-caption">блок проверочных столбцов</span>
+              </div>
+              <div class="hm-matrix-scroll">
+                <table class="hm-matrix hm-p-matrix">
+                  <thead>
+                    <tr>
+                      <th class="hm-corner"></th>
+                      {#each displayPositions.slice(4) as pos, columnIndex}
+                        {@const role = roleOf(pos)}
+                        <th class:col-active={focusPos === pos}>
+                          <span class="hm-col-label">
+                            <span class="hm-pnum">{pos}</span>
+                            <span class="hm-prole"><Formula tex={role.tex} /></span>
+                          </span>
+                        </th>
+                      {/each}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {#each P as pRow, rowIndex}
+                      <tr>
+                        <th class="hm-row-head"><Formula tex={`e_${rowIndex + 1}`} /></th>
+                        {#each pRow as value, columnIndex}
+                          {@const pos = displayPositions[columnIndex + 4]}
+                          <td
+                            class="hm-cell"
+                            class:one={value === 1}
+                            class:zero={value === 0}
+                            class:col-active={focusPos === pos}
+                            title={`Блок P, строка e${rowIndex + 1}, позиция ${pos} (${roleOf(pos).label}): ${value}`}
+                            onclick={() => selectPosition(pos)}
+                            onmouseenter={() => hoverPosition(pos)}
+                            onmouseleave={() => clearHover(pos)}
+                          >{value}</td>
+                        {/each}
+                      </tr>
+                    {/each}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
-        {/each}
-      </div>
-      <p class="hint">
-        Декодер ищет ближайшее кодовое слово в метрике Хэмминга. При <Formula tex={`d = ${minDistance}`} />
-        шары радиуса <Formula tex="t = 1" /> не пересекаются, поэтому одна ошибка исправляется однозначно.
-        {#if extended}
-          Две ошибки дают одинаковое расстояние до нескольких слов — SECDED только
-          обнаруживает их и оставляет <Formula tex="r" /> без исправления.
-        {:else}
-          Две ошибки для <Formula tex="(7,4)" /> замаскированы под одну: ближайшее слово — не переданное <Formula tex="c" />.
         {/if}
-      </p>
+
+        <div class="hm-vector-block">
+          <div class="hm-vector-head">
+            <h3>Векторы в выбранном порядке координат</h3>
+            <span class="hint">Строки стоят по позициям: выбранный столбец подсвечен во всех сразу.</span>
+          </div>
+          <div class="hm-vectors">
+            {#each vectorRows as vector (vector.id)}
+              <div class={`hm-vector-row ${vector.cls}`}>
+                <span class="hm-vector-label"><Formula tex={vector.labelTex} /></span>
+                <div
+                  class="hm-vector-bits"
+                  style={`--cols:${displayPositions.length}`}
+                >
+                  {#each vector.cells as cell, index (index)}
+                    {#if cell.empty}
+                      <span class="hm-vec-gap" aria-hidden="true"></span>
+                    {:else}
+                      <span
+                        class="hm-vec-bit"
+                        class:active={cell.pos !== null && focusPos === cell.pos}
+                        class:error={cell.error}
+                        title={cell.pos !== null
+                          ? `Позиция ${cell.pos} · ${roleOf(cell.pos).label}: ${positionHelp(cell.pos)}`
+                          : undefined}
+                      >
+                        <small>
+                          {#if /^\d+$/.test(cell.labelTex)}
+                            {cell.labelTex}
+                          {:else}
+                            <Formula tex={cell.labelTex} />
+                          {/if}
+                        </small>
+                        <b>{cell.bit}</b>
+                      </span>
+                    {/if}
+                  {/each}
+                </div>
+              </div>
+            {/each}
+          </div>
+          <div class="hm-lookup">
+            <span class="hm-lookup-title">Поиск по столбцу <Formula tex="H" /></span>
+            {#if matchColumn === null}
+              {#if displaySyndrome.every((bit) => bit === 0)}
+                <span>синдром нулевой — ошибок не обнаружено</span>
+              {:else}
+                <span>
+                  синдром <Formula tex={`(${displaySyndrome.join(" ")})_2`} /> не совпадает ни с
+                  одним столбцом <Formula tex="H" /> — это не одиночная ошибка
+                </span>
+              {/if}
+            {:else}
+              <span>
+                столбец <b>{matchColumn}</b>
+                {#if matrixOrder === "systematic"}в упорядоченной <Formula tex="H" />{/if}
+                → позиция <b>{matchPosition}</b>
+                (<Formula tex={roleOf(matchPosition).tex} />)
+              </span>
+            {/if}
+          </div>
+          <p class="hint hm-vector-hint">
+            {#if matrixOrder === "natural"}
+              В естественном порядке столбцы H — двоичные записи номеров позиций 1…7 (младший бит в
+              строке <Formula tex="s_1" />): синдром одиночной ошибки совпадает с её столбцом.
+            {:else}
+              Столбцы перенумерованы в порядке данных; <Formula tex={"P"} /> и
+              <Formula tex={"P^T"} /> — взаимно транспонированные блоки проверочных столбцов.
+            {/if}
+            {#if extended}
+              Четвёртая строка <Formula tex="H" /> отвечает за общую чётность; её столбец ненулевой
+              только в позиции 8. Двойная ошибка даёт ненулевой синдром без подходящего столбца
+              исходной <Formula tex="H" />, поэтому обнаруживается, но не исправляется.
+            {/if}
+          </p>
+        </div>
+      </Panel>
     </div>
-  </div>
-</Panel>
+  {/if}
+
+  {#if activeTab === "codebook"}
+    <div
+      class="tab-panel"
+      role="tabpanel"
+      id="panel-hamming-codebook"
+      aria-labelledby="tab-hamming-codebook"
+    >
+      <Panel class="hamming-panel" help={codebookHelp}>
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Код как множество · расстояние Хэмминга</div>
+            <h2>Все 16 кодовых слов, веса и ближайшее слово</h2>
+          </div>
+        </div>
+
+        <div class="hm-metrics">
+          <div class="hm-metric">
+            <span>параметры <Formula tex="(n, k, d)" /></span>
+            <b><Formula tex={`(${packing.n}, ${packing.k}, ${minDistance})`} /></b>
+            <small>{extended ? "расширенный, SECDED" : "код Хэмминга"}</small>
+          </div>
+          <div class="hm-metric">
+            <span>кодовых слов</span>
+            <b>16</b>
+            <small><Formula tex="2^4" /></small>
+          </div>
+          <div class="hm-metric">
+            <span>минимум веса</span>
+            <b><Formula tex={`d = ${minDistance}`} /></b>
+            <small><Formula tex={"\\operatorname{wt}"} /> ненулевого слова</small>
+          </div>
+          <div class="hm-metric">
+            <span>скорость</span>
+            <b>{rate.toFixed(2)}</b>
+            <small><Formula tex={`R = 4/${packing.n}`} /></small>
+          </div>
+        </div>
+
+        <div class="hm-distance-grid">
+          <div>
+            <h3>Спектр весов и расстояние</h3>
+            <div class="hm-formula">
+              <Formula tex={"d = \\min\\{ \\operatorname{wt}(c) \\mid c \\in C,\\ c \\ne 0 \\}"} display />
+            </div>
+            <div class="hm-formula hm-formula-soft">
+              <Formula tex={weightPolynomial} display />
+            </div>
+            <div class="hm-weight-chips">
+              {#each weights as bucket}
+                <span class="hm-chip">
+                  <b><Formula tex={`\\operatorname{wt} = ${bucket.weight}`} /></b> · {bucket.count}
+                </span>
+              {/each}
+            </div>
+            <p class="hint">
+              Расстояние Хэмминга <Formula tex="d(x, y)" /> — число позиций, где слова различаются:
+              <Formula tex={"d(x, y) = \\operatorname{wt}(x \\oplus y)"} />. Код линеен, поэтому
+              <Formula tex={"x \\oplus y"} /> двух кодовых слов снова лежит в коде, а минимальное
+              расстояние равно минимальному весу ненулевого слова.
+              {#if extended}
+                Здесь <Formula tex={`d = ${minDistance}`} />: код исправляет одну ошибку и
+                обнаруживает две (SECDED), шары радиуса 1 не пересекаются, но не покрывают всё
+                пространство.
+              {:else}
+                Здесь <Formula tex={`d = ${minDistance}`} />: код исправляет одну ошибку
+                (<Formula tex={"2 \\cdot 1 + 1 \\le 3"} />), а две маскирует под одну. Шары
+                радиуса 1 вокруг 16 слов покрывают всё пространство <Formula tex="2^7" /> без
+                остатка.
+              {/if}
+            </p>
+          </div>
+          <div class="hm-packing-box">
+            <h3>Граница Хэмминга</h3>
+            <div class="hm-formula"><Formula tex={packingTex} display /></div>
+            <p class="hint">
+              В шаре радиуса 1 вокруг слова длины <Formula tex="n" /> лежит
+              <Formula tex="1 + n" /> строк; всего слов <Formula tex="2^4 = 16" />.
+            </p>
+            {#if extended}
+              <p class="hint">
+                Базовый код <Formula tex="(7,4,3)" /> совершенен:
+                <Formula tex={"16 \\cdot (1 + 7) = 128 = 2^7"} />. Бит <Formula tex="p_0" />
+                увеличивает расстояние до 4, но совершенность теряется.
+              </p>
+              <table class="hm-outcomes">
+                <thead>
+                  <tr><th>синдром</th><th>чётность</th><th>решение декодера</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><Formula tex="s = 0" /></td><td>сошлась</td><td>ошибок нет</td></tr>
+                  <tr>
+                    <td><Formula tex="s = 0" /></td><td>не сошлась</td>
+                    <td>испорчен <Formula tex="p_0" />, позиция 8</td>
+                  </tr>
+                  <tr>
+                    <td><Formula tex={"s \\neq 0"} /></td><td>не сошлась</td>
+                    <td>одна ошибка, позиция <Formula tex="s" /></td>
+                  </tr>
+                  <tr>
+                    <td><Formula tex={"s \\neq 0"} /></td><td>сошлась</td>
+                    <td>две ошибки — не исправлять</td>
+                  </tr>
+                </tbody>
+              </table>
+            {:else}
+              <div class="hm-lesson ok">
+                Равенство выполняется: код совершенный. Каждая двоичная строка длины 7 лежит ровно
+                в одном шаре радиуса 1, поэтому ближайшее кодовое слово всегда единственно.
+              </div>
+            {/if}
+          </div>
+        </div>
+
+        <div class="hm-codebook-layout">
+          <div>
+            <h3>Таблица кодовых слов</h3>
+            <p class="hint">
+              Строки отсортированы по сообщению <Formula tex="m" />. Красным отмечены позиции, где
+              слово отличается от принятого <Formula tex="r" />; число таких позиций — столбец
+              <Formula tex={"d(r, \\cdot)"} />.
+            </p>
+            <div class="hm-codebook-wrap">
+              <table class="hm-codebook">
+                <thead>
+                  <tr>
+                    <th><Formula tex="m" /></th>
+                    <th>кодовое слово</th>
+                    <th><Formula tex={"\\operatorname{wt}"} /></th>
+                    <th><Formula tex={"d(r, \\cdot)"} /></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each codeEntries as entry}
+                    {@const isTransmitted = entry.message.join("") === data.join("")}
+                    {@const isNearest = entry.distance === nearestMin}
+                    <tr class:transmitted={isTransmitted} class:nearest={isNearest}>
+                      <td class="mono">{entry.message.join("")}</td>
+                      <td class="hm-word-bits">
+                        {#each entry.word as bit, bitIndex}
+                          <span class:one={bit === 1} class:diff={bit !== row[bitIndex]}>{bit}</span>
+                        {/each}
+                      </td>
+                      <td class="mono">{entry.weight}</td>
+                      <td class="mono">{entry.distance}</td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            </div>
+            <p class="hint hm-codebook-legend">
+              Янтарная подсветка — ближайшее к <Formula tex="r" /> слово (минимум
+              <Formula tex={`d(r, \\cdot) = ${nearestMin}`} />); зелёная — переданное
+              <Formula tex="c" />.
+            </p>
+          </div>
+          <div class="hm-nearest-box">
+            <h3>Ближайшее кодовое слово</h3>
+            <div class="hm-nearest-word">
+              <div><small><Formula tex="m" /></small><b class="mono">{data.join("")}</b></div>
+              <div><small><Formula tex="c" /></small><b class="mono">{code.join("")}</b></div>
+              <div><small><Formula tex="r" /></small><b class="mono">{row.join("")}</b></div>
+              <div><small><Formula tex={"\\hat c"} /></small><b class="mono">{fixed.join("")}</b></div>
+            </div>
+            <div class={`hm-lesson ${nearestInfo.kind}`}>{nearestInfo.text}</div>
+            <div class="hm-nearest-list">
+              <span class="control-label">Минимум на расстоянии {nearestMin}</span>
+              {#each nearest as entry}
+                <div class="hm-nearest-item">
+                  <span class="mono">{entry.message.join("")}</span>
+                  <span class="mono">{entry.word.join("")}</span>
+                  <span><Formula tex={`\\operatorname{wt} = ${entry.weight}`} /></span>
+                </div>
+              {/each}
+            </div>
+            <p class="hint">
+              Декодер ищет ближайшее кодовое слово в метрике Хэмминга. При
+              <Formula tex={`d = ${minDistance}`} /> шары радиуса <Formula tex="t = 1" /> не
+              пересекаются, поэтому одна ошибка исправляется однозначно.
+              {#if extended}
+                Две ошибки дают одинаковое расстояние до нескольких слов — SECDED только
+                обнаруживает их и оставляет <Formula tex="r" /> без исправления.
+              {:else}
+                Две ошибки для <Formula tex="(7,4)" /> замаскированы под одну: ближайшее слово — не
+                переданное <Formula tex="c" />.
+              {/if}
+            </p>
+          </div>
+        </div>
+      </Panel>
+    </div>
+  {/if}
+</div>

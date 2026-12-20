@@ -365,6 +365,10 @@ for (const page of pages) {
 
     if (page === "hamming.html") {
       if ((await tab.locator(".pos").count()) !== 28) failures.push(`${page}: кодовые слова не построены`);
+      if ((await tab.locator(".hamming-app .tabs-nav [role='tab']").count()) !== 3)
+        failures.push(`${page}: не три раздела лаборатории`);
+      if ((await tab.locator(".hamming-app .help-trigger").count()) < 2)
+        failures.push(`${page}: нет справки у разделов`);
       const initial = await tab.locator(".status").textContent();
       if (!initial?.includes("Ошибки нет")) failures.push(`${page}: начальный синдром не нулевой`);
       await tab.locator(".word-row.received .pos").first().click();
@@ -942,10 +946,16 @@ for (const page of pages) {
           return style.paddingTop !== "0px" || style.alignItems !== "center" || Math.abs(boxCenter - textCenter) > 1;
         });
       if (badBit) failures.push(`${page}: 0/1 в кнопке данных выровнены не по центру`);
-      await tab.locator(".hamming-preset-control select").selectOption("0000");
+      await tab.locator(".hamming-preset-control .preset-picker-button").click();
+      await tab.waitForSelector(".preset-picker-card");
+      const hammingPresets = await tab.locator(".preset-picker-card").count();
+      if (hammingPresets < 5) failures.push(`${page}: пресетов слишком мало (${hammingPresets})`);
+      await tab.locator('.preset-picker-card[data-preset-id="0000"]').click();
       await tab.waitForTimeout(80);
       if ((await tab.locator(".bit.on").count()) !== 0) failures.push(`${page}: пресет 0000 не обнулил данные`);
-      await tab.locator(".hamming-preset-control select").selectOption("1011");
+      await tab.locator(".hamming-preset-control .preset-picker-button").click();
+      await tab.waitForSelector(".preset-picker-card");
+      await tab.locator('.preset-picker-card[data-preset-id="1011"]').click();
       await tab.waitForTimeout(80);
       if ((await tab.locator(".bit.on").count()) !== 3) failures.push(`${page}: пресет 1011 не вернул три единицы`);
       await tab.getByRole("button", { name: "(8,4,4)", exact: true }).click();
@@ -956,6 +966,27 @@ for (const page of pages) {
       if ((await tab.locator(".pos.error").count()) !== 2) failures.push(`${page}: две ошибки не отмечены`);
       const status = (await tab.locator(".status").textContent()) ?? "";
       if (!status.includes("двойную")) failures.push(`${page}: двойная ошибка не обнаружена`);
+      if ((await tab.locator(".hamming-app .tabs-nav [role='tab']").count()) !== 3)
+        failures.push(`${page}: не три раздела лаборатории`);
+      if ((await tab.locator(".hamming-app .help-trigger").count()) < 2)
+        failures.push(`${page}: нет справки у разделов`);
+      await tab.getByRole("tab", { name: "Матрицы H и G", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".hm-matrix").count()) !== 2) failures.push(`${page}: матрицы H и G не показаны`);
+      if ((await tab.locator(".hm-vector-row").count()) !== 5)
+        failures.push(`${page}: векторная диаграмма не построена`);
+      if ((await tab.locator(".hm-vector-row.message .hm-vec-bit").count()) !== 4)
+        failures.push(`${page}: сообщение m не выровнено по позициям`);
+      await tab.getByRole("button", { name: "Данные сначала", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".hm-systematic-box").count()) !== 1)
+        failures.push(`${page}: систематическая форма не показана`);
+      await tab.getByRole("tab", { name: "Кодовые слова", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".hm-codebook tbody tr").count()) !== 16)
+        failures.push(`${page}: таблица кодовых слов не на 16 строк`);
+      await tab.getByRole("tab", { name: "Код и синдром", exact: true }).click();
+      await tab.waitForTimeout(80);
     }
 
     if (page === "regular-expressions.html") {
@@ -1456,7 +1487,9 @@ for (const page of pages) {
     }
     if (page === "hamming.html") {
       await activateState(tab.getByRole("button", { name: "(8,4,4)", exact: true }), "расширенный код");
+      await activateState(tab.getByRole("tab", { name: "Матрицы H и G", exact: true }), "матрицы");
       await activateState(tab.getByRole("button", { name: "Данные сначала", exact: true }), "систематический порядок");
+      await activateState(tab.getByRole("tab", { name: "Кодовые слова", exact: true }), "кодовые слова");
     }
     if (page === "reed-muller.html") {
       await activateState(tab.getByRole("tab", { name: "Семейство RM(r,m)", exact: true }), "семейство RM(r,m)");
