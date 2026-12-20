@@ -167,9 +167,6 @@
   .lab-app .graph-edge-label, .lab-app .graph-start-label { font-size: 18px; }
 }
 
-.lab-app .graph-arrow-head.is-active {
-  fill: var(--accent);
-}
 .lab-app .graph-arrow-head.is-conflict {
   fill: var(--red);
 }

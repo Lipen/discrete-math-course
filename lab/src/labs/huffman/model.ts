@@ -284,10 +284,6 @@ export function codeRows(codes: Map<TreeNode, string>): CodeRow[] {
   return rows;
 }
 
-export function nodeLabel(node: TreeNode): string {
-  return node.symbol ? node.symbol + " (" + node.weight + ")" : "(" + node.weight + ")";
-}
-
 function clusterName(node: TreeNode): string {
   if (node.symbol !== null) return node.symbol;
   const left = node.left ? clusterName(node.left) : "?";

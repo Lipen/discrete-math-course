@@ -11,6 +11,7 @@ import {
   type HuffmanModel,
   kraftForLengths,
   kraftForRows,
+  layoutTree,
   nodeName,
   parseLengthList,
   shannonFano,
@@ -609,5 +610,13 @@ describe("Stream encoding, decoding and prefix-free check", () => {
     const decoded = decodeStream(encoded.bits, rows);
     expect(decoded.ok).toBe(true);
     expect(decoded.symbols).toEqual(sequence);
+  });
+
+  test("single-symbol tree centers its only leaf", () => {
+    const model = computeHuffman([{ symbol: "A", weight: 7 }]);
+    const layout = layoutTree(model.tree, model.codes);
+    expect(layout?.nodes).toHaveLength(1);
+    expect(layout?.nodes[0].x).toBeCloseTo(310, 0);
+    expect(layout?.nodes[0].y).toBeCloseTo(130, 0);
   });
 });

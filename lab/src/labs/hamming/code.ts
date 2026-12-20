@@ -105,12 +105,6 @@ export function transpose(matrix: Matrix): Matrix {
   return matrix[0].map((_, column) => matrix.map((row) => row[column]));
 }
 
-export function identityMatrix(size: number): Matrix {
-  return Array.from({ length: size }, (_, row) =>
-    Array.from({ length: size }, (_, column) => (row === column ? 1 : 0)),
-  );
-}
-
 export function gf2MatVec(matrix: Matrix, vector: number[]): number[] {
   return matrix.map((row) => {
     let bit = 0;

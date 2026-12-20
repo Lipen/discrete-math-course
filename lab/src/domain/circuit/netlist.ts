@@ -88,17 +88,6 @@ export interface TruthTableResult {
   rows: TruthRow[];
 }
 
-export interface TraceSignal {
-  id: string;
-  label: string;
-  kind: "input" | "output";
-}
-
-export interface TraceSample {
-  time: number;
-  values: Record<string, Bit>;
-}
-
 const PORTS: Record<NodeKind, NodePorts> = {
   input: { inputs: [], outputs: [{ id: "y", label: "Y" }] },
   output: { inputs: [{ id: "a", label: "A" }], outputs: [] },
@@ -559,30 +548,6 @@ export function buildTruthTable(circuit: Circuit): TruthTableResult {
     rows.push({ inputs: bits, outputs: outs });
   }
   return { ok: true, inputs: inputInfos, outputs: outputInfos, rows };
-}
-
-export function traceSignals(circuit: Circuit): TraceSignal[] {
-  const inputs = circuit.nodes
-    .filter((node) => node.kind === "input")
-    .map((node) => ({ id: node.id, label: node.label, kind: "input" as const }));
-  const outputs = circuit.nodes
-    .filter((node) => node.kind === "output")
-    .map((node) => ({ id: node.id, label: node.label, kind: "output" as const }));
-  return [...inputs, ...outputs];
-}
-
-export function captureTraceSample(
-  circuit: Circuit,
-  inputs: Record<string, Bit>,
-  values: PortValues,
-  time: number,
-): TraceSample {
-  const sample: Record<string, Bit> = {};
-  for (const node of circuit.nodes) {
-    if (node.kind === "input") sample[node.id] = inputs[node.id] ?? 0;
-    else if (node.kind === "output") sample[node.id] = outputValue(circuit, values, node.id);
-  }
-  return { time, values: sample };
 }
 
 export function validateWire(circuit: Circuit, wire: Wire): boolean {

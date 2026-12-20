@@ -159,10 +159,6 @@
   fill: var(--green-soft);
   stroke: var(--green);
 }
-.lab-app .flow-node.is-left circle {
-  stroke: var(--accent);
-  stroke-width: 2.5;
-}
 .lab-app .flow-node text {
   fill: var(--ink);
   font-family: var(--mono);
@@ -766,15 +762,6 @@
   .lab-app .flow-svg .match-node text { font-size: 18px; }
 }
 
-.lab-app .flow-canvas .graph-editor {
-  gap: 0;
-}
-.lab-app .flow-canvas .graph-canvas {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
 .lab-app .match-edge-group:focus-within .match-edge {
   stroke: var(--ink);
   stroke-width: 4;
@@ -928,9 +915,6 @@
 }
 .lab-app .flow-legend .flow-swatch-residual.is-reverse {
   background: repeating-linear-gradient(90deg, var(--amber) 0 5px, transparent 5px 8px);
-}
-.lab-app .flow-legend .flow-swatch-reach {
-  background: var(--green);
 }
 .lab-app .flow-selected-edge,
 .lab-app .flow-cut-graph-note {
