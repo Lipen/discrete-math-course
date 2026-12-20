@@ -231,7 +231,7 @@ jobs:
         run: cd lab && bun test
 
       - name: Build
-        run: cd lab && bun run build.ts --strict
+        run: cd lab && bun run build
 
       - name: Install smoke browser
         run: cd lab && bunx playwright install --with-deps chromium

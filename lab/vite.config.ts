@@ -1,6 +1,6 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { basename, dirname, join, resolve, sep } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig, type Plugin, transformWithOxc } from "vite";
@@ -9,70 +9,48 @@ const labRoot = dirname(fileURLToPath(import.meta.url));
 const srcDir = resolve(labRoot, "src");
 const pagesDir = resolve(srcDir, "pages");
 
-const pageInputs = {
-  index: resolve(pagesDir, "index.html"),
-  latches: resolve(pagesDir, "latches.html"),
-  sat: resolve(pagesDir, "sat.html"),
-};
-const pageNames = new Set(Object.values(pageInputs).map((file) => basename(file)));
+const pageInputs = Object.fromEntries(
+  readdirSync(pagesDir)
+    .filter((name) => name.endsWith(".html"))
+    .sort()
+    .map((name) => [name.slice(0, -".html".length), resolve(pagesDir, name)]),
+);
+
+if (Object.keys(pageInputs).length === 0) throw new Error("В src/pages не найдено ни одной HTML-страницы");
 
 function inlineTheme(): Plugin {
   return {
     name: "inline-theme",
-    async transformIndexHtml(html) {
-      if (!html.includes("<!-- @head -->")) return html;
+    async transformIndexHtml(html, context) {
+      if (!html.includes("<!-- @head -->")) throw new Error(`${context.filename}: нет маркера <!-- @head -->`);
       const entry = resolve(srcDir, "entries", "theme.ts");
       const source = await readFile(entry, "utf8");
       const result = await transformWithOxc(source, entry, { lang: "ts" });
-      return html.replace("<!-- @head -->", `<script>${result.code.trim()}</script>`);
+      const output = html.replace("<!-- @head -->", `<script>${result.code.trim()}</script>`);
+      if (output.includes("<!-- @")) throw new Error(`${context.filename}: остался необработанный маркер`);
+      return output;
     },
   };
 }
 
-function pilotPages(): Plugin {
+function flatPages(): Plugin {
   return {
-    name: "pilot-pages",
-    configureServer(server) {
-      return () => {
-        server.middlewares.use((req, res, next) => {
-          if (req.method !== "GET" && req.method !== "HEAD") return next();
-          const url = new URL(req.url ?? "/", "http://localhost");
-          let pathname: string;
-          try {
-            pathname = decodeURIComponent(url.pathname);
-          } catch {
-            return next();
-          }
-          const redirect = (location: string) => {
-            res.statusCode = 302;
-            res.setHeader("Location", location);
-            res.end();
-          };
-          if (pathname === "/") {
-            redirect("/src/pages/index.html");
-            return;
-          }
-          if (pathname.endsWith(".html") && !pathname.startsWith("/src/pages/")) {
-            const name = pathname.slice(1);
-            if (pageNames.has(name) && existsSync(resolve(pagesDir, name))) {
-              redirect(`/src/pages${pathname}${url.search}`);
-              return;
-            }
-          }
-          next();
-        });
-      };
-    },
+    name: "flat-pages",
     async writeBundle(options) {
       if (!options.dir) return;
       const nested = resolve(options.dir, "src", "pages");
       if (!existsSync(nested)) return;
-      for (const name of await readdir(nested)) {
-        if (!name.endsWith(".html")) continue;
+      const names = await readdir(nested);
+      const htmlPages = names.filter((name) => name.endsWith(".html"));
+      for (const name of htmlPages) {
         const html = await readFile(join(nested, name), "utf8");
         await writeFile(resolve(options.dir, name), html.replaceAll("../../", "./"));
       }
       await rm(resolve(options.dir, "src"), { recursive: true, force: true });
+      const expected = Object.keys(pageInputs).length;
+      if (htmlPages.length !== expected) {
+        throw new Error(`Собрано ${htmlPages.length} HTML-страниц вместо ${expected}`);
+      }
     },
   };
 }
@@ -96,10 +74,8 @@ function labNotFound(): Plugin {
           const pageName = pathname.startsWith("/src/pages/")
             ? pathname.slice("/src/pages/".length)
             : pathname.slice(1);
-          const pageTarget = resolve(pagesDir, pageName);
-          if (pageNames.has(pageName) && pageTarget.startsWith(pagesDir + sep) && existsSync(pageTarget)) {
-            return next();
-          }
+          const target = resolve(pagesDir, pageName);
+          if (target.startsWith(pagesDir + sep) && existsSync(target)) return next();
           try {
             const source = `<!doctype html>
 <html lang="ru">
@@ -114,7 +90,7 @@ function labNotFound(): Plugin {
 <header class="hub-hero">
   <div>
     <h1>404</h1>
-    <p class="lead">Такой лаборатории нет в каталоге или она ещё не перенесена в пилот.</p>
+    <p class="lead">Такой страницы нет в каталоге лабораторий. Проверь адрес или вернись к списку.</p>
     <div class="hub-actions">
       <a class="btn btn-primary" href="/src/pages/index.html">К каталогу лабораторий</a>
     </div>
@@ -135,22 +111,53 @@ function labNotFound(): Plugin {
   };
 }
 
+function devIndexRedirect(): Plugin {
+  return {
+    name: "dev-index-redirect",
+    configureServer(server) {
+      return () => {
+        server.middlewares.use((req, res, next) => {
+          if (req.method !== "GET" && req.method !== "HEAD") return next();
+          const pathname = new URL(req.url ?? "/", "http://localhost").pathname;
+          const flatPage = pathname.endsWith(".html") && !pathname.startsWith("/src/pages/") ? pathname.slice(1) : null;
+          if (pathname === "/" || pathname === "/index.html") {
+            res.statusCode = 302;
+            res.setHeader("Location", "/src/pages/index.html");
+            res.end();
+            return;
+          }
+          if (flatPage && existsSync(resolve(pagesDir, flatPage))) {
+            res.statusCode = 302;
+            res.setHeader("Location", `/src/pages/${flatPage}`);
+            res.end();
+            return;
+          }
+          next();
+        });
+      };
+    },
+  };
+}
+
 export default defineConfig({
   root: labRoot,
   base: "./",
   appType: "mpa",
-  publicDir: resolve(srcDir, "static"),
+  publicDir: resolve(labRoot, "public"),
   plugins: [
     inlineTheme(),
-    pilotPages(),
+    flatPages(),
+    devIndexRedirect(),
     labNotFound(),
     svelte({ configFile: false, compilerOptions: { runes: true } }),
   ],
   server: {
+    port: Number(process.env.PORT || 8765),
+    strictPort: true,
     fs: { allow: [labRoot] },
   },
   build: {
-    outDir: resolve(labRoot, "dist-pilot"),
+    outDir: resolve(labRoot, "dist"),
     emptyOutDir: true,
     sourcemap: true,
     rollupOptions: {

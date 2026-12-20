@@ -6,17 +6,15 @@
     "bun": ">=1.4.0"
   },
   "scripts": {
-    "build": "bun run build.ts",
-    "dev": "bun run dev.ts",
-    "vite:build": "bunx --bun vite build",
-    "vite:dev": "bunx --bun vite",
+    "build": "bunx --bun vite build",
+    "dev": "bunx --bun vite",
     "check": "tsc --noEmit",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "test": "bun test",
     "smoke": "bun run tests/smoke.ts",
-    "verify": "bun run check && bun run lint && bun test && bun run build.ts --strict && bun run smoke"
+    "verify": "bun run check && bun run lint && bun test && bun run build && bun run smoke"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",

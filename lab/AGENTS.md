@@ -2,24 +2,24 @@
 
 ## Стек и сборка
 
-- Bun, TypeScript в строгом режиме, Svelte 5 для компонентных лабораторий; статические страницы собираются в `lab/dist`.
+- Bun, TypeScript в строгом режиме, Vite 8, Svelte 5 для компонентных лабораторий; статические страницы собираются в `lab/dist`.
 - `site/build.py` копирует `lab/dist` в `site/dist/lab/` без преобразований.
-- `bun run build` — сборка `dist`; `bun run dev` — dev-сервер на `http://localhost:8765`; `bun run lint` / `bun run lint:fix` — Biome; `bun test` — тесты и гейты; `bun run smoke` — браузерный smoke.
+- `bun run build` — сборка `dist`; `bun run dev` — Vite dev-сервер на `http://localhost:8765`; `bun run lint` / `bun run lint:fix` — Biome; `bun test` — тесты и гейты; `bun run smoke` — браузерный smoke.
 - Сборка ничего не запрашивает из сети во время работы страницы: все вычисления и ассеты локальные.
 
 ## Устройство
 
 ```
 lab/
-├── build.ts, dev.ts
-├── src/partials/head.html        # <!-- @head --> → theme, CSS, KaTeX
+├── vite.config.ts                # Vite: все страницы, тема, строгий head, плоский dist
+├── public/vendor/                # вендорные KaTeX-ассеты, копируются в dist как есть
 ├── src/core/                     # dom, bits, math, site, motion, gestures, ...
 ├── src/domain/                   # чистые модели и алгоритмы
 ├── src/catalog.ts                # каталог лабораторий и модулей
 ├── src/pages/<name>.html|ts      # разметка и поведение страницы
 ├── src/labs/                     # Svelte-приложения лабораторий
 ├── src/labs/shared/              # общие компоненты: Panel, Modal, Tabs, Help, timing, circuit...
-├── src/static/                   # CSS, шрифты, KaTeX
+├── src/static/                   # CSS и шрифты, обрабатываются Vite
 └── tests/                        # bun test и smoke
 ```
 
@@ -27,18 +27,21 @@ lab/
 - Обязательные DOM-узлы получаются через `must<T>("#id")`, необязательные — через `$<T>("#id")`.
 - Данные, которые считаются и проверяются, живут в `src/domain/`, а не в странице.
 - Общие интерактивные компоненты: `TimingDiagram`, `SequenceEditor`, `Help`, `Modal`, `Tabs` (`initialTab`/hash), `Panel` с пропом `help`, `motion`, `longPress`, `wire-router`.
+- Страница в `src/pages/<name>.html` содержит `<!-- @head -->`, ссылки на `../static/*.css` и `/vendor/katex/katex.min.css`, затем внизу `/vendor/katex/katex.min.js`, module-скрипт `../entries/site.ts` и `./<name>.ts`.
+- Dev-сервер открывает исходники по `/src/pages/<name>.html` (корень `/` ведёт на каталог); сборка emits плоские `dist/<name>.html` и переносит относительные ссылки на `./assets/...`.
+- Тяжёлые вычисления подключают воркер через `?worker` (см. `latches/checker.worker.ts`, `sat/solver.worker.ts`).
 
 ## Добавить лабораторию
 
-1. `src/pages/<name>.html` с `<!-- @head -->` и скриптами внизу.
+1. `src/pages/<name>.html` с `<!-- @head -->`, общими CSS/KaTeX и module-скриптами `../entries/site.ts` и `./<name>.ts`.
 2. `src/pages/<name>.ts` с поведением.
 3. Запись в `src/catalog.ts`.
-4. `bun test`: гейты проверяют каталог, скрипты, отсутствие глобалов и существование `must("#id")`.
+4. `bun test`: гейты проверяют каталог, разметку, скрипты, отсутствие глобалов и существование `must("#id")`.
 
 ## Проверка перед коммитом
 
 ```sh
-just lab-check      # tsc, biome, bun test, strict build
+just lab-check      # tsc, biome, bun test, Vite build со строгим <!-- @head -->
 just lab-smoke      # все страницы в headless Chromium
 just site           # сборка хаба поверх lab/dist
 uv run scripts/check-site-links.py site/dist/index.html site/dist/lab/index.html

@@ -55,7 +55,7 @@ describe("catalog", () => {
 });
 
 describe("page wiring", () => {
-  test("every page uses the shared head and the new bundle order", async () => {
+  test("every page uses the shared head and Vite module entries", async () => {
     const files = (await pageFiles()).filter((name) => name.endsWith(".html"));
     for (const file of files) {
       const html = await readFile(join(pagesDir, file), "utf8");
@@ -65,19 +65,35 @@ describe("page wiring", () => {
       expect(html).not.toContain('src="lab-math.js"');
       expect(html).not.toContain("catalog.js");
       expect(html).not.toContain('src="lab-site.js"');
+      expect(html).not.toContain('src="site.js"');
       const page = file.replace(".html", "");
-      if (html.includes("entries/site.ts")) {
-        const siteScript = '<script type="module" src="../entries/site.ts"></script>';
-        const pageScript = `<script type="module" src="./${page}.ts"></script>`;
-        expect(html).toContain(siteScript);
-        expect(html).toContain(pageScript);
-        expect(html.indexOf(siteScript)).toBeLessThan(html.indexOf(pageScript));
-      } else {
-        expect(html).toContain('<script src="site.js"></script>');
-        expect(html).toContain(`<script src="${page}.js"></script>`);
-        expect(html.indexOf('src="site.js"')).toBeLessThan(html.indexOf(`src="${page}.js"`));
+      expect(html).not.toContain(`src="${page}.js"`);
+      expect(html).toContain('<script src="/vendor/katex/katex.min.js"></script>');
+      const siteScript = '<script type="module" src="../entries/site.ts"></script>';
+      const pageScript = `<script type="module" src="./${page}.ts"></script>`;
+      expect(html).toContain(siteScript);
+      expect(html).toContain(pageScript);
+      expect(html.indexOf(siteScript)).toBeLessThan(html.indexOf(pageScript));
+    }
+  });
+
+  test("every page stylesheet resolves to a source file", async () => {
+    const staticDir = join(import.meta.dir, "..", "src", "static");
+    const problems: string[] = [];
+    for (const file of (await pageFiles()).filter((name) => name.endsWith(".html"))) {
+      const html = await readFile(join(pagesDir, file), "utf8");
+      const hrefs = Array.from(html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g), (match) => match[1]);
+      for (const href of hrefs) {
+        if (href === "/vendor/katex/katex.min.css") continue;
+        if (!href.startsWith("../static/")) {
+          problems.push(`${file}: ${href}`);
+          continue;
+        }
+        const asset = join(staticDir, href.slice("../static/".length));
+        if (!(await Bun.file(asset).exists())) problems.push(`${file}: ${href}`);
       }
     }
+    expect(problems).toEqual([]);
   });
 
   test("no page module uses the old global namespaces", async () => {

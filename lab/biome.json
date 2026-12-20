@@ -6,16 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "src/**/*.ts",
-      "tests/**/*.ts",
-      "build.ts",
-      "dev.ts",
-      "vite.config.ts",
-      "package.json",
-      "tsconfig.json",
-      "biome.json"
-    ]
+    "includes": ["src/**/*.ts", "tests/**/*.ts", "vite.config.ts", "package.json", "tsconfig.json", "biome.json"]
   },
   "formatter": {
     "enabled": true,

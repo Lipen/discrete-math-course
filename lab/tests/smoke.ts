@@ -26,11 +26,13 @@ const failures: string[] = [];
 const rows: string[] = [];
 const expectedLabs = catalog.labs.length;
 const expectedLogic = catalog.labsOf("logic").length;
-const labCss = await readFile(join(dist, "lab.css"), "utf8");
+const assetsDir = join(dist, "assets");
+const cssFiles = (await readdir(assetsDir)).filter((name) => name.endsWith(".css"));
+const labCss = (await Promise.all(cssFiles.map((name) => readFile(join(assetsDir, name), "utf8")))).join("\n");
 for (const name of ["hotel-pop", "enc-new-row", "enc-fade-up"]) {
-  if (!labCss.includes(`@keyframes ${name}`)) failures.push(`lab.css: @keyframes ${name} не загружен`);
+  if (!labCss.includes(`@keyframes ${name}`)) failures.push(`assets: @keyframes ${name} не загружен`);
 }
-if (labCss.includes("@@")) failures.push("lab.css: найден сломанный @@ at-rule");
+if (labCss.includes("@@")) failures.push("assets: найден сломанный @@ at-rule");
 
 async function arrowGaps(tab: Page, root: string, node: string, edge: string): Promise<number[]> {
   return tab.evaluate(

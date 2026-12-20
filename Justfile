@@ -24,7 +24,7 @@ homework:
 # Strict on purpose: a page without <!-- @head --> fails the build instead of shipping stale markup.
 [doc('Build the lab into lab/dist.')]
 lab:
-    cd lab && bun run build.ts --strict
+    cd lab && bun run build
 
 [doc('Typecheck, lint, test and build the lab.')]
 lab-check:
