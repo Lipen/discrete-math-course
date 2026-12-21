@@ -13,17 +13,16 @@
   <div>
     <h1>Лаборатории</h1>
     <p class="lead">
-      Интерактивные лаборатории по дискретной математике.
-      В каждой один объект, его представления и проверяемый инвариант: таблица, граф, вывод, код или автомат.
-      Эталонные лаборатории отмечены звездой.
+      Курс в виде стендов, которые можно крутить руками. Переставьте вершину, переключите бит, испортите кодовое слово или соберите схему — определения и теоремы сразу покажут, что именно сломалось и почему.
+      Разделы идут от отношений и бесконечности через логику и булевы функции к кодам, числам, графам, вычислениям и комбинаторике.
     </p>
     <div class="hub-actions" id="hero-actions">
-      <a class="btn btn-primary" href="#labs">Открыть каталог</a>
+      <a class="btn btn-primary" href="#labs">Выбрать стенд</a>
     </div>
   </div>
   <div class="hero-poster">
-    <div class="poster-top" aria-hidden="true"><span>каталог</span><span>ДМ</span></div>
-    <div class="poster-title">Разделы</div>
+    <div class="poster-top" aria-hidden="true"><span>стенды</span><span>ДМ</span></div>
+    <div class="poster-title">Маршрут</div>
     <div class="poster-modules" id="poster-modules"></div>
   </div>
 </header>
@@ -32,8 +31,8 @@
   <section id="labs">
     <div class="section-head">
       <div>
-        <h2>Каталог</h2>
-        <p>Каталог по разделам курса. В каждой лаборатории один объект и его проверка.</p>
+        <h2>Стенды</h2>
+        <p>Выбирайте раздел в фильтрах или ищите по названию, теме и тегу. Звёздочка отмечает эталонные лаборатории.</p>
       </div>
       <div class="catalog-tools">
         <label class="catalog-search">
@@ -41,7 +40,7 @@
           <input
             id="lab-search"
             type="search"
-            placeholder="Поиск: тема, объект, тег"
+            placeholder="Поиск по названию, теме и тегу"
             autocomplete="off"
             spellcheck="false"
             aria-controls="module-list"
@@ -52,11 +51,11 @@
       </div>
     </div>
     <p class="catalog-summary" id="catalog-summary" role="status" aria-live="polite"></p>
-    <div class="tag-legend" aria-label="Система бейджей лабораторий">
-      <span class="tag facet-object" title="Объект: что находится на столе"><span class="facet-glyph" aria-hidden="true">◆</span>объект</span>
-      <span class="tag facet-lever" title="Рычаг: что меняет пользователь"><span class="facet-glyph" aria-hidden="true">↻</span>рычаг</span>
-      <span class="tag facet-check" title="Проверка: что вычисляется и проверяется"><span class="facet-glyph" aria-hidden="true">✓</span>проверка</span>
-      <span class="tag-legend-note">у каждой лаборатории: что на столе → что вы меняете → что проверяется</span>
+    <div class="tag-legend" aria-label="Подписи на карточках лабораторий">
+      <span class="tag facet-object" title="Экспонат: что лежит перед вами"><span class="facet-glyph" aria-hidden="true">◆</span>экспонат</span>
+      <span class="tag facet-lever" title="Управление: что вы меняете под руками"><span class="facet-glyph" aria-hidden="true">↻</span>управление</span>
+      <span class="tag facet-check" title="Проверка: что стенд считает и сверяет"><span class="facet-glyph" aria-hidden="true">✓</span>проверка</span>
+      <span class="tag-legend-note">каждая карточка рассказывает, что внутри · что меняется · что проверяет стенд</span>
     </div>
     <div id="module-list"></div>
     <div class="catalog-empty" id="catalog-empty" hidden>

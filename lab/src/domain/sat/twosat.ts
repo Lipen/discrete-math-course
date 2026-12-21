@@ -95,7 +95,7 @@ export const TWO_SAT_PRESETS: TwoSatPreset[] = [
   {
     id: "components-model",
     label: "Модель из компонент",
-    note: "F = (x ∨ y) ∧ (¬x ∨ z) ∧ (¬y ∨ z) ∧ (¬z ∨ x). КСС {x, z} и {¬x, ¬z} разделены, модель (1, 1, 1).",
+    note: "F = (x ∨ y) ∧ (¬x ∨ z) ∧ (¬y ∨ z) ∧ (¬z ∨ x). КСС {x, z} и {¬x, ¬z} разделены, решатель выбирает модель (1, 1, 1).",
     input: "(x ∨ y) ∧ (¬x ∨ z) ∧ (¬y ∨ z) ∧ (¬z ∨ x)",
   },
   {

@@ -1,9 +1,9 @@
-/* Facet metadata for the three-badge lab passport: object, lever, check. */
+/* Facet metadata for lab cards: what is on the table, what you change, what is checked. */
 
 export const FACETS = [
-  { key: "object", label: "Объект", glyph: "◆", hint: "Что находится на столе" },
-  { key: "lever", label: "Рычаг", glyph: "↻", hint: "Что меняет пользователь" },
-  { key: "check", label: "Проверка", glyph: "✓", hint: "Что вычисляется и проверяется" },
+  { key: "object", label: "Экспонат", glyph: "◆", hint: "Что лежит перед вами" },
+  { key: "lever", label: "Управление", glyph: "↻", hint: "Что вы меняете под руками" },
+  { key: "check", label: "Проверка", glyph: "✓", hint: "Что стенд считает и сверяет" },
 ] as const;
 
 export type FacetKey = (typeof FACETS)[number]["key"];

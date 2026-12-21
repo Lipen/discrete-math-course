@@ -5,7 +5,6 @@ import { catalog } from "../catalog";
 import { el, must } from "../core/dom";
 import { getMotion } from "../core/motion";
 import { FACETS } from "../core/tags";
-import { pluralRu } from "../domain/counting";
 
 const listNode = must<HTMLElement>("#module-list");
 const filtersNode = must<HTMLElement>("#filters");
@@ -76,7 +75,7 @@ catalog.modules.forEach((moduleInfo, moduleIndex) => {
   block.style.cssText = moduleVars(moduleInfo);
   const labs = catalog.labsOf(moduleInfo.id);
   const seen = labs.filter((lab) => visitedIds.has(lab.id)).length;
-  const progress = seen > 0 ? ` <span class="module-progress">· просмотрено ${seen} из ${labs.length}</span>` : "";
+  const progress = seen > 0 ? ' <span class="module-progress">· есть просмотренные</span>' : "";
   block.innerHTML = `
     <div class="module-head">
       <span class="module-index" aria-hidden="true">${String(moduleIndex + 1).padStart(2, "0")}</span>
@@ -153,11 +152,9 @@ function syncFilters(): void {
 function applyFilters(): void {
   const tokens = normalize(searchNode.value).split(" ").filter(Boolean);
   let shown = 0;
-  let total = 0;
   for (const block of Array.from(listNode.querySelectorAll<HTMLElement>(".module-block"))) {
     let visible = 0;
     for (const card of Array.from(block.querySelectorAll<HTMLElement>(".lab-card"))) {
-      total++;
       const moduleOk = activeModule === "all" || block.dataset.module === activeModule;
       const topOk = !topOnly || card.dataset.top === "1";
       const searchOk = tokens.every((token) => (card.dataset.search ?? "").includes(token));
@@ -171,9 +168,16 @@ function applyFilters(): void {
     block.classList.toggle("is-hidden", visible === 0);
   }
   const filtered = tokens.length > 0 || activeModule !== "all" || topOnly;
-  summaryNode.textContent = filtered
-    ? `Показано ${shown} из ${total} ${pluralRu(total, "лаборатория", "лаборатории", "лабораторий")}`
-    : `В каталоге ${total} ${pluralRu(total, "лаборатория", "лаборатории", "лабораторий")}`;
+  if (!filtered) {
+    summaryNode.textContent = "";
+  } else if (tokens.length > 0) {
+    summaryNode.textContent = `Поиск: «${searchNode.value.trim()}»`;
+  } else if (topOnly) {
+    summaryNode.textContent = "Только эталонные лаборатории";
+  } else {
+    const active = catalog.modules.find((moduleInfo) => moduleInfo.id === activeModule);
+    summaryNode.textContent = active ? `Раздел: ${active.name}` : "";
+  }
   emptyNode.hidden = shown > 0;
 }
 
