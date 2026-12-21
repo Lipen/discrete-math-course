@@ -16,7 +16,7 @@ function primeKey(prime: { mask: number; value: number }): string {
 }
 
 describe("Quine–McCluskey rounds", () => {
-  test("lecture example Σm(1,3,5,6,7) groups by weight, marks used terms and leaves two primes", () => {
+  test("example Σm(1,3,5,6,7) groups by weight, marks used terms and leaves two primes", () => {
     const qm = quineMcCluskey(3, fromMinterms(3, [1, 3, 5, 6, 7]), "dnf");
 
     expect(qm.ones).toEqual([1, 3, 5, 6, 7]);

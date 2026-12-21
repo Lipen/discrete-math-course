@@ -205,7 +205,7 @@ describe("Boolean functions: Post palette and collective classes", () => {
     expect(resolveFunctions(["f1", "not", "f1", "unknown"]).map((fn) => fn.id)).toEqual(["f1", "not"]);
   });
 
-  test("single-function Post profiles match the lecture table", () => {
+  test("single-function Post profiles match the reference table", () => {
     expect(postProfile(spec("f1")).inside).toEqual({
       t0: true,
       t1: true,

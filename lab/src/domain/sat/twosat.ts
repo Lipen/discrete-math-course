@@ -93,28 +93,34 @@ export interface TwoSatSolution {
 
 export const TWO_SAT_PRESETS: TwoSatPreset[] = [
   {
-    id: "lecture-sat",
-    label: "Лекция: выполнимая",
-    note: "F = (x ∨ y) ∧ (¬x ∨ z) ∧ (¬y ∨ z) ∧ (¬z ∨ x). КСС {x, z} и {¬x, ¬z} разделены.",
+    id: "components-model",
+    label: "Модель из компонент",
+    note: "F = (x ∨ y) ∧ (¬x ∨ z) ∧ (¬y ∨ z) ∧ (¬z ∨ x). КСС {x, z} и {¬x, ¬z} разделены, модель (1, 1, 1).",
     input: "(x ∨ y) ∧ (¬x ∨ z) ∧ (¬y ∨ z) ∧ (¬z ∨ x)",
   },
   {
-    id: "lecture-unsat",
-    label: "Лекция: невыполнимая",
-    note: "Четыре дизъюнкта на x и y: литерал и его отрицание попадают в одну КСС.",
-    input: "(x ∨ y) ∧ (¬x ∨ y) ∧ (x ∨ ¬y) ∧ (¬x ∨ ¬y)",
-  },
-  {
-    id: "m14-example",
-    label: "m14: пример 2-SAT",
-    note: "F = (x ∨ y) ∧ (¬x ∨ z) ∧ (¬y ∨ ¬z). Две модели: (1, 0, 1) и (0, 1, 0).",
+    id: "two-models",
+    label: "Две модели",
+    note: "F = (x ∨ y) ∧ (¬x ∨ z) ∧ (¬y ∨ ¬z). Подходят (1, 0, 1) и (0, 1, 0).",
     input: "(x ∨ y) ∧ (¬x ∨ z) ∧ (¬y ∨ ¬z)",
   },
   {
-    id: "m14-simple",
-    label: "m14: две стрелки в y",
-    note: "(x ∨ y) ∧ (¬x ∨ y): оба дизъюнкта ведут в y, поэтому y истинно.",
-    input: "(x ∨ y) ∧ (¬x ∨ y)",
+    id: "implication-chain",
+    label: "Цепочка импликаций",
+    note: "x → y → z. Модели (0, 0, 0), (0, 0, 1), (0, 1, 1) и (1, 1, 1).",
+    input: "(¬x ∨ y) ∧ (¬y ∨ z)",
+  },
+  {
+    id: "implication-cycle",
+    label: "Цикл импликаций",
+    note: "x → y → z → x. Все три переменные в одной КСС, модели (0, 0, 0) и (1, 1, 1).",
+    input: "(¬x ∨ y) ∧ (¬y ∨ z) ∧ (¬z ∨ x)",
+  },
+  {
+    id: "contradiction",
+    label: "Противоречие",
+    note: "Все четыре дизъюнкта на x и y: литерал и его отрицание попадают в одну КСС.",
+    input: "(x ∨ y) ∧ (¬x ∨ y) ∧ (x ∨ ¬y) ∧ (¬x ∨ ¬y)",
   },
 ];
 

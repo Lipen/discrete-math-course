@@ -161,7 +161,7 @@
 <section class="card sat-controls-card sat-two-controls">
   <div class="sat-controls-head">
     <h2>Формула 2-КНФ</h2>
-    <span class="sat-controls-note">Выберите пример из лекции или отредактируйте запись — граф перестроится сразу.</span>
+    <span class="sat-controls-note">Выберите готовый пример или отредактируйте запись — граф перестроится сразу.</span>
   </div>
 
   <div id="two-sat-presets" class="twosat-presets" role="group" aria-label="Примеры 2-КНФ">

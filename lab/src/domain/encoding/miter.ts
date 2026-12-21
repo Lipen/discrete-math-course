@@ -54,7 +54,7 @@ function applyGate(type: GateType, a: boolean, b: boolean): boolean {
   return !a;
 }
 
-/** Exact Tseitin clauses for z = op(a, b), matching the lecture table. */
+/** Exact Tseitin clauses for z = op(a, b), matching the gate truth table. */
 function gateClauses(type: GateType, z: number, a: number, b: number): number[][] {
   if (type === "NOT")
     return [

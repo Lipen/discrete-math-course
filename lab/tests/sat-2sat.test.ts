@@ -56,8 +56,8 @@ function expectPath(formula: TwoSatFormula, path: TwoSatPath): void {
 }
 
 describe("2-SAT parser", () => {
-  test("parses the lecture satisfiable example", () => {
-    const preset = twoSatPreset("lecture-sat");
+  test("parses the components-model preset", () => {
+    const preset = twoSatPreset("components-model");
     const formula = parsed(preset.input);
     expect(formula.variables).toEqual(["x", "y", "z"]);
     expect(formula.clauses).toHaveLength(4);
@@ -70,8 +70,8 @@ describe("2-SAT parser", () => {
     expect(formulaText(formula)).toBe("(x ∨ y) ∧ (¬x ∨ z) ∧ (¬y ∨ z) ∧ (¬z ∨ x)");
   });
 
-  test("parses the lecture unsat example", () => {
-    const preset = twoSatPreset("lecture-unsat");
+  test("parses the contradiction preset", () => {
+    const preset = twoSatPreset("contradiction");
     const formula = parsed(preset.input);
     expect(formula.variables).toEqual(["x", "y"]);
     expect(formula.clauses.map((clause) => clause.lits)).toEqual([
@@ -145,8 +145,8 @@ describe("implication graph", () => {
     expect(literalNode(-1)).toBe(1);
   });
 
-  test("lecture satisfiable example has 6 nodes and 8 implications", () => {
-    const formula = parsed(twoSatPreset("lecture-sat").input);
+  test("components-model preset has 6 nodes and 8 implications", () => {
+    const formula = parsed(twoSatPreset("components-model").input);
     const graph = buildImplicationGraph(formula);
     expect(graph.nodeCount).toBe(6);
     expect(graph.edges).toHaveLength(8);
@@ -166,7 +166,7 @@ describe("implication graph", () => {
   });
 
   test("findImplicationPath returns a shortest directed path", () => {
-    const formula = parsed(twoSatPreset("lecture-unsat").input);
+    const formula = parsed(twoSatPreset("contradiction").input);
     const graph = buildImplicationGraph(formula);
     const path = findImplicationPath(graph, literalNode(1), literalNode(-1));
     expect(path).not.toBeNull();
@@ -178,8 +178,8 @@ describe("implication graph", () => {
 });
 
 describe("SCC and model extraction", () => {
-  test("lecture satisfiable example: {x,z} and {¬x,¬z} are separate SCCs, model is 111", () => {
-    const formula = parsed(twoSatPreset("lecture-sat").input);
+  test("components-model preset: {x,z} and {¬x,¬z} are separate SCCs, model is 111", () => {
+    const formula = parsed(twoSatPreset("components-model").input);
     const solution = solveTwoSat(formula);
     expect(solution.satisfiable).toBe(true);
     expect(solution.conflict).toBeNull();
@@ -208,8 +208,8 @@ describe("SCC and model extraction", () => {
     expect(solution.statuses.map((status) => status.value)).toEqual([true, true, true]);
   });
 
-  test("lecture unsat example: x and ¬x share an SCC and have concrete paths", () => {
-    const formula = parsed(twoSatPreset("lecture-unsat").input);
+  test("contradiction preset: x and ¬x share an SCC and have concrete paths", () => {
+    const formula = parsed(twoSatPreset("contradiction").input);
     const solution = solveTwoSat(formula);
     expect(solution.satisfiable).toBe(false);
     expect(solution.assignment).toBeNull();
@@ -228,8 +228,8 @@ describe("SCC and model extraction", () => {
     expect(bruteSat(formula)).toBe(false);
   });
 
-  test("m14 example yields a model with two SCCs and no contradiction", () => {
-    const formula = parsed(twoSatPreset("m14-example").input);
+  test("two-models preset yields a model with two SCCs and no contradiction", () => {
+    const formula = parsed(twoSatPreset("two-models").input);
     const solution = solveTwoSat(formula);
     expect(solution.satisfiable).toBe(true);
     expect(solution.assignment).not.toBeNull();
@@ -277,7 +277,7 @@ describe("SCC and model extraction", () => {
   });
 
   test("SCC components cover every node and condensation edges go forward in topological order", () => {
-    const formula = parsed(twoSatPreset("lecture-sat").input);
+    const formula = parsed(twoSatPreset("components-model").input);
     const graph = buildImplicationGraph(formula);
     const scc = computeScc(graph);
     const seen = new Set<number>();

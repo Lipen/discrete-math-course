@@ -289,7 +289,7 @@ describe("composition", () => {
 });
 
 describe("image and preimage of subsets", () => {
-  test("lecture example collects values once and preimages in domain order", () => {
+  test("example collects values once and preimages in domain order", () => {
     const f = { 1: 1, 2: 2, 3: 1 };
     expect(imageOf(f, [1, 3])).toEqual([1]);
     expect(imageOf(f, [3, 1, 3])).toEqual([1]);
@@ -465,7 +465,7 @@ describe("image algebra", () => {
 });
 
 describe("kernel of a function", () => {
-  test("lecture example has pairs and classes of the fibers", () => {
+  test("example has pairs and classes of the fibers", () => {
     const f = { 1: 1, 2: 2, 3: 1 };
     expect(kernelPairs(f, range(3))).toEqual([
       [1, 1],

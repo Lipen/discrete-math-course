@@ -235,7 +235,7 @@ describe("Skolemization", () => {
     expect(result.clauses.map(toPlain)).toEqual(["R(f(x), g(x, z))"]);
   });
 
-  test("lecture example: prenex then Skolemize", () => {
+  test("example: prenex then Skolemize", () => {
     const result = skolemize(parse("¬∀x (P(x) → ∃y R(x, y))"));
     expect(result.symbols).toEqual([{ variable: "x", kind: "const", name: "c", args: [] }]);
     expect(result.prefix).toEqual(["y"]);
