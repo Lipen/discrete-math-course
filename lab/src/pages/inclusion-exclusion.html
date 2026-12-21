@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Включения-исключения · лаборатория</title>
+  <title>Беспорядки и переучёт · лаборатория</title>
   <!-- @head -->
   <link rel="stylesheet" href="../static/lab.css">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
@@ -17,7 +17,7 @@
       <span class="sep">/</span>
       <span class="here">Включения-исключения</span>
     </nav>
-    <h1>Включения-исключения</h1>
+    <h1>Беспорядки и переучёт</h1>
     <p class="lead">
       Наивная сумма <span data-tex="\sum |A_i|"></span> считает объекты с несколькими плохими свойствами несколько раз.
       Формула включений-исключений чередует знаки и возвращает точный счёт.
@@ -30,8 +30,9 @@
       <h2>Почему формула работает?</h2>
       <p>Если из <span data-tex="m"></span> плохих событий <span data-tex="A_1, \dots, A_m"></span> вычесть объединение, останутся объекты, не попавшие ни в одно из них. Наивная сумма <span data-tex="\sum_i |A_i|"></span> считает объект ровно с <span data-tex="r"></span> плохими свойствами <span data-tex="r"></span> раз, поэтому поправка должна быть <span data-tex="1"></span>. Формула включений-исключений добивается этого знакопеременной суммой по всем пересечениям:
       <span data-tex="\left|\bigcup_{i=1}^{m} A_i\right| = \sum_{\varnothing \ne S \subseteq \{1,\dots,m\}} (-1)^{|S|+1}\left|\bigcap_{i\in S} A_i\right|"></span>.</p>
-      <p>Для беспорядков <span data-tex="n"></span> событий <span data-tex="A_i"></span> требуют, чтобы элемент <span data-tex="i"></span> остался на месте. Фиксация <span data-tex="k"></span> элементов оставляет <span data-tex="(n-k)!"></span> перестановок; чередование знаков вычитает их из <span data-tex="n!"></span> и оставляет <span data-tex="!n"></span>. Для сюръекций <span data-tex="k"></span> событий <span data-tex="A_j"></span> запрещают ящик <span data-tex="j"></span>; запрет <span data-tex="i"></span> ящиков оставляет <span data-tex="(k-i)^n"></span> функций, а после поправки остаётся <span data-tex="k!\,S(n,k)"></span>.</p>
-      <p class="hint">Границы модели: <span data-tex="n \le 8"></span>, <span data-tex="k \le 6"></span>; свидетели перечисляются с потолком 12, прямой перебор включается при пространстве объектов не больше 50 000. Все числа считаются в BigInt.</p>
+      <p>Для беспорядков <span data-tex="n"></span> событий <span data-tex="A_i"></span> требуют, чтобы элемент <span data-tex="i"></span> остался на месте. Фиксация <span data-tex="k"></span> элементов оставляет <span data-tex="(n-k)!"></span> перестановок; чередование знаков вычитает их из <span data-tex="n!"></span> и оставляет <span data-tex="!n"></span>. При <span data-tex="n = 3"></span> из шести перестановок беспорядков ровно два.</p>
+      <p>Для сюръекций <span data-tex="k"></span> событий <span data-tex="A_j"></span> запрещают ящик <span data-tex="j"></span>; запрет <span data-tex="i"></span> ящиков оставляет <span data-tex="(k-i)^n"></span> функций, а после поправки остаётся <span data-tex="k!\,S(n,k)"></span>.</p>
+      <p class="hint">Что попробовать: включите беспорядки при <span data-tex="n = 3"></span>, найдите объект, который наивная сумма посчитала дважды, и вычтите его пересечением. Затем переключитесь на сюръекции и проверьте, что формула даёт тот же счёт, что и независимый перебор.</p>
     </section>
   </main>
   <footer class="footer">Лаборатория · Включения-исключения</footer>
