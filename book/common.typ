@@ -114,6 +114,12 @@
   pagebreak(weak: true)
 }
 
+// Inline-формула не рвётся посреди выражения, если помещается в ширину контейнера.
+#let no-break(eq) = box(layout(size => {
+  let w = measure(eq, ..size).width
+  box(width: w, eq)
+}))
+
 // --- Шаблон: все set/show-правила --- toc-numbers -- уровни, для которых показывать номера в содержании.
 // По умолчанию (2, 3) -- номера секций и подсекций.
 // Убрать все: () или (,) -- только h2: (2,). sticky-headers -- закреплять заголовки блоков (бейдж+название) при разрыве страниц.
@@ -245,6 +251,7 @@
   // Математика
   set math.mat(column-gap: 1em)
   show sym.emptyset: set text(font: "Libertinus Sans")
+  show math.equation.where(block: false): no-break
 
   // Таблицы
   set table(inset: (x: 0.8em, y: 0.3em))
