@@ -503,3 +503,45 @@
     Произведение $5 dot 3 dot 1 dot 3 dot 1 dot 1 = 45$.
   ],
 )
+
+// ── Дерево Аккры--Бацци: масштабы и сохранение p-веса ──
+#let akra-tree = canvas({
+  let box(pos, body, fill: c-fl) = {
+    draw.rect(
+      (pos.at(0) - 0.62, pos.at(1) - 0.3),
+      (pos.at(0) + 0.62, pos.at(1) + 0.3),
+      radius: 4pt,
+      fill: fill,
+      stroke: c-bd + t-bd,
+    )
+    draw.content(pos, text(size: s-cap, fill: c-ink)[#body])
+  }
+
+  let root = (0, 0)
+  let left = (-1.55, 1.35)
+  let right = (1.55, 1.35)
+
+  draw.line(root, left, stroke: c-edge + t-ed)
+  draw.line(root, right, stroke: c-edge + t-ed)
+
+  box(root, $x$)
+  box(left, $b_1 x$, fill: c-atom)
+  box(right, $b_2 x$, fill: c-atom)
+
+  draw.content(
+    (0, 0.55),
+    text(size: s-tiny, fill: c-muted)[масштаб $x$],
+  )
+  draw.content(
+    (-1.55, 1.9),
+    text(size: s-tiny, fill: c-muted)[вес $a_1(b_1 x)^p$],
+  )
+  draw.content(
+    (1.55, 1.9),
+    text(size: s-tiny, fill: c-muted)[вес $a_2(b_2 x)^p$],
+  )
+  draw.content(
+    (0, 2.55),
+    text(size: s-cap, fill: c-accent)[$x^p = a_1 (b_1 x)^p + a_2 (b_2 x)^p$],
+  )
+})

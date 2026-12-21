@@ -662,3 +662,49 @@
     text(size: s-cap, fill: c-muted)[столбцы передаются подряд],
   )
 })
+
+// ── Граф Таннера: переменные слева, проверки справа; красный 4-цикл ──
+#let tanner-4cycle = canvas({
+  let vpos = (
+    (-2.2, 2.4), (-2.2, 1.2), (-2.2, 0), (-2.2, -1.2), (-2.2, -2.4),
+  )
+  let cpos = ((2.2, 1.6), (2.2, 0), (2.2, -1.6))
+  let checks = ((0, 1, 2), (2, 3, 4), (0, 2, 4))
+  let cycle = ((0, 0), (0, 2), (2, 2), (2, 0))
+
+  for ci in range(3) {
+    for vi in checks.at(ci) {
+      let hot-edge = (ci, vi) in cycle
+      draw.line(
+        cpos.at(ci),
+        vpos.at(vi),
+        stroke: if hot-edge { (paint: c-hot, thickness: t-hi) } else { (paint: c-edge, thickness: t-ed) },
+      )
+    }
+  }
+
+  for vi in range(5) {
+    draw.circle(vpos.at(vi), radius: 0.34, fill: c-fl, stroke: c-bd + t-bd)
+    draw.content(vpos.at(vi), text(size: s-tiny, fill: c-ink)[$v_#vi$])
+  }
+  for ci in range(3) {
+    let (x, y) = cpos.at(ci)
+    draw.rect(
+      (x - 0.36, y - 0.3),
+      (x + 0.36, y + 0.3),
+      radius: 3pt,
+      fill: c-conn,
+      stroke: c-bd + t-bd,
+    )
+    draw.content((x, y), text(size: s-tiny, fill: c-ink)[$c_#ci$])
+  }
+
+  draw.content(
+    (-2.2, -3.0),
+    text(size: s-cap, fill: c-muted)[переменные],
+  )
+  draw.content(
+    (2.2, -2.15),
+    text(size: s-cap, fill: c-muted)[проверки],
+  )
+})
