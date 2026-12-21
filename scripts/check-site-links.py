@@ -24,6 +24,9 @@ class LinkParser(HTMLParser):
         self.links: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        # <base> sets how relative URLs resolve on the page; its href is not a file target.
+        if tag.lower() == "base":
+            return
         for name, value in attrs:
             if name.lower() == "href" and value is not None:
                 self.links.append(value)
