@@ -25,8 +25,8 @@
     mark: (end: "stealth"),
     stroke: edge-plain,
   )
-  mark((1.9, 0), [модель])
-  mark((-1.9, 0), [$T$-лемма])
+  draw.content((1.12, 0), anchor: "west", text(size: 0.8em)[модель])
+  draw.content((-1.12, 0), anchor: "east", text(size: 0.8em)[$T$-лемма])
 })
 
 // ── Отрицательный цикл: ребро v -> u для u - v <= c ──
