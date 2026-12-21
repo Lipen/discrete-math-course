@@ -112,14 +112,14 @@
     draw.content((pos.at(0), pos.at(1) + 0.1), text(fill: ink)[#label])
     if sub != none {
       draw.content((pos.at(0), pos.at(1) - 0.24), text(
-        size: 0.7em,
+        size: 0.8em,
         fill: ink-soft,
       )[#sub])
     }
     draw.circle((pos.at(0) - 0.75, pos.at(1) + 0.3), radius: 0.12, fill: tone)
     draw.content(
       (pos.at(0) - 0.75, pos.at(1) + 0.3),
-      text(size: 0.7em, fill: white)[#order],
+      text(size: 0.8em, fill: white)[#order],
     )
   }
 
@@ -200,13 +200,13 @@
 
   if numbers {
     draw.content((-0.85, 1.8), anchor: "east", text(
-      size: 0.7em,
+      size: 0.8em,
       fill: ink-soft,
     )[$1,2$])
-    draw.content((3.95, 1.34), text(size: 0.7em, fill: ink-soft)[$3$])
-    draw.content((3.95, -1.34), text(size: 0.7em, fill: ink-soft)[$4$])
+    draw.content((3.95, 1.34), text(size: 0.8em, fill: ink-soft)[$3$])
+    draw.content((3.95, -1.34), text(size: 0.8em, fill: ink-soft)[$4$])
     draw.content((6.55, 0), anchor: "west", text(
-      size: 0.7em,
+      size: 0.8em,
       fill: ink-soft,
     )[$5$])
   }
@@ -272,7 +272,7 @@
     let ty = if s.len() > 1 { 0.22 } else { 0 }
     draw.content(
       (x + w / 2, ty),
-      text(size: 0.9em, fill: ink, weight: "bold")[#s.at(0)],
+      text(size: 1em, fill: ink, weight: "bold")[#s.at(0)],
     )
     if s.len() > 1 {
       draw.content(
@@ -398,7 +398,7 @@
     stroke: (paint: warm, thickness: 1.2pt, dash: "dashed", cap: "round"),
     mark: (end: "stealth", fill: warm),
   )
-  draw.content((-4.55, -2.55), text(size: 0.85em, fill: warm)[откат])
+  draw.content((-4.55, -2.55), text(size: 0.8em, fill: warm)[откат])
 
   draw.line((0, -0.4), (0, -0.8), stroke: signal)
   draw.line((0, -0.8), (-2.7, -0.8), (-2.7, -1.0), stroke: signal, mark: head)
@@ -421,21 +421,21 @@
   )
   draw.content((-2.7, -3.05), text(fill: warm)[$y = 1$])
   draw.content((-2.7, -3.45), text(fill: warm)[$overline(y) = 1$])
-  draw.content((-2.7, -4.05), text(size: 0.88em, fill: warm)[конфликт])
+  draw.content((-2.7, -4.05), text(size: 0.8em, fill: warm)[конфликт])
 
   node((2.7, -2.8), $z = 1$)
   node((2.7, -4.1), $y = 1$, tone: green, fill: panel-green)
-  draw.content((2.7, -4.72), text(size: 0.9em, fill: green)[модель])
+  draw.content((2.7, -4.72), text(size: 0.8em, fill: green)[модель])
 })
 
-// ── CDCL: два конфликта, два выученных дизъюнкта ──
+// ── Потоки DPLL и CDCL ──
 #let flow-node(
   pos,
   body,
   name,
   tone: cool,
   shape: shapes.rect,
-  size: 0.84em,
+  size: 0.8em,
   inset: 6pt,
 ) = node(
   pos,
@@ -519,7 +519,7 @@
 
   node(a, $a$, tone: violet, fill: violet.lighten(88%))
   draw.content((a.at(0), a.at(1) - 0.58), text(
-    size: 0.72em,
+    size: 0.8em,
     fill: muted,
   )[уровень 1])
 
@@ -530,19 +530,19 @@
     stroke: (paint: muted, thickness: 0.8pt, dash: "dashed"),
   )
   draw.content(b, text(fill: muted)[$b$])
-  draw.content((b.at(0) + 1.4, b.at(1)), text(
-    size: 0.72em,
+  draw.content((b.at(0) + 0.42, b.at(1)), anchor: "west", text(
+    size: 0.8em,
     fill: muted,
   )[вне конфликта])
 
   node(c, $c$)
   draw.content((c.at(0), c.at(1) + 0.58), text(
-    size: 0.72em,
+    size: 0.8em,
     fill: muted,
   )[решение])
   node(d, $d$, tone: amber, fill: amber.lighten(86%))
   draw.content((d.at(0), d.at(1) - 0.58), text(
-    size: 0.72em,
+    size: 0.8em,
     fill: amber,
     weight: "bold",
   )[1-UIP])
@@ -558,7 +558,7 @@
   )
   draw.content(bot, text(fill: warm)[$square$])
   draw.content((bot.at(0), bot.at(1) - 0.58), text(
-    size: 0.72em,
+    size: 0.8em,
     fill: warm,
   )[конфликт])
 })
@@ -584,7 +584,7 @@
     )
     draw.content(
       (pos.at(0), pos.at(1) - 0.18),
-      text(size: 0.95em, fill: ink)[#vars],
+      text(size: 1em, fill: ink)[#vars],
     )
   }
   let a = (-1.5, 1.35)
@@ -608,6 +608,6 @@
   draw.content(
     (2.55, 2.7),
     anchor: "west",
-    text(size: 0.85em, fill: muted)[$K + 1 = 3$],
+    text(size: 0.8em, fill: muted)[$K + 1 = 3$],
   )
 })

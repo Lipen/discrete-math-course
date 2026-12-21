@@ -148,7 +148,7 @@ $
   gutter: 1.2em,
   align: (center + horizon, left + top),
 )[
-  #scale(88%, reflow: true)[#implication-graph-2sat-full]
+  #scale(90%, reflow: true)[#implication-graph-2sat-full]
 ][
   $ F = (x or y) and (not x or z) and (not y or z) and (not z or x) . $
 
@@ -199,7 +199,7 @@ $
   F = (x or y) and (x or overline(y)) and (overline(x) or z) and (overline(z) or y) .
 $
 
-#align(center)[#scale(78%, reflow: true)[#dpll-tree]]
+#align(center)[#scale(80%, reflow: true)[#dpll-tree]]
 
 #grid(columns: (1fr, 1fr), gutter: 1.2em)[
   #Block[Ветвь $x = 0$][
@@ -218,7 +218,7 @@ $
 
 CDCL анализирует конфликт, а DPLL просто откатывается.
 
-#align(center)[#scale(92%, reflow: true)[#cdcl-flow]]
+#align(center)[#scale(90%, reflow: true)[#cdcl-flow]]
 
 #important[
   Анализ конфликта даёт выученный дизъюнкт.
@@ -1016,7 +1016,7 @@ $n$ экзаменов и $m$ студентов, нужно $k$ слотов б
   gutter: 1.4em,
   align: (left + top, left + top),
 )[
-  #scale(92%, reflow: true)[#clique-graph]
+  #scale(90%, reflow: true)[#clique-graph]
 ][
   #Block(width: 100%)[Ограничения][
     - Хотя бы $k$ --- для каждого множества из $n - k + 1$ вершин дизъюнкт "хотя бы одна выбрана".
