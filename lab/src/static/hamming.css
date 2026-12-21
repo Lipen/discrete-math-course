@@ -1385,3 +1385,50 @@
     font-size: 12px;
   }
 }
+
+
+/* Supporting formula sheet under the app */
+.hamming-cheatsheet {
+  margin-top: 18px;
+}
+
+.hamming-cheatsheet h2 {
+  margin-top: 0;
+}
+
+.hm-cheat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.hm-cheat-card {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--paper-deep);
+}
+
+.hm-cheat-card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.hm-cheat-card p {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.hm-cheat-card p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 700px) {
+  .hm-cheat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
