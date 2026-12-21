@@ -19,7 +19,7 @@
   });
   const label = $derived(
     history.length
-      ? `неудовлетворённых клауз: минимум ${Math.min(...history)} · ${history.length} ${pluralRu(history.length, "шаг", "шага", "шагов")}`
+      ? `минимум нарушенных дизъюнктов: ${Math.min(...history)} за ${history.length} ${pluralRu(history.length, "шаг", "шага", "шагов")}`
       : "график появится после решения",
   );
 </script>
@@ -29,7 +29,7 @@
     viewBox={`0 0 ${width} ${height}`}
     class="sat-spark"
     role="img"
-    aria-label="Неудовлетворённые клаузы по флипам"
+    aria-label="Нарушенные дизъюнкты по флипам"
   >
     {#if !history.length}
       <text x={width / 2} y={height / 2 + 4} class="sat-spark-empty" text-anchor="middle">нет данных</text>

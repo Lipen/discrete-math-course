@@ -11,11 +11,11 @@
     return walksat.trace.map((step) => {
       const clause = step.clause.map((lit) => literalText(formula, lit)).join(" ∨ ");
       const breakText =
-        step.reason === "break" && step.breakCount !== undefined ? `; break ${step.breakCount}` : "";
+        step.reason === "break" && step.breakCount !== undefined ? `; break count ${step.breakCount}` : "";
       return {
         flip: String(step.flip),
-        type: step.reason === "random" ? "флип · random" : "флип · break",
-        text: `${clause} → ${literalText(formula, step.literal)}; U ${step.before} → ${step.after}${breakText}`,
+        type: step.reason === "random" ? "флип · случайный" : "флип · break count",
+        text: `${clause} → ${literalText(formula, step.literal)}; ложных: ${step.before} → ${step.after}${breakText}`,
       };
     });
   });
@@ -23,6 +23,11 @@
 
 <section class="card">
   <h2>Трассы</h2>
+  <p class="hint">
+    Раскройте трассу, чтобы увидеть шаги решателя. У DPLL три столбца: уровень (число принятых решений),
+    тип шага и что произошло. У WalkSAT — номер флипа, причина выбора и выбранный дизъюнкт с числом
+    ложных дизъюнктов до и после переворота.
+  </p>
   <details class="sat-trace-details">
     <summary>Трасса DPLL</summary>
     <div id="trace">

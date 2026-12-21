@@ -78,11 +78,17 @@
 
 <section class="card sat-panel sat-encoding-panel">
   <h2>Кодировка ограничения</h2>
+  {#if current && current.scenario !== "random"}
+    <p class="hint">
+      Ограничения мощности в этой задаче можно записать в КНФ по-разному. Карточка выбирает кодировку: входной
+      набор остаётся прежним, меняются только КНФ и её размер.
+    </p>
+  {/if}
   <div id="encodings">
     {#if current}
       {#if current.scenario === "random"}
         <p class="sat-empty">
-          Случайная 3-SAT: кардинальность не используется, CNF состоит только из клауз.
+          Случайная 3-SAT: ограничения мощности нет, КНФ состоит только из дизъюнктов.
         </p>
       {:else if cards.length === 1 && cards[0].kind === "alo"}
         <EncodingCard card={cards[0]} onSelect={onEncoding} />
@@ -98,14 +104,14 @@
   <div id="formula">
     {#if current && formula}
       <div class="sat-formula-head">
-        <b>CNF</b>
+        <b>КНФ</b>
         <span>
           {formula.vars.length} {pluralRu(formula.vars.length, "переменная", "переменные", "переменных")}
         </span>
         <span>
-          {formula.clauses.length} {pluralRu(formula.clauses.length, "клауза", "клаузы", "клауз")}
+          {formula.clauses.length} {pluralRu(formula.clauses.length, "дизъюнкт", "дизъюнкта", "дизъюнктов")}
         </span>
-        <span class="sat-muted">{auxCount} aux</span>
+        <span class="sat-muted">{auxCount} вспом. пер.</span>
       </div>
       <div class="sat-groups">
         {#each formulaGroups as group (group.key)}
@@ -123,7 +129,7 @@
                 <button
                   type="button"
                   class="sat-more"
-                  aria-label={`Показать все клаузы: ${group.title}`}
+                  aria-label={`Показать все дизъюнкты: ${group.title}`}
                   onclick={() => (openKey = group.key)}
                 >+{group.more}</button>
               {/if}
@@ -137,16 +143,16 @@
       </details>
       {#if openGroup}
         <Modal
-          eyebrow={`Группа · ${openGroup.count} ${pluralRu(openGroup.count, "клауза", "клаузы", "клауз")}`}
+          eyebrow={`Группа · ${openGroup.count} ${pluralRu(openGroup.count, "дизъюнкт", "дизъюнкта", "дизъюнктов")}`}
           title={openGroup.title}
-          description="Принцип ограничения и все клаузы группы."
+          description="Принцип ограничения и все дизъюнкты группы."
           onClose={() => (openKey = null)}
         >
           <div class="sat-modal-principle">
             <span class="sat-modal-label">Принцип ограничения</span>
             <p class="sat-group-rule">{openGroup.rule}</p>
           </div>
-          <span class="sat-modal-label">Все клаузы</span>
+          <span class="sat-modal-label">Все дизъюнкты</span>
           <div class="sat-clauses">
             {#each openGroup.allClauses as tex, index (index)}
               <span class="sat-clause"><Formula {tex} /></span>

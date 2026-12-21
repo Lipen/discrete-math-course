@@ -23,7 +23,7 @@
       return [
         { label: "узлов", value: stats ? String(stats.nodes) : "—" },
         { label: "ветвлений", value: stats ? String(stats.decisions) : "—" },
-        { label: "пропагаций", value: stats ? String(stats.propagations) : "—" },
+        { label: "распространений", value: stats ? String(stats.propagations) : "—" },
         { label: "конфликтов", value: stats ? String(stats.conflicts) : "—" },
         { label: "время", value: result ? formatMs(result.elapsed) : "—" },
       ];
@@ -31,7 +31,7 @@
     return [
       { label: "флипов", value: stats ? String(stats.flips) : "—" },
       { label: "рестартов", value: stats ? String(stats.restarts) : "—" },
-      { label: "минимум", value: stats ? String(stats.best) : "—" },
+      { label: "лучшее", value: stats ? String(stats.best) : "—" },
       { label: "время", value: result ? formatMs(result.elapsed) : "—" },
     ];
   });

@@ -39,8 +39,8 @@
       return {
         kind: verified ? "ok" : "bad",
         text: verified
-          ? `SAT. Модель DPLL проверена на всех клаузах (${current.formula.clauses.length}).`
-          : "SAT, но модель не прошла проверку клауз — это ошибка декодера.",
+          ? `SAT. Модель DPLL проверена на всех дизъюнктах (${current.formula.clauses.length}).`
+          : "SAT, но модель не прошла проверку дизъюнктов — это ошибка декодера.",
         hint: walksat?.model ? "WalkSAT тоже нашёл модель." : null,
       };
     }
@@ -80,7 +80,7 @@
           data-action="walk-seed"
           data-focus-key="walk-seed"
           onclick={onWalkSeed}
-        >Новый WalkSAT seed</button>
+        >Новый запуск WalkSAT</button>
         <button
           type="button"
           class="ghost sat-cancel"
@@ -105,6 +105,11 @@
         <SolverCard kind="dpll" result={dpll} {solving} {cancelled} />
         <SolverCard kind="walksat" result={walksat} {solving} {cancelled} />
       </div>
+      <p class="hint sat-solver-legend">
+        Узел — вершина дерева поиска, ветвление — выбор переменной, распространение — вынужденное
+        присваивание, конфликт — противоречие на ветке. У WalkSAT флип — один переворот переменной,
+        рестарт — возврат к случайному набору, «лучшее» — минимум нарушенных дизъюнктов за все шаги.
+      </p>
       <div class="sat-verdict">
         <div class={`callout ${verdict.kind}`.trim()}>{verdict.text}</div>
         {#if verdict.hint}

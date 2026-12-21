@@ -122,7 +122,7 @@
         arrowClass: markerClass,
         hitClass: "twosat-edge-hit",
         title: `${label} · ${clausesText}`,
-        ariaLabel: `Импликация ${label}, клаузы ${clausesText}`,
+        ariaLabel: `Импликация ${label}, дизъюнкты ${clausesText}`,
         pressed: active,
         curve: curveById.get(edge.id),
       };

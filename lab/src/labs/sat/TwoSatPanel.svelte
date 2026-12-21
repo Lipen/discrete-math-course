@@ -59,7 +59,7 @@
     if (selectedClause !== null) {
       const clause = solution.formula.clauses[selectedClause];
       if (!clause) return null;
-      return `Клауза C${selectedClause + 1}: (${clauseText(solution.formula, clause)}) даёт ${clauseImplicationsText(
+      return `Дизъюнкт C${selectedClause + 1}: (${clauseText(solution.formula, clause)}) даёт ${clauseImplicationsText(
         solution.formula,
         clause,
       )}.`;
@@ -128,7 +128,7 @@
       <p class="lead twosat-lead">
         Дизъюнкт <code>(l₁ ∨ l₂)</code> — это два ребра <code>¬l₁ → l₂</code> и <code>¬l₂ → l₁</code>.
         Формула невыполнима ровно тогда, когда литерал <code>x</code> и его отрицание <code>¬x</code>
-        попадают в одну компоненту сильной связности.
+        попадают в одну компоненту сильной связности (КСС).
       </p>
     </div>
     {#if solution}
@@ -219,7 +219,7 @@
 {#if solution}
   <div class="twosat-work">
     <section class="card sat-panel twosat-clauses-panel">
-      <h2>Клаузы и проверка</h2>
+      <h2>Дизъюнкты и проверка</h2>
       <div id="two-sat-verdict">
         {#if solution.satisfiable}
           <div class="callout ok">
@@ -230,9 +230,9 @@
             <p class="hint">
               Литерал истинен, если его КСС идёт позже в топологическом порядке, чем КСС отрицания.
               {#if modelVerified}
-                Модель проверена на всех клаузах.
+                Модель проверена на всех дизъюнктах.
               {:else}
-                Модель не прошла проверку клауз.
+                Модель не прошла проверку дизъюнктов.
               {/if}
             </p>
             {#if solution.formula.variables.length > 0}
@@ -269,12 +269,12 @@
               <div class="twosat-witness-path">
                 <span class="twosat-witness-tag">туда</span>
                 <code>{pathText(solution.formula, conflict.forward)}</code>
-                <span class="twosat-witness-clauses">клаузы {pathClauses(conflict.forward)}</span>
+                <span class="twosat-witness-clauses">дизъюнкты {pathClauses(conflict.forward)}</span>
               </div>
               <div class="twosat-witness-path">
                 <span class="twosat-witness-tag">обратно</span>
                 <code>{pathText(solution.formula, conflict.backward)}</code>
-                <span class="twosat-witness-clauses">клаузы {pathClauses(conflict.backward)}</span>
+                <span class="twosat-witness-clauses">дизъюнкты {pathClauses(conflict.backward)}</span>
               </div>
               <p class="hint">Красные рёбра на графе — это шаги обоих путей.</p>
             </div>
@@ -282,7 +282,7 @@
         {/if}
       </div>
 
-      <h3>Клаузы</h3>
+      <h3>Дизъюнкты</h3>
       {#if solution.formula.clauses.length === 0}
         <p class="sat-empty">Дизъюнктов нет: формула пуста и выполнима.</p>
       {:else}
@@ -350,7 +350,7 @@
         <p id="two-sat-selection" class="twosat-selection">{selectionText}</p>
       {:else}
         <p class="hint">
-          Клик по клаузе слева или по ребру графа подсвечивает породившие их импликации.
+          Клик по дизъюнкту слева или по ребру графа подсвечивает породившие их импликации.
           Над каждой вершиной подписан номер её КСС.
         </p>
       {/if}

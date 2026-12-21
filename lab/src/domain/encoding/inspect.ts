@@ -159,17 +159,17 @@ function clauseEvaluation(ctx: InspectionContext, literals: LiteralView[], satis
     return fact(
       "Проверка",
       ctx.witness
-        ? "модель не назначена: объект не связан с клаузой"
-        : "модели нет: клауза остаётся требованием без декодированного объекта",
+        ? "модель не назначена: объект не связан с дизъюнктом"
+        : "модели нет: дизъюнкт остаётся требованием без декодированного объекта",
       "muted",
     );
   }
-  if (!satisfied) return fact("В модели", "клауза ложна — модель не подходит", "bad");
+  if (!satisfied) return fact("В модели", "дизъюнкт ложен — модель не подходит", "bad");
   const trueLiteral = literals.find((literal) => literal.truth === true);
-  if (!trueLiteral) return fact("В модели", "клауза истинна", "ok");
+  if (!trueLiteral) return fact("В модели", "дизъюнкт истинен", "ok");
   const variable = ctx.formula.vars[trueLiteral.id - 1];
   const name = variable?.name ?? `x${trueLiteral.id}`;
-  return fact("В модели", `клауза истинна: выполнен литерал ${trueLiteral.lit < 0 ? "¬" : ""}${name}`, "ok");
+  return fact("В модели", `дизъюнкт истинен: выполнен литерал ${trueLiteral.lit < 0 ? "¬" : ""}${name}`, "ok");
 }
 
 function buildClauseInspection(ctx: InspectionContext, index: number, spec: ClauseSpec | null): Inspection | null {
@@ -204,8 +204,8 @@ function buildClauseInspection(ctx: InspectionContext, index: number, spec: Clau
     groupKey: clause.group,
     groupTitle: group.title,
     groupRule: group.rule,
-    title: spec?.title ?? group.title ?? `Клауза ${index + 1}`,
-    semantic: spec?.semantic ?? (group.rule || "Клауза группы ограничений."),
+    title: spec?.title ?? group.title ?? `Дизъюнкт ${index + 1}`,
+    semantic: spec?.semantic ?? (group.rule || "Дизъюнкт группы ограничений."),
     tex: clauseTex(ctx.formula, clause.lits),
     literals,
     variables,
@@ -1397,7 +1397,7 @@ function miterClauseSpec(ctx: ContextOf<"miter">, clause: Clause): ClauseSpec | 
     }
     return {
       title: `Схема ${side === "left" ? "A" : "B"} · вентиль ${miterGateName(side, gate)} (${item.type})`,
-      semantic: `Точная клауза Цейтина для ${expr}: запрещает комбинацию ${forbidden}; вместе с остальными клаузами вентиля она задаёт ${expr}.`,
+      semantic: `Точный дизъюнкт Цейтина для ${expr}: запрещает комбинацию ${forbidden}; вместе с остальными дизъюнктами вентиля он задаёт ${expr}.`,
       highlights: side === "left" ? { leftGates: [gate] } : { rightGates: [gate] },
       facts,
     };
@@ -1414,7 +1414,7 @@ function miterClauseSpec(ctx: ContextOf<"miter">, clause: Clause): ClauseSpec | 
     }
     return {
       title: "Митер · XOR выходов",
-      semantic: `Клауза XOR митера m = A ⊕ B запрещает комбинацию ${forbidden}. Выход m истинен ровно тогда, когда выходы схем A и B различаются.`,
+      semantic: `Дизъюнкт XOR митера m = A ⊕ B запрещает комбинацию ${forbidden}. Выход m истинен ровно тогда, когда выходы схем A и B различаются.`,
       highlights: { miter: true, leftGates: [leftOut], rightGates: [rightOut] },
       facts,
     };
@@ -1430,7 +1430,7 @@ function miterClauseSpec(ctx: ContextOf<"miter">, clause: Clause): ClauseSpec | 
     return {
       title: "Выход митера равен 1",
       semantic:
-        "Единичная клауза (m) требует m = 1: существует вход, на котором выходы A и B расходятся. Модель даёт различающий вход; невыполнимость означает эквивалентность схем.",
+        "Единичный дизъюнкт (m) требует m = 1: существует вход, на котором выходы A и B расходятся. Модель даёт различающий вход; невыполнимость означает эквивалентность схем.",
       highlights: {
         miter: true,
         leftGates: [leftOut],
@@ -1473,7 +1473,7 @@ function miterVarSpec(ctx: ContextOf<"miter">, id: number): VariableSpec | null 
     }
     return {
       title: `Схема ${ref.side === "left" ? "A" : "B"} · вентиль ${miterGateName(ref.side, ref.gate)} (${item.type})`,
-      semantic: `${miterGateExpr(ctx.input, ref.side, ref.gate)} — выход вентиля ${ref.side === "left" ? "A" : "B"}, связанный с входами точными клаузами Цейтина.`,
+      semantic: `${miterGateExpr(ctx.input, ref.side, ref.gate)} — выход вентиля ${ref.side === "left" ? "A" : "B"}, связанный с входами точными дизъюнктами Цейтина.`,
       highlights: ref.side === "left" ? { leftGates: [ref.gate] } : { rightGates: [ref.gate] },
       facts,
     };
@@ -1486,7 +1486,7 @@ function miterVarSpec(ctx: ContextOf<"miter">, id: number): VariableSpec | null 
   }
   return {
     title: "Выход митера m",
-    semantic: "m = A ⊕ B истинна ровно тогда, когда выходы схем A и B расходятся; единичная клауза требует m = 1.",
+    semantic: "m = A ⊕ B истинна ровно тогда, когда выходы схем A и B расходятся; единичный дизъюнкт требует m = 1.",
     highlights: { miter: true, leftGates: [leftOut], rightGates: [rightOut] },
     facts,
   };
@@ -1523,7 +1523,8 @@ function graphClauseSpec(ctx: ContextOf<"graph">, clause: Clause): ClauseSpec | 
       if (clause.lits.length === 0) {
         return {
           title: "Степень невозможна",
-          semantic: "Ограничение степени вырождается в пустую клаузу: графа с такой последовательностью степеней нет.",
+          semantic:
+            "Ограничение степени вырождается в пустой дизъюнкт: графа с такой последовательностью степеней нет.",
           highlights: {},
         };
       }

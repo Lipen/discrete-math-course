@@ -126,7 +126,7 @@ function atMostDetail(n: number, bound: number, encoding: CardinalityEncoding): 
     return {
       clauses,
       aux,
-      clauseExpr: `2·aux − 2k − 1 = 2·${aux} − ${2 * bound} − 1`,
+      clauseExpr: `2·вспом. − 2k − 1 = 2·${aux} − ${2 * bound} − 1`,
       auxExpr: `k(k+1)/2 + (n−k+1)(k+1) = ${(bound * (bound + 1)) / 2} + ${n - bound + 1}·${bound + 1}`,
     };
   }
@@ -173,8 +173,8 @@ export function cardinalityCost(input: CardinalityInput): CostEstimate {
     const detail = atMostDetail(n, upperBound, encoding);
     clauses += detail.clauses;
     aux += detail.aux;
-    clauseParts.push(`(верх ≤${upperBound}: ${detail.clauseExpr})`);
-    auxParts.push(`(верх ≤${upperBound}: ${detail.auxExpr})`);
+    clauseParts.push(`(не больше ${upperBound}: ${detail.clauseExpr})`);
+    auxParts.push(`(не больше ${upperBound}: ${detail.auxExpr})`);
   }
   if (usesAtLeast) {
     const lowerBound = limits.atLeast ?? 0;
@@ -182,8 +182,8 @@ export function cardinalityCost(input: CardinalityInput): CostEstimate {
     const detail = atMostDetail(n, effective, encoding);
     clauses += detail.clauses;
     aux += detail.aux;
-    clauseParts.push(`(низ ≥${lowerBound} на ¬x [AMO ≤${effective}]: ${detail.clauseExpr})`);
-    auxParts.push(`(низ ≥${lowerBound} на ¬x [AMO ≤${effective}]: ${detail.auxExpr})`);
+    clauseParts.push(`(не меньше ${lowerBound} через ¬x, не больше ${effective}: ${detail.clauseExpr})`);
+    auxParts.push(`(не меньше ${lowerBound} через ¬x, не больше ${effective}: ${detail.auxExpr})`);
   }
 
   const clauseExpr = clauseParts.length ? clauseParts.join(" + ") : "0";
@@ -272,5 +272,5 @@ export function queensCost(n: number, encoding: CardinalityEncoding): CostEstima
 }
 
 export function random3SatCost(m: number): CostEstimate {
-  return combine(m, 0, `${m} случайных 3-клауз`, "0");
+  return combine(m, 0, `${m} случайных 3-дизъюнктов`, "0");
 }

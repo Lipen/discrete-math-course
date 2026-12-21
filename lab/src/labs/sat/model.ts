@@ -9,7 +9,6 @@ import {
   type CardinalityBuilt,
   type CardinalityEncoding,
   type ConstraintKind,
-  constraintLabel,
 } from "../../domain/sat/cardinality";
 import {
   type CostEstimate,
@@ -111,8 +110,8 @@ function costRow(
 }
 
 export const SCENARIO_LIST: Array<{ id: Scenario; label: string }> = [
-  { id: "constraint", label: "Ограничение" },
-  { id: "pigeon", label: "Голубятни" },
+  { id: "constraint", label: "Ограничение мощности" },
+  { id: "pigeon", label: "Голуби и норы" },
   { id: "color", label: "Раскраска" },
   { id: "queens", label: "Ферзи" },
   { id: "random", label: "3-SAT" },
@@ -128,10 +127,12 @@ export const KINDS: Array<[ConstraintKind, string]> = [
 ];
 
 export const HINTS: Record<Scenario, string> = {
-  constraint: "Кодировка выбирается карточками в панели «Кодировка»; входной набор при этом не меняется.",
+  constraint:
+    "Кодировку выбирают карточками в панели «Кодировка ограничения»; входной набор и решатели при этом не меняются.",
   pigeon: "Голубей больше, чем нор, — UNSAT по принципу Дирихле. DPLL это докажет, WalkSAT — нет.",
   color: "C5 не 2-раскрашивается; K4 требует четырёх цветов; Петерсен 3-раскрашиваем.",
-  queens: "Строки и столбцы — exactly-one, диагонали — at-most-one. Для n = 2, 3 решения нет.",
+  queens:
+    "В каждой строке и столбце ровно один ферзь, на каждой диагонали — не больше одного. Для n = 2, 3 решения нет.",
   random: "m / n задаёт плотность 3-SAT. WalkSAT ищет модель локально и не доказывает UNSAT.",
 };
 
@@ -206,6 +207,15 @@ export function scenarioLabel(scenario: Scenario): string {
   return SCENARIO_LIST.find((item) => item.id === scenario)?.label ?? scenario;
 }
 
+export function constraintHeadline(kind: ConstraintKind, k: number, n: number): string {
+  if (kind === "at-least-1") return `Хотя бы один из ${n}`;
+  if (kind === "at-most-1") return `Не больше одного из ${n}`;
+  if (kind === "exactly-1") return `Ровно один из ${n}`;
+  if (kind === "at-most-k") return `Не больше ${k} из ${n}`;
+  if (kind === "at-least-k") return `Не меньше ${k} из ${n}`;
+  return `Ровно ${k} из ${n}`;
+}
+
 export function range(count: number): number[] {
   return Array.from({ length: count }, (_, index) => index);
 }
@@ -232,15 +242,12 @@ export function buildCurrent(state: SatState): BuiltView {
         costRows.push(costRow(info.id, info.label, estimate, variant.formula.clauses.length, variant.auxCount));
       }
     }
-    const suffix = ["at-most-k", "at-least-k", "exactly-k"].includes(state.constraint.kind)
-      ? ` · k = ${state.constraint.k}`
-      : "";
     return {
       scenario: "constraint",
       formula: built.formula,
       inputs: built.inputs,
       inputCount: built.inputs.length,
-      label: `${constraintLabel(built.kind)}${suffix} · n = ${built.inputs.length}`,
+      label: constraintHeadline(built.kind, built.k, built.inputs.length),
       encoding,
       cardinality: built,
       comparison,
@@ -351,7 +358,7 @@ export function buildCurrent(state: SatState): BuiltView {
     formula: built.formula,
     inputs,
     inputCount: inputs.length,
-    label: `${built.n} ${pluralRu(built.n, "переменная", "переменные", "переменных")} · ${built.m} клауз`,
+    label: `${built.n} ${pluralRu(built.n, "переменная", "переменные", "переменных")} · ${built.m} ${pluralRu(built.m, "дизъюнкт", "дизъюнкта", "дизъюнктов")}`,
     encoding: null,
     random: built,
     comparison: [],
@@ -383,7 +390,7 @@ export function exampleCandidate(built: CardinalityBuilt): boolean[] {
 
 export function traceType(type: string): string {
   if (type === "decision") return "ветвление";
-  if (type === "prop") return "пропагация";
+  if (type === "prop") return "распространение";
   if (type === "conflict") return "конфликт";
   if (type === "backtrack") return "откат";
   return "SAT";
@@ -442,14 +449,14 @@ export function pipelineStages(
           : "idle";
 
   return [
-    { label: "Инстанс", value: current.label, state: "done" },
+    { label: "Задача", value: current.label, state: "done" },
     {
-      label: "CNF",
+      label: "КНФ",
       value: `${current.formula.vars.length} пер. · ${current.formula.clauses.length} ${pluralRu(
         current.formula.clauses.length,
-        "клауза",
-        "клаузы",
-        "клауз",
+        "дизъюнкт",
+        "дизъюнкта",
+        "дизъюнктов",
       )}`,
       state: "done",
     },

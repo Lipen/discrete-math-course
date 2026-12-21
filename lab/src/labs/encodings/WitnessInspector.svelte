@@ -10,7 +10,7 @@
     <div>
       <span class="enc-kicker">
         {inspection.kind === "clause"
-          ? `Клауза ${inspection.clauseIndex + 1}`
+          ? `Дизъюнкт ${inspection.clauseIndex + 1}`
           : `Переменная ${inspection.variableId}`} · группа «{inspection.groupTitle}»
       </span>
       <h2>{inspection.title}</h2>
@@ -81,7 +81,7 @@
 
   {#if inspection.relatedClauses.length}
     <div class="enc-inspector-piece">
-      <span class="enc-modal-label">Клаузы с этой переменной: {inspection.relatedClauses.length}</span>
+      <span class="enc-modal-label">Дизъюнкты с этой переменной: {inspection.relatedClauses.length}</span>
       <div class="enc-clauses">
         {#each inspection.relatedClauses.slice(0, 12) as index (index)}
           <button

@@ -16,12 +16,12 @@
 >
   <span class="sat-enc-head">
     <b>{card.label}</b>
-    <span class="sat-enc-aux">{card.aux} aux</span>
+    <span class="sat-enc-aux" title="вспомогательные переменные">{card.aux} вспом.</span>
   </span>
   <span class="sat-enc-short">{card.short}</span>
   <span class="sat-enc-stats">
     <span>{card.vars} пер.</span>
-    <span>{card.clauses} {pluralRu(card.clauses, "клауза", "клаузы", "клауз")}</span>
+    <span>{card.clauses} {pluralRu(card.clauses, "дизъюнкт", "дизъюнкта", "дизъюнктов")}</span>
   </span>
   <span class="sat-enc-bar"><i style={`width: ${card.bar}%`}></i></span>
 </button>

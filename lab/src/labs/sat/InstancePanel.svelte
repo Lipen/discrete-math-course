@@ -36,7 +36,7 @@
 </script>
 
 <section class="card sat-panel sat-instance-panel">
-  <h2>Формула и кандидат</h2>
+  <h2>Экземпляр и кандидат</h2>
   <div id="instance">
     {#if current}
       <div class="sat-instance-head">
@@ -62,7 +62,7 @@
             </button>
           {/each}
         </div>
-        <p class="hint">Клик по биту меняет кандидат; формула и солверы не перезапускаются.</p>
+        <p class="hint">Кандидат — ваш набор значений входных переменных. Клик по биту меняет его, не пересчитывая КНФ и не запуская решатели.</p>
 
         <div class="sat-meter" role="img" aria-label={`Выбрано ${constraintCount} из ${constraintBits.length}`}>
           <i
@@ -83,7 +83,7 @@
               ? constraintLabel(current.cardinality.kind)
               : `${constraintLabel(current.cardinality.kind)} · ${encodingLabel(current.cardinality.encoding)}`}
           </span>
-          <span class="sat-bit-count">{constraintCount} / {constraintBits.length}</span>
+          <span class="sat-bit-count">единиц: {constraintCount} / {constraintBits.length}</span>
         </div>
 
         <div class={`callout ${constraintSatisfied ? "ok" : "bad"}`}>

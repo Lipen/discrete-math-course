@@ -38,6 +38,15 @@
   let worker = null;
   let progressTimer = 0;
 
+  $effect(() => {
+    for (const node of document.querySelectorAll(".sat-mode-2sat")) {
+      node.style.display = mode === "2sat" ? "" : "none";
+    }
+    for (const node of document.querySelectorAll(".sat-mode-sat")) {
+      node.style.display = mode === "sat" ? "" : "none";
+    }
+  });
+
   function keepFocus(update) {
     const active = document.activeElement;
     const key = active instanceof Element ? active.getAttribute("data-focus-key") : null;
@@ -322,7 +331,7 @@
   </div>
   <span class="sat-mode-note">
     {mode === "sat"
-      ? "Кардинальность, CNF-кодировки, DPLL и WalkSAT."
+      ? "Ограничения мощности, кодировки в КНФ, DPLL и WalkSAT."
       : "Разбор 2-КНФ, граф импликаций, КСС и модель за O(n + m)."}
   </span>
 </section>

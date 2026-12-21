@@ -40,7 +40,7 @@ export interface EncodingInfo {
 }
 
 export const CARDINALITY_ENCODINGS: EncodingInfo[] = [
-  { id: "pairwise", label: "Pairwise / комб.", short: "все пары или подмножества k + 1" },
+  { id: "pairwise", label: "Pairwise", short: "все пары или подмножества k + 1" },
   { id: "sequential", label: "Sequential", short: "префиксный счётчик единиц" },
   { id: "totalizer", label: "Totalizer", short: "унарная сумма в дереве" },
   { id: "bdd", label: "BDD", short: "автомат по числу единиц" },
@@ -75,12 +75,12 @@ export function isSatisfied(kind: ConstraintKind, k: number, bits: boolean[]): b
 }
 
 export function constraintLabel(kind: ConstraintKind): string {
-  if (kind === "at-least-1") return "ALO";
-  if (kind === "at-most-1") return "AMO";
-  if (kind === "exactly-1") return "Exactly one";
-  if (kind === "at-most-k") return "At most k";
-  if (kind === "at-least-k") return "At least k";
-  return "Exactly k";
+  if (kind === "at-least-1") return "Хотя бы один";
+  if (kind === "at-most-1") return "Не больше одного";
+  if (kind === "exactly-1") return "Ровно один";
+  if (kind === "at-most-k") return "Не больше k";
+  if (kind === "at-least-k") return "Не меньше k";
+  return "Ровно k";
 }
 
 function texPrefix(prefix: string): string {
@@ -268,7 +268,7 @@ export function buildCardinality(input: CardinalityInput): CardinalityBuilt {
   const usesAtLeast = limits.atLeast !== null && kind !== "at-least-1" && kind !== "exactly-1";
 
   builder.group("input", "Входные переменные", "x_i = 1 означает, что элемент i выбран");
-  if (usesAlo) builder.group("alo", "At least one", "хотя бы один входной литерал истинен");
+  if (usesAlo) builder.group("alo", "Хотя бы один", "хотя бы один входной литерал истинен");
   if (usesAtMost) {
     builder.group("atMost", "Ограничение сверху", `не больше ${limits.atMost}; ${encodingLabel(encoding)}`);
   }

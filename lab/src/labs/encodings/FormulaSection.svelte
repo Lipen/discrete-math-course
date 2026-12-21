@@ -11,7 +11,7 @@
 <section class="card">
   <h2>Формула</h2>
   <div class="enc-formula-head" id="formula-head">{#if view}<span>{view.headText}</span>{/if}</div>
-  <p class="hint enc-formula-hint">Нажмите на клаузу — она подсветит свой объект в свидетеле и покажет ограничение в терминах задачи.</p>
+  <p class="hint enc-formula-hint">Нажмите на дизъюнкт — он подсветит свой объект в свидетеле и покажет ограничение в терминах задачи.</p>
   <div class="enc-groups" id="groups">
     {#if view}
       {#each view.groups as group (group.index)}
@@ -37,7 +37,7 @@
               <button
                 type="button"
                 class="enc-more"
-                aria-label={`Показать все клаузы: ${group.title}`}
+                aria-label={`Показать все дизъюнкты: ${group.title}`}
                 onclick={() => (openIndex = group.index)}
               >+{group.more}</button>
             {/if}
@@ -45,26 +45,26 @@
         </div>
       {/each}
       {#if view.groups.length === 0}
-        <p class="hint">Клауз нет: формула истинна на любом наборе.</p>
+        <p class="hint">Дизъюнктов нет: формула истинна на любом наборе.</p>
       {/if}
     {/if}
   </div>
   <details class="enc-raw">
-    <summary>DIMACS и все клаузы</summary>
+    <summary>DIMACS и все дизъюнкты</summary>
     <pre id="raw">{view ? view.rawText : ""}</pre>
   </details>
   {#if openGroup}
     <Modal
       eyebrow={`Группа ${openGroup.index} · ${openGroup.amount} ${openGroup.amountLabel}`}
       title={openGroup.title}
-      description="Принцип ограничения и все клаузы группы."
+      description="Принцип ограничения и все дизъюнкты группы."
       onClose={() => (openIndex = null)}
     >
       <div class="enc-modal-principle">
         <span class="enc-modal-label">Принцип ограничения</span>
         <RichText text={openGroup.rule} class="enc-rule" />
       </div>
-      <span class="enc-modal-label">Все клаузы</span>
+      <span class="enc-modal-label">Все дизъюнкты</span>
       <div class="enc-clauses">
         {#each openGroup.allClauses as item (item.index)}
           <button

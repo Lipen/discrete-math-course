@@ -159,7 +159,7 @@
         title: group.title,
         rule: group.rule,
         amount,
-        amountLabel: pluralRu(amount, "клауза", "клаузы", "клауз"),
+        amountLabel: pluralRu(amount, "дизъюнкт", "дизъюнкта", "дизъюнктов"),
         clauses: clauses
           .slice(0, 6)
           .map(({ clause, clauseIndex }) => ({ index: clauseIndex, tex: clauseTex(formula, clause) })),
@@ -174,7 +174,7 @@
     const clauseCount = formula.clauses.length;
     const headText =
       `${variableCount} ${pluralRu(variableCount, "переменная", "переменные", "переменных")} · ` +
-      `${clauseCount} ${pluralRu(clauseCount, "клауза", "клаузы", "клауз")} · ` +
+      `${clauseCount} ${pluralRu(clauseCount, "дизъюнкт", "дизъюнкта", "дизъюнктов")} · ` +
       `${index} ${pluralRu(index, "группа", "группы", "групп")}`;
     const lines = [`p cnf ${variableCount} ${clauseCount}`];
     for (const clause of formula.clauses) lines.push(clause.lits.join(" ") + " 0");
@@ -257,10 +257,10 @@
     const clauses = formula ? formula.clauses.length : 0;
     const nonEmpty = formula ? new Set(formula.clauses.map((clause) => clause.group)).size : 0;
     return [
-      { title: "Почему CNF точна", text: spec.correctness },
+      { title: "Почему КНФ точна", text: spec.correctness },
       {
         title: "Размер формулы",
-        text: `${spec.complexity} Сейчас: ${vars} ${pluralRu(vars, "переменная", "переменные", "переменных")}, ${clauses} ${pluralRu(clauses, "клауза", "клаузы", "клауз")}, ${nonEmpty} ${pluralRu(nonEmpty, "группа", "группы", "групп")}.`,
+        text: `${spec.complexity} Сейчас: ${vars} ${pluralRu(vars, "переменная", "переменные", "переменных")}, ${clauses} ${pluralRu(clauses, "дизъюнкт", "дизъюнкта", "дизъюнктов")}, ${nonEmpty} ${pluralRu(nonEmpty, "группа", "группы", "групп")}.`,
       },
       {
         title: "Проверка свидетеля",
@@ -299,8 +299,10 @@
     return [
       { label: "Задача", value: scenarioLabel(), state: "done" },
       {
-        label: "CNF",
-        value: formula ? `${formula.vars.length} перем. · ${formula.clauses.length} клауз` : "—",
+        label: "КНФ",
+        value: formula
+          ? `${formula.vars.length} перем. · ${formula.clauses.length} ${pluralRu(formula.clauses.length, "дизъюнкт", "дизъюнкта", "дизъюнктов")}`
+          : "—",
         state: "done",
       },
       { label: "DPLL", ...stage3 },
@@ -314,9 +316,9 @@
     const formula = formulaInfo.formula;
     return [
       { label: "переменных", value: String(formula.vars.length) },
-      { label: "клауз", value: String(formula.clauses.length) },
+      { label: "дизъюнктов", value: String(formula.clauses.length) },
       { label: "ветвлений", value: String(result.stats.decisions) },
-      { label: "пропагаций", value: String(result.stats.propagations) },
+      { label: "распространений", value: String(result.stats.propagations) },
       { label: "конфликтов", value: String(result.stats.conflicts) },
       { label: "узлов", value: String(result.stats.nodes) },
       { label: "время", value: timeLabel(lastElapsed) },
@@ -908,6 +910,8 @@
     {/each}
   </div>
 
+  <p class="hint enc-quest-hint">Что попробовать: {quest.hint}</p>
+
   <div class="split enc-work">
     <div>
       <div class="enc-panel-head">
@@ -1281,8 +1285,8 @@
             {#if miterStats}
               <span class="enc-stat">входов: {miterStats.inputs}</span>
               <span class="enc-stat">вентилей: {miterStats.gates}</span>
-              <span class="enc-stat">Цейтин: {miterStats.totalClauses} клауз (5 + {miterStats.gateClauses})</span>
-              <span class="enc-stat">таблица: <Formula tex={`2^{${miterStats.inputs}} = ${miterStats.truthTableRows}`} /> строк / ≤ {miterStats.truthTableClauses} клауз</span>
+              <span class="enc-stat">Цейтин: {miterStats.totalClauses} дизъюнктов (5 + {miterStats.gateClauses})</span>
+              <span class="enc-stat">таблица: <Formula tex={`2^{${miterStats.inputs}} = ${miterStats.truthTableRows}`} /> строк / ≤ {miterStats.truthTableClauses} дизъюнктов</span>
             {/if}
           </div>
           <div class="enc-miter-editor">
@@ -1369,7 +1373,7 @@
           </div>
           <p class="hint">
             Вентиль читает только более ранние провода; выход схемы — последний вентиль.
-            Цейтин кодирует вентиль 2–4 клаузами: рост линеен по числу вентилей, тогда как таблица истинности перебирает <Formula tex="2^n" /> наборов и в худшем случае даёт <Formula tex="2^n" /> клауз. На малых <Formula tex="n" /> Цейтин может быть длиннее.
+            Цейтин кодирует вентиль 2–4 дизъюнктами: рост линеен по числу вентилей, тогда как таблица истинности перебирает <Formula tex="2^n" /> наборов и в худшем случае даёт <Formula tex="2^n" /> дизъюнктов. На малых <Formula tex="n" /> Цейтин может быть длиннее.
           </p>
         {:else}
           <div class="enc-row">

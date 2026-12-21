@@ -171,18 +171,18 @@ export function encodeMiter(input: MiterInput): Built<MiterWitness> {
   builder.group(
     "left",
     "Схема A: вентили Цейтина",
-    "для каждого вентиля $z = \\varphi(a, b)$ — точные клаузы: NOT — 2, AND/OR — 3, XOR — 4",
+    "для каждого вентиля $z = \\varphi(a, b)$ — точные дизъюнкты: NOT — 2, AND/OR — 3, XOR — 4",
   );
   builder.group(
     "right",
     "Схема B: вентили Цейтина",
-    "для каждого вентиля $z = \\varphi(a, b)$ — точные клаузы: NOT — 2, AND/OR — 3, XOR — 4",
+    "для каждого вентиля $z = \\varphi(a, b)$ — точные дизъюнкты: NOT — 2, AND/OR — 3, XOR — 4",
   );
   builder.group("miter", "Митер: m = A ⊕ B", "выходы схем подаются на XOR: $m$ истинна ровно при их расхождении");
   builder.group(
     "assert",
     "Выход митера равен 1",
-    "единичная клауза $(m)$ ищет различающий вход; невыполнимость означает эквивалентность",
+    "единичный дизъюнкт $(m)$ ищет различающий вход; невыполнимость означает эквивалентность",
   );
 
   const inputVars = Array.from({ length: n }, (_, wire) => builder.var(`x${wire + 1}`, "inputs", `x_{${wire + 1}}`));

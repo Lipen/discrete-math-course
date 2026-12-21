@@ -223,7 +223,7 @@ export function buildRandom3Sat(n: number, m: number, seed: number): RandomBuilt
   if (n < 3) throw new Error("buildRandom3Sat: n must be at least 3");
   const rng = mulberry32(seed);
   const builder = new CnfBuilder();
-  builder.group("clause", "Случайные 3-клаузы", "каждая клауза — дизъюнкция трёх литералов");
+  builder.group("clause", "Случайные 3-дизъюнкты", "каждый дизъюнкт содержит три литерала");
   for (let i = 0; i < n; i++) builder.var(`x${i + 1}`, "clause", `x_{${i + 1}}`);
 
   const clauses: number[][] = [];

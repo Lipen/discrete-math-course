@@ -15,15 +15,15 @@
 <section class="card sat-cost-panel">
   <h2>Цена кодировки и поиска</h2>
   <p class="sat-cost-intro">
-    Слева — смета кодировки, выведенная из параметров, и сверка с собранным CNF. Справа — та же CNF
-    под тремя порядками ветвления DPLL: меняется дерево поиска, его цена и первое решение в трассе.
+    Слева — формула размера КНФ, выраженная через n и k, и проверка, что она совпадает с собранной КНФ.
+    Справа — та же КНФ решается DPLL с тремя стратегиями выбора переменной для ветвления.
   </p>
 
   <div class="sat-cost-grid">
     <div class="sat-cost-block">
       <div class="sat-cost-block-head">
-        <h3>Кодировка: формула → CNF</h3>
-        <span class="sat-muted">смета ↔ замер</span>
+        <h3>Размер кодировки: оценка и факт</h3>
+        <span class="sat-muted">оценка ↔ факт</span>
       </div>
       <div id="cost-ledger" class="sat-cost-list">
         {#each costRows as row (row.encoding ?? row.label)}
@@ -37,31 +37,35 @@
               </span>
             </div>
             <div class="sat-cost-formula">
-              <span>клауз: {row.clauseFormula}</span>
-              <span>aux: {row.auxFormula}</span>
+              <span>дизъюнктов: {row.clauseFormula}</span>
+              <span>вспом. пер.: {row.auxFormula}</span>
             </div>
             <div class="sat-cost-measured">
-              в CNF: {row.measuredClauses}
-              {pluralRu(row.measuredClauses, "клауза", "клаузы", "клауз")} · {row.measuredAux} aux
+              в КНФ: {row.measuredClauses}
+              {pluralRu(row.measuredClauses, "дизъюнкт", "дизъюнкта", "дизъюнктов")} · {row.measuredAux} вспом.
             </div>
           </div>
         {/each}
       </div>
       <p class="hint">
-        Смета выведена из n, k и кодировки до сборки CNF; строка «совпало» подтверждает её на текущем размере.
+        Оценка выведена из n, k и кодировки до сборки КНФ; строка «совпало» значит, что формула сошлась с фактическими числами.
       </p>
     </div>
 
     <div class="sat-cost-block">
       <div class="sat-cost-block-head">
         <h3>DPLL: порядок ветвления</h3>
-        <span class="sat-muted">одна CNF, три стратегии</span>
+        <span class="sat-muted">одна КНФ, три стратегии</span>
       </div>
       {#if solving || !rows.length}
         <p class="hint">
           {solving ? "Идёт поиск: считаются все три стратегии." : "Стратегии появятся после решения."}
         </p>
       {:else}
+        <p class="hint">
+          Jeroslow–Wang взвешивает вхождения: короткие дизъюнкты весят больше (вес 2<sup>−|C|</sup>).
+          «Частота» считает вхождения, «По индексу» идёт по порядку x₁ → xₙ.
+        </p>
         <div id="strategy-list" class="sat-strategy-list">
           {#each rows as row (row.strategy)}
             <button
@@ -98,7 +102,7 @@
           {/each}
         </div>
         <p class="hint">
-          Клик по строке переключает DPLL: метрики в панели солверов и трасса ниже пересчитываются на той же CNF.
+          Стратегия меняет только порядок выбора переменных: ответ SAT/UNSAT тот же, а дерево поиска и число узлов — разные. Клик по строке переключает DPLL: метрики и трасса пересчитываются на той же КНФ.
         </p>
       {/if}
     </div>

@@ -257,7 +257,7 @@ describe("miter inspection", () => {
     const leftClause = describeClause(ctx, leftClauseIndex);
     if (!leftClause) throw new Error("клауза схемы A не разобрана");
     expect(leftClause.highlights.leftGates).toEqual([0]);
-    expect(leftClause.semantic).toContain("Точная клауза Цейтина");
+    expect(leftClause.semantic).toContain("Точный дизъюнкт Цейтина");
     expect(leftClause.facts.some((fact) => fact.label === "Различающий вход")).toBe(true);
 
     const rightClauseIndex = built.formula.clauses.findIndex((clause) => clause.group === "right");

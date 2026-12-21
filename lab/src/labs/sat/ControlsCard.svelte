@@ -25,7 +25,7 @@
 <section class="card sat-controls-card">
   <div class="sat-controls-head">
     <h2>Сценарий и параметры</h2>
-    <span class="sat-controls-note">Изменения пересобирают CNF и запускают оба солвера.</span>
+    <span class="sat-controls-note">Изменения пересобирают КНФ и запускают оба солвера.</span>
   </div>
   <div id="controls">
     <div class="sat-control-row">
@@ -114,15 +114,15 @@
           onChange={onFieldChange}
         />
         <SelectField
-          label="Клауз"
-          ariaLabel="Число клауз"
+          label="Дизъюнктов"
+          ariaLabel="Число дизъюнктов"
           field="random-m"
           value={state.random.m}
           options={randomMOptions}
           onChange={onFieldChange}
         />
         <div class="field">
-          <span class="field-label">Seed</span>
+          <span class="field-label">Зерно</span>
           <button
             type="button"
             class="ghost"
