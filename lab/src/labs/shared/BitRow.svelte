@@ -11,8 +11,10 @@
     wrap?: boolean;
     class?: string;
     cellClass?: string;
+    oneClass?: string;
     ariaLabel?: string;
     ariaLabelFor?: ((index: number, bit: number) => string) | null;
+    titleFor?: ((index: number, bit: number) => string) | null;
     onToggle?: ((index: number) => void) | null;
   }
 
@@ -26,8 +28,10 @@
     wrap = false,
     class: className = "",
     cellClass = "",
+    oneClass = "",
     ariaLabel = "",
     ariaLabelFor = null,
+    titleFor = null,
     onToggle = null,
   }: Props = $props();
 
@@ -36,6 +40,7 @@
       "lab-bit-cell",
       cellClass,
       bit === 1 ? "is-one" : "",
+      bit === 1 ? oneClass : "",
       errors[index] ? "is-error" : "",
     ]
       .filter(Boolean)
@@ -57,10 +62,11 @@
           class={cellClasses(bit, index)}
           aria-pressed={pressedMode === "error" ? Boolean(errors[index]) : bit === 1}
           aria-label={ariaLabelFor ? ariaLabelFor(index, bit) : undefined}
+          title={titleFor ? titleFor(index, bit) : undefined}
           onclick={() => onToggle?.(index)}
         >{bit}</button>
       {:else}
-        <span class={cellClasses(bit, index)}>{bit}</span>
+        <span class={cellClasses(bit, index)} title={titleFor ? titleFor(index, bit) : undefined}>{bit}</span>
       {/if}
       {#if label}
         <small class="lab-bit-label"><Formula tex={label} /></small>

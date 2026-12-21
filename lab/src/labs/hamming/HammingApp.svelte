@@ -23,6 +23,7 @@
     syndrome,
     weightDistribution,
   } from "./code";
+  import BitRow from "../shared/BitRow.svelte";
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
@@ -550,22 +551,17 @@
       </div>
       <div class="control-group">
         <span class="control-label">Сообщение</span>
-        <div class="bit-row">
-          {#each data as bit, index}
-            <span class="hamming-data-cell">
-              <button
-                type="button"
-                class="bit"
-                class:on={bit === 1}
-                aria-label={`d${index + 1} = ${bit}, переключить`}
-                aria-pressed={bit === 1}
-                title={`d${index + 1}: нажмите, чтобы переключить бит`}
-                onclick={() => toggleData(index)}
-              >{bit}</button>
-              <span class="hamming-data-label"><Formula tex={`d_${index + 1}`} /></span>
-            </span>
-          {/each}
-        </div>
+        <BitRow
+          bits={data}
+          labels={data.map((_, index) => `d_${index + 1}`)}
+          editable
+          class="bit-row"
+          cellClass="bit"
+          oneClass="on"
+          ariaLabelFor={(index, bit) => `d${index + 1} = ${bit}, переключить`}
+          titleFor={(index) => `d${index + 1}: нажмите, чтобы переключить бит`}
+          onToggle={toggleData}
+        />
       </div>
       <PresetPicker
         mode="cards"
