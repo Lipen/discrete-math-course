@@ -611,3 +611,79 @@
     text(size: 0.8em, fill: muted)[$K + 1 = 3$],
   )
 })
+
+// ── BDD-счётчик: слои состояний при n = 4, k = 2 ──
+#let bdd-counter = canvas({
+  let counts = (1, 2, 3, 3, 3)
+  let dx = 1.55
+  let dy = 0.95
+  let radius = 0.29
+  let pos(i, j) = (i * dx, j * dy)
+  let on-path(i, j) = {
+    let hit = false
+    for (pi, pj) in ((0, 0), (1, 1), (2, 1), (3, 2), (4, 2)) {
+      if pi == i and pj == j {
+        hit = true
+      }
+    }
+    hit
+  }
+  let seg(p, q) = {
+    let ex = q.at(0) - p.at(0)
+    let ey = q.at(1) - p.at(1)
+    let len = calc.sqrt(ex * ex + ey * ey)
+    let ux = ex / len
+    let uy = ey / len
+    (
+      (p.at(0) + ux * (radius + 0.05), p.at(1) + uy * (radius + 0.05)),
+      (q.at(0) - ux * (radius + 0.05), q.at(1) - uy * (radius + 0.05)),
+    )
+  }
+  let base = (paint: ink-soft, thickness: 0.9pt, cap: "round")
+  let base-head = (end: "stealth", fill: ink-soft, scale: 0.75)
+  let glow = (paint: amber, thickness: 1.8pt, cap: "round")
+  let glow-head = (end: "stealth", fill: amber, scale: 0.85)
+
+  // Базовые переходы: вправо при x = 0, вверх-вправо при x = 1.
+  for i in range(4) {
+    for j in range(counts.at(i)) {
+      let s = seg(pos(i, j), pos(i + 1, j))
+      draw.line(s.at(0), s.at(1), stroke: base, mark: base-head)
+      if j + 1 < counts.at(i + 1) {
+        let d = seg(pos(i, j), pos(i + 1, j + 1))
+        draw.line(d.at(0), d.at(1), stroke: base, mark: base-head)
+      }
+    }
+  }
+
+  // Яркий путь набора (1, 0, 1, 0).
+  let path = ((0, 0), (1, 1), (2, 1), (3, 2), (4, 2))
+  for t in range(4) {
+    let p = pos(path.at(t).at(0), path.at(t).at(1))
+    let q = pos(path.at(t + 1).at(0), path.at(t + 1).at(1))
+    let s = seg(p, q)
+    draw.line(s.at(0), s.at(1), stroke: glow, mark: glow-head)
+  }
+
+  // Узлы слоёв.
+  for i in range(5) {
+    for j in range(counts.at(i)) {
+      let p = pos(i, j)
+      let hot = on-path(i, j)
+      draw.circle(
+        p,
+        radius: radius,
+        fill: if hot { amber.lighten(86%) } else { panel-cool },
+        stroke: 1.1pt + if hot { amber } else { cool },
+      )
+      draw.content(
+        p,
+        text(size: 0.8em, fill: ink)[$q_(#i, #j)$],
+      )
+    }
+    draw.content(
+      (i * dx, -0.58),
+      text(size: 0.8em, fill: muted)[$i = #i$],
+    )
+  }
+})
