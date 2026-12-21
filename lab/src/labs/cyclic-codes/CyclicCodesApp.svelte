@@ -452,7 +452,7 @@
             <div class="eyebrow">Кольцо многочленов</div>
             <h2>GF(2)[x]: умножение и деление</h2>
           </div>
-          <button type="button" class="cyc-reset-btn" onclick={resetPolynomialExample}>Пример из лекции</button>
+          <button type="button" class="cyc-reset-btn" onclick={resetPolynomialExample}>Пример по умолчанию</button>
         </div>
         <p class="cyc-note">
           Коэффициенты многочлена — биты 0 и 1. Сложение коэффициентов идёт по XOR; при делении вычитаемое совпадает со слагаемым.
