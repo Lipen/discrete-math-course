@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import Segmented from "../shared/Segmented.svelte";
@@ -118,6 +119,16 @@
 
   function chooseSubgroup(subgroup: Subgroup): void {
     generators = subgroup.generators.slice();
+  }
+
+  function applyChallengeScenario(): void {
+    groupId = "z12";
+    selectedElement = 4;
+    generators = [4];
+    activeTab = "subgroups";
+    if (typeof document !== "undefined") {
+      document.getElementById("panel-groups-subgroups")?.scrollIntoView({ block: "start" });
+    }
   }
 </script>
 
@@ -421,4 +432,25 @@
       </Panel>
     </div>
   {/if}
+
+  <ChallengeCard
+    title="Индекс подгруппы в Z12"
+    prompt="В группе Z12 по сложению возьмём подгруппу H = ⟨4⟩ = {0, 4, 8}, порождённую элементом 4. Найдите индекс [Z12 : H] — число смежных классов. Введите целое число."
+    inputLabel="Индекс [G : H]"
+    placeholder="число"
+    accepted={["4"]}
+    hint="Сначала найдите |H| как порядок элемента 4 в Z12, а затем разделите |G| на |H| по теореме Лагранжа."
+    explanation="Порядок элемента 4 в Z12 равен 3: 4, 8, 0. Значит |H| = 3, а |G| = 12; по Лагранжу [Z12 : H] = 12 / 3 = 4. Смежные классы a + H образуют четыре блока по три элемента."
+    applyLabel="Показать подгруппу на стенде"
+    onApply={applyChallengeScenario}
+    help={{
+      title: "Как посчитать индекс",
+      summary: "Индекс [G : H] — число левых смежных классов aH в разбиении группы.",
+      details: [
+        "Циклическая подгруппа ⟨4⟩ состоит из степеней элемента 4: 0, 4, 8.",
+        "Все смежные классы равны по размеру и не пересекаются, поэтому |G| = [G : H] · |H|.",
+        "Кнопка «Показать подгруппу на стенде» выберет Z12, соберёт H из генератора 4 и откроет разбиение на смежные классы.",
+      ],
+    }}
+  />
 </div>

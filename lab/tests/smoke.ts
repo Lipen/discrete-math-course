@@ -364,6 +364,21 @@ for (const page of pages) {
         failures.push(`${page}: общий кодер RM не построил слово длины 8`);
       const genText = await tab.locator(".rm-gen-meta").textContent();
       if (!genText?.includes("Вес слова")) failures.push(`${page}: вес слова общего RM не показан`);
+      const rmChallenge = tab.locator(".lab-challenge");
+      if ((await rmChallenge.count()) !== 1) failures.push(`${page}: мини-вызов RM не показан`);
+      await rmChallenge.locator("input").fill("10");
+      await rmChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await rmChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
+        failures.push(`${page}: неверный ответ RM-вызова не отмечен`);
+      await rmChallenge.locator("input").fill("11");
+      await rmChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await rmChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
+        failures.push(`${page}: верный ответ RM-вызова не принят`);
+      await rmChallenge.getByRole("button", { name: "Показать RM(2,4) на стенде", exact: true }).click();
+      await tab.waitForTimeout(80);
+      const rmMetrics = await tab.locator("#panel-rm-family .rm-metric b").allTextContents();
+      if (!rmMetrics.includes("16") || !rmMetrics.includes("11") || !rmMetrics.includes("4"))
+        failures.push(`${page}: мини-вызов не выставил RM(2,4)`);
     }
 
     if (page === "hamming.html") {
@@ -419,6 +434,24 @@ for (const page of pages) {
       await tab.waitForTimeout(80);
       if ((await tab.locator(".grp-coset").count()) !== 6)
         failures.push(`${page}: тривиальная подгруппа должна давать шесть классов`);
+      const groupsChallenge = tab.locator(".lab-challenge");
+      if ((await groupsChallenge.count()) !== 1) failures.push(`${page}: мини-вызов групп не показан`);
+      await groupsChallenge.locator("input").fill("3");
+      await groupsChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await groupsChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
+        failures.push(`${page}: неверный ответ групп не отмечен`);
+      await groupsChallenge.locator("input").fill("4");
+      await groupsChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await groupsChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
+        failures.push(`${page}: верный ответ групп не принят`);
+      await groupsChallenge.getByRole("button", { name: "Показать подгруппу на стенде", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".grp-coset").count()) !== 4) failures.push(`${page}: мини-вызов не выставил Z12 с H=⟨4⟩`);
+      if (
+        (await tab.getByRole("tab", { name: "Подгруппы и Лагранж", exact: true }).getAttribute("aria-selected")) !==
+        "true"
+      )
+        failures.push(`${page}: мини-вызов не открыл вкладку подгрупп`);
     }
 
     if (page === "cyclic-codes.html") {
@@ -452,6 +485,23 @@ for (const page of pages) {
       await tab.waitForTimeout(80);
       if ((await tab.locator(".cyc-division-steps li").count()) !== 1)
         failures.push(`${page}: пример деления x^5+x^3+1 на x^3+x+1 не показан`);
+      const cycChallenge = tab.locator(".lab-challenge");
+      if ((await cycChallenge.count()) !== 1) failures.push(`${page}: мини-вызов циклического кода не показан`);
+      await cycChallenge.locator("input").fill("1101000");
+      await cycChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await cycChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
+        failures.push(`${page}: неверное слово циклического вызова не отмечено`);
+      await cycChallenge.locator("input").fill("1101001");
+      await cycChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await cycChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
+        failures.push(`${page}: верное слово циклического вызова не принято`);
+      await cycChallenge.getByRole("button", { name: "Показать кодирование на стенде", exact: true }).click();
+      await tab.waitForTimeout(80);
+      const cycWord = await tab.locator(".cyc-word-display .lab-bit-cell").allTextContents();
+      if (cycWord.join("") !== "1101001")
+        failures.push(`${page}: мини-вызов не выставил систематическое слово 1101001`);
+      if (!(await tab.locator("#panel-cyclic-coder").isVisible()))
+        failures.push(`${page}: мини-вызов не открыл вкладку кодера`);
     }
 
     if (page === "combinatorics.html") {
@@ -1043,6 +1093,22 @@ for (const page of pages) {
         failures.push(`${page}: вкладка Диффи — Хеллман не записалась в hash`);
       const dhA = (await tab.locator(".rsa-dh-a-value").textContent()) ?? "";
       if (!dhA.trim()) failures.push(`${page}: DH не посчитал открытый ключ A`);
+      const rsaChallenge = tab.locator(".lab-challenge");
+      if ((await rsaChallenge.count()) !== 1) failures.push(`${page}: мини-вызов RSA не показан`);
+      await rsaChallenge.locator("input").fill("2752");
+      await rsaChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await rsaChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
+        failures.push(`${page}: неверный ответ RSA-вызова не отмечен`);
+      await rsaChallenge.locator("input").fill("2753");
+      await rsaChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await rsaChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
+        failures.push(`${page}: верный ответ RSA-вызова не принят`);
+      await rsaChallenge.getByRole("button", { name: "Показать ключ на стенде", exact: true }).click();
+      await tab.waitForTimeout(80);
+      const rsaD = (await tab.locator(".rsa-key-d").first().textContent()) ?? "";
+      if (!rsaD.includes("2753")) failures.push(`${page}: мини-вызов не выставил d=2753`);
+      if (!(await tab.locator("#panel-rsa-rsa").isVisible()))
+        failures.push(`${page}: мини-вызов не открыл вкладку ключей RSA`);
     }
 
     if (page === "statements.html") {
@@ -1104,6 +1170,22 @@ for (const page of pages) {
       if ((await tab.locator("#stream-bits").count()) !== 1) failures.push(`${page}: поле потока битов не показано`);
       await tab.getByRole("tab", { name: "Дерево", exact: true }).click();
       await tab.waitForTimeout(80);
+      const hufChallenge = tab.locator(".lab-challenge");
+      if ((await hufChallenge.count()) !== 1) failures.push(`${page}: мини-вызов Хаффмана не показан`);
+      await hufChallenge.locator("input").fill("1/2");
+      await hufChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await hufChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
+        failures.push(`${page}: неверная сумма Крафта не отмечена`);
+      await hufChallenge.locator("input").fill("3/4");
+      await hufChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await hufChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
+        failures.push(`${page}: верная сумма Крафта не принята`);
+      await hufChallenge.getByRole("button", { name: "Открыть набор в Крафте", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator("#kraft-lengths").inputValue()) !== "1, 3, 4, 4")
+        failures.push(`${page}: мини-вызов не подставил длины 1, 3, 4, 4`);
+      if ((await tab.getByRole("tab", { name: "Крафт", exact: true }).getAttribute("aria-selected")) !== "true")
+        failures.push(`${page}: мини-вызов не открыл вкладку Крафта`);
     }
 
     if (page === "hamming.html") {

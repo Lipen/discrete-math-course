@@ -1,4 +1,5 @@
 <script>
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
@@ -513,6 +514,16 @@
     return factors
       .map((factor) => (factor.exponent === 1 ? `${factor.prime}` : `${factor.prime}^${factor.exponent}`))
       .join(" · ");
+  }
+
+  function applyChallengeScenario() {
+    activeTab = "rsa";
+    choosePreset("book");
+    channelMode = "encrypt";
+    powStep = 0;
+    if (typeof document !== "undefined") {
+      document.getElementById("panel-rsa-rsa")?.scrollIntoView({ block: "start" });
+    }
   }
 
   function setChannelMode(next) {
@@ -1602,4 +1613,25 @@
       </Panel>
     </div>
   {/if}
+
+  <ChallengeCard
+    title="Найдите закрытый показатель"
+    prompt="В учебном RSA выбраны простые p = 61 и q = 53, открытый показатель e = 17. Найдите закрытый ключ d из условия e·d ≡ 1 (mod φ(n)). Введите целое число."
+    inputLabel="Закрытый показатель d"
+    placeholder="число"
+    accepted={["2753"]}
+    hint="Сначала φ(n) = (p − 1)(q − 1) = 60 · 52 = 3120. Затем найдите обратный к 17 по модулю 3120 расширенным алгоритмом Евклида."
+    explanation="φ(n) = 60 · 52 = 3120. Расширенный Евклид даёт 17 · 2753 = 46801 = 15 · 3120 + 1, поэтому d = 2753. Открытый ключ — (3233, 17), закрытый — (3233, 2753)."
+    applyLabel="Показать ключ на стенде"
+    onApply={applyChallengeScenario}
+    help={{
+      title: "Обратный элемент по модулю",
+      summary: "Закрытый показатель d — обратный к e в кольце вычетов по модулю φ(n).",
+      details: [
+        "Для простых p и q функция Эйлера равна φ(n) = (p − 1)(q − 1).",
+        "Условие e·d ≡ 1 (mod φ(n)) означает, что e·d − 1 делится на φ(n); d находится расширенным алгоритмом Евклида.",
+        "Кнопка «Показать ключ на стенде» выставит p = 61, q = 53, e = 17 и сообщение 65, чтобы сверить все числа.",
+      ],
+    }}
+  />
 </div>

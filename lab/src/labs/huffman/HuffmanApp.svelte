@@ -1,5 +1,6 @@
 <script>
   import { fmt } from "../../core/bits";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
@@ -128,6 +129,14 @@
       "Префиксность — условие однозначного чтения потока без разделителей.",
     ],
   };
+
+  function applyChallengeScenario() {
+    lengthText = "1, 3, 4, 4";
+    activeTab = "kraft";
+    if (typeof document !== "undefined") {
+      document.getElementById("panel-huffman-kraft")?.scrollIntoView({ block: "start" });
+    }
+  }
 
   const model = $derived(computeHuffman(appliedEntries));
   const layout = $derived(layoutTree(model.tree, model.codes));
@@ -1160,6 +1169,27 @@
       </Panel>
     </div>
   {/if}
+
+  <ChallengeCard
+    title="Проверьте длины по Крафту"
+    prompt="Для префиксного кода выбраны длины кодовых слов 1, 3, 4, 4. Найдите сумму Крафта Σ 2^(−l_i). Введите несократимую дробь или десятичную дробь."
+    inputLabel="Сумма Крафта"
+    placeholder="например, 3/4"
+    accepted={["3/4", "0.75", "0,75"]}
+    hint="2^(−1) = 1/2, 2^(−3) = 1/8, а два слагаемых 2^(−4) вместе дают ещё 1/8. Сложите три доли."
+    explanation="1/2 + 1/8 + 1/16 + 1/16 = 1/2 + 1/8 + 1/8 = 3/4 = 0.75. Сумма не превосходит 1, поэтому набор длин допустим; запас 1/4 означает, что дерево неполное и в нём можно продолжить лист."
+    applyLabel="Открыть набор в Крафте"
+    onApply={applyChallengeScenario}
+    help={{
+      title: "Неравенство Крафта",
+      summary: "Сумма Σ 2^(−l_i) по длинам префиксного кода не может превышать 1.",
+      details: [
+        "Кодовое слово длины l занимает отрезок длины 2^(−l) на единичном интервале.",
+        "Равенство 1 означает полное дерево; сумма меньше 1 оставляет свободное место, а больше 1 невозможна для префиксного кода.",
+        "Кнопка «Открыть набор в Крафте» подставит длины 1, 3, 4, 4 в проверку и нарисует их отрезки на [0, 1).",
+      ],
+    }}
+  />
 </div>
 
 <style>

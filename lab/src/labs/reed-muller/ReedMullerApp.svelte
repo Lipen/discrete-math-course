@@ -1,4 +1,5 @@
 <script>
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
@@ -265,6 +266,15 @@
     markCustom();
     activeTab = "decoder";
     setTabHash("decoder");
+  }
+
+  function applyChallengeScenario() {
+    activeTab = "family";
+    setTabHash("family");
+    setExplorer(4, 2);
+    if (typeof document !== "undefined") {
+      document.getElementById("panel-rm-family")?.scrollIntoView({ block: "start" });
+    }
   }
 </script>
 
@@ -784,4 +794,25 @@
   </Panel>
   </details>
   {/if}
+
+  <ChallengeCard
+    title="Размерность RM(2,4)"
+    prompt="Код Рида–Маллера RM(2,4) задаётся многочленами от 4 переменных степени не выше 2. Найдите его размерность k — число независимых мономов. Введите целое число."
+    inputLabel="Размерность k"
+    placeholder="число"
+    accepted={["11"]}
+    hint="Сложите число мономов степеней 0, 1 и 2: C(4,0) + C(4,1) + C(4,2)."
+    explanation="k = 1 + 4 + 6 = 11; длина n = 2^4 = 16, минимальное расстояние d = 2^(4 − 2) = 4. Многочлены степени ≤ 2 дают 11 независимых таблиц истинности."
+    applyLabel="Показать RM(2,4) на стенде"
+    onApply={applyChallengeScenario}
+    help={{
+      title: "Как устроена размерность RM(r,m)",
+      summary: "Каждый моном степени не выше r задаёт одну координату базиса кода.",
+      details: [
+        "Число мономов степени i от m переменных равно C(m, i); степени суммируются от 0 до r.",
+        "Для RM(2,4): 1 константа, 4 линейных и 6 квадратичных мономов.",
+        "Кнопка «Показать RM(2,4) на стенде» переключит вкладку семейства, выставит m = 4, r = 2 и покажет параметры и спектр.",
+      ],
+    }}
+  />
 </div>

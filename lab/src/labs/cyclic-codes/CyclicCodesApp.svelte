@@ -1,5 +1,6 @@
 <script lang="ts">
   import BitRow from "../shared/BitRow.svelte";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
@@ -213,6 +214,18 @@
 
   function resetCode(): void {
     choosePreset("hamming7");
+  }
+
+  function applyChallengeScenario(): void {
+    applyCode(7, [1]);
+    message = 0b1101;
+    mode = "systematic";
+    errorMask = 0;
+    errorCursor = 0;
+    activeTab = "coder";
+    if (typeof document !== "undefined") {
+      document.getElementById("panel-cyclic-coder")?.scrollIntoView({ block: "start" });
+    }
   }
 
   function toggleFactor(index: number): void {
@@ -702,4 +715,25 @@
       </Panel>
     </div>
   {/if}
+
+  <ChallengeCard
+    title="Закодируйте сообщение циклически"
+    prompt="В циклическом коде Хэмминга (7,4) с порождающим многочленом g(x) = x^3 + x + 1 систематически кодируют сообщение m = 1101, то есть m(x) = x^3 + x^2 + 1. Введите семибитное кодовое слово c = c_6…c_0 без пробелов."
+    inputLabel="Кодовое слово"
+    placeholder="7 бит"
+    accepted={["1101001"]}
+    hint="Сдвиньте сообщение на n − k = 3 разряда: x^3m(x) = x^6 + x^5 + x^3. Разделите на g(x) и прибавьте остаток r(x) по GF(2)."
+    explanation="x^3m(x) = x^6 + x^5 + x^3; деление на g(x) = x^3 + x + 1 даёт остаток r(x) = 1. Тогда c(x) = x^3m(x) + r(x) = x^6 + x^5 + x^3 + 1, то есть c = 1101001. Хвост 001 — три проверочных бита."
+    applyLabel="Показать кодирование на стенде"
+    onApply={applyChallengeScenario}
+    help={{
+      title: "Как получить систематическое слово",
+      summary: "Сообщение ставят в старшие коэффициенты, а остаток от деления на g(x) — в младшие.",
+      details: [
+        "При n = 7 и k = 4 сдвиг равен n − k = 3: m(x) умножают на x^3.",
+        "Остаток r(x) ищется делением x^3m(x) на g(x) по модулю 2; вычитание совпадает со сложением.",
+        "Кодовое слово c(x) = x^3m(x) + r(x) делится на g(x), а первые четыре бита c_6c_5c_4c_3 совпадают с сообщением.",
+      ],
+    }}
+  />
 </div>
