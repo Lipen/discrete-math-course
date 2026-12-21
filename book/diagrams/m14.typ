@@ -108,7 +108,7 @@
       <up-left>,
       c-atom,
       t-bd + c-bd,
-      [unit propagation],
+      [распространение],
       [$(not x or y) -> y = 1$],
     ),
     dnode(
@@ -126,7 +126,7 @@
       <up-right>,
       c-atom,
       t-bd + c-bd,
-      [unit propagation],
+      [распространение],
       [$(x or y) -> y = 1$],
     ),
     dnode(
