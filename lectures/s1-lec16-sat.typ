@@ -1,4 +1,4 @@
-// s1, лекция 16 --- Задача выполнимости (SAT) (22--23 декабря).
+// s1, лекция 16 --- Задача выполнимости (22--23 декабря).
 #import "theme.typ": *
 #import "diagrams/ghosts.typ": (
   map-coloring-ghost, sat-ghost, syntax-semantics-ghost,
@@ -15,7 +15,7 @@
 #let table-rule = (x, y) => if y == 0 { (bottom: 0.8pt) }
 
 #show: slides.with(
-  title: [Задача выполнимости (SAT)],
+  title: [Задача выполнимости],
   date: "Осень 2026",
   authors: "Константин Чухарев",
   module: "boolean",
