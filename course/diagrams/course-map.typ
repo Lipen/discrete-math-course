@@ -20,7 +20,7 @@
     ..module-row([Формальная логика], [9--11]),
     ..module-row([Булева алгебра и схемы], [12--14]),
     ..module-row([Коды и информация], [15]),
-    ..module-row([SAT: DPLL и CDCL], [16]),
+    ..module-row([SAT: кодирование задач], [16]),
     table.cell(colspan: 2, inset: (x: 8pt, y: 8pt))[
       #text(weight: "bold")[Семестр 2]
     ],
