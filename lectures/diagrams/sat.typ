@@ -482,3 +482,52 @@
 
 #let dpll-flow = sat-flow([Упростить], [Откат])
 #let cdcl-flow = sat-flow([Распространение], [Анализ \ обучение \ backjump])
+
+// ── Totalizer: дерево слияний унарных сумм ──
+#let totalizer-tree = canvas({
+  let edge = (paint: ink-soft, thickness: 1.2pt, cap: "round")
+  let leaf(x, body) = {
+    draw.circle((x, 0), radius: 0.27, fill: panel-cool, stroke: 1.1pt + cool)
+    draw.content((x, 0), text(fill: ink)[#body])
+  }
+  let node(pos, w, h, title, vars, tone: cool, fill: panel-cool) = {
+    draw.rect(
+      (pos.at(0) - w / 2, pos.at(1) + h / 2),
+      (pos.at(0) + w / 2, pos.at(1) - h / 2),
+      radius: 0.14,
+      fill: fill,
+      stroke: 1.1pt + tone,
+    )
+    draw.content(
+      (pos.at(0), pos.at(1) + 0.18),
+      text(size: 0.7em, fill: tone, weight: "bold")[#title],
+    )
+    draw.content(
+      (pos.at(0), pos.at(1) - 0.18),
+      text(size: 0.85em, fill: ink)[#vars],
+    )
+  }
+  let a = (-1.5, 1.35)
+  let b = (1.5, 1.35)
+  let c = (0, 2.7)
+
+  draw.line((-2.2, 0.27), (-1.5, 0.94), stroke: edge)
+  draw.line((-0.8, 0.27), (-1.5, 0.94), stroke: edge)
+  draw.line((0.8, 0.27), (1.5, 0.94), stroke: edge)
+  draw.line((2.2, 0.27), (1.5, 0.94), stroke: edge)
+  draw.line((-1.5, 1.76), (0, 2.25), stroke: edge)
+  draw.line((1.5, 1.76), (0, 2.25), stroke: edge)
+
+  leaf(-2.2, $x_1$)
+  leaf(-0.8, $x_2$)
+  leaf(0.8, $x_3$)
+  leaf(2.2, $x_4$)
+  node(a, 1.45, 0.82, [A], $a_1, a_2$)
+  node(b, 1.45, 0.82, [B], $b_1, b_2$)
+  node(c, 2.05, 0.9, [C], $c_1, c_2, c_3$, tone: green, fill: panel-green)
+  draw.content(
+    (2.55, 2.7),
+    anchor: "west",
+    text(size: 0.78em, fill: ink-soft)[$K + 1 = 3$],
+  )
+})
