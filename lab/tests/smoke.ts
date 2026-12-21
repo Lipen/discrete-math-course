@@ -283,9 +283,9 @@ for (const page of pages) {
     if (page === "reed-solomon.html") {
       if ((await tab.locator(".rs-slot").count()) !== 7) failures.push(`${page}: слово RS(7,k) не построено`);
       if ((await tab.locator(".rs-slot.is-error").count()) !== 2)
-        failures.push(`${page}: две книжные ошибки не отмечены`);
+        failures.push(`${page}: две стартовые ошибки не отмечены`);
       const initial = await tab.locator(".rs-verdict").textContent();
-      if (!initial?.includes("Ошибки 2")) failures.push(`${page}: книжный пример не декодирован`);
+      if (!initial?.includes("Ошибки 2")) failures.push(`${page}: стартовый пример не декодирован`);
       await tab.locator(".rs-preset-control select").selectOption("clean");
       await tab.waitForTimeout(80);
       await tab.locator(".rs-received select").first().selectOption("0");
@@ -314,7 +314,7 @@ for (const page of pages) {
     if (page === "reed-muller.html") {
       if ((await tab.locator(".rm-received").count()) !== 8) failures.push(`${page}: стартовое слово m=3 не построено`);
       if ((await tab.locator(".rm-received.is-error").count()) !== 1)
-        failures.push(`${page}: ошибка из книги не отмечена`);
+        failures.push(`${page}: стартовая ошибка не отмечена`);
       const initial = await tab.locator(".rm-verdict").textContent();
       if (!initial?.includes("Ошибок 1")) failures.push(`${page}: стартовый вердикт неверен`);
       if ((await tab.locator(".rm-hamming-details").count()) !== 1)
