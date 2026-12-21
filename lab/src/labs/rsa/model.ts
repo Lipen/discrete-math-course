@@ -650,6 +650,89 @@ export function commonModulus(n: bigint, e1: bigint, e2: bigint, message: bigint
   return { ok: true, c1, c2, u: bezout.x, v: bezout.y, recovered: (left * right) % n };
 }
 
+export interface BroadcastResult {
+  ok: boolean;
+  moduli: bigint[];
+  ciphers: bigint[];
+  combined: bigint;
+  root: bigint;
+  expected: bigint;
+  error?: string;
+}
+
+export const BROADCAST_MODULI: bigint[] = [55n, 391n, 1189n];
+export const BROADCAST_EXPONENT = 3n;
+
+export function integerCubeRoot(value: bigint): bigint {
+  if (value < 0n) throw new RangeError("Корень из отрицательного числа не определён.");
+  if (value < 2n) return value;
+  let high = 1n;
+  while (high * high * high <= value) high *= 2n;
+  let low = high / 2n;
+  while (low + 1n < high) {
+    const middle = (low + high) / 2n;
+    if (middle * middle * middle <= value) low = middle;
+    else high = middle;
+  }
+  return low;
+}
+
+export function broadcastAttack(
+  message: bigint,
+  moduli: bigint[] = BROADCAST_MODULI,
+  exponent: bigint = BROADCAST_EXPONENT,
+): BroadcastResult {
+  const empty: BroadcastResult = {
+    ok: false,
+    moduli: moduli.slice(),
+    ciphers: [],
+    combined: 0n,
+    root: 0n,
+    expected: message,
+    error: "",
+  };
+  if (moduli.length < 3) return { ...empty, error: "Для широковещательной атаки нужны три модуля." };
+  if (exponent < 2n) return { ...empty, error: "Малая экспонента должна быть не меньше 2." };
+  for (let i = 0; i < moduli.length; i++) {
+    if (moduli[i] <= 1n) return { ...empty, error: "Каждый модуль должен быть больше 1." };
+    for (let j = i + 1; j < moduli.length; j++) {
+      if (gcd(moduli[i], moduli[j]) !== 1n) {
+        return { ...empty, error: "Модули должны быть попарно взаимно просты." };
+      }
+    }
+  }
+  if (message < 0n) return { ...empty, error: "Сообщение должно быть неотрицательным." };
+  let bound = moduli[0];
+  for (const modulus of moduli) {
+    if (modulus < bound) bound = modulus;
+  }
+  if (message >= bound) return { ...empty, error: "Сообщение должно быть меньше каждого модуля." };
+
+  const ciphers = moduli.map((modulus) => modPow(message, exponent, modulus));
+  let combined = 0n;
+  let product = 1n;
+  for (let i = 0; i < moduli.length; i++) {
+    const modulus = moduli[i];
+    const inverse = modInverse(product % modulus, modulus);
+    if (inverse === null) return { ...empty, error: "Не удалось собрать остатки по КТО." };
+    const step = normalize((ciphers[i] - combined) * inverse, modulus);
+    combined += product * step;
+    product *= modulus;
+    combined = normalize(combined, product);
+  }
+  const root = integerCubeRoot(combined);
+  const exact = root ** exponent === combined;
+  return {
+    ok: exact,
+    moduli: moduli.slice(),
+    ciphers,
+    combined,
+    root,
+    expected: message,
+    error: exact ? "" : "m^e не меньше произведения модулей: одного КТО недостаточно.",
+  };
+}
+
 export function clampBig(value: bigint, n: bigint): bigint {
   if (n <= 1n) return 0n;
   if (value < 0n) return 0n;

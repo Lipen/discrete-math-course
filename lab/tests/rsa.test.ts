@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
+  BROADCAST_MODULI,
   bitLength,
+  broadcastAttack,
   commonModulus,
   crtDecrypt,
   DH_PRESETS,
@@ -17,6 +19,7 @@ import {
   gcd,
   generateKeyPair,
   generatePrime,
+  integerCubeRoot,
   isPrime,
   malleability,
   modInverse,
@@ -410,5 +413,18 @@ describe("Diffie–Hellman", () => {
     const pohlig = dhPohligHellman(prime, 2n, 2n);
     expect(pohlig.ok).toBe(false);
     expect(pohlig.error).toContain("166667");
+  });
+
+  test("broadcast attack recovers a small message from three e = 3 ciphertexts", () => {
+    const attack = broadcastAttack(42n);
+    expect(attack.ok).toBe(true);
+    expect(attack.moduli).toEqual(BROADCAST_MODULI);
+    expect(attack.ciphers).toEqual([42n ** 3n % 55n, 42n ** 3n % 391n, 42n ** 3n % 1189n]);
+    expect(attack.root).toBe(42n);
+    expect(attack.combined).toBe(42n ** 3n);
+    expect(integerCubeRoot(27n)).toBe(3n);
+    expect(integerCubeRoot(26n)).toBe(2n);
+    expect(broadcastAttack(1000n).ok).toBe(false);
+    expect(broadcastAttack(42n, [55n, 55n, 1189n]).ok).toBe(false);
   });
 });

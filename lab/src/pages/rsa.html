@@ -1,41 +1,64 @@
 <!doctype html>
 <html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Учебный RSA: ключи и атаки · лаборатория</title>
-<!-- @head -->
-<link rel="stylesheet" href="../static/lab.css">
-<link rel="stylesheet" href="/vendor/katex/katex.min.css">
-<link rel="stylesheet" href="../static/labs-base.css">
-<link rel="stylesheet" href="../static/rsa.css">
-</head>
-<body>
-<header class="lab-header">
-<nav class="lab-nav">
-<a href="index.html">← Все лаборатории</a>
-<span class="sep">/</span>
-<span class="here">RSA</span>
-</nav>
-<h1>Учебный RSA: ключи и атаки</h1>
-<p class="lead">
-Сгенерируйте ключи, зашифруйте и подпишите сообщение, затем попробуйте атаки: общий модуль, малую экспоненту и факторизацию небольшого <span data-tex="n"></span>. В протоколе Диффи — Хеллмана видны дискретный логарифм, атака Полига — Хеллмана и человек посередине.
-</p>
-</header>
-<main class="lab-main">
-<div id="rsa-app" class="lab-app"></div>
-<section class="card">
-<h2>Почему RSA работает?</h2>
-<p>Выбираются простые <span data-tex="p"></span> и <span data-tex="q"></span>, <span data-tex="n = p q"></span> и <span data-tex="\varphi(n) = (p - 1)(q - 1)"></span>. Открытый показатель <span data-tex="e"></span> взаимно прост с <span data-tex="\varphi"></span>; закрытый <span data-tex="d = e^{-1} \bmod \varphi"></span> находится расширенным алгоритмом Евклида. Тогда <span data-tex="e d = 1 + k\varphi"></span>, и по теореме Эйлера <span data-tex="m^{ed} \equiv m \pmod n"></span> для обратимых <span data-tex="m"></span>; китайская теорема об остатках даёт ту же расшифровку по модулям <span data-tex="p"></span> и <span data-tex="q"></span>.</p>
-<p>Стойкость RSA опирается на трудность факторизации большого <span data-tex="n"></span>. Пресеты малы, чтобы всё считалось на глазах; настоящий RSA использует 2048-битные модули, вероятностные простые, OAEP для шифрования и PSS для подписи. Учебный RSA без паддинга податлив (malleable), а общий модуль у двух показателей вскрывает сообщение.</p>
-<h2>Почему Диффи — Хеллман ломается?</h2>
-<p>В группе <span data-tex="\mathbb{Z}_p^*"></span> возведение в степень <span data-tex="g^x \bmod p"></span> считается быстро, а обратный дискретный логарифм для большого <span data-tex="p"></span> — нет. Алиса и Боб публикуют <span data-tex="A = g^a"></span> и <span data-tex="B = g^b"></span> и получают один секрет <span data-tex="s = g^{ab}"></span>. Если <span data-tex="p - 1"></span> гладкое, Полига — Хеллман раскладывает порядок на простые степени, решает логарифм в каждой подгруппе и собирает ответ по китайской теореме об остатках. Даже при большом простом порядке атака «человек посередине» обходит математику: Ева подменяет A и B своими степенями и получает два разных секрета с Алисой и Бобом, потому что голый протокол не проверяет собеседника. Защита — аутентификация публичных ключей подписями или сертификатами.</p>
-<p class="hint">Что попробовать: зашифруйте сообщение на малом модуле, затем поменяйте бит шифртекста и посмотрите, как меняется расшифровка; в режиме общего модуля проверьте, почему два разных <span data-tex="e"></span> перестают защищать сообщение. Для Диффи — Хеллмана выберите гладкое <span data-tex="p-1"></span> и проследите сборку секрета по подгруппам.</p>
-</section>
-</main>
-<footer class="footer">Лаборатория · RSA</footer>
-<script src="/vendor/katex/katex.min.js"></script>
-<script type="module" src="../entries/site.ts"></script>
-<script type="module" src="./rsa.ts"></script>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Учебный RSA: ключи и атаки · лаборатория</title>
+    <!-- @head -->
+    <link rel="stylesheet" href="../static/lab.css">
+    <link rel="stylesheet" href="/vendor/katex/katex.min.css">
+    <link rel="stylesheet" href="../static/labs-base.css">
+    <link rel="stylesheet" href="../static/rsa.css">
+  </head>
+  <body>
+    <header class="lab-header">
+      <nav class="lab-nav">
+        <a href="index.html">← Все лаборатории</a>
+        <span class="sep">/</span>
+        <span class="here">RSA</span>
+      </nav>
+      <h1>Учебный RSA: ключи и атаки</h1>
+      <p class="lead">
+        Пройдите практический маршрут: соберите ключи, проведите сообщение через канал, проверьте подпись и разберите,
+        как учебный RSA ломается от малой экспоненты, общего модуля или слишком маленького <span data-tex="n"></span>.
+        Вкладка Диффи — Хеллмана показывает обмен ключами, дискретный логарифм и человека посередине.
+      </p>
+    </header>
+    <main class="lab-main">
+      <div id="rsa-app" class="lab-app"></div>
+      <section class="card rsa-cheatsheet">
+        <h2>Формулы под рукой</h2>
+        <div class="rsa-cheat-grid">
+          <article class="rsa-cheat-card">
+            <h3>Ключи RSA</h3>
+            <p><span data-tex="n = p q"></span>, <span data-tex="\varphi(n) = (p - 1)(q - 1)"></span> и <span data-tex="e d \equiv 1 \pmod{\varphi(n)}"></span>.</p>
+            <p>Открытый ключ — <span data-tex="(n, e)"></span>, закрытый — <span data-tex="(n, d)"></span>. Сообщение всегда берут по модулю <span data-tex="n"></span>.</p>
+          </article>
+          <article class="rsa-cheat-card">
+            <h3>Канал и подпись</h3>
+            <p>Шифрование: <span data-tex="c = m^e \bmod n"></span>, расшифровка <span data-tex="m = c^d \bmod n"></span>.</p>
+            <p>Подпись: <span data-tex="s = m^d \bmod n"></span>, проверка <span data-tex="s^e \equiv m \pmod n"></span>. В реальных схемах добавляют хеш и OAEP или PSS.</p>
+          </article>
+          <article class="rsa-cheat-card">
+            <h3>Границы модели</h3>
+            <p>Без паддинга шифротекст податлив. Общий модуль с двумя <span data-tex="e"></span> и малая экспонента <span data-tex="e = 3"></span> при трёх модулях вскрывают сообщение по линейной комбинации и КТО.</p>
+            <p>Факторизация <span data-tex="n = p q"></span> сразу даёт <span data-tex="\varphi(n)"></span> и закрытый ключ.</p>
+          </article>
+          <article class="rsa-cheat-card">
+            <h3>Диффи — Хеллман</h3>
+            <p>Алиса и Боб публикуют <span data-tex="A = g^a"></span> и <span data-tex="B = g^b"></span>; общий секрет <span data-tex="s = B^a = A^b = g^{ab} \bmod p"></span>.</p>
+            <p>Атака Полига — Хеллмана работает при гладком <span data-tex="p - 1"></span>, а подмена публичных значений без аутентификации даёт человека посередине.</p>
+          </article>
+        </div>
+        <p class="hint">
+          Что попробовать: начните с малого пресета <span data-tex="(55, 3)"></span>, включите пошаговую расшифровку, затем
+          откройте вкладку атак и проверьте каждую границу на своих числах.
+        </p>
+      </section>
+    </main>
+    <footer class="footer">Лаборатория · RSA</footer>
+    <script src="/vendor/katex/katex.min.js"></script>
+    <script type="module" src="../entries/site.ts"></script>
+    <script type="module" src="./rsa.ts"></script>
+  </body>
 </html>

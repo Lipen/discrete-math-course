@@ -963,14 +963,40 @@ for (const page of pages) {
       if (!cipher.includes("2790")) failures.push(`${page}: стартовый шифротекст не 2790`);
       const decrypted = (await tab.locator(".rsa-decrypt-value").textContent()) ?? "";
       if (!decrypted.includes("65")) failures.push(`${page}: расшифровка не вернула 65`);
+      if ((await tab.locator(".rsa-pow-step").count()) !== 1)
+        failures.push(`${page}: пошаговое возведение в степень не показано`);
+      await tab.locator(".rsa-pow-controls button").last().click();
+      await tab.waitForTimeout(60);
+      const powCount = (await tab.locator(".rsa-pow-count").textContent()) ?? "";
+      if (!powCount.includes("шаг 2 /")) failures.push(`${page}: шаг возведения в степень не переключился`);
+      await tab.getByRole("tab", { name: "Атаки" }).click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".rsa-attack-card").count()) !== 4)
+        failures.push(`${page}: в лаборатории не четыре сценария атак`);
+      if ((await tab.locator(".rsa-attack-flow").count()) !== 1)
+        failures.push(`${page}: схема выбранной атаки не показана`);
+      await tab.getByRole("button", { name: /Общий модуль/ }).click();
+      await tab.waitForTimeout(80);
       const common = (await tab.locator(".rsa-common-recovered").textContent()) ?? "";
       if (!common.includes("42")) failures.push(`${page}: общий модуль не восстановил 42`);
+      await tab.getByRole("button", { name: /Малая экспонента/ }).click();
+      await tab.waitForTimeout(80);
+      const broadcast = (await tab.locator(".rsa-broadcast-recovered").textContent()) ?? "";
+      if (!broadcast.includes("42")) failures.push(`${page}: малая экспонента не восстановила 42`);
+      await tab.getByRole("tab", { name: "Ключи и шифр" }).click();
+      await tab.waitForTimeout(80);
       await tab.locator(".rsa-preset-control select").selectOption("toy");
       await tab.waitForTimeout(100);
       const toyN = (await tab.locator(".rsa-key-n").textContent()) ?? "";
       if (!toyN.includes("55")) failures.push(`${page}: пресет toy не дал n = 55`);
       const toyCipher = (await tab.locator(".rsa-cipher-value").textContent()) ?? "";
       if (!toyCipher.includes("13")) failures.push(`${page}: пресет toy не дал c = 13`);
+      await tab.getByRole("button", { name: "Подпись", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".rsa-channel-panel h2").textContent()) !== "Подпись и проверка")
+        failures.push(`${page}: режим подписи не переключился`);
+      await tab.getByRole("button", { name: "Шифрование", exact: true }).click();
+      await tab.waitForTimeout(80);
       await tab.locator(".rsa-generate-button").click();
       try {
         await tab.waitForFunction(
@@ -983,6 +1009,10 @@ for (const page of pages) {
       }
       const primeStatus = await tab.locator(".rsa-p-status").textContent();
       if (!primeStatus?.includes("простое")) failures.push(`${page}: статус простого p не показан`);
+      await tab.getByRole("tab", { name: "Атаки" }).click();
+      await tab.waitForTimeout(80);
+      await tab.getByRole("button", { name: /Факторизация/ }).click();
+      await tab.waitForTimeout(80);
       if ((await tab.locator(".rsa-factor-skipped").count()) !== 1)
         failures.push(`${page}: факторизация большого n не ограничена`);
       await tab.getByRole("tab", { name: "Диффи — Хеллман" }).click();

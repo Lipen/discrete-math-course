@@ -1,39 +1,95 @@
+/* RSA lab: key flow, channel stepper, attack workbench and DH diagrams. */
 .lab-app .rsa-app {
   display: grid;
   gap: 16px;
 }
+
+.lab-app .rsa-tab-panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lab-app .rsa-setup-panel,
+.lab-app .rsa-channel-panel,
+.lab-app .rsa-proof-panel,
+.lab-app .rsa-attack-panel,
+.lab-app .rsa-attack-picker-panel,
+.lab-app .rsa-dh-panel,
+.lab-app .rsa-dh-work-panel {
+  min-width: 0;
+}
+
+.lab-app .rsa-formula {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  background: var(--surface-2);
+  font-size: 0.95em;
+  overflow-x: auto;
+}
+
+.lab-app .rsa-formula .formula {
+  max-width: 100%;
+}
+
+/* Controls and key cards */
 .lab-app .rsa-controls {
   align-items: flex-end;
 }
+
 .lab-app .rsa-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
 }
+
 .lab-app .rsa-field input,
 .lab-app .rsa-field select {
   min-width: 0;
   font-family: var(--mono);
   font-size: 13px;
 }
+
 .lab-app .rsa-preset-control select {
   min-width: min(320px, 100%);
   max-width: 100%;
 }
+
 .lab-app .rsa-field input {
   width: 120px;
 }
+
 .lab-app .rsa-p-select input,
 .lab-app .rsa-q-select input {
   width: 140px;
 }
+
 .lab-app .rsa-e-select input {
   width: 110px;
 }
+
 .lab-app .rsa-message input {
   width: 150px;
 }
+
+.lab-app .rsa-r-input input {
+  width: 110px;
+}
+
+.lab-app .rsa-common-m-input input,
+.lab-app .rsa-broadcast-m-input input {
+  width: 160px;
+}
+
+.lab-app .rsa-bits-select select {
+  min-width: 110px;
+}
+
 .lab-app .rsa-generator {
   display: flex;
   flex-wrap: wrap;
@@ -43,9 +99,7 @@
   padding-top: 12px;
   border-top: 1px solid var(--line-soft);
 }
-.lab-app .rsa-bits-select select {
-  min-width: 110px;
-}
+
 .lab-app .rsa-gen-status {
   align-self: center;
   max-width: 100%;
@@ -54,403 +108,912 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+
 .lab-app .rsa-gen-status.is-error {
   color: var(--red);
 }
-.lab-app .rsa-prime-note {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  overflow-wrap: anywhere;
-}
-.lab-app .rsa-r-input,
-.lab-app .rsa-common-m-input {
-  max-width: 220px;
-  margin: 8px 0 12px;
-}
+
 .lab-app .rsa-error {
-  margin-top: 8px;
+  margin-top: 10px;
   padding: 9px 12px;
   border-left: 3px solid var(--red);
-  border-radius: 0 2px 2px 0;
+  border-radius: 0 4px 4px 0;
   background: var(--red-soft);
   color: var(--red);
   font-size: 13px;
+  line-height: 1.4;
 }
+
 .lab-app .rsa-key-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+  margin-top: 14px;
 }
+
 .lab-app .rsa-key-card {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 7px;
   min-width: 0;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--surface);
+  padding: 13px 14px;
+  border: 1px solid var(--line-soft);
+  border-top: 3px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
 }
+
+.lab-app .rsa-key-card:nth-child(1) {
+  border-top-color: var(--green);
+}
+
+.lab-app .rsa-key-card:nth-child(2) {
+  border-top-color: var(--violet);
+}
+
+.lab-app .rsa-key-card:nth-child(3) {
+  border-top-color: var(--amber);
+}
+
 .lab-app .rsa-key-label {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 11.5px;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
-.lab-app .rsa-key-card b {
+
+.lab-app .rsa-key-card > b {
   font-family: var(--mono);
   font-size: 18px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-.lab-app .rsa-key-note {
+
+.lab-app .rsa-key-note,
+.lab-app .rsa-prime-note {
   color: var(--muted);
   font-size: 12.5px;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
+
+.lab-app .rsa-prime-note {
+  font-family: var(--mono);
+}
+
 .lab-app .rsa-metrics {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 8px 14px;
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 12px;
 }
+
 .lab-app .rsa-metrics span {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
+
 .lab-app .rsa-metrics i {
   color: var(--muted);
   font-style: normal;
-  font-size: 12.5px;
+  font-size: 11px;
 }
+
 .lab-app .rsa-metrics b {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Pipeline diagrams */
+.lab-app .rsa-flow,
+.lab-app .rsa-attack-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 14px;
+  padding: 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.lab-app .rsa-flow {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.lab-app .rsa-flow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab-app .rsa-flow-node {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 130px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+}
+
+.lab-app .rsa-flow-node > span:first-child {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lab-app .rsa-flow-node b {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .rsa-flow-node small {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.lab-app .rsa-flow-node.is-operation {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+}
+
+.lab-app .rsa-flow-node.is-result {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.lab-app .rsa-flow-node.is-tampered {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.lab-app .rsa-flow-node.is-shared {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lab-app .rsa-flow-arrow {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.lab-app .rsa-arrow-attack {
+  color: var(--amber);
+}
+
+.lab-app .rsa-flow-key-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lab-app .rsa-flow-key {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.lab-app .rsa-flow-key span {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.lab-app .rsa-flow-key b {
   font-size: 15px;
 }
-.lab-app .rsa-work,
-.lab-app .rsa-attacks,
-.lab-app .rsa-bottom,
-.lab-app .rsa-dh-grid {
+
+.lab-app .rsa-flow-key.is-public {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.lab-app .rsa-flow-key.is-private {
+  border-color: var(--violet);
+  background: var(--violet-soft);
+}
+
+.lab-app .rsa-flow-channel-gap {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.lab-app .rsa-flow-kicker {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lab-app .rsa-flow-branches {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
+  gap: 8px;
+  flex: 1 1 220px;
+  min-width: 0;
 }
-.lab-app .rsa-bottom {
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+
+.lab-app .rsa-flow-branches-three {
+  flex: 2 1 360px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+
+/* Channel results and stepper */
 .lab-app .rsa-result-lines {
   display: grid;
   gap: 8px;
   margin: 8px 0 12px;
 }
+
 .lab-app .rsa-result-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  display: grid;
+  grid-template-columns: minmax(120px, auto) minmax(0, 1fr) auto;
   gap: 8px 12px;
-  padding: 8px 10px;
+  align-items: baseline;
+  padding: 9px 11px;
   border: 1px solid var(--line-soft);
-  border-radius: 2px;
+  border-radius: 5px;
   background: var(--surface);
 }
+
 .lab-app .rsa-result-label {
-  min-width: 125px;
   color: var(--muted);
   font-family: var(--mono);
   font-size: 12.5px;
 }
+
 .lab-app .rsa-result-line b {
   font-family: var(--mono);
   font-size: 15px;
   overflow-wrap: anywhere;
 }
-.lab-app .rsa-message-value,
-.lab-app .rsa-cipher-value,
-.lab-app .rsa-decrypt-value {
-  font-size: 18px;
-}
+
 .lab-app .rsa-result-tail {
   color: var(--muted);
   font-size: 12.5px;
-  margin-left: auto;
+  text-align: right;
 }
-.lab-app .rsa-checks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  margin: 8px 0;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-}
-.lab-app .rsa-checks b {
-  color: var(--ink);
-}
+
 .lab-app .rsa-verdict {
-  margin-top: 10px;
-  padding: 9px 11px;
+  padding: 9px 12px;
   border-left: 3px solid var(--line);
-  border-radius: 0 2px 2px 0;
-  background: var(--surface);
+  border-radius: 0 4px 4px 0;
+  background: var(--surface-2);
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.45;
 }
+
 .lab-app .rsa-verdict.is-ok {
   border-left-color: var(--green);
   background: var(--green-soft);
-  color: var(--green);
+  color: var(--ink);
 }
+
 .lab-app .rsa-verdict.is-warn {
   border-left-color: var(--amber);
   background: var(--amber-soft);
-  color: var(--amber);
+  color: var(--ink);
 }
+
 .lab-app .rsa-verdict.is-bad {
   border-left-color: var(--red);
   background: var(--red-soft);
   color: var(--red);
 }
-.lab-app .rsa-note,
-.lab-app .rsa-muted {
-  margin: 8px 0 0;
+
+.lab-app .rsa-pow-box {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 7px;
+  background: var(--surface-2);
+}
+
+.lab-app .rsa-pow-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 10px;
+}
+
+.lab-app .rsa-pow-formula {
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+.lab-app .rsa-pow-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab-app .rsa-pow-controls button {
+  min-width: 30px;
+  padding: 4px 8px;
+  font-family: var(--mono);
+}
+
+.lab-app .rsa-pow-count {
+  min-width: 84px;
+  text-align: center;
   color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.5;
+  font-family: var(--mono);
+  font-size: 12px;
 }
-.lab-app .rsa-attack-grid {
+
+.lab-app .rsa-pow-bits {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding-bottom: 3px;
+  overflow-x: auto;
+}
+
+.lab-app .rsa-pow-bits button {
+  flex: 0 0 auto;
+  min-width: 26px;
+  height: 26px;
+  padding: 0;
+  border-color: var(--line-soft);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.lab-app .rsa-pow-bits button.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.lab-app .rsa-pow-step {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 8px;
-  margin: 10px 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
 }
-.lab-app .rsa-attack-grid div {
+
+.lab-app .rsa-pow-step > div {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 8px 10px;
+  padding: 7px 8px;
   border: 1px solid var(--line-soft);
-  border-radius: 2px;
+  border-radius: 5px;
   background: var(--surface);
+  min-width: 0;
 }
-.lab-app .rsa-attack-grid span {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-}
-.lab-app .rsa-attack-grid b {
+
+.lab-app .rsa-pow-step b {
   font-family: var(--mono);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
-.lab-app .rsa-sign-panel .rsa-result-line b,
-.lab-app .rsa-factor-panel .rsa-result-line b {
-  font-size: 14px;
-}
-.lab-app .rsa-trace {
-  margin-top: 10px;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  padding: 8px 10px;
-  background: var(--surface);
-}
-.lab-app .rsa-trace summary {
-  cursor: pointer;
+
+.lab-app .rsa-note {
+  margin: 8px 0 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
+  line-height: 1.5;
 }
-.lab-app .rsa-trace-table {
-  max-height: 280px;
-  overflow: auto;
-  margin-top: 8px;
+
+.lab-app .rsa-try {
+  margin-top: 12px;
+  padding-left: 10px;
+  border-left: 3px solid var(--accent);
+  color: var(--ink);
 }
-.lab-app .rsa-table {
-  font-family: var(--mono);
-  font-size: 12.5px;
+
+/* Proof strip */
+.lab-app .rsa-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
-.lab-app .rsa-table th,
-.lab-app .rsa-table td {
-  padding: 4px 8px;
-  text-align: left;
-}
-.lab-app .rsa-table thead th {
-  color: var(--muted);
-  font-weight: 650;
-}
-.lab-app .rsa-table tbody tr + tr {
-  border-top: 1px solid var(--line-soft);
-}
-.lab-app .rsa-dh-controls {
-  align-items: flex-end;
-  margin-bottom: 10px;
-}
-.lab-app .rsa-dh-preset-control select {
-  min-width: min(240px, 100%);
-  max-width: 100%;
-}
-.lab-app .rsa-dh-p-input input {
-  width: 96px;
-}
-.lab-app .rsa-dh-g-input input {
-  width: 110px;
-}
-.lab-app .rsa-dh-a-input input,
-.lab-app .rsa-dh-b-input input,
-.lab-app .rsa-mitm-x-input input,
-.lab-app .rsa-mitm-y-input input {
-  width: 110px;
-}
-.lab-app .rsa-dh-meta {
+
+.lab-app .rsa-proof-card {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin: 10px 0;
-  padding: 9px 11px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 11px 12px;
   border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  background: var(--surface);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.lab-app .rsa-proof-card p {
+  margin: 0;
   color: var(--muted);
-  font-family: var(--mono);
   font-size: 12.5px;
   line-height: 1.45;
 }
-.lab-app .rsa-dh-meta span {
-  overflow-wrap: anywhere;
+
+.lab-app .rsa-proof-formula {
+  font-size: 14px;
+  overflow-x: auto;
 }
-.lab-app .rsa-dh-witness {
-  color: var(--red);
+
+/* Attacks */
+.lab-app .rsa-attack-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
-.lab-app .rsa-dh-root-ok {
-  color: var(--green);
+
+.lab-app .rsa-attack-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  padding: 11px 12px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
 }
-.lab-app .rsa-dh-results {
+
+.lab-app .rsa-attack-card:hover,
+.lab-app .rsa-attack-card:focus-visible {
+  border-color: var(--accent);
+}
+
+.lab-app .rsa-attack-card.is-active {
+  border-color: var(--ink);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.lab-app .rsa-attack-num {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.lab-app .rsa-attack-card b {
+  font-size: 14px;
+}
+
+.lab-app .rsa-attack-card small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.lab-app .rsa-attack-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
   margin-top: 10px;
 }
-.lab-app .rsa-dlog-h-input input {
-  width: 130px;
-}
-.lab-app .rsa-dlog-controls {
-  margin-bottom: 10px;
-}
-.lab-app .rsa-dlog-grid {
+
+.lab-app .rsa-attack-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
   margin: 10px 0;
 }
-.lab-app .rsa-dlog-card,
-.lab-app .rsa-mitm-secret {
+
+.lab-app .rsa-attack-grid > div {
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border: 1px solid var(--line-soft);
-  border-radius: 2px;
+  border-radius: 5px;
   background: var(--surface);
 }
-.lab-app .rsa-dlog-card b,
-.lab-app .rsa-mitm-secret b {
+
+.lab-app .rsa-attack-grid > div > span {
+  color: var(--muted);
   font-family: var(--mono);
-  font-size: 18px;
+  font-size: 11.5px;
+}
+
+.lab-app .rsa-attack-grid b {
+  font-family: var(--mono);
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
-.lab-app .rsa-dlog-guard {
+
+.lab-app .rsa-factor-meter {
+  height: 8px;
+  margin: 4px 0 12px;
+  border-radius: 999px;
+  background: var(--line-soft);
+  overflow: hidden;
+}
+
+.lab-app .rsa-factor-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--amber);
+}
+
+.lab-app .rsa-factor-meter.is-complete span {
+  background: var(--green);
+}
+
+.lab-app .rsa-common-recovered {
+  color: var(--green);
+}
+
+.lab-app .rsa-broadcast-recovered {
+  color: var(--green);
+}
+
+.lab-app .rsa-malleability-value {
   color: var(--amber);
+}
+
+/* Diffie–Hellman */
+.lab-app .rsa-dh-controls {
+  align-items: flex-end;
+}
+
+.lab-app .rsa-dh-preset-control select {
+  min-width: min(300px, 100%);
+  max-width: 100%;
+}
+
+.lab-app .rsa-dh-p-input input,
+.lab-app .rsa-dh-g-input input {
+  width: 110px;
+}
+
+.lab-app .rsa-dh-a-input input,
+.lab-app .rsa-dh-b-input input,
+.lab-app .rsa-mitm-x-input input,
+.lab-app .rsa-mitm-y-input input {
+  width: 95px;
+}
+
+.lab-app .rsa-dh-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 10px;
+  color: var(--muted);
   font-size: 12.5px;
   line-height: 1.45;
+}
+
+.lab-app .rsa-dh-meta > span {
+  padding: 5px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 5px;
+  background: var(--surface-2);
   overflow-wrap: anywhere;
 }
-.lab-app .rsa-dh-table-wrap {
+
+.lab-app .rsa-dh-root-ok {
+  border-color: var(--green) !important;
+  background: var(--green-soft) !important;
+  color: var(--ink);
+}
+
+.lab-app .rsa-dh-witness {
+  border-color: var(--amber) !important;
+  background: var(--amber-soft) !important;
+}
+
+.lab-app .rsa-dh-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 0.85fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.lab-app .rsa-dh-party {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+}
+
+.lab-app .rsa-dh-party .eyebrow {
+  margin: 0;
+}
+
+.lab-app .rsa-dh-party .rsa-flow-node {
+  flex: none;
+}
+
+.lab-app .rsa-dh-channel {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px;
+  border: 1px dashed var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.lab-app .rsa-dh-channel .rsa-flow-node {
+  width: 100%;
+  flex: none;
+  text-align: center;
+}
+
+.lab-app .rsa-dlog-top {
+  margin-bottom: 2px;
+}
+
+.lab-app .rsa-dlog-controls {
   margin-top: 10px;
 }
-.lab-app .rsa-ph-table {
+
+.lab-app .rsa-dlog-h-input input {
+  width: 130px;
+}
+
+.lab-app .rsa-dlog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.lab-app .rsa-dlog-card,
+.lab-app .rsa-mitm-secret {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.lab-app .rsa-dlog-card > b {
+  font-family: var(--mono);
+  font-size: 16px;
+}
+
+.lab-app .rsa-dlog-guard {
+  color: var(--red);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.lab-app .rsa-dlog-bar {
+  height: 6px;
+  margin-top: 3px;
+  border-radius: 999px;
+  background: var(--line-soft);
+  overflow: hidden;
+}
+
+.lab-app .rsa-dlog-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.lab-app .rsa-trace-table {
+  margin-top: 12px;
+  overflow-x: auto;
+}
+
+.lab-app .rsa-table {
   width: 100%;
   border-collapse: collapse;
-}
-.lab-app .rsa-mitm-controls {
-  margin-bottom: 0;
-}
-.lab-app .rsa-mitm-grid {
-  margin-top: 12px;
-}
-.lab-app .rsa-mitm-secrets {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
-  margin: 10px 0;
-}
-.lab-app .rsa-mitm-secret .rsa-key-note {
   font-family: var(--mono);
   font-size: 12.5px;
 }
+
+.lab-app .rsa-table th,
+.lab-app .rsa-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.lab-app .rsa-table thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.lab-app .rsa-mitm-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 0.9fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.lab-app .rsa-mitm-eve {
+  border-style: solid;
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.lab-app .rsa-mitm-secrets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.lab-app .rsa-mitm-secret b {
+  font-family: var(--mono);
+  font-size: 16px;
+}
+
+.lab-app .rsa-dh-table-wrap {
+  padding-bottom: 2px;
+}
+
 @media (max-width: 980px) {
   .lab-app .rsa-key-grid,
-  .lab-app .rsa-work,
-  .lab-app .rsa-attacks,
-  .lab-app .rsa-bottom,
-  .lab-app .rsa-dh-grid {
-    grid-template-columns: 1fr;
+  .lab-app .rsa-proof-grid,
+  .lab-app .rsa-attack-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lab-app .rsa-flow-branches-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-app .rsa-dh-flow,
+  .lab-app .rsa-mitm-flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-app .rsa-dh-channel {
+    justify-items: stretch;
   }
 }
-@media (max-width: 620px) {
-  .lab-app .rsa-controls,
-  .lab-app .rsa-dh-controls {
-    align-items: stretch;
+
+@media (max-width: 700px) {
+  .lab-app .rsa-key-grid,
+  .lab-app .rsa-proof-grid,
+  .lab-app .rsa-attack-picker,
+  .lab-app .rsa-dlog-grid,
+  .lab-app .rsa-mitm-secrets {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .lab-app .rsa-field,
-  .lab-app .rsa-preset-control select,
-  .lab-app .rsa-dh-preset-control select,
-  .lab-app .rsa-message input,
-  .lab-app .rsa-field input {
+
+  .lab-app .rsa-result-line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+
+  .lab-app .rsa-result-tail {
+    text-align: left;
+  }
+
+  .lab-app .rsa-pow-step {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lab-app .rsa-flow,
+  .lab-app .rsa-attack-flow {
+    padding: 10px;
+  }
+
+  .lab-app .rsa-flow-arrow {
     width: 100%;
-    max-width: 100%;
+    justify-content: flex-start;
   }
+
+  .lab-app .rsa-formula {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .lab-app .rsa-field input,
   .lab-app .rsa-p-select input,
   .lab-app .rsa-q-select input,
   .lab-app .rsa-e-select input,
+  .lab-app .rsa-message input,
   .lab-app .rsa-dh-p-input input,
   .lab-app .rsa-dh-g-input input,
   .lab-app .rsa-dh-a-input input,
   .lab-app .rsa-dh-b-input input,
-  .lab-app .rsa-dlog-h-input input,
   .lab-app .rsa-mitm-x-input input,
   .lab-app .rsa-mitm-y-input input,
-  .lab-app .rsa-bits-select select {
+  .lab-app .rsa-r-input input,
+  .lab-app .rsa-common-m-input input,
+  .lab-app .rsa-broadcast-m-input input,
+  .lab-app .rsa-dlog-h-input input {
     width: 100%;
-  }
-  .lab-app .rsa-generator {
-    align-items: stretch;
-  }
-  .lab-app .rsa-generate-button {
-    width: 100%;
-  }
-  .lab-app .rsa-gen-status {
-    align-self: flex-start;
-  }
-  .lab-app .rsa-key-grid {
-    gap: 8px;
-  }
-  .lab-app .rsa-result-label {
-    min-width: 0;
-  }
-  .lab-app .rsa-result-tail {
-    margin-left: 0;
-  }
-  .lab-app .rsa-attack-grid {
-    grid-template-columns: 1fr;
-  }
-  .lab-app .rsa-dlog-grid,
-  .lab-app .rsa-mitm-secrets {
-    grid-template-columns: 1fr;
   }
 }
 
-.lab-app .rsa-tab-panel {
+/* Supporting formula sheet under the app */
+.rsa-cheatsheet {
+  margin-top: 18px;
+}
+
+.rsa-cheatsheet h2 {
+  margin-top: 0;
+}
+
+.rsa-cheat-grid {
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.rsa-cheat-card {
   min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--paper-deep);
+}
+
+.rsa-cheat-card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.rsa-cheat-card p {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.rsa-cheat-card p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 700px) {
+  .rsa-cheat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
