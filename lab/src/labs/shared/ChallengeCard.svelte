@@ -1,0 +1,134 @@
+<script lang="ts">
+  import Panel from "./Panel.svelte";
+
+  interface HelpContent {
+    title?: string;
+    summary?: string;
+    details?: string[];
+  }
+
+  interface Props {
+    eyebrow?: string;
+    title: string;
+    prompt: string;
+    inputLabel: string;
+    placeholder?: string;
+    accepted: string[];
+    hint?: string;
+    explanation: string;
+    applyLabel?: string;
+    onApply?: (() => void) | null;
+    help?: HelpContent | null;
+    class?: string;
+  }
+
+  let {
+    eyebrow = "Мини-вызов",
+    title,
+    prompt,
+    inputLabel,
+    placeholder = "",
+    accepted,
+    hint = "",
+    explanation,
+    applyLabel = "",
+    onApply = null,
+    help = null,
+    class: className = "",
+  }: Props = $props();
+
+  const titleId = $props.id();
+  let value = $state("");
+  let kind = $state<"idle" | "ok" | "bad">("idle");
+  let revealed = $state(false);
+
+  function normalize(text: string): string {
+    return text
+      .trim()
+      .toLowerCase()
+      .replace(/[.?!]+$/g, "")
+      .replace(/\s+/g, " ");
+  }
+
+  function check(event: SubmitEvent): void {
+    event.preventDefault();
+    if (kind === "ok") return;
+    const raw = value.trim();
+    if (!raw) {
+      kind = "bad";
+      return;
+    }
+    if (accepted.some((item) => normalize(item) === normalize(raw))) {
+      kind = "ok";
+      revealed = true;
+      return;
+    }
+    kind = "bad";
+  }
+
+  function showSolution(): void {
+    revealed = true;
+  }
+
+  function reset(): void {
+    value = "";
+    kind = "idle";
+    revealed = false;
+  }
+</script>
+
+<Panel class={`lab-challenge${className ? ` ${className}` : ""}`} {help}>
+  <div class="lab-challenge-head">
+    <div>
+      <div class="eyebrow">{eyebrow}</div>
+      <h2 id={titleId}>{title}</h2>
+    </div>
+    <span class:is-solved={kind === "ok"} class="lab-challenge-badge">
+      {kind === "ok" ? "решено" : "мини-вызов"}
+    </span>
+  </div>
+
+  <p class="lab-challenge-prompt">{prompt}</p>
+
+  <form class="lab-challenge-form" onsubmit={check}>
+    <label class="lab-challenge-field">
+      <span>{inputLabel}</span>
+      <input
+        bind:value
+        type="text"
+        placeholder={placeholder}
+        disabled={kind === "ok"}
+        autocomplete="off"
+        spellcheck="false"
+        aria-label={inputLabel}
+      />
+    </label>
+    <div class="lab-challenge-actions">
+      <button type="submit" disabled={kind === "ok"}>Проверить</button>
+      {#if !revealed && kind !== "ok"}
+        <button type="button" class="secondary" onclick={showSolution}>Показать решение</button>
+      {/if}
+      {#if kind === "ok" && onApply && applyLabel}
+        <button type="button" class="secondary" onclick={onApply}>{applyLabel}</button>
+      {/if}
+      {#if kind !== "idle" || revealed}
+        <button type="button" class="ghost" onclick={reset}>Сбросить</button>
+      {/if}
+    </div>
+  </form>
+
+  {#if kind === "ok"}
+    <div class="lab-challenge-feedback is-ok" role="status">Верно! Ответ засчитан.</div>
+  {:else if kind === "bad"}
+    <div class="lab-challenge-feedback is-bad" role="alert">
+      Пока не совпало. Попробуйте ещё раз или откройте решение.{#if hint} {hint}{/if}
+    </div>
+  {/if}
+
+  {#if revealed}
+    <div class="lab-challenge-solution">
+      <span class="control-label">Решение</span>
+      <p>{explanation}</p>
+    </div>
+  {/if}
+</Panel>

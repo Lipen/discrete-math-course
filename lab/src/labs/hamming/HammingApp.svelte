@@ -24,6 +24,7 @@
     weightDistribution,
   } from "./code";
   import BitRow from "../shared/BitRow.svelte";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
@@ -531,6 +532,18 @@
     selectedPos = null;
     hoverPos = null;
   }
+  function applyChallengeScenario() {
+    extended = false;
+    data = [1, 0, 1, 1];
+    errorMask = 1 << 5;
+    selectedPos = 6;
+    hoverPos = null;
+    activeTab = "word";
+    if (typeof document !== "undefined") {
+      const panel = document.getElementById("panel-hamming-word");
+      panel?.scrollIntoView({ block: "start" });
+    }
+  }
   function setMatrixOrder(id) {
     matrixOrder = id;
     hoverPos = null;
@@ -827,6 +840,27 @@
           </div>
         </div>
       </Panel>
+
+      <ChallengeCard
+        title="Найдите испорченную позицию"
+        prompt="Принято слово r = 0110001. Оно получено из кодового слова Хэмминга (7,4) ровно с одной ошибкой. Какой позиции соответствует ошибка? Введите номер от 1 до 7 или 0, если ошибки нет."
+        inputLabel="Номер позиции"
+        placeholder="например, 5"
+        accepted={["6", "позиция 6", "поз. 6"]}
+        hint="Соберите синдром (s₁, s₂, s₄) и прочитайте его как двоичное число s₁ + 2·s₂ + 4·s₄. Ненулевой синдром равен номеру испорченной позиции."
+        explanation="Синдром слова 0110001 равен (s₁, s₂, s₄) = (0, 1, 1), то есть 0 + 2 + 4 = 6. Столбец 6 матрицы H совпадает с синдромом, поэтому ошибка стоит в позиции 6. После исправления получается кодовое слово 0110011 и сообщение d₁d₂d₃d₄ = 1011."
+        applyLabel="Показать этот случай на стенде"
+        onApply={applyChallengeScenario}
+        help={{
+          title: "Как устроен мини-вызов",
+          summary: "Сначала решите задачу на бумаге, затем проверьте ответ и откройте тот же случай на стенде.",
+          details: [
+            "Слово r имеет длину 7 и принадлежит коду Хэмминга (7,4) в порядке (p₁, p₂, d₁, p₄, d₂, d₃, d₄).",
+            "Синдром — три проверочных XOR; его двоичное значение указывает номер ошибочного столбца матрицы H.",
+            "Кнопка «Показать этот случай на стенде» подставит сообщение 1011 и ошибку в позиции 6, чтобы сверить синдром и исправление.",
+          ],
+        }}
+      />
     </div>
   {/if}
 

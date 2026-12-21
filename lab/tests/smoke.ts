@@ -380,6 +380,26 @@ for (const page of pages) {
       if ((await tab.locator(".pos.corrected").count()) !== 1) failures.push(`${page}: бит не исправлен`);
       const fixed = await tab.locator(".status").textContent();
       if (!fixed?.includes("Одна ошибка")) failures.push(`${page}: синдром не опознал одну ошибку`);
+
+      if ((await tab.locator(".lab-challenge").count()) !== 1) failures.push(`${page}: мини-вызов не показан`);
+      await tab.locator(".lab-challenge input").fill("5");
+      await tab.getByRole("button", { name: "Проверить", exact: true }).click();
+      await tab.waitForTimeout(60);
+      if ((await tab.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
+        failures.push(`${page}: неверный ответ мини-вызова не отмечен`);
+      await tab.locator(".lab-challenge input").fill("6");
+      await tab.getByRole("button", { name: "Проверить", exact: true }).click();
+      await tab.waitForTimeout(60);
+      if ((await tab.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
+        failures.push(`${page}: верный ответ мини-вызова не принят`);
+      if ((await tab.locator(".lab-challenge-solution").count()) !== 1)
+        failures.push(`${page}: решение мини-вызова не раскрыто`);
+      await tab.getByRole("button", { name: "Показать этот случай на стенде", exact: true }).click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".pos.error").count()) !== 1)
+        failures.push(`${page}: стенд не получил ошибку из мини-вызова`);
+      const challengeStatus = (await tab.locator(".status").textContent()) ?? "";
+      if (!challengeStatus.includes("позицию 6")) failures.push(`${page}: стенд не показал позицию из мини-вызова`);
     }
 
     if (page === "groups.html") {
