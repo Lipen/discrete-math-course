@@ -27,6 +27,46 @@
   const alphabetTex = "\\Sigma = \\{a,b\\}";
   const fallbackSamples = ["", "a", "b", "ab", "abb", "ba"];
 
+  const diagramHelp = {
+    title: "Диаграмма автомата",
+    summary: "Показан минимальный ДКА или ДКА до минимизации; активные вершина и ребро отмечают последний шаг проверенного слова.",
+    details: [
+      "Двойной круг — принимающее состояние, стрелка «старт» — начальное.",
+      "Переключайте вид, чтобы сравнить число состояний до и после минимизации.",
+      "Тупиковое состояние остаётся в полном ДКА, но не попадает в минимальный автомат, если язык не требует его.",
+    ],
+  };
+
+  const wordHelp = {
+    title: "Слово и трасса",
+    summary: "Слово читается по выбранному ДКА слева направо; строка трассы показывает все пройденные состояния.",
+    details: [
+      "Пустое слово записывается как ε.",
+      "Если в слове есть символ вне алфавита, появляется ошибка ввода.",
+      "Принятое слово заканчивается в принимающем состоянии, отвергнутое — в непринимающем.",
+    ],
+  };
+
+  const minHelp = {
+    title: "Классы эквивалентности",
+    summary: "Разбиение Майхилла — Нерода склеивает состояния с одинаковыми продолжениями; классы становятся состояниями минимального ДКА.",
+    details: [
+      "Внутри класса состояния неразличимы: любое продолжение даёт одинаковый ответ.",
+      "Эквивалентность ДКА до и после минимизации проверяется поиском контрпримера в произведении автоматов.",
+      "Число состояний после минимизации не больше исходного, а язык сохраняется.",
+    ],
+  };
+
+  const tablesHelp = {
+    title: "Таблицы переходов",
+    summary: "Три представления одного языка: ε-NFA Томпсона, ДКА по подмножествам и минимальный ДКА.",
+    details: [
+      "В ε-NFA у состояния есть переходы по буквам и ε-переходы; ε-замыкание собирает достижимые состояния без чтения буквы.",
+      "Состояние ДКА — множество состояний ε-NFA; подпись под номером показывает это множество.",
+      "Строки, помеченные «старт» и «финал», задают начальное и принимающие состояния.",
+    ],
+  };
+
   let source = $state(initialPreset?.source ?? "(a|b)*abb");
   let presetId = $state(initialPreset?.id ?? DEFAULT_REGEX_PRESET);
   let word = $state(initialPreset?.sampleWords[0] ?? "abb");
@@ -201,7 +241,7 @@
   </Panel>
 
   <div class="regex-work">
-    <Panel class="regex-diagram-panel">
+    <Panel class="regex-diagram-panel" help={diagramHelp}>
       <div class="panel-head">
         <div>
           <div class="eyebrow">Диаграмма</div>
@@ -247,7 +287,7 @@
     </Panel>
 
     <div class="regex-side">
-      <Panel class="regex-word-panel">
+      <Panel class="regex-word-panel" help={wordHelp}>
         <div class="panel-head">
           <div>
             <div class="eyebrow">Проверка</div>
@@ -304,7 +344,7 @@
         {/if}
       </Panel>
 
-      <Panel class="regex-min-panel">
+      <Panel class="regex-min-panel" help={minHelp}>
         <div class="panel-head">
           <div>
             <div class="eyebrow">Минимизация</div>
@@ -341,7 +381,7 @@
   </div>
 
   {#if analysis}
-    <Panel class="regex-tables-panel">
+    <Panel class="regex-tables-panel" help={tablesHelp}>
       <div class="panel-head">
         <div>
           <div class="eyebrow">Таблицы</div>
