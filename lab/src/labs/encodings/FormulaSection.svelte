@@ -50,7 +50,7 @@
     {/if}
   </div>
   <details class="enc-raw">
-    <summary>Сырой CNF</summary>
+    <summary>DIMACS и все клаузы</summary>
     <pre id="raw">{view ? view.rawText : ""}</pre>
   </details>
   {#if openGroup}

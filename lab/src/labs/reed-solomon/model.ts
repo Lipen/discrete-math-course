@@ -274,7 +274,7 @@ export function polynomialTex(coeffs: number[], name: string, variable = "x", fi
 export const PRESETS: RsPreset[] = [
   {
     id: "book",
-    label: "RS(7,3,5): пример из книги",
+    label: "RS(7,3,5): две ошибки",
     description: "m = (1, α, α²), ошибки в позициях 1 и 5: α³ → 0 и α³ → 1.",
     field: "gf8",
     k: 3,
@@ -322,7 +322,7 @@ export const PRESETS: RsPreset[] = [
   },
   {
     id: "gf16-rs15-11",
-    label: "RS(15,11,5): GF(16), пример из книги",
+    label: "RS(15,11,5): две ошибки",
     description: "n = 15, k = 11, d = 5, t = 2. Поле GF(2)[α] / (α⁴ + α + 1); две ошибки в позициях 2 и 12.",
     field: "gf16",
     k: 11,

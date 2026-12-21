@@ -298,7 +298,7 @@ const matchingReduction = bipartiteFlowNetwork(
 export const FLOW_PRESETS: FlowPreset[] = [
   {
     id: "book",
-    label: "Книжный пример: max 7",
+    label: "Поток 7: разрез {s,a,b}",
     description: "s→a 5, s→b 3, a→t 3, b→t 4, a→b 2. Поток 7 и разрез {s,a,b} | {t} ёмкости 7.",
     n: 4,
     edges: [
@@ -311,7 +311,7 @@ export const FLOW_PRESETS: FlowPreset[] = [
   },
   {
     id: "trace",
-    label: "Трассировка книги: max 5",
+    label: "Три пути: max 5",
     description: "s→a 3, s→b 2, a→b 1, a→t 2, b→t 3. Три увеличивающих пути.",
     n: 4,
     edges: [

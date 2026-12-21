@@ -257,19 +257,19 @@
     const clauses = formula ? formula.clauses.length : 0;
     const nonEmpty = formula ? new Set(formula.clauses.map((clause) => clause.group)).size : 0;
     return [
-      { title: "Корректность", text: spec.correctness },
+      { title: "Почему CNF точна", text: spec.correctness },
       {
-        title: "Цена",
+        title: "Размер формулы",
         text: `${spec.complexity} Сейчас: ${vars} ${pluralRu(vars, "переменная", "переменные", "переменных")}, ${clauses} ${pluralRu(clauses, "клауза", "клаузы", "клауз")}, ${nonEmpty} ${pluralRu(nonEmpty, "группа", "группы", "групп")}.`,
       },
       {
-        title: "Проверка",
+        title: "Проверка свидетеля",
         text:
           mode === "miter"
             ? "Декодер проектирует модель на общие входы и проверяет, что выходы схем расходятся. SAT даёт различающий вход; UNSAT означает эквивалентность на всех входах."
             : "Декодер читает модель, строит объект и проверяет все ограничения. SAT означает, что свидетель прошёл проверку; UNSAT — что модели нет.",
       },
-      { title: "Контекст", text: spec.context },
+      { title: "Где это встречается", text: spec.context },
     ];
   });
 

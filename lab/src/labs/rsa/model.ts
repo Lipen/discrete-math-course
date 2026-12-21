@@ -180,7 +180,7 @@ const SMALL_TRIAL_PRIMES = buildSmallPrimes(SMALL_PRIME_LIMIT);
 export const PRESETS: RsaPreset[] = [
   {
     id: "book",
-    label: "Книжный пример (3233, 17)",
+    label: "Демо-ключ (3233, 17)",
     description: "p = 61, q = 53, e = 17; сообщение 65 шифруется в 2790.",
     p: 61n,
     q: 53n,
@@ -759,7 +759,7 @@ export const POHLIG_HELLMAN_SUBGROUP_LIMIT = 100_000;
 export const DH_PRESETS: DhPreset[] = [
   {
     id: "book",
-    label: "Книжный DH (p = 23, g = 5)",
+    label: "Демо DH (p = 23, g = 5)",
     description: "p = 23, g = 5, a = 6, b = 15; A = 8, B = 19, общий секрет 2.",
     p: 23n,
     g: 5n,

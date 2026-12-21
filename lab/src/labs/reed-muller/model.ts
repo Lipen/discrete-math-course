@@ -586,7 +586,7 @@ export function affineCoeffsFromRm(m: number, r: number, coeffs: number[]): numb
 export const PRESETS: RmPreset[] = [
   {
     id: "book",
-    label: "1 ⊕ x1 — пример из книги",
+    label: "1 ⊕ x1: одна ошибка",
     description: "RM(1,3), перевёрнут пятый бит (вход 100).",
     m: 3,
     coeffs: [1, 1, 0, 0],

@@ -77,7 +77,7 @@
 </script>
 
 <section class="card sat-panel sat-encoding-panel">
-  <h2>Кодировка</h2>
+  <h2>Кодировка ограничения</h2>
   <div id="encodings">
     {#if current}
       {#if current.scenario === "random"}

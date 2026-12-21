@@ -5,7 +5,7 @@
 </script>
 
 <section class="card">
-  <h2>Корректность кодировки</h2>
+  <h2>Почему кодировка работает</h2>
   <div class="theory-grid" id="theory">
     {#each cells as cell}
       <div>

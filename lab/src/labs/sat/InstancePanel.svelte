@@ -36,7 +36,7 @@
 </script>
 
 <section class="card sat-panel sat-instance-panel">
-  <h2>Инстанс</h2>
+  <h2>Формула и кандидат</h2>
   <div id="instance">
     {#if current}
       <div class="sat-instance-head">

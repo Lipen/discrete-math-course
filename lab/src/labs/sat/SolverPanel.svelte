@@ -63,7 +63,7 @@
 </script>
 
 <section class="card sat-panel sat-solver-panel">
-  <h2>Солверы</h2>
+  <h2>DPLL и WalkSAT</h2>
   <div id="solvers">
     {#if current}
       <div class="sat-solver-toolbar">

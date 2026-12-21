@@ -24,7 +24,7 @@
 
 <section class="card sat-controls-card">
   <div class="sat-controls-head">
-    <h2>Параметры</h2>
+    <h2>Сценарий и параметры</h2>
     <span class="sat-controls-note">Изменения пересобирают CNF и запускают оба солвера.</span>
   </div>
   <div id="controls">

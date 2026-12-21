@@ -876,8 +876,7 @@ for (const page of pages) {
       await tab.locator('.preset-picker-card[data-preset-id="trace"]').click();
       await tab.waitForTimeout(100);
       const tracePresetLabel = (await tab.locator(".flow-preset-control .preset-picker-button").textContent()) ?? "";
-      if (!tracePresetLabel.includes("Трассировка"))
-        failures.push(`${page}: кнопка пресета не обновилась после выбора`);
+      if (!tracePresetLabel.includes("Три пути")) failures.push(`${page}: кнопка пресета не обновилась после выбора`);
       if ((await tab.locator(".flow-preset-control .preset-picker-reset").count()) !== 1)
         failures.push(`${page}: рядом с пресетом нет кнопки сброса`);
       const traceFlow = (await tab.locator(".flow-max-value").textContent()) ?? "";
