@@ -144,6 +144,13 @@ for (const page of pages) {
     for (const group of state.segmented) {
       if (group.active !== 1) failures.push(`${page}: ${group.id} активных кнопок ${group.active}`);
     }
+    const challengeCount = await tab.locator(".lab-challenge").count();
+    if (challengeCount > 1) failures.push(`${page}: карточек мини-вызова ${challengeCount}`);
+    if (challengeCount === 1) {
+      const challengeFormulas = await tab.locator(".lab-challenge-formula .katex").count();
+      if (challengeFormulas < 2)
+        failures.push(`${page}: в мини-вызове отрендерено ${challengeFormulas} формул, ожидалось 2`);
+    }
 
     if (page === "index.html") {
       if (state.cards !== expectedLabs) failures.push(`${page}: карточек ${state.cards}, ожидалось ${expectedLabs}`);
@@ -379,6 +386,8 @@ for (const page of pages) {
       const rmMetrics = await tab.locator("#panel-rm-family .rm-metric b").allTextContents();
       if (!rmMetrics.includes("16") || !rmMetrics.includes("11") || !rmMetrics.includes("4"))
         failures.push(`${page}: мини-вызов не выставил RM(2,4)`);
+      const rmWeight = (await tab.locator(".rm-gen-meta").textContent()) ?? "";
+      if (!rmWeight.includes("Вес слова 0")) failures.push(`${page}: мини-вызов RM оставил старые коэффициенты`);
     }
 
     if (page === "hamming.html") {
@@ -397,19 +406,20 @@ for (const page of pages) {
       if (!fixed?.includes("Одна ошибка")) failures.push(`${page}: синдром не опознал одну ошибку`);
 
       if ((await tab.locator(".lab-challenge").count()) !== 1) failures.push(`${page}: мини-вызов не показан`);
-      await tab.locator(".lab-challenge input").fill("5");
-      await tab.getByRole("button", { name: "Проверить", exact: true }).click();
+      const hammingChallenge = tab.locator(".lab-challenge");
+      await hammingChallenge.locator("input").fill("5");
+      await hammingChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       await tab.waitForTimeout(60);
-      if ((await tab.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
+      if ((await hammingChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверный ответ мини-вызова не отмечен`);
-      await tab.locator(".lab-challenge input").fill("6");
-      await tab.getByRole("button", { name: "Проверить", exact: true }).click();
+      await hammingChallenge.locator("input").fill("6");
+      await hammingChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       await tab.waitForTimeout(60);
-      if ((await tab.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
+      if ((await hammingChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
         failures.push(`${page}: верный ответ мини-вызова не принят`);
-      if ((await tab.locator(".lab-challenge-solution").count()) !== 1)
+      if ((await hammingChallenge.locator(".lab-challenge-solution").count()) !== 1)
         failures.push(`${page}: решение мини-вызова не раскрыто`);
-      await tab.getByRole("button", { name: "Показать этот случай на стенде", exact: true }).click();
+      await hammingChallenge.getByRole("button", { name: "Показать этот случай на стенде", exact: true }).click();
       await tab.waitForTimeout(100);
       if ((await tab.locator(".pos.error").count()) !== 1)
         failures.push(`${page}: стенд не получил ошибку из мини-вызова`);

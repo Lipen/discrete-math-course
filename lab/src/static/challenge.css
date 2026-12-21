@@ -37,6 +37,30 @@
   line-height: 1.55;
 }
 
+.lab-app .lab-challenge-formulas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 8px;
+}
+
+.lab-app .lab-challenge-formula {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 3px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--surface-2);
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.lab-app .lab-challenge-formula .formula {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 .lab-app .lab-challenge-form {
   display: flex;
   flex-wrap: wrap;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Formula from "./Formula.svelte";
   import Panel from "./Panel.svelte";
   import { isChallengeAnswer } from "./challenge";
 
@@ -12,6 +13,7 @@
     eyebrow?: string;
     title: string;
     prompt: string;
+    formulas?: string[];
     inputLabel: string;
     placeholder?: string;
     accepted: string[];
@@ -27,6 +29,7 @@
     eyebrow = "Задача",
     title,
     prompt,
+    formulas = [],
     inputLabel,
     placeholder = "",
     accepted,
@@ -85,6 +88,14 @@
   </div>
 
   <p class="lab-challenge-prompt">{prompt}</p>
+
+  {#if formulas.length > 0}
+    <div class="lab-challenge-formulas" aria-label="Дано">
+      {#each formulas as formula, index (index)}
+        <span class="lab-challenge-formula"><Formula tex={formula} /></span>
+      {/each}
+    </div>
+  {/if}
 
   <form class="lab-challenge-form" onsubmit={check}>
     <label class="lab-challenge-field">

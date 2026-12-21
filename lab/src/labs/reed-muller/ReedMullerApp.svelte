@@ -272,6 +272,7 @@
     activeTab = "family";
     setTabHash("family");
     setExplorer(4, 2);
+    explorerCoeffs = monomials(4, 2).map(() => 0);
     if (typeof document !== "undefined") {
       document.getElementById("panel-rm-family")?.scrollIntoView({ block: "start" });
     }
@@ -797,7 +798,8 @@
 
   <ChallengeCard
     title="Размерность RM(2,4)"
-    prompt="Код Рида–Маллера RM(2,4) задаётся многочленами от 4 переменных степени не выше 2. Найдите его размерность k — число независимых мономов. Введите целое число."
+    prompt="Код Рида–Маллера задан параметрами из записи ниже. Найдите его размерность k — число независимых мономов. Введите целое число."
+    formulas={["\\mathrm{RM}(2,4)", "r = 2,\\quad m = 4"]}
     inputLabel="Размерность k"
     placeholder="число"
     accepted={["11"]}
