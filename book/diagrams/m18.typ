@@ -534,11 +534,11 @@
   )
   draw.content(
     (-1.55, 1.9),
-    text(size: s-tiny, fill: c-muted)[вес $a_1(b_1 x)^p$],
+    text(size: s-tiny, fill: c-muted)[вес $a_1 (b_1 x)^p$],
   )
   draw.content(
     (1.55, 1.9),
-    text(size: s-tiny, fill: c-muted)[вес $a_2(b_2 x)^p$],
+    text(size: s-tiny, fill: c-muted)[вес $a_2 (b_2 x)^p$],
   )
   draw.content(
     (0, 2.55),

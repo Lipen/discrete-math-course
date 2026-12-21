@@ -18,7 +18,7 @@
 #let forces = sym.forces     // принуждение (Крипке) (⊩)
 #let imply = sym.arrow.r
 #let iff = sym.arrow.l.r
-// Отрицание отношения «произошло-до» (Лампорт): a ↛ b.
+// Отрицание отношения "произошло-до" (Лампорт).
 #let nbefore = sym.arrow.r.not
 #let setminus = sym.without
 #let sim = sym.tilde
@@ -73,14 +73,14 @@
 #let meet = $and$         // meet (инфимум в решётке)
 
 // === Абстрактная интерпретация (m31) ===
-#let sharp = $sharp$         // переносящая функция: ⟦s⟧♯
+#let sharp = $sharp$         // переносящая функция
 #let sqcup = $union.sq$      // join в абстрактном домене ⊔
 #let sqcap = $inter.sq$      // meet в абстрактном домене ⊓
 #let sqplus = $plus.square$  // абстрактное сложение ⊞
 #let widen = $nabla$         // оператор расширения (widening) ∇
 #let narrow = $triangle$     // оператор сужения (narrowing) △
 #let semant(s) = $[| #s |]$          // конкретная семантика ⟦s⟧
-#let transfer(s) = $[| #s |]^sharp$  // переносящая функция ⟦s⟧♯
+#let transfer(s) = $[| #s |]^sharp$  // переносящая функция
 
 // === Лямбда-исчисление (m22) ===
 
