@@ -1,5 +1,6 @@
 <script lang="ts">
   import Formula from "./Formula.svelte";
+  import MathText from "./MathText.svelte";
   import Panel from "./Panel.svelte";
   import { isChallengeAnswer } from "./challenge";
 
@@ -87,7 +88,7 @@
     </span>
   </div>
 
-  <p class="lab-challenge-prompt">{prompt}</p>
+  <p class="lab-challenge-prompt"><MathText text={prompt} /></p>
 
   {#if formulas.length > 0}
     <div class="lab-challenge-formulas" aria-label="Дано">
@@ -131,7 +132,7 @@
       {#if emptyAnswer}
         Введите ответ.
       {:else}
-        Пока не совпало. Попробуйте ещё раз или откройте решение.{#if hint} {hint}{/if}
+        Пока не совпало. Попробуйте ещё раз или откройте решение.{#if hint}{" "}<MathText text={hint} />{/if}
       {/if}
     </div>
   {/if}
@@ -139,7 +140,7 @@
   {#if revealed}
     <div class="lab-challenge-solution">
       <span class="control-label">Решение</span>
-      <p>{explanation}</p>
+      <p><MathText text={explanation} /></p>
     </div>
   {/if}
 </Panel>

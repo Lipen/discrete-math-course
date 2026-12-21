@@ -412,6 +412,11 @@ for (const page of pages) {
       await tab.waitForTimeout(60);
       if ((await hammingChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверный ответ мини-вызова не отмечен`);
+      const badHint = (await hammingChallenge.locator(".lab-challenge-feedback").textContent()) ?? "";
+      if (!badHint.includes("решение. Соберите"))
+        failures.push(`${page}: в подсказке мини-вызова пропал пробел после точки`);
+      if ((await hammingChallenge.locator(".lab-challenge-feedback .katex").count()) < 2)
+        failures.push(`${page}: формулы подсказки мини-вызова не отрендерены`);
       await hammingChallenge.locator("input").fill("6");
       await hammingChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       await tab.waitForTimeout(60);
