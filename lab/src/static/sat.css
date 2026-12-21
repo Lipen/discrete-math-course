@@ -771,13 +771,6 @@
   font-size: 12.5px;
   overflow-wrap: anywhere;
 }
-.sat-page .sat-theory p {
-  max-width: 900px;
-}
-.sat-page .sat-theory code {
-  font-family: var(--mono);
-  font-size: 12.5px;
-}
 
 @media (max-width: 1080px) {
   .lab-app .sat-work {
@@ -840,10 +833,6 @@
   color: #0a1016;
 }
 
-.sat-page .sat-theory p {
-  font-size: 16.5px;
-  line-height: 1.7;
-}
 .lab-app .hint {
   font-size: 14px;
   line-height: 1.5;
@@ -945,16 +934,6 @@
 .lab-app .sat-trace-level {
   font-size: 12.5px;
 }
-.sat-page .sat-cross {
-  margin-top: 14px;
-  font-size: 15px;
-}
-.sat-page .sat-cross a {
-  display: inline-block;
-  min-height: 24px;
-  line-height: 24px;
-  text-decoration-thickness: 1px;
-}
 @media (max-width: 460px) {
   .lab-app .sat-bit {
     width: 38px;
@@ -972,21 +951,6 @@
 }
 .lab-app .sat-clause .katex {
   font-size: 1.1em;
-}
-.sat-page .sat-walksat-explainer p {
-  font-size: 16px;
-  line-height: 1.7;
-  max-width: 950px;
-}
-.sat-page .sat-algo {
-  max-width: 950px;
-  margin: 8px 0 12px;
-  padding-left: 1.35em;
-  font-size: 15.5px;
-  line-height: 1.65;
-}
-.sat-page .sat-algo li {
-  margin: 4px 0;
 }
 .lab-app .sat-trace-details + .sat-trace-details {
   margin-top: 8px;
@@ -1021,11 +985,6 @@
 .lab-app .sat-clause {
   max-width: 100%;
   overflow-x: auto;
-}
-.sat-page .sat-theory a {
-  display: inline-block;
-  min-height: 24px;
-  line-height: 24px;
 }
 .lab-app .sat-metric-k {
   font-size: 12.5px;
@@ -1862,10 +1821,6 @@
 .lab-app .twosat-error-card {
   padding-top: 16px;
 }
-.sat-page .sat-twosat-theory code {
-  font-family: var(--mono);
-  font-size: 13px;
-}
 @media (max-width: 860px) {
   .lab-app .twosat-work,
   .lab-app .twosat-contrast,
@@ -1913,4 +1868,11 @@
   max-width: 460px;
   margin: 0 auto;
   overflow: visible;
+}
+
+.sat-page .lab-formula-card a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+  text-decoration-thickness: 1px;
 }
