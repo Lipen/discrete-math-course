@@ -4,7 +4,7 @@
   map-coloring-ghost, sat-ghost, syntax-semantics-ghost,
 )
 #import "diagrams/sat.typ": (
-  cdcl-flow, clique-graph, dpll-flow, dpll-tree, flow,
+  cdcl-flow, cdcl-implication, clique-graph, dpll-flow, dpll-tree, flow,
   implication-graph-2sat-full, multiplier, resolution-dag, sudoku-grid,
   totalizer-tree,
 )
@@ -225,38 +225,88 @@ CDCL анализирует конфликт, а DPLL просто откаты�
   Backjump возвращает на уровень, где он становится единичным.
 ]
 
-== Пример CDCL
+== Поиск CDCL до конфликта
 
-Та же формула, что в примере DPLL.
+В формуле из шести переменных и пяти дизъюнктов решения на уровнях 1, 2 и 3 запускают каскад.
+
 $
-  F = (x or y) and (x or overline(y)) and (overline(x) or z) and (overline(z) or y) .
+  F = (overline(c) or d) and (overline(d) or e) and (overline(d) or f)
+  and (overline(e) or overline(f) or overline(a)) and (b or c) .
 $
 
 #table(
   columns: 3,
-  align: (center, left, left),
+  align: (center, center, left),
   stroke: table-rule,
-  table.header([*Уровень*], [*Шаг*], [*Результат*]),
-  [1],
-  [решение $x = 0$],
-  [$(x or y)$ даёт $y = 1$, а $(x or overline(y))$ --- $overline(y) = 1$. Конфликт.],
+  table.header([*Уровень*], [*Ход*], [*Причина*]),
+  [1], [$a = 1$], [решение],
+  [2], [$b = 1$], [решение],
+  [3], [$c = 1$], [решение],
+  [3],
+  [$d = e = f = 1$],
+  [$(overline(c) or d), (overline(d) or e), (overline(d) or f)$],
 
-  [],
-  [резольвента],
-  [$(x or y)$ и $(x or overline(y))$ дают $(x)$. Backjump к уровню 0.],
-
-  [0],
-  [$x = 1$],
-  [$(overline(x) or z)$ даёт $z = 1$, затем $(overline(z) or y)$ даёт $y = 1$.],
+  [---], [конфликт], [$(overline(e) or overline(f) or overline(a))$],
 )
 
-#note[
-  Здесь решение одно, поэтому backjump совпадает с возвратом на шаг назад.
-  При нескольких уровнях он прыгает сразу к причине конфликта.
+Последний дизъюнкт ложен, потому что $e = f = a = 1$.
+Решение $b = 1$ с уровня 2 в конфликте не участвует.
+
+== Выученный дизъюнкт CDCL
+
+Конфликтный дизъюнкт разрешается с причинами литералов уровня 3.
+
+#grid(
+  columns: (1.05fr, 0.95fr),
+  gutter: 1.4em,
+  align: (left + top, center + horizon),
+)[
+  #table(
+    columns: 3,
+    align: (left, left, left),
+    stroke: table-rule,
+    table.header([*Дизъюнкт*], [*Причина*], [*Резольвента*]),
+    [$(overline(e) or overline(f) or overline(a))$],
+    [$(overline(d) or e)$],
+    [$(overline(d) or overline(f) or overline(a))$],
+
+    [$(overline(d) or overline(f) or overline(a))$],
+    [$(overline(d) or f)$],
+    [$(overline(a) or overline(d))$],
+  )
+
+  В выученном дизъюнкте остался один литерал уровня 3, $overline(d)$.
+  Это *1-UIP*, то есть ближайшая к конфликту вершина, через которую проходят все пути от $c$.
+
+  #important[
+    Второй по старшинству уровень в #box[$(overline(a) or overline(d))$] равен 1.
+    Backjump идёт с уровня 3 на 1, и дизъюнкт становится единичным.
+  ]
+][
+  #cdcl-implication
 ]
 
+== Backjump и модель CDCL
+
+После backjump остаётся $a = 1$, а выученный дизъюнкт запускает распространение.
+
+#table(
+  columns: 3,
+  align: (center, center, left),
+  stroke: table-rule,
+  table.header([*Уровень*], [*Ход*], [*Причина*]),
+  [1], [$d = 0$], [$(overline(a) or overline(d))$],
+  [1], [$c = 0$], [$(overline(c) or d)$],
+  [1], [$b = 1$], [$(b or c)$],
+  [2], [$e = 1$], [решение],
+  [2], [$f = 0$], [$(overline(e) or overline(f) or overline(a))$],
+)
+
+Модель $a = b = e = 1$, $c = d = f = 0$ удовлетворяет всем пяти дизъюнктам.
+
 #important[
-  Модель $x = y = z = 1$.
+  Хронологический откат вернулся бы на уровень 2 и оставил $b = 1$.
+  CDCL снимает уровни 3 и 2 сразу, а $b = 1$ возвращается распространением.
 ]
 
 == DPLL и CDCL
@@ -2029,6 +2079,7 @@ DPLL(T) сочетает булев поиск с отдельной проце�
   + Как закодировать точное покрытие и синтез ДКА, дерева или схемы?
   + Как ломка симметрии и блокирующий дизъюнкт влияют на поиск моделей?
   + Чем \#SAT, MaxSAT и ядро отвечают на разные вопросы?
+  + Как CDCL получает выученный дизъюнкт и куда ставит backjump?
   + Почему для 7825 формула UNSAT, хотя в ней меньше 20 тысяч дизъюнктов?
   + Что добавляют CSP и SMT и как работает цикл DPLL(T)?
 ]

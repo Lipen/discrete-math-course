@@ -483,6 +483,86 @@
 #let dpll-flow = sat-flow([Упростить], [Откат])
 #let cdcl-flow = sat-flow([Распространение], [Анализ, обучение \ и backjump])
 
+// ── CDCL: граф импликаций конфликта и 1-UIP ──
+#let cdcl-implication = canvas({
+  let edge = (paint: ink-soft, thickness: 1pt, cap: "round")
+  let head = (end: "stealth", fill: ink-soft, scale: 0.8)
+  let node(pos, body, tone: cool, fill: panel-cool) = {
+    draw.circle(pos, radius: 0.27, fill: fill, stroke: 1.2pt + tone)
+    draw.content(pos, text(fill: ink)[#body])
+  }
+  let near(p, q, r: 0.27, gap: 0.08) = {
+    let dx = q.at(0) - p.at(0)
+    let dy = q.at(1) - p.at(1)
+    let len = calc.sqrt(dx * dx + dy * dy)
+    let s = (r + gap) / len
+    (p.at(0) + dx * s, p.at(1) + dy * s)
+  }
+
+  let a = (-3.9, 0.4)
+  let b = (-3.9, -1.0)
+  let c = (-2.0, 0.9)
+  let d = (0.0, 0.2)
+  let e = (2.5, 0.7)
+  let f = (1.8, -0.6)
+  let bot = (2.3, -1.8)
+
+  for (p, q) in ((c, d), (d, e), (d, f), (e, bot), (f, bot)) {
+    draw.line(near(p, q), near(q, p), stroke: edge, mark: head)
+  }
+  draw.line(
+    near(a, bot),
+    near(bot, a),
+    stroke: (paint: violet, thickness: 1.1pt),
+    mark: (end: "stealth", fill: violet, scale: 0.8),
+  )
+
+  node(a, $a$, tone: violet, fill: violet.lighten(88%))
+  draw.content((a.at(0), a.at(1) - 0.58), text(
+    size: 0.72em,
+    fill: muted,
+  )[уровень 1])
+
+  draw.circle(
+    b,
+    radius: 0.27,
+    fill: white,
+    stroke: (paint: muted, thickness: 0.8pt, dash: "dashed"),
+  )
+  draw.content(b, text(fill: muted)[$b$])
+  draw.content((b.at(0) + 1.4, b.at(1)), text(
+    size: 0.72em,
+    fill: muted,
+  )[вне конфликта])
+
+  node(c, $c$)
+  draw.content((c.at(0), c.at(1) + 0.58), text(
+    size: 0.72em,
+    fill: muted,
+  )[решение])
+  node(d, $d$, tone: amber, fill: amber.lighten(86%))
+  draw.content((d.at(0), d.at(1) - 0.58), text(
+    size: 0.72em,
+    fill: amber,
+    weight: "bold",
+  )[1-UIP])
+  node(e, $e$)
+  node(f, $f$)
+
+  draw.rect(
+    (bot.at(0) - 0.27, bot.at(1) + 0.27),
+    (bot.at(0) + 0.27, bot.at(1) - 0.27),
+    radius: 0.08,
+    fill: panel-warm,
+    stroke: 1.2pt + warm,
+  )
+  draw.content(bot, text(fill: warm)[$square$])
+  draw.content((bot.at(0), bot.at(1) - 0.58), text(
+    size: 0.72em,
+    fill: warm,
+  )[конфликт])
+})
+
 // ── Totalizer: дерево слияний унарных сумм ──
 #let totalizer-tree = canvas({
   let edge = (paint: ink-soft, thickness: 1.2pt, cap: "round")
