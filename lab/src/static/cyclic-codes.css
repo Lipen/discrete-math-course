@@ -1,0 +1,748 @@
+/* Cyclic codes lab: polynomial arithmetic, divisors of x^n + 1, encoding and syndromes. */
+.lab-app .cyc-app {
+  display: grid;
+  gap: 16px;
+}
+
+.lab-app .cyc-tab-panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lab-app .cyc-controls-panel,
+.lab-app .cyc-code-panel,
+.lab-app .cyc-poly-controls-panel,
+.lab-app .cyc-poly-result-panel,
+.lab-app .cyc-division-panel,
+.lab-app .cyc-encode-panel {
+  min-width: 0;
+}
+
+.lab-app .cyc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 22px;
+}
+
+.lab-app .cyc-preset-control {
+  min-width: 230px;
+}
+
+.lab-app .cyc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.lab-app .cyc-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+
+.lab-app .cyc-metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 88px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.lab-app .cyc-metric b {
+  font-family: var(--mono);
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.lab-app .cyc-metric small {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+
+.lab-app .cyc-code-grid,
+.lab-app .cyc-poly-grid,
+.lab-app .cyc-encode-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lab-app .cyc-col,
+.lab-app .cyc-encode-col {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lab-app .cyc-formula-box,
+.lab-app .cyc-factor-box,
+.lab-app .cyc-words-box,
+.lab-app .cyc-shift-box,
+.lab-app .cyc-word-display,
+.lab-app .cyc-syndrome-card,
+.lab-app .cyc-syndrome-table-box {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  background: var(--surface-2);
+}
+
+.lab-app .cyc-words-box,
+.lab-app .cyc-word-display,
+.lab-app .cyc-syndrome-card,
+.lab-app .cyc-syndrome-table-box {
+  background: var(--surface);
+}
+
+.lab-app .cyc-formula-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.lab-app .cyc-formula-line .formula,
+.lab-app .cyc-formula-box .formula {
+  max-width: 100%;
+}
+
+.lab-app .cyc-formula-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.lab-app .cyc-formula-scroll .formula-display {
+  margin: 2px 0;
+  font-size: 1.05em;
+}
+
+.lab-app .cyc-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.lab-app .cyc-hint {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.lab-app .cyc-box-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.lab-app .cyc-box-head h2,
+.lab-app .cyc-box-head h3,
+.lab-app .cyc-box-head h4,
+.lab-app .cyc-words-box h3,
+.lab-app .cyc-poly-result-panel h3,
+.lab-app .cyc-division-panel h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.lab-app .cyc-box-head h4 {
+  font-size: 14px;
+}
+
+.lab-app .cyc-factor-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lab-app .cyc-factor-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.lab-app .cyc-factor-chip:hover {
+  border-color: var(--ink);
+}
+
+.lab-app .cyc-factor-chip.is-selected {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+
+.lab-app .cyc-factor-chip .formula {
+  font-size: 13px;
+}
+
+.lab-app .cyc-factor-chip small {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.1;
+}
+
+.lab-app .cyc-spectrum-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lab-app .cyc-weight-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.lab-app .cyc-weight-chip b {
+  font-size: 13px;
+}
+
+.lab-app .cyc-weight-chip small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.lab-app .cyc-word-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 5px 12px;
+}
+
+.lab-app .cyc-word-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.lab-app .cyc-word-index {
+  min-width: 20px;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+.lab-app .cyc-word-item small {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.lab-app .cyc-word-bits {
+  display: inline-flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.lab-app .cyc-mini-bit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 22px;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1;
+}
+
+.lab-app .cyc-mini-bit.is-one {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+}
+
+.lab-app .cyc-shift-box {
+  margin-top: 12px;
+}
+
+.lab-app .cyc-shift-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab-app .cyc-shift-item {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 5px 7px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.lab-app .cyc-shift-item small {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.lab-app .cyc-arrow {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 15px;
+}
+
+/* Polynomial tab */
+.lab-app .cyc-poly-controls-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.lab-app .cyc-reset-btn {
+  align-self: flex-start;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.lab-app .cyc-reset-btn:hover {
+  border-color: var(--ink);
+}
+
+.lab-app .cyc-coeff-control {
+  display: grid;
+  gap: 5px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lab-app .cyc-coeff-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+}
+
+.lab-app .cyc-poly-value {
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.lab-app .cyc-coeff-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.lab-app .cyc-coeff-cell {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 32px;
+}
+
+.lab-app .cyc-coeff-cell small {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1;
+}
+
+.lab-app .cyc-coeff-cell .formula {
+  font-size: 11px;
+}
+
+.lab-app .cyc-coeff-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lab-app .cyc-coeff-btn:hover {
+  border-color: var(--ink);
+}
+
+.lab-app .cyc-coeff-btn.is-on {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.lab-app .cyc-poly-result-panel,
+.lab-app .cyc-division-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.lab-app .cyc-poly-result-panel .cyc-formula-box {
+  background: var(--surface);
+}
+
+.lab-app .cyc-warning {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in oklch, var(--amber) 35%, var(--line-soft));
+  border-radius: 8px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.lab-app .cyc-division-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+.lab-app .cyc-division-steps li {
+  padding: 7px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.lab-app .cyc-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lab-app .cyc-step-head .formula {
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.lab-app .cyc-step-formula {
+  margin-top: 4px;
+  overflow-x: auto;
+  font-family: var(--mono);
+}
+
+.lab-app .cyc-step-formula .formula {
+  font-size: 13px;
+}
+
+/* Coder tab */
+.lab-app .cyc-context-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.lab-app .cyc-context-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.lab-app .cyc-context-main .eyebrow {
+  margin-bottom: 0;
+}
+
+.lab-app .cyc-context-main b {
+  font-size: 15px;
+}
+
+.lab-app .cyc-context-formula {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.lab-app .cyc-context-metric {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.lab-app .cyc-encode-grid {
+  gap: 20px;
+}
+
+.lab-app .cyc-bit-control {
+  display: grid;
+  gap: 6px;
+}
+
+.lab-app .cyc-word-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+}
+
+.lab-app .cyc-message-row {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+.lab-app .cyc-word-bit {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.lab-app .cyc-word-bit small {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1;
+}
+
+.lab-app .cyc-word-bit small .formula {
+  font-size: 10.5px;
+}
+
+.lab-app .cyc-bit,
+.lab-app .cyc-bit-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lab-app button.cyc-bit:hover {
+  border-color: var(--ink);
+}
+
+.lab-app .cyc-bit.is-one,
+.lab-app .cyc-bit-cell.is-one {
+  border-color: color-mix(in oklch, var(--green) 45%, var(--line-soft));
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.lab-app .cyc-received-bit.is-error {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+
+.lab-app .cyc-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lab-app .cyc-small-btn {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.lab-app .cyc-small-btn:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.lab-app .cyc-small-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.lab-app .cyc-syndrome-card {
+  border-left: 4px solid var(--blue);
+}
+
+.lab-app .cyc-syndrome-card.is-ok {
+  border-color: color-mix(in oklch, var(--green) 35%, var(--line-soft));
+  border-left-color: var(--green);
+  background: var(--green-soft);
+}
+
+.lab-app .cyc-syndrome-card.is-warn {
+  border-color: color-mix(in oklch, var(--amber) 35%, var(--line-soft));
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.lab-app .cyc-syndrome-card.is-info {
+  border-left-color: var(--blue);
+}
+
+.lab-app .cyc-syndrome-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  font-family: var(--mono);
+}
+
+.lab-app .cyc-syndrome-head .formula {
+  font-size: 13.5px;
+}
+
+.lab-app .cyc-status-line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.lab-app .cyc-decoded-box {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in oklch, var(--line) 45%, transparent);
+}
+
+.lab-app .cyc-decoded-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.lab-app .cyc-decoded-line .formula {
+  font-size: 12.5px;
+}
+
+.lab-app .cyc-syndrome-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 5px;
+}
+
+.lab-app .cyc-syndrome-chip {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 4px 7px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.lab-app .cyc-syndrome-chip small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.lab-app .cyc-syndrome-chip .formula {
+  font-size: 12px;
+}
+
+.lab-app .cyc-syndrome-chip.is-match {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+
+@media (max-width: 920px) {
+  .lab-app .cyc-code-grid,
+  .lab-app .cyc-poly-grid,
+  .lab-app .cyc-encode-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .lab-app .cyc-preset-control {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .lab-app .cyc-word-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-app .cyc-bit,
+  .lab-app .cyc-bit-cell {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .lab-app .cyc-mini-bit {
+    width: 17px;
+    font-size: 11px;
+  }
+}

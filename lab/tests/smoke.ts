@@ -92,6 +92,8 @@ for (const page of pages) {
     if (page === "latches.html") await tab.waitForSelector(".seq-app");
     if (page === "circuit.html") await tab.waitForSelector(".circ-editor-svg");
     if (page === "hamming.html") await tab.waitForSelector(".pos");
+    if (page === "groups.html") await tab.waitForSelector(".grp-table");
+    if (page === "cyclic-codes.html") await tab.waitForSelector(".cyc-word-item");
     if (page === "reed-muller.html") await tab.waitForSelector(".rm-received");
     if (page === "reed-solomon.html") await tab.waitForSelector(".rs-slot");
     await tab.waitForTimeout(200);
@@ -145,7 +147,8 @@ for (const page of pages) {
 
     if (page === "index.html") {
       if (state.cards !== expectedLabs) failures.push(`${page}: карточек ${state.cards}, ожидалось ${expectedLabs}`);
-      if (state.modules !== 9) failures.push(`${page}: модулей ${state.modules}, ожидалось 9`);
+      if (state.modules !== catalog.modules.length)
+        failures.push(`${page}: модулей ${state.modules}, ожидалось ${catalog.modules.length}`);
       await tab.click(".filter[data-module='logic']");
       const visible = await tab.evaluate(
         () => Array.from(document.querySelectorAll<HTMLElement>(".lab-card")).filter((card) => !card.hidden).length,
@@ -377,6 +380,58 @@ for (const page of pages) {
       if ((await tab.locator(".pos.corrected").count()) !== 1) failures.push(`${page}: бит не исправлен`);
       const fixed = await tab.locator(".status").textContent();
       if (!fixed?.includes("Одна ошибка")) failures.push(`${page}: синдром не опознал одну ошибку`);
+    }
+
+    if (page === "groups.html") {
+      if ((await tab.locator(".grp-app .tabs-nav [role='tab']").count()) !== 2)
+        failures.push(`${page}: не два раздела лаборатории групп`);
+      if ((await tab.locator(".grp-table .grp-cell").count()) !== 36)
+        failures.push(`${page}: таблица Кэли S3 должна содержать 36 клеток`);
+      if ((await tab.locator(".grp-axioms .grp-axiom.is-ok").count()) !== 4)
+        failures.push(`${page}: у S3 должны быть отмечены четыре аксиомы`);
+      await tab.getByRole("tab", { name: "Подгруппы и Лагранж", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".grp-coset").count()) !== 2)
+        failures.push(`${page}: A3 должна давать два смежных класса в S3`);
+      const lagrange = (await tab.locator(".grp-lagrange-box").textContent()) ?? "";
+      if (!lagrange.includes("6 = 2 · 3")) failures.push(`${page}: равенство Лагранжа не показано`);
+      await tab.locator(".grp-subgroup-card").first().click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".grp-coset").count()) !== 6)
+        failures.push(`${page}: тривиальная подгруппа должна давать шесть классов`);
+    }
+
+    if (page === "cyclic-codes.html") {
+      if ((await tab.locator(".cyc-app .tabs-nav [role='tab']").count()) !== 3)
+        failures.push(`${page}: не три раздела лаборатории циклических кодов`);
+      if ((await tab.locator(".cyc-metric").count()) !== 5) failures.push(`${page}: не пять параметров кода`);
+      if ((await tab.locator(".cyc-word-item").count()) !== 16)
+        failures.push(`${page}: код Хэмминга (7,4) должен показывать 16 слов`);
+      if ((await tab.locator(".cyc-factor-chip").count()) !== 3)
+        failures.push(`${page}: у x^7 + 1 должно быть три множителя`);
+      await tab.locator(".cyc-preset-control .preset-picker-button").click();
+      await tab.waitForSelector(".preset-picker-card");
+      if ((await tab.locator(".preset-picker-card").count()) < 6)
+        failures.push(`${page}: пресетов циклических кодов слишком мало`);
+      await tab.locator('.preset-picker-card[data-preset-id="bch15"]').click();
+      await tab.waitForTimeout(120);
+      const badge = (await tab.locator(".cyc-badge").textContent()) ?? "";
+      if (!badge.includes("n = 15") || !badge.includes("k = 7") || !badge.includes("d = 5"))
+        failures.push(`${page}: БЧХ (15,7,5) не выбран пресетом`);
+      await tab.getByRole("tab", { name: "Кодер и синдром", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".cyc-received-bit").count()) !== 15)
+        failures.push(`${page}: принятое слово БЧХ должно иметь длину 15`);
+      await tab.getByRole("button", { name: "Одна ошибка", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".cyc-received-bit.is-error").count()) !== 1)
+        failures.push(`${page}: одиночная ошибка не отмечена в канале`);
+      const status = (await tab.locator(".cyc-status-line").textContent()) ?? "";
+      if (!status.includes("исправлена")) failures.push(`${page}: синдром не исправил одиночную ошибку`);
+      await tab.getByRole("tab", { name: "Многочлены", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".cyc-division-steps li").count()) !== 1)
+        failures.push(`${page}: пример деления x^5+x^3+1 на x^3+x+1 не показан`);
     }
 
     if (page === "combinatorics.html") {
