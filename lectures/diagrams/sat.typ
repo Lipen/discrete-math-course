@@ -258,7 +258,7 @@
 })
 
 // ── Поток шагов: рамки со стрелками ──
-#let flow(steps, w: 2.9, gap: 1.1) = canvas({
+#let flow(steps, w: 3.25, gap: 0.9) = canvas({
   for (i, s) in steps.enumerate() {
     let x = i * (w + gap)
     draw.rect(
@@ -271,10 +271,13 @@
     let ty = if s.len() > 1 { 0.22 } else { 0 }
     draw.content(
       (x + w / 2, ty),
-      text(fill: ink, weight: "bold")[#s.at(0)],
+      text(size: 0.86em, fill: ink, weight: "bold")[#s.at(0)],
     )
     if s.len() > 1 {
-      draw.content((x + w / 2, -0.3), text(fill: ink-soft)[#s.at(1)])
+      draw.content(
+        (x + w / 2, -0.3),
+        text(size: 0.72em, fill: ink-soft)[#s.at(1)],
+      )
     }
     if i < steps.len() - 1 {
       draw.line(
