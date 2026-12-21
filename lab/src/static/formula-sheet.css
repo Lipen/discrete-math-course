@@ -1,20 +1,20 @@
-/* Supporting formula sheet for the regular expressions lab. */
-.regex-cheatsheet {
+/* Shared compact formula sheet below lab workspaces. */
+.lab-formula-sheet {
   margin-top: 18px;
 }
 
-.regex-cheatsheet h2 {
+.lab-formula-sheet h2 {
   margin-top: 0;
 }
 
-.regex-cheat-grid {
+.lab-formula-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin: 12px 0;
 }
 
-.regex-cheat-card {
+.lab-formula-card {
   min-width: 0;
   padding: 12px 14px;
   border: 1px solid var(--line-soft);
@@ -22,24 +22,24 @@
   background: var(--paper-deep);
 }
 
-.regex-cheat-card h3 {
+.lab-formula-card h3 {
   margin: 0 0 6px;
   font-size: 15px;
 }
 
-.regex-cheat-card p {
+.lab-formula-card p {
   margin: 0 0 6px;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.5;
 }
 
-.regex-cheat-card p:last-child {
+.lab-formula-card p:last-child {
   margin-bottom: 0;
 }
 
 @media (max-width: 700px) {
-  .regex-cheat-grid {
+  .lab-formula-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

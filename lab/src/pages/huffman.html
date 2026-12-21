@@ -8,7 +8,8 @@
     <link rel="stylesheet" href="../static/lab.css">
     <link rel="stylesheet" href="/vendor/katex/katex.min.css">
     <link rel="stylesheet" href="../static/labs-base.css">
-    <link rel="stylesheet" href="../static/huffman.css">
+    <link rel="stylesheet" href="../static/formula-sheet.css">
+<link rel="stylesheet" href="../static/huffman.css">
   </head>
   <body>
     <header class="lab-header">
@@ -26,25 +27,25 @@
     </header>
     <main class="lab-main">
       <div id="huffman-app" class="lab-app"></div>
-      <section class="card huf-cheatsheet">
+      <section class="card lab-formula-sheet">
         <h2>Формулы под рукой</h2>
-        <div class="huf-cheat-grid">
-          <article class="huf-cheat-card">
+        <div class="lab-formula-grid">
+          <article class="lab-formula-card">
             <h3>Префиксный код</h3>
             <p>Ни одно кодовое слово не является началом другого. Листья дерева — символы, путь от корня к листу — кодовое слово, его длина — глубина листа.</p>
             <p>При чтении потока слева направо декодер не возвращается назад: как только биты совпали с листом, слово закончилось.</p>
           </article>
-          <article class="huf-cheat-card">
+          <article class="lab-formula-card">
             <h3>Жадное слияние</h3>
             <p>Выбираем два узла наименьшего веса и заменяем родителем с весом-суммой. В оптимальном дереве два минимальных веса можно сделать братьями на максимальной глубине; обмен весов не увеличивает стоимость.</p>
             <p>При равных весах возникает ничья, но любой допустимый выбор даёт ту же минимальную среднюю длину <span data-tex="L"></span>.</p>
           </article>
-          <article class="huf-cheat-card">
+          <article class="lab-formula-card">
             <h3>Крафт и граница Шеннона</h3>
             <p>Для префиксного кода <span data-tex="\sum 2^{-l_i} \le 1"></span>; слово длины <span data-tex="l"></span> занимает отрезок длины <span data-tex="2^{-l}"></span> на <span data-tex="[0, 1)"></span>.</p>
             <p>Средняя длина и энтропия связаны <span data-tex="H \le L < H + 1"></span>; запас <span data-tex="L - H"></span> — цена префиксного кода.</p>
           </article>
-          <article class="huf-cheat-card">
+          <article class="lab-formula-card">
             <h3>Шеннон — Фано и поток</h3>
             <p>Шеннон — Фано делит отсортированный список сверху вниз на две части с близкими весами. Код префиксный, но не всегда оптимальный: на 35, 17, 17, 16, 15 выходит 2.31 против 2.30 у Хаффмана.</p>
             <p>В потоке можно испортить бит или оборвать слово и увидеть, где декодер сбивается с пути.</p>

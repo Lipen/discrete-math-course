@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../static/lab.css">
 <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../static/labs-base.css">
+<link rel="stylesheet" href="../static/formula-sheet.css">
 <link rel="stylesheet" href="../static/hamming.css">
 </head>
 <body>
@@ -26,25 +27,25 @@
 <main class="lab-main">
   <div id="hamming-app" class="lab-app"></div>
 
-  <section class="card hamming-cheatsheet">
+  <section class="card lab-formula-sheet">
     <h2>Формулы под рукой</h2>
-    <div class="hm-cheat-grid">
-      <article class="hm-cheat-card">
+    <div class="lab-formula-grid">
+      <article class="lab-formula-card">
         <h3>Матрицы H и G</h3>
         <p>В порядке <span data-tex="(p_1, p_2, d_1, p_4, d_2, d_3, d_4)"></span> столбцы <span data-tex="H"></span> размера <span data-tex="3 \times 7"></span> — двоичные записи номеров позиций <span data-tex="1, \dots, 7"></span>, а строки — три контрольные группы.</p>
         <p>Строки <span data-tex="G"></span> размера <span data-tex="4 \times 7"></span> — образы единичных сообщений; кодирование <span data-tex="c = mG"></span>, ортогональность <span data-tex="G H^T = 0"></span>.</p>
       </article>
-      <article class="hm-cheat-card">
+      <article class="lab-formula-card">
         <h3>Синдром и систематический вид</h3>
         <p>Для принятого слова <span data-tex="s = H r^T"></span>. При одиночной ошибке синдром совпадает со столбцом испорченной позиции и прямо задаёт её номер.</p>
         <p>В порядке <span data-tex="(d_1, d_2, d_3, d_4, p_1, p_2, p_4)"></span> матрицы принимают вид <span data-tex="G' = (I_4 \mid P)"></span> и <span data-tex="H' = (P^T \mid I_3)"></span>; сообщение читается из первых четырёх позиций.</p>
       </article>
-      <article class="hm-cheat-card">
+      <article class="lab-formula-card">
         <h3>Расстояние и совершенность</h3>
         <p>Код линеен, поэтому <span data-tex="d"></span> равно минимальному весу ненулевого слова. Спектр <span data-tex="(7,4,3)"></span>: <span data-tex="1 + 7z^3 + 7z^4 + z^7"></span>, откуда <span data-tex="d = 3"></span>.</p>
         <p>Шар радиуса 1 содержит <span data-tex="1 + 7 = 8"></span> строк, а <span data-tex="16 \cdot 8 = 128 = 2^7"></span> — код совершенный, ближайшее слово единственно.</p>
       </article>
-      <article class="hm-cheat-card">
+      <article class="lab-formula-card">
         <h3>Расширение (8,4,4) и SECDED</h3>
         <p>Добавляем общую чётность <span data-tex="p_0 = c_1 \oplus \dots \oplus c_7"></span>: к <span data-tex="H"></span> добавляется строка из единиц, к <span data-tex="G"></span> — столбец чётности.</p>
         <p>Расстояние становится <span data-tex="d = 4"></span>, спектр <span data-tex="1 + 14z^4 + z^8"></span>, а <span data-tex="16 \cdot 9 = 144 < 256"></span> — код не совершенный, зато SECDED исправляет одну ошибку и обнаруживает две.</p>

@@ -8,7 +8,8 @@
     <link rel="stylesheet" href="../static/lab.css">
     <link rel="stylesheet" href="/vendor/katex/katex.min.css">
     <link rel="stylesheet" href="../static/labs-base.css">
-    <link rel="stylesheet" href="../static/rsa.css">
+    <link rel="stylesheet" href="../static/formula-sheet.css">
+<link rel="stylesheet" href="../static/rsa.css">
   </head>
   <body>
     <header class="lab-header">
@@ -26,25 +27,25 @@
     </header>
     <main class="lab-main">
       <div id="rsa-app" class="lab-app"></div>
-      <section class="card rsa-cheatsheet">
+      <section class="card lab-formula-sheet">
         <h2>Формулы под рукой</h2>
-        <div class="rsa-cheat-grid">
-          <article class="rsa-cheat-card">
+        <div class="lab-formula-grid">
+          <article class="lab-formula-card">
             <h3>Ключи RSA</h3>
             <p><span data-tex="n = p q"></span>, <span data-tex="\varphi(n) = (p - 1)(q - 1)"></span> и <span data-tex="e d \equiv 1 \pmod{\varphi(n)}"></span>.</p>
             <p>Открытый ключ — <span data-tex="(n, e)"></span>, закрытый — <span data-tex="(n, d)"></span>. Сообщение всегда берут по модулю <span data-tex="n"></span>.</p>
           </article>
-          <article class="rsa-cheat-card">
+          <article class="lab-formula-card">
             <h3>Канал и подпись</h3>
             <p>Шифрование: <span data-tex="c = m^e \bmod n"></span>, расшифровка <span data-tex="m = c^d \bmod n"></span>.</p>
             <p>Подпись: <span data-tex="s = m^d \bmod n"></span>, проверка <span data-tex="s^e \equiv m \pmod n"></span>. В реальных схемах добавляют хеш и OAEP или PSS.</p>
           </article>
-          <article class="rsa-cheat-card">
+          <article class="lab-formula-card">
             <h3>Границы модели</h3>
             <p>Без паддинга шифротекст податлив. Общий модуль с двумя <span data-tex="e"></span> и малая экспонента <span data-tex="e = 3"></span> при трёх модулях вскрывают сообщение по линейной комбинации и КТО.</p>
             <p>Факторизация <span data-tex="n = p q"></span> сразу даёт <span data-tex="\varphi(n)"></span> и закрытый ключ.</p>
           </article>
-          <article class="rsa-cheat-card">
+          <article class="lab-formula-card">
             <h3>Диффи — Хеллман</h3>
             <p>Алиса и Боб публикуют <span data-tex="A = g^a"></span> и <span data-tex="B = g^b"></span>; общий секрет <span data-tex="s = B^a = A^b = g^{ab} \bmod p"></span>.</p>
             <p>Атака Полига — Хеллмана работает при гладком <span data-tex="p - 1"></span>, а подмена публичных значений без аутентификации даёт человека посередине.</p>
