@@ -435,7 +435,8 @@
   name,
   tone: cool,
   shape: shapes.rect,
-  size: 0.8em,
+  size: 0.84em,
+  inset: 6pt,
 ) = node(
   pos,
   text(size: size, fill: ink)[#body],
@@ -443,33 +444,28 @@
   shape: shape,
   fill: tone.lighten(88%),
   stroke: 1pt + tone,
-  inset: 4pt,
+  inset: inset,
+)
+
+#let flow-diamond = shapes.diamond.with(fit: 0.65)
+#let flow-choice = (
+  tone: amber,
+  shape: flow-diamond,
+  inset: 6pt,
 )
 
 #let sat-flow(prop, action, action-tone: warm) = diagram(
-  spacing: (2.8em, 1.7em),
-  node-corner-radius: 3pt,
+  spacing: (6em, 1.8em),
+  node-corner-radius: 4pt,
   edge-stroke: (paint: ink-soft, thickness: 1pt),
   mark-scale: 80%,
   flow-node((0, 0), [Старт], <start>, tone: violet),
   flow-node((0, 1), prop, <prop>),
-  flow-node(
-    (0, 2),
-    [Конфликт?],
-    <conflict>,
-    tone: amber,
-    shape: shapes.diamond,
-  ),
-  flow-node(
-    (-1, 2),
-    [Все \ переменные?],
-    <all>,
-    tone: amber,
-    shape: shapes.diamond,
-  ),
+  flow-node((0, 2), [Конфликт?], <conflict>, ..flow-choice),
+  flow-node((-1, 2), [Все \ переменные?], <all>, ..flow-choice),
   flow-node((-1, 3), [SAT], <sat>, tone: green, shape: shapes.parallelogram),
   flow-node((-1, 1), [Решение $L$], <decide>),
-  flow-node((1, 2), [Уровень 0?], <level>, tone: amber, shape: shapes.diamond),
+  flow-node((1, 2), [Уровень 0?], <level>, ..flow-choice),
   flow-node((1, 3), [UNSAT], <unsat>, tone: warm, shape: shapes.parallelogram),
   flow-node((1, 1), action, <action>, tone: action-tone),
   edge(<start>, <prop>, "-|>"),
@@ -485,7 +481,7 @@
 )
 
 #let dpll-flow = sat-flow([Упростить], [Откат])
-#let cdcl-flow = sat-flow([Распространение], [Анализ \ обучение \ backjump])
+#let cdcl-flow = sat-flow([Распространение], [Анализ, обучение \ и backjump])
 
 // ── Totalizer: дерево слияний унарных сумм ──
 #let totalizer-tree = canvas({
