@@ -69,6 +69,7 @@ export interface FieldSpec {
   n: number;
   modulus: number;
   title: string;
+  titleTex: string;
   note: string;
   exp: number[];
   log: number[];
@@ -117,6 +118,7 @@ const GF8 = buildField({
   n: 7,
   modulus: 0b1011,
   title: "GF(8) = GF(2)[α] / (α³ + α + 1)",
+  titleTex: "\\mathrm{GF}(8) = \\mathrm{GF}(2)[\\alpha] / (\\alpha^3 + \\alpha + 1)",
   note: "α³ = α + 1, α⁷ = 1. Каждый элемент — три бита; сложение — XOR, умножение — сложение показателей α.",
 });
 
@@ -127,6 +129,7 @@ const GF16 = buildField({
   n: 15,
   modulus: 0b10011,
   title: "GF(16) = GF(2)[α] / (α⁴ + α + 1)",
+  titleTex: "\\mathrm{GF}(16) = \\mathrm{GF}(2)[\\alpha] / (\\alpha^4 + \\alpha + 1)",
   note: "α⁴ = α + 1, α¹⁵ = 1. Каждый элемент — четыре бита; сложение — XOR, умножение — произведение по основанию α с редукцией по x⁴ + x + 1.",
 });
 

@@ -553,7 +553,7 @@
     <div class="panel-head">
       <div>
         <div class="eyebrow">Поле</div>
-        <h2>{fieldInfo.title}</h2>
+        <h2 aria-label={fieldInfo.title}><Formula tex={fieldInfo.titleTex} /></h2>
       </div>
     </div>
     <p class="rs-note">{fieldInfo.note}</p>
