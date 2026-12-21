@@ -2,24 +2,26 @@
 #import "@preview/cetz:0.5.2": canvas, draw
 #import "style.typ": *
 
+#let muted = oklch(45%, 0.02, 265deg)
+
 // ── DPLL(T): SAT-солвер и theory-солвер ──
 #let dpll-t-architecture = canvas({
   panel((-1.5, 0.22), (1.5, 1.18), tone: cool)
   panel((-1.5, -1.18), (1.5, -0.22), tone: green, fill: panel-green)
   mark((0, 0.86), text(weight: "bold")[SAT-решатель])
-  mark((0, 0.5), [DPLL / CDCL], tone: ink-soft)
+  mark((0, 0.5), [DPLL / CDCL], tone: muted)
   mark((0, -0.5), text(weight: "bold")[Theory-солвер])
-  mark((0, -0.86), [DL, EUF, LRA, ...], tone: ink-soft)
+  mark((0, -0.86), [DL, EUF, LRA, ...], tone: muted)
 
   draw.line(
-    (0.85, 0.22),
-    (0.85, -0.22),
+    (0.85, 0.17),
+    (0.85, -0.17),
     mark: (end: "stealth"),
     stroke: edge-plain,
   )
   draw.line(
-    (-0.85, -0.22),
-    (-0.85, 0.22),
+    (-0.85, -0.17),
+    (-0.85, 0.17),
     mark: (end: "stealth"),
     stroke: edge-plain,
   )
@@ -39,7 +41,7 @@
   mark(pz, $z$)
   mark(pw, $w$)
 
-  draw.line("x", "w", mark: (end: "stealth"), stroke: edge-plain)
+  draw.line("x", "w", mark: (end: "stealth"), stroke: edge-hot)
   draw.line("w", "z", mark: (end: "stealth"), stroke: edge-hot)
   draw.line("z", "x", mark: (end: "stealth"), stroke: edge-hot)
   mark((-0.63, -0.2), $+2$)

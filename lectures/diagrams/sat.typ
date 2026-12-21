@@ -3,6 +3,7 @@
 #import "@preview/fletcher:0.5.8": diagram, edge, node, shapes
 #import "style.typ": *
 
+#let muted = oklch(45%, 0.02, 265deg)
 #let signal = (paint: cool, thickness: 1.4pt, cap: "round")
 #let head = (end: "stealth", fill: cool, scale: 0.9)
 #let graph-edge = (
@@ -234,27 +235,27 @@
 
   // Верхний ряд спускается к средним узлам лесенкой, без диагоналей.
   for (x, side) in ((0, 1.1), (2.2, 1.1), (4.4, 5.5), (6.6, 5.5)) {
-    draw.line((x, -0.32), (x, -0.7), (side, -0.7), stroke: signal, radius: 0.12)
+    draw.line((x, -0.37), (x, -0.7), (side, -0.7), stroke: signal, radius: 0.12)
   }
-  draw.line((1.1, -0.7), (1.1, -1.18), stroke: signal, mark: head)
-  draw.line((5.5, -0.7), (5.5, -1.18), stroke: signal, mark: head)
+  draw.line((1.1, -0.7), (1.1, -1.12), stroke: signal, mark: head)
+  draw.line((5.5, -0.7), (5.5, -1.12), stroke: signal, mark: head)
 
   // Средние узлы сходятся к пустому дизъюнкту.
   draw.line(
-    (1.1, -1.82),
+    (1.1, -1.87),
     (1.1, -2.2),
     (3.3, -2.2),
     stroke: signal,
     radius: 0.12,
   )
   draw.line(
-    (5.5, -1.82),
+    (5.5, -1.87),
     (5.5, -2.2),
     (3.3, -2.2),
     stroke: signal,
     radius: 0.12,
   )
-  draw.line((3.3, -2.2), (3.3, -2.58), stroke: signal, mark: head)
+  draw.line((3.3, -2.2), (3.3, -2.52), stroke: signal, mark: head)
 })
 
 // ── Поток шагов: рамки со стрелками ──
@@ -271,12 +272,12 @@
     let ty = if s.len() > 1 { 0.22 } else { 0 }
     draw.content(
       (x + w / 2, ty),
-      text(size: 0.86em, fill: ink, weight: "bold")[#s.at(0)],
+      text(size: 0.9em, fill: ink, weight: "bold")[#s.at(0)],
     )
     if s.len() > 1 {
       draw.content(
-        (x + w / 2, -0.3),
-        text(size: 0.72em, fill: ink-soft)[#s.at(1)],
+        (x + w / 2, -0.32),
+        text(size: 0.8em, fill: muted)[#s.at(1)],
       )
     }
     if i < steps.len() - 1 {
@@ -367,11 +368,11 @@
     stroke: 1.1pt + cool,
   )
   draw.content((1.0, 0), text(fill: ink, weight: "bold", size: 1.2em)[$times$])
-  draw.line((-0.7, 0.35), (0, 0.35), stroke: signal, mark: head)
-  draw.line((-0.7, -0.35), (0, -0.35), stroke: signal, mark: head)
+  draw.line((-0.7, 0.35), (-0.06, 0.35), stroke: signal, mark: head)
+  draw.line((-0.7, -0.35), (-0.06, -0.35), stroke: signal, mark: head)
   draw.content((-0.85, 0.35), anchor: "east", text(fill: ink)[$p$])
   draw.content((-0.85, -0.35), anchor: "east", text(fill: ink)[$q$])
-  draw.line((2.0, 0), (2.7, 0), stroke: signal, mark: head)
+  draw.line((2.06, 0), (2.7, 0), stroke: signal, mark: head)
   draw.content((2.85, 0), anchor: "west", text(fill: ink)[$N = 15$])
 })
 
@@ -397,15 +398,15 @@
     stroke: (paint: warm, thickness: 1.2pt, dash: "dashed", cap: "round"),
     mark: (end: "stealth", fill: warm),
   )
-  draw.content((-4.55, -2.55), text(size: 0.75em, fill: warm)[откат])
+  draw.content((-4.55, -2.55), text(size: 0.85em, fill: warm)[откат])
 
-  draw.line((0, -0.35), (0, -0.8), stroke: signal)
-  draw.line((0, -0.8), (-2.7, -0.8), (-2.7, -1.05), stroke: signal, mark: head)
-  draw.line((0, -0.8), (2.7, -0.8), (2.7, -1.05), stroke: signal, mark: head)
+  draw.line((0, -0.4), (0, -0.8), stroke: signal)
+  draw.line((0, -0.8), (-2.7, -0.8), (-2.7, -1.0), stroke: signal, mark: head)
+  draw.line((0, -0.8), (2.7, -0.8), (2.7, -1.0), stroke: signal, mark: head)
 
-  draw.line((-2.7, -1.95), (-2.7, -2.75), stroke: signal, mark: head)
-  draw.line((2.7, -1.95), (2.7, -2.35), stroke: signal, mark: head)
-  draw.line((2.7, -3.25), (2.7, -3.65), stroke: signal, mark: head)
+  draw.line((-2.7, -1.95), (-2.7, -2.7), stroke: signal, mark: head)
+  draw.line((2.7, -1.95), (2.7, -2.3), stroke: signal, mark: head)
+  draw.line((2.7, -3.25), (2.7, -3.6), stroke: signal, mark: head)
 
   node((0, 0), $F$, tone: ink, fill: white, w: 0.55, h: 0.35)
   node((-2.7, -1.5), $x = 0$)
@@ -420,11 +421,11 @@
   )
   draw.content((-2.7, -3.05), text(fill: warm)[$y = 1$])
   draw.content((-2.7, -3.45), text(fill: warm)[$overline(y) = 1$])
-  draw.content((-2.7, -4.05), text(size: 0.78em, fill: warm)[конфликт])
+  draw.content((-2.7, -4.05), text(size: 0.88em, fill: warm)[конфликт])
 
   node((2.7, -2.8), $z = 1$)
   node((2.7, -4.1), $y = 1$, tone: green, fill: panel-green)
-  draw.content((2.7, -4.72), text(size: 0.8em, fill: green)[модель])
+  draw.content((2.7, -4.72), text(size: 0.9em, fill: green)[модель])
 })
 
 // ── CDCL: два конфликта, два выученных дизъюнкта ──
@@ -503,23 +504,23 @@
     )
     draw.content(
       (pos.at(0), pos.at(1) + 0.18),
-      text(size: 0.7em, fill: tone, weight: "bold")[#title],
+      text(size: 0.8em, fill: tone, weight: "bold")[#title],
     )
     draw.content(
       (pos.at(0), pos.at(1) - 0.18),
-      text(size: 0.85em, fill: ink)[#vars],
+      text(size: 0.95em, fill: ink)[#vars],
     )
   }
   let a = (-1.5, 1.35)
   let b = (1.5, 1.35)
   let c = (0, 2.7)
 
-  draw.line((-2.2, 0.27), (-1.5, 0.94), stroke: edge)
-  draw.line((-0.8, 0.27), (-1.5, 0.94), stroke: edge)
-  draw.line((0.8, 0.27), (1.5, 0.94), stroke: edge)
-  draw.line((2.2, 0.27), (1.5, 0.94), stroke: edge)
-  draw.line((-1.5, 1.76), (0, 2.25), stroke: edge)
-  draw.line((1.5, 1.76), (0, 2.25), stroke: edge)
+  draw.line((-2.2, 0.32), (-1.5, 0.88), stroke: edge)
+  draw.line((-0.8, 0.32), (-1.5, 0.88), stroke: edge)
+  draw.line((0.8, 0.32), (1.5, 0.88), stroke: edge)
+  draw.line((2.2, 0.32), (1.5, 0.88), stroke: edge)
+  draw.line((-1.5, 1.82), (0, 2.19), stroke: edge)
+  draw.line((1.5, 1.82), (0, 2.19), stroke: edge)
 
   leaf(-2.2, $x_1$)
   leaf(-0.8, $x_2$)
@@ -531,6 +532,6 @@
   draw.content(
     (2.55, 2.7),
     anchor: "west",
-    text(size: 0.78em, fill: ink-soft)[$K + 1 = 3$],
+    text(size: 0.85em, fill: muted)[$K + 1 = 3$],
   )
 })
