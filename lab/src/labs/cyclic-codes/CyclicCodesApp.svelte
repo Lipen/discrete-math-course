@@ -1,4 +1,5 @@
 <script lang="ts">
+  import BitRow from "../shared/BitRow.svelte";
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
@@ -127,8 +128,11 @@
   const syndromeRemainders = $derived(singleErrorSyndromes(code.g, n));
   const messageDegrees = $derived(Array.from({ length: code.k }, (_, index) => code.k - 1 - index));
   const messageBits = $derived(polyBits(message, code.k));
+  const messageLabels = $derived(messageDegrees.map((degree) => `m_${degree}`));
+  const wordLabels = $derived(Array.from({ length: n }, (_, index) => `x^{${n - 1 - index}}`));
   const codewordBits = $derived(polyBits(encoded.codeword, n));
   const receivedBits = $derived(polyBits(received, n));
+  const errorFlags = $derived(receivedBits.map((_, index) => ((errorMask >>> (n - 1 - index)) & 1) === 1));
   const errorCount = $derived(polyWeight(errorMask));
   const correctedWord = $derived(
     syndrome.status === "single" ? syndrome.corrected : syndrome.status === "ok" ? received : null,
@@ -404,11 +408,7 @@
                   {#each code.words as word, index (index)}
                     <div class="cyc-word-item">
                       <span class="cyc-word-index">{index}</span>
-                      <span class="cyc-word-bits">
-                        {#each polyBits(word, n) as bit, bitIndex (bitIndex)}
-                          <span class="cyc-mini-bit" class:is-one={bit === 1}>{bit}</span>
-                        {/each}
-                      </span>
+                      <BitRow bits={polyBits(word, n)} size="mini" />
                       <small>вес {polyWeight(word)}</small>
                     </div>
                   {/each}
@@ -432,11 +432,7 @@
               {#each availableShifts as word, index (index)}
                 <div class="cyc-shift-item">
                   <small><Formula tex={index === 0 ? "g(x)" : `x^{${index}} g(x)`} /></small>
-                  <span class="cyc-word-bits">
-                    {#each polyBits(word, n) as bit, bitIndex (bitIndex)}
-                      <span class="cyc-mini-bit" class:is-one={bit === 1}>{bit}</span>
-                    {/each}
-                  </span>
+                  <BitRow bits={polyBits(word, n)} size="mini" />
                 </div>
                 {#if index < availableShifts.length - 1}<span class="cyc-arrow">→</span>{/if}
               {/each}
@@ -586,22 +582,16 @@
             {#if code.k > 0}
               <div class="cyc-bit-control">
                 <span class="control-label">m(x), от старшей степени к младшей</span>
-                <div class="cyc-word-row cyc-message-row">
-                  {#each messageDegrees as degree (degree)}
-                    {@const bit = messageBits[code.k - 1 - degree] ?? 0}
-                    <span class="cyc-word-bit">
-                      <button
-                        type="button"
-                        class="cyc-bit"
-                        class:is-one={bit === 1}
-                        aria-pressed={bit === 1}
-                        aria-label={`Коэффициент m_${degree} равен ${bit}, переключить`}
-                        onclick={() => toggleMessageBit(degree)}
-                      >{bit}</button>
-                      <small><Formula tex={`m_${degree}`} /></small>
-                    </span>
-                  {/each}
-                </div>
+                <BitRow
+                  bits={messageBits}
+                  labels={messageLabels}
+                  editable
+                  wrap
+                  ariaLabel="Коэффициенты сообщения m(x)"
+                  ariaLabelFor={(index, bit) =>
+                    `Коэффициент m_${messageDegrees[index]} равен ${bit}, переключить`}
+                  onToggle={(index) => toggleMessageBit(messageDegrees[index])}
+                />
               </div>
             {:else}
               <p class="cyc-note">k = 0: в нулевом коде только нулевое сообщение.</p>
@@ -633,15 +623,7 @@
 
             <div class="cyc-word-display">
               <span class="control-label">Кодовое слово c(x)</span>
-              <div class="cyc-word-row">
-                {#each codewordBits as bit, bitIndex (bitIndex)}
-                  {@const degree = n - 1 - bitIndex}
-                  <span class="cyc-word-bit">
-                    <span class="cyc-bit-cell" class:is-one={bit === 1}>{bit}</span>
-                    <small><Formula tex={`x^{${degree}}`} /></small>
-                  </span>
-                {/each}
-              </div>
+              <BitRow bits={codewordBits} labels={wordLabels} />
             </div>
           </div>
 
@@ -655,24 +637,20 @@
               </div>
             </div>
             <p class="cyc-note">Нажмите на бит принятого слова или добавьте ошибки кнопками. Красные клетки — испорченные позиции.</p>
-            <div class="cyc-word-row">
-              {#each receivedBits as bit, bitIndex (bitIndex)}
-                {@const degree = n - 1 - bitIndex}
-                {@const bad = errorAt(bitIndex)}
-                <span class="cyc-word-bit">
-                  <button
-                    type="button"
-                    class="cyc-bit cyc-received-bit"
-                    class:is-one={bit === 1}
-                    class:is-error={bad}
-                    aria-pressed={bad}
-                    aria-label={`x^${degree}: принятый бит ${bit}; ${bad ? "ошибка включена" : "без ошибки"}`}
-                    onclick={() => toggleErrorDegree(degree)}
-                  >{bit}</button>
-                  <small><Formula tex={`x^{${degree}}`} /></small>
-                </span>
-              {/each}
-            </div>
+            <BitRow
+              bits={receivedBits}
+              labels={wordLabels}
+              editable
+              errors={errorFlags}
+              pressedMode="error"
+              cellClass="cyc-received-bit"
+              ariaLabel="Принятое слово с ошибками"
+              ariaLabelFor={(index, bit) => {
+                const degree = n - 1 - index;
+                return `x^${degree}: принятый бит ${bit}; ${errorFlags[index] ? "ошибка включена" : "без ошибки"}`;
+              }}
+              onToggle={(index) => toggleErrorDegree(n - 1 - index)}
+            />
 
             <div class={`cyc-syndrome-card is-${decodeStatus.kind}`}>
               <div class="cyc-syndrome-head">
@@ -684,21 +662,13 @@
                 <div class="cyc-decoded-box">
                   <div class="cyc-decoded-line">
                     <span class="control-label">{syndrome.status === "single" ? "Исправленное слово" : "Принятое слово"}</span>
-                    <span class="cyc-word-bits">
-                      {#each polyBits(correctedWord, n) as bit, bitIndex (bitIndex)}
-                        <span class="cyc-mini-bit" class:is-one={bit === 1}>{bit}</span>
-                      {/each}
-                    </span>
+                    <BitRow bits={polyBits(correctedWord, n)} size="mini" />
                   </div>
                   {#if decoded !== null}
                     <div class="cyc-decoded-line">
                       <span class="control-label">Сообщение</span>
                       <Formula tex={`m'(x) = ${polyTex(decoded)}`} />
-                      <span class="cyc-word-bits">
-                        {#each decodedBits as bit, bitIndex (bitIndex)}
-                          <span class="cyc-mini-bit" class:is-one={bit === 1}>{bit}</span>
-                        {/each}
-                      </span>
+                      <BitRow bits={decodedBits} size="mini" />
                     </div>
                   {/if}
                 </div>

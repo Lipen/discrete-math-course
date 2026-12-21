@@ -733,3 +733,97 @@ html[data-theme="dark"] .lab-app .tag-alt {
     right: 8px;
   }
 }
+
+/* Shared bit rows: editable bit vectors and compact read-only words. */
+.lab-app .lab-bit-row {
+  display: flex;
+  align-items: flex-start;
+  flex-shrink: 0;
+  gap: 4px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+}
+
+.lab-app .lab-bit-row.is-wrap {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+.lab-app .lab-bit-row.is-mini {
+  gap: 2px;
+  padding: 0;
+}
+
+.lab-app .lab-bit-word {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.lab-app .lab-bit-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1;
+}
+
+.lab-app .lab-bit-label .formula {
+  font-size: 10.5px;
+}
+
+.lab-app .lab-bit-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lab-app button.lab-bit-cell:hover {
+  border-color: var(--ink);
+}
+
+.lab-app .lab-bit-cell.is-one {
+  border-color: color-mix(in oklch, var(--green) 45%, var(--line-soft));
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.lab-app .lab-bit-cell.is-error {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+
+.lab-app .lab-bit-row.is-mini .lab-bit-cell {
+  width: 19px;
+  height: 22px;
+  border-radius: 4px;
+  font-size: 11.5px;
+}
+
+@media (max-width: 560px) {
+  .lab-app .lab-bit-row:not(.is-mini) .lab-bit-cell {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .lab-app .lab-bit-row.is-mini .lab-bit-cell {
+    width: 17px;
+    font-size: 11px;
+  }
+}

@@ -270,34 +270,6 @@
   white-space: nowrap;
 }
 
-.lab-app .cyc-word-bits {
-  display: inline-flex;
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.lab-app .cyc-mini-bit {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 19px;
-  height: 22px;
-  border: 1px solid var(--line-soft);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 11.5px;
-  line-height: 1;
-}
-
-.lab-app .cyc-mini-bit.is-one {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 700;
-}
-
 .lab-app .cyc-shift-box {
   margin-top: 12px;
 }
@@ -529,74 +501,6 @@
   gap: 6px;
 }
 
-.lab-app .cyc-word-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  max-width: 100%;
-  overflow-x: auto;
-  padding: 2px 0 4px;
-}
-
-.lab-app .cyc-message-row {
-  flex-wrap: wrap;
-  overflow-x: visible;
-}
-
-.lab-app .cyc-word-bit {
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-  flex: 0 0 auto;
-}
-
-.lab-app .cyc-word-bit small {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  line-height: 1;
-}
-
-.lab-app .cyc-word-bit small .formula {
-  font-size: 10.5px;
-}
-
-.lab-app .cyc-bit,
-.lab-app .cyc-bit-cell {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid var(--line-soft);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.lab-app button.cyc-bit:hover {
-  border-color: var(--ink);
-}
-
-.lab-app .cyc-bit.is-one,
-.lab-app .cyc-bit-cell.is-one {
-  border-color: color-mix(in oklch, var(--green) 45%, var(--line-soft));
-  background: var(--green-soft);
-  color: var(--green);
-}
-
-.lab-app .cyc-received-bit.is-error {
-  border-color: var(--red);
-  background: var(--red-soft);
-  color: var(--red);
-  box-shadow: inset 0 0 0 1px var(--red);
-}
-
 .lab-app .cyc-error-actions {
   display: flex;
   flex-wrap: wrap;
@@ -732,17 +636,5 @@
 
   .lab-app .cyc-word-list {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .lab-app .cyc-bit,
-  .lab-app .cyc-bit-cell {
-    width: 28px;
-    height: 28px;
-    font-size: 12px;
-  }
-
-  .lab-app .cyc-mini-bit {
-    width: 17px;
-    font-size: 11px;
   }
 }
