@@ -1,5 +1,6 @@
 <script lang="ts">
   import Panel from "./Panel.svelte";
+  import { isChallengeAnswer } from "./challenge";
 
   interface HelpContent {
     title?: string;
@@ -23,7 +24,7 @@
   }
 
   let {
-    eyebrow = "Мини-вызов",
+    eyebrow = "Задача",
     title,
     prompt,
     inputLabel,
@@ -41,24 +42,18 @@
   let value = $state("");
   let kind = $state<"idle" | "ok" | "bad">("idle");
   let revealed = $state(false);
-
-  function normalize(text: string): string {
-    return text
-      .trim()
-      .toLowerCase()
-      .replace(/[.?!]+$/g, "")
-      .replace(/\s+/g, " ");
-  }
+  let emptyAnswer = $state(false);
 
   function check(event: SubmitEvent): void {
     event.preventDefault();
     if (kind === "ok") return;
-    const raw = value.trim();
-    if (!raw) {
+    if (!value.trim()) {
       kind = "bad";
+      emptyAnswer = true;
       return;
     }
-    if (accepted.some((item) => normalize(item) === normalize(raw))) {
+    emptyAnswer = false;
+    if (isChallengeAnswer(value, accepted)) {
       kind = "ok";
       revealed = true;
       return;
@@ -74,6 +69,7 @@
     value = "";
     kind = "idle";
     revealed = false;
+    emptyAnswer = false;
   }
 </script>
 
@@ -106,13 +102,13 @@
     <div class="lab-challenge-actions">
       <button type="submit" disabled={kind === "ok"}>Проверить</button>
       {#if !revealed && kind !== "ok"}
-        <button type="button" class="secondary" onclick={showSolution}>Показать решение</button>
+        <button type="button" class="lab-challenge-secondary" onclick={showSolution}>Показать решение</button>
       {/if}
       {#if kind === "ok" && onApply && applyLabel}
-        <button type="button" class="secondary" onclick={onApply}>{applyLabel}</button>
+        <button type="button" class="lab-challenge-secondary" onclick={onApply}>{applyLabel}</button>
       {/if}
       {#if kind !== "idle" || revealed}
-        <button type="button" class="ghost" onclick={reset}>Сбросить</button>
+        <button type="button" class="ghost-btn" onclick={reset}>Сбросить</button>
       {/if}
     </div>
   </form>
@@ -121,7 +117,11 @@
     <div class="lab-challenge-feedback is-ok" role="status">Верно! Ответ засчитан.</div>
   {:else if kind === "bad"}
     <div class="lab-challenge-feedback is-bad" role="alert">
-      Пока не совпало. Попробуйте ещё раз или откройте решение.{#if hint} {hint}{/if}
+      {#if emptyAnswer}
+        Введите ответ.
+      {:else}
+        Пока не совпало. Попробуйте ещё раз или откройте решение.{#if hint} {hint}{/if}
+      {/if}
     </div>
   {/if}
 

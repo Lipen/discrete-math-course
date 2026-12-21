@@ -91,14 +91,8 @@
   min-height: 36px;
 }
 
-.lab-app .lab-challenge-actions button.secondary {
+.lab-app .lab-challenge-actions button.lab-challenge-secondary {
   background: transparent;
-}
-
-.lab-app .lab-challenge-actions button.ghost {
-  border-color: transparent;
-  background: transparent;
-  color: var(--muted);
 }
 
 .lab-app .lab-challenge-feedback {
