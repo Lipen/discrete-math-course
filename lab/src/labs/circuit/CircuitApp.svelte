@@ -14,6 +14,7 @@
   import TruthTableView from "../shared/circuit/TruthTableView.svelte";
   import SequenceEditor from "../shared/timing/SequenceEditor.svelte";
   import TimingDiagram from "../shared/timing/TimingDiagram.svelte";
+  import { layoutCircuit } from "../shared/circuit/layout";
   import { nodeGeometry } from "../shared/circuit/node-geometry";
   import { snapToGrid } from "../shared/circuit/wire-router";
   import { CIRCUIT_PRESETS, defaultCircuitSequence, presetById } from "./presets";
@@ -38,6 +39,7 @@
     summary: "Собирайте схему из вентилей и блоков и сразу проверяйте её на последовательности входов.",
     details: [
       "Добавляйте элементы из палитры; узлы перетаскиваются по сетке 8 px.",
+      "Кнопка «Уложить» расставляет узлы по слоям и выравнивает порты, чтобы провода не извивались лишний раз.",
       "Кликните выходной порт, затем входной, чтобы провести провод; выбранный провод удаляется кнопкой справа сверху.",
       "Провода обходят корпуса, разветвления отмечаются точками, пересечения - перемычками.",
       "С клавиатуры: Tab выбирает узел или провод, Enter/Space выделяет, стрелки двигают узел (Shift - крупнее), Delete удаляет выбранное.",
@@ -274,6 +276,11 @@
     };
   }
 
+  function layoutNodes() {
+    circuit = { ...circuit, nodes: layoutCircuit(circuit).nodes };
+    connectionError = "";
+  }
+
   function nodeTitle(id) {
     const node = circuit.nodes.find((item) => item.id === id);
     return node?.label || node?.kind || id;
@@ -445,6 +452,7 @@
         <h2>Схема и её состояние</h2>
       </div>
       <div class="circ-editor-actions">
+        <button type="button" class="ghost-btn" onclick={layoutNodes}>Уложить</button>
         <button type="button" class="ghost-btn" disabled={!canDelete} onclick={() => deleteSelected()}>
           {labelFor}
         </button>

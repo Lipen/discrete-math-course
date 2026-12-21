@@ -610,6 +610,33 @@ for (const page of pages) {
         failures.push(`${page}: разветвления не отмечены точками`);
       if ((await tab.locator(".circ-editor-grid-minor").count()) !== 1)
         failures.push(`${page}: нет микро-сетки редактора`);
+      const circuitNode = tab.locator(".circ-node").first();
+      await circuitNode.scrollIntoViewIfNeeded();
+      const circuitNodeBefore = await circuitNode.boundingBox();
+      const circuitWireBefore = await tab
+        .locator(".circ-wire-hit")
+        .evaluateAll((paths) => paths.map((path) => path.getAttribute("d")).join("|"));
+      if (circuitNodeBefore) {
+        const sx = circuitNodeBefore.x + circuitNodeBefore.width / 2;
+        const sy = circuitNodeBefore.y + circuitNodeBefore.height / 2;
+        await tab.mouse.move(sx, sy);
+        await tab.mouse.down();
+        await tab.mouse.move(sx + 40, sy + 24, { steps: 5 });
+        await tab.mouse.up();
+        await tab.waitForTimeout(100);
+        const circuitNodeAfter = await circuitNode.boundingBox();
+        if (
+          !circuitNodeAfter ||
+          circuitNodeAfter.x - circuitNodeBefore.x < 10 ||
+          circuitNodeAfter.y - circuitNodeBefore.y < 5
+        )
+          failures.push(`${page}: перетаскивание узла схемы не сработало`);
+        const circuitWireAfter = await tab
+          .locator(".circ-wire-hit")
+          .evaluateAll((paths) => paths.map((path) => path.getAttribute("d")).join("|"));
+        if (circuitWireBefore === circuitWireAfter)
+          failures.push(`${page}: провод не перетрассировался после перемещения узла`);
+      }
       if ((await tab.locator(".timing-canvas").count()) !== 1)
         failures.push(`${page}: временная диаграмма схемы не показана сразу`);
       const circuitTransient = tab.getByRole("button", { name: "Переходный процесс", exact: true });
@@ -662,10 +689,32 @@ for (const page of pages) {
         failures.push(`${page}: соединение портов не создало провод`);
       if ((await tab.locator(".circ-wire.is-selected").count()) !== 1)
         failures.push(`${page}: новый провод не выделился`);
-      await tab.locator(".circ-editor-actions button").click();
+      await tab.locator(".circ-editor-actions button").last().click();
       await tab.waitForTimeout(80);
       if ((await tab.locator(".circ-wire-hit").count()) !== wiresBefore)
         failures.push(`${page}: удаление выбранного провода не сработало`);
+      const layoutButton = tab.getByRole("button", { name: "Уложить", exact: true });
+      if ((await layoutButton.count()) !== 1) failures.push(`${page}: нет кнопки укладки схемы`);
+      const layoutBefore = await tab.locator(".circ-node").evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const rect = node.getBoundingClientRect();
+          return `${Math.round(rect.x)},${Math.round(rect.y)}`;
+        }),
+      );
+      await layoutButton.click();
+      await tab.waitForTimeout(100);
+      const layoutAfter = await tab.locator(".circ-node").evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const rect = node.getBoundingClientRect();
+          return `${Math.round(rect.x)},${Math.round(rect.y)}`;
+        }),
+      );
+      if (layoutBefore.join("|") === layoutAfter.join("|"))
+        failures.push(`${page}: кнопка «Уложить» не переставила узлы`);
+      if ((await tab.locator(".circ-node").count()) !== nodesBefore + 1)
+        failures.push(`${page}: укладка изменила число узлов`);
+      if ((await tab.locator(".circ-wire-hit").count()) !== wiresBefore)
+        failures.push(`${page}: укладка изменила число проводов`);
     }
 
     if (page === "computation.html") {

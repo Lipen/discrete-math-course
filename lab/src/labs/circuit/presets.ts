@@ -33,10 +33,10 @@ function halfAdder(): Circuit {
     nodes: [
       node("a", "input", 32, 112, "A"),
       node("b", "input", 32, 216, "B"),
-      node("x1", "xor", 256, 120, ""),
-      node("a1", "and", 256, 208, ""),
-      node("s", "output", 584, 120, "S"),
-      node("c", "output", 584, 208, "C"),
+      node("x1", "xor", 280, 120, ""),
+      node("a1", "and", 232, 208, ""),
+      node("s", "output", 608, 120, "S"),
+      node("c", "output", 608, 208, "C"),
     ],
     wires: [
       wire("w1", "a", "y", "x1", "a"),
@@ -52,11 +52,11 @@ function halfAdder(): Circuit {
 function mux(): Circuit {
   return {
     nodes: [
-      node("a", "input", 30, 72, "A"),
-      node("b", "input", 30, 142, "B"),
-      node("s", "input", 30, 212, "S"),
-      node("m1", "mux2", 310, 112, "MUX"),
-      node("y", "output", 610, 130, "Y"),
+      node("a", "input", 32, 80, "A"),
+      node("b", "input", 32, 136, "B"),
+      node("s", "input", 32, 192, "S"),
+      node("m1", "mux2", 312, 112, "MUX"),
+      node("y", "output", 608, 136, "Y"),
     ],
     wires: [
       wire("w1", "a", "y", "m1", "a"),
@@ -70,12 +70,12 @@ function mux(): Circuit {
 function fullAdder(): Circuit {
   return {
     nodes: [
-      node("a", "input", 30, 72, "A"),
-      node("b", "input", 30, 142, "B"),
-      node("cin", "input", 30, 212, "Cin"),
-      node("f1", "fa", 310, 110, "FA"),
-      node("s", "output", 620, 112, "S"),
-      node("cout", "output", 620, 194, "Cout"),
+      node("a", "input", 32, 80, "A"),
+      node("b", "input", 32, 136, "B"),
+      node("cin", "input", 32, 192, "Cin"),
+      node("f1", "fa", 312, 112, "FA"),
+      node("s", "output", 608, 112, "S"),
+      node("cout", "output", 608, 168, "Cout"),
     ],
     wires: [
       wire("w1", "a", "y", "f1", "a"),
@@ -90,12 +90,12 @@ function fullAdder(): Circuit {
 function parity(): Circuit {
   return {
     nodes: [
-      node("a", "input", 30, 86, "A"),
-      node("b", "input", 30, 160, "B"),
-      node("c", "input", 30, 234, "C"),
-      node("x1", "xor", 232, 102, ""),
-      node("x2", "xor", 436, 158, ""),
-      node("s", "output", 650, 166, "S"),
+      node("a", "input", 32, 112, "A"),
+      node("b", "input", 32, 168, "B"),
+      node("c", "input", 32, 224, "C"),
+      node("x1", "xor", 224, 120, ""),
+      node("x2", "xor", 432, 128, ""),
+      node("s", "output", 648, 128, "S"),
     ],
     wires: [
       wire("w1", "a", "y", "x1", "a"),
@@ -110,11 +110,11 @@ function parity(): Circuit {
 function dlatch(): Circuit {
   return {
     nodes: [
-      node("d", "input", 30, 118, "D"),
-      node("c", "input", 30, 214, "C", true),
-      node("l1", "dlatch", 310, 120, "D-LATCH"),
-      node("q", "output", 618, 130, "Q"),
-      node("qb", "output", 618, 208, "Q̄"),
+      node("d", "input", 32, 120, "D"),
+      node("c", "input", 32, 176, "C", true),
+      node("l1", "dlatch", 312, 120, "D-LATCH"),
+      node("q", "output", 608, 120, "Q"),
+      node("qb", "output", 608, 176, "Q̄"),
     ],
     wires: [
       wire("w1", "d", "y", "l1", "d"),
@@ -128,11 +128,11 @@ function dlatch(): Circuit {
 function dff(): Circuit {
   return {
     nodes: [
-      node("d", "input", 30, 106, "D"),
-      node("c", "input", 30, 222, "CLK", true),
-      node("ff", "dff", 310, 120, "DFF"),
-      node("q", "output", 618, 130, "Q"),
-      node("qb", "output", 618, 208, "Q̄"),
+      node("d", "input", 32, 120, "D"),
+      node("c", "input", 32, 176, "CLK", true),
+      node("ff", "dff", 312, 120, "DFF"),
+      node("q", "output", 608, 120, "Q"),
+      node("qb", "output", 608, 176, "Q̄"),
     ],
     wires: [
       wire("w1", "d", "y", "ff", "d"),
@@ -146,12 +146,12 @@ function dff(): Circuit {
 function shift(): Circuit {
   return {
     nodes: [
-      node("d", "input", 30, 82, "D"),
-      node("c", "input", 30, 320, "CLK", true),
-      node("ff1", "dff", 218, 80, "DFF1"),
-      node("ff2", "dff", 480, 196, "DFF2"),
-      node("q0", "output", 406, 40, "Q₀"),
-      node("q1", "output", 710, 204, "Q₁"),
+      node("d", "input", 32, 88, "D"),
+      node("c", "input", 32, 144, "CLK", true),
+      node("ff1", "dff", 200, 88, "DFF1"),
+      node("ff2", "dff", 480, 216, "DFF2"),
+      node("q0", "output", 400, 88, "Q₀"),
+      node("q1", "output", 704, 216, "Q₁"),
     ],
     wires: [
       wire("w1", "d", "y", "ff1", "d"),

@@ -19,21 +19,30 @@
   let svgEl = $state(null);
   let dragging = $state(null);
   let pendingFrom = $state(null);
+  let dragPosition = $state(null);
 
   $effect(() => {
     void circuit;
     pendingFrom = null;
   });
 
+  const placedNodes = $derived(
+    dragPosition
+      ? circuit.nodes.map((node) =>
+          node.id === dragPosition.id ? { ...node, x: dragPosition.x, y: dragPosition.y } : node,
+        )
+      : circuit.nodes,
+  );
+
   const geometryLayout = $derived(
-    circuit.nodes.map((node) => ({
+    placedNodes.map((node) => ({
       node,
       geometry: nodeGeometry(node),
     })),
   );
 
   const layout = $derived(
-    circuit.nodes.map((node) => ({
+    placedNodes.map((node) => ({
       node,
       geometry: nodeGeometry(node, nodeValues[node.id]),
     })),
@@ -130,7 +139,8 @@
     event.stopPropagation();
     onselect({ type: "node", id: node.id });
     const point = toSvg(event);
-    dragging = { id: node.id, dx: point.x - node.x, dy: point.y - node.y };
+    dragging = { id: node.id, dx: point.x - node.x, dy: point.y - node.y, startX: node.x, startY: node.y };
+    dragPosition = null;
     svgEl?.setPointerCapture?.(event.pointerId);
   }
 
@@ -149,13 +159,20 @@
     const node = circuit.nodes.find((item) => item.id === dragging.id);
     if (!node) return;
     const position = boundedNodePosition(node, point.x - dragging.dx, point.y - dragging.dy);
-    onmovenode(dragging.id, position.x, position.y);
+    if (dragPosition && dragPosition.x === position.x && dragPosition.y === position.y) return;
+    dragPosition = { id: dragging.id, x: position.x, y: position.y };
   }
 
   function endDrag(event) {
     if (!dragging) return;
     svgEl?.releasePointerCapture?.(event.pointerId);
+    const drag = dragging;
+    const position = dragPosition;
     dragging = null;
+    if (position && (position.x !== drag.startX || position.y !== drag.startY)) {
+      onmovenode(drag.id, position.x, position.y);
+    }
+    dragPosition = null;
   }
 
   function focusNode(node) {
@@ -454,8 +471,9 @@
     {/each}
   </svg>
   <p class="circ-editor-hint">
-    Кликните выходной порт, затем входной, чтобы провести провод. Узлы прилипают к сетке 8 px.
-    Пересечения показываются перемычками, разветвления — точками. С клавиатуры Tab выбирает узел или провод,
-    Enter/Space выделяет, стрелки двигают узел (Shift — крупнее), Delete удаляет выбранное.
+    Кликните выходной порт, затем входной, чтобы провести провод. Узлы перетаскиваются и прилипают к сетке 8 px;
+    кнопка «Уложить» расставляет их по слоям. Пересечения показываются перемычками, разветвления — точками.
+    С клавиатуры Tab выбирает узел или провод, Enter/Space выделяет, стрелки двигают узел (Shift — крупнее),
+    Delete удаляет выбранное.
   </p>
 </div>

@@ -41,6 +41,19 @@ function isGridMultiple(value: number): boolean {
   return Math.abs(value / WIRE_GRID - Math.round(value / WIRE_GRID)) < 0.01;
 }
 
+function bendCount(points: Array<{ x: number; y: number }>): number {
+  let bends = 0;
+  for (let index = 2; index < points.length; index++) {
+    const a = points[index - 2];
+    const b = points[index - 1];
+    const c = points[index];
+    const firstHorizontal = Math.abs(a.y - b.y) < 0.01;
+    const secondHorizontal = Math.abs(b.y - c.y) < 0.01;
+    if (firstHorizontal !== secondHorizontal) bends++;
+  }
+  return bends;
+}
+
 describe("grid wire router", () => {
   test("snaps node positions to the eight-pixel grid", () => {
     expect(WIRE_GRID).toBe(8);
@@ -144,9 +157,13 @@ describe("grid wire router", () => {
         h: geometry.h,
       }));
       const routed = routeWires(requestWires, obstacles, { width: 960, height: 480 });
+      let totalBends = 0;
       for (const wire of requestWires) {
         const result = routed.wires[wire.id];
         expect(result).toBeDefined();
+        const bends = bendCount(result.points);
+        expect(bends).toBeLessThanOrEqual(2);
+        totalBends += bends;
         for (const point of result.points.slice(1, -1)) {
           expect(isGridMultiple(point.x)).toBe(true);
           expect(isGridMultiple(point.y)).toBe(true);
@@ -158,6 +175,7 @@ describe("grid wire router", () => {
           }
         }
       }
+      expect(totalBends).toBeLessThanOrEqual(4);
     }
   });
 

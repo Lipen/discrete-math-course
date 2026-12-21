@@ -116,8 +116,8 @@ export function nodeGeometry(node: CircuitNode, value?: 0 | 1): NodeGeometry {
 
   if (node.kind === "fa") {
     const w = 120;
-    const h = 96;
-    const points = blockPorts(node.x, w, [node.y + 24, node.y + 48, node.y + 72], [node.y + 32, node.y + 64]);
+    const h = 104;
+    const points = blockPorts(node.x, w, [node.y + 24, node.y + 48, node.y + 72], [node.y + 24, node.y + 80]);
     return {
       x: node.x,
       y: node.y,
@@ -129,13 +129,13 @@ export function nodeGeometry(node: CircuitNode, value?: 0 | 1): NodeGeometry {
       outputLabels: ports.outputs.map((port) => port.label),
       render: "block",
       title: node.label || "FA",
-      sub: "полный сумматор",
+      sub: "сумматор",
     };
   }
 
   const w = 120;
-  const h = 88;
-  const points = blockPorts(node.x, w, [node.y + 24, node.y + 64], [node.y + 24, node.y + 64]);
+  const h = 104;
+  const points = blockPorts(node.x, w, [node.y + 24, node.y + 80], [node.y + 24, node.y + 80]);
   return {
     x: node.x,
     y: node.y,
