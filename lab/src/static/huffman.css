@@ -1,0 +1,453 @@
+/* Huffman lab: staged tree, code table, Kraft bound and bit-stream workspace. */
+.lab-app .huf-app {
+  display: grid;
+  gap: 16px;
+}
+
+.lab-app .huf-tab-panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lab-app .huf-panel {
+  min-width: 0;
+}
+
+.lab-app .huf-panel > h2 {
+  margin-top: 0;
+  padding-right: 36px;
+}
+
+.lab-app .huf-panel > h3 {
+  margin-top: 16px;
+}
+
+.lab-app .huffman-preset-control select {
+  min-width: min(260px, 100%);
+}
+
+.lab-app .huf-app .btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.lab-app .huf-app .split-wide-right {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.72fr) minmax(0, 1.28fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 12px;
+}
+
+.lab-app .huf-app .split-wide-right > div {
+  min-width: 0;
+}
+
+.lab-app .huf-app textarea#freq {
+  width: 100%;
+  min-height: 190px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.lab-app .huf-app textarea#freq:focus,
+.lab-app .huf-app input:focus,
+.lab-app .huf-app select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.lab-app .huf-app .hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.lab-app .huf-app .muted {
+  color: var(--muted);
+}
+
+.lab-app .huf-app .status {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--line);
+  border-radius: 0 4px 4px 0;
+  background: var(--surface-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.lab-app .huf-app .status.ok {
+  border-left-color: var(--green);
+  background: var(--green-soft);
+}
+
+.lab-app .huf-app .status.warn {
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.lab-app .huf-app .status.bad {
+  border-left-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.lab-app .huf-app .tree-wrap {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--surface-2);
+  overflow-x: auto;
+}
+
+.lab-app .huf-app .tree-wrap svg {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+}
+
+.lab-app .huf-app .metric-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lab-app .huf-app .metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 120px;
+  flex: 1 1 130px;
+  padding: 9px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.lab-app .huf-app .metric .k {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lab-app .huf-app .metric .v {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.lab-app .huf-app .chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab-app .huf-app .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.lab-app .huf-app .chips button {
+  min-height: 0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.lab-app .huf-app .chips button.active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lab-app .huf-app .pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.lab-app .huf-app .pill.ok {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--ink);
+}
+
+.lab-app .huf-app .pill.warn {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--ink);
+}
+
+.lab-app .huf-app .pill.no,
+.lab-app .huf-app .pill.bad {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.lab-app .huf-app .pill.info {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.lab-app .huf-app .callout {
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 5px 5px 0;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.lab-app .huf-app .callout.ok {
+  border-left-color: var(--green);
+  background: var(--green-soft);
+}
+
+.lab-app .huf-app .callout.warn {
+  border-left-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.lab-app .huf-app .callout.bad {
+  border-left-color: var(--red);
+  background: var(--red-soft);
+}
+
+.lab-app .huf-app #huffman-step,
+.lab-app .huf-app #kraft-check,
+.lab-app .huf-app .huf-stream-panel .split-wide-right > div {
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 7px;
+  background: var(--surface-2);
+}
+
+.lab-app .huf-app #huffman-step .panel-head {
+  margin-bottom: 10px;
+}
+
+.lab-app .huf-app #huffman-step .metric-row {
+  margin-bottom: 4px;
+}
+
+.lab-app .huf-app .tt-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.lab-app .huf-app table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.lab-app .huf-app table.data th,
+.lab-app .huf-app table.data td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: right;
+  vertical-align: middle;
+}
+
+.lab-app .huf-app table.data th {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.lab-app .huf-app table.data th.left,
+.lab-app .huf-app table.data td.left {
+  text-align: left;
+}
+
+.lab-app .huf-app table.data tbody tr.hl,
+.lab-app .huf-app table.data tbody tr.selected {
+  background: var(--surface-2);
+}
+
+.lab-app .huf-app table.data tbody tr.hl > td:first-child {
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+.lab-app .huf-app table.data button {
+  min-height: 24px;
+  padding: 2px 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.lab-app .huf-app table.data button.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lab-app .huf-app #kraft-intervals {
+  padding: 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 7px;
+  background: var(--surface-2);
+}
+
+.lab-app .huf-app #kraft-intervals svg {
+  display: block;
+  min-width: 620px;
+  width: 100%;
+  height: auto;
+}
+
+.lab-app .huf-app #kraft-check .controls {
+  align-items: flex-end;
+  margin-bottom: 10px;
+}
+
+.lab-app .huf-app #kraft-check input#kraft-lengths {
+  min-width: 200px;
+  font-family: var(--mono);
+}
+
+.lab-app .huf-app details {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.lab-app .huf-app details summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.lab-app .huf-app #stream-bits {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.lab-app .huf-app #stream-decoded {
+  margin-top: 4px;
+}
+
+.lab-app .huf-app #stream-trace {
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .lab-app .huf-app .split-wide-right {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .lab-app .huf-app .metric-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lab-app .huf-app .metric {
+    min-width: 0;
+  }
+
+  .lab-app .huf-app .tree-wrap svg {
+    min-width: 500px;
+  }
+
+  .lab-app .huf-app #kraft-intervals svg {
+    min-width: 560px;
+  }
+}
+
+/* Supporting formula sheet under the lab */
+.huf-cheatsheet {
+  margin-top: 18px;
+}
+
+.huf-cheatsheet h2 {
+  margin-top: 0;
+}
+
+.huf-cheat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.huf-cheat-card {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--paper-deep);
+}
+
+.huf-cheat-card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.huf-cheat-card p {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.huf-cheat-card p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 700px) {
+  .huf-cheat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

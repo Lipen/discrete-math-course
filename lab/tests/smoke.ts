@@ -1066,6 +1066,24 @@ for (const page of pages) {
       await tab.waitForTimeout(60);
       if (!(await tab.locator("#merge-end").isDisabled()))
         failures.push(`${page}: кнопка «В конец» не завершила слияния`);
+      if ((await tab.locator(".huf-app .tabs-nav [role='tab']").count()) !== 4)
+        failures.push(`${page}: не четыре раздела лаборатории Хаффмана`);
+      if ((await tab.locator(".huf-app .help-trigger").count()) < 2)
+        failures.push(`${page}: нет справки у разделов Хаффмана`);
+      await tab.getByRole("tab", { name: "Коды и длина", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator("#codes tbody tr").count()) !== 4)
+        failures.push(`${page}: таблица кодов Хаффмана не построена`);
+      if ((await tab.locator("#shannon-fano-verdict").count()) !== 1)
+        failures.push(`${page}: сравнение с Шенноном — Фано не показано`);
+      await tab.getByRole("tab", { name: "Крафт", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator("#kraft-bound").count()) !== 1) failures.push(`${page}: граница Крафта не показана`);
+      await tab.getByRole("tab", { name: "Поток", exact: true }).click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator("#stream-bits").count()) !== 1) failures.push(`${page}: поле потока битов не показано`);
+      await tab.getByRole("tab", { name: "Дерево", exact: true }).click();
+      await tab.waitForTimeout(80);
     }
 
     if (page === "hamming.html") {

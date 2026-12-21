@@ -1,8 +1,11 @@
 <script>
   import { fmt } from "../../core/bits";
   import Formula from "../shared/Formula.svelte";
+  import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import Segmented from "../shared/Segmented.svelte";
+  import Tabs from "../shared/Tabs.svelte";
+  import { initialTab } from "../shared/tabs";
   import {
     PRESET_OPTIONS,
     checkPrefixFree,
@@ -57,6 +60,74 @@
   let streamMessage = $state(initialStreamSymbols);
   let streamBits = $state(defaultStreamBits(initialEntries, initialStreamSymbols));
   let lengthText = $state("1, 2, 3, 3");
+  let activeTab = $state(initialTab(["tree", "codes", "kraft", "stream"], "tree"));
+
+  const labTabs = [
+    { id: "tree", label: "Дерево" },
+    { id: "codes", label: "Коды и длина" },
+    { id: "kraft", label: "Крафт" },
+    { id: "stream", label: "Поток" },
+  ];
+
+  const setupHelp = {
+    title: "Частоты и дерево",
+    summary: "Задайте символы и их веса; дерево Хаффмана строится жадно из двух самых лёгких узлов.",
+    details: [
+      "Одна строка — один символ и положительный вес: A 35, B 17 и так далее.",
+      "Листья дерева соответствуют символам, путь от корня к листу задаёт кодовое слово.",
+      "Нажмите на лист, чтобы подсветить символ и его код в таблицах.",
+    ],
+  };
+
+  const mergeHelp = {
+    title: "Жадные слияния",
+    summary: "На каждом шаге два минимальных узла леса становятся детьми нового узла с весом-суммой.",
+    details: [
+      "Шаги можно листать вручную или включить автоматический показ.",
+      "При равных весах возникает ничья; любой допустимый выбор даёт оптимальную среднюю длину.",
+      "В таблице слияний виден весь путь леса от исходных листьев до корня.",
+    ],
+  };
+
+  const codesHelp = {
+    title: "Коды и средняя длина",
+    summary: "Кодовое слово — путь от корня к листу; средняя длина L — взвешенное по вероятностям среднее длин кодов.",
+    details: [
+      "Энтропия H задаёт нижнюю границу средней длины префиксного кода.",
+      "Запас L − H показывает, насколько код длиннее теоретического минимума.",
+      "Оптимальный код Хаффмана удовлетворяет H ≤ L < H + 1.",
+    ],
+  };
+
+  const compareHelp = {
+    title: "Шеннон — Фано",
+    summary: "Шеннон — Фано делит отсортированный список символов на две части с близкими суммами весов сверху вниз.",
+    details: [
+      "Код получается префиксным, но жадный разрез не гарантирует минимум средней длины.",
+      "На частотах 35, 17, 17, 16, 15 Шеннон — Фано даёт 2.31 вместо 2.30 у Хаффмана.",
+      "Совпадение средней длины не означает совпадения отдельных кодовых слов.",
+    ],
+  };
+
+  const kraftHelp = {
+    title: "Неравенство Крафта",
+    summary: "Длины префиксного кода удовлетворяют Σ 2^(−l_i) ≤ 1; равенство соответствует полному дереву.",
+    details: [
+      "Кодовое слово длины l занимает на [0, 1) отрезок длины 2^(−l).",
+      "Префиксность означает, что отрезки кодовых слов не вкладываются друг в друга.",
+      "Проверьте набор длин в отдельном поле: 1, 2, 3, 3 дают 1, а 1, 1, 2 дают 1.25 и невозможны.",
+    ],
+  };
+
+  const streamHelp = {
+    title: "Поток битов",
+    summary: "Соберите сообщение, закодируйте его текущими кодами и проверьте декодирование слева направо.",
+    details: [
+      "Префиксный код декодируется без возвратов: как только биты совпали с кодом листа, слово заканчивается.",
+      "Поток можно править вручную: обрыв слова, лишний бит или ошибка покажут, где декодер сбивается.",
+      "Префиксность — условие однозначного чтения потока без разделителей.",
+    ],
+  };
 
   const model = $derived(computeHuffman(appliedEntries));
   const layout = $derived(layoutTree(model.tree, model.codes));
@@ -206,7 +277,18 @@
   }
 </script>
 
-<section class="card">
+<div class="huf-app">
+  <Tabs
+    options={labTabs}
+    value={activeTab}
+    onChange={(id) => (activeTab = id)}
+    label="Разделы лаборатории Хаффмана"
+    group="huffman"
+  />
+
+  {#if activeTab === "tree"}
+    <div class="huf-tab-panel" role="tabpanel" id="panel-huffman-tree" aria-labelledby="tab-huffman-tree">
+      <Panel class="huf-panel huf-setup-panel" help={setupHelp}>
   <div class="controls">
     <PresetPicker
       mode="select"
@@ -334,9 +416,8 @@
       </div>
     </div>
   </div>
-</section>
-
-<section class="card">
+      </Panel>
+      <Panel class="huf-panel huf-merge-panel" help={mergeHelp}>
   <h2>Жадные слияния</h2>
   <div class="controls">
     <div class="control-group">
@@ -487,9 +568,13 @@
       В этом наборе веса на каждом шаге различаются, поэтому ничьих нет.
     {/if}
   </p>
-</section>
+      </Panel>
+    </div>
+  {/if}
 
-<section class="card">
+  {#if activeTab === "codes"}
+    <div class="huf-tab-panel" role="tabpanel" id="panel-huffman-codes" aria-labelledby="tab-huffman-codes">
+      <Panel class="huf-panel huf-codes-panel" help={codesHelp}>
   <h2>Коды</h2>
   <div class="tt-wrap" id="codes">
     {#if model.tree}
@@ -527,9 +612,8 @@
       </table>
     {/if}
   </div>
-</section>
-
-<section class="card">
+      </Panel>
+      <Panel class="huf-panel huf-cost-panel">
   <h2>Средняя длина и энтропия</h2>
   <div class="metric-row" id="cost">
     <div class="metric">
@@ -553,9 +637,104 @@
     <Formula tex="L" /> задаёт среднюю длину кода, <Formula tex="H" /> энтропию источника.
     Запас <Formula tex="L - H" /> показывает, насколько код длиннее теоретического минимума.
   </p>
-</section>
+      </Panel>
+      <Panel class="huf-panel huf-compare-panel" help={compareHelp}>
+  <h2>Сравнение с кодом Шеннона — Фано</h2>
+  <div class="metric-row" id="shannon-fano-summary">
+    <div class="metric">
+      <span class="k"><Formula tex="L" /> Хаффмана</span>
+      <span class="v">{fmt(sfComparison.huffmanL, 3)}</span>
+    </div>
+    <div class="metric">
+      <span class="k"><Formula tex="L" /> Шеннона — Фано</span>
+      <span class="v">{fmt(sfComparison.shannonFanoL, 3)}</span>
+    </div>
+    <div class="metric">
+      <span class="k">разница SF − Хаффман</span>
+      <span class="v">{signedFixed(sfComparison.difference, 3)}</span>
+    </div>
+  </div>
+  <div
+    class={`callout ${sfComparison.difference < -1e-9 ? "bad" : sfComparison.difference > 1e-9 ? "warn" : "ok"}`}
+    id="shannon-fano-verdict"
+  >
+    {#if sfComparison.difference > 1e-9}
+      <strong>Хаффман короче на {fixed(sfComparison.difference, 3)} бита на символ.</strong>
+      Жадное дерево снизу вверх оптимально, а деление Шеннона — Фано выбирает разрез лишь приблизительно.
+    {:else if sfComparison.difference < -1e-9}
+      <strong>Шеннон — Фано короче на {fixed(-sfComparison.difference, 3)} бита на символ.</strong>
+      Для префиксных кодов это невозможно: код Хаффмана должен быть не длиннее любого префиксного.
+    {:else}
+      <strong>Средняя длина совпала:</strong> {fmt(sfComparison.huffmanL, 3)} бита на символ.
+      Совпадение средних длин не означает совпадения кодов: отдельные слова могут отличаться.
+    {/if}
+  </div>
 
-<section class="card" id="kraft-section">
+  <div class="tt-wrap" style="margin-top: 10px" id="shannon-fano">
+    {#if sfComparison.rows.length > 0}
+      <table class="data">
+        <thead>
+          <tr>
+            <th class="left">символ</th>
+            <th>вес</th>
+            <th class="left">Хаффман</th>
+            <th>длина</th>
+            <th class="left">Шеннон — Фано</th>
+            <th>длина</th>
+            <th>Δ длины</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each sfComparison.rows as row}
+            {@const delta = row.shannonFanoLength - row.huffmanLength}
+            <tr class:selected={selectedSymbol === row.symbol}>
+              <td class="left mono">
+                <button
+                  type="button"
+                  class:active={selectedSymbol === row.symbol}
+                  style="min-width: 30px; padding: 2px 8px; font-family: var(--mono)"
+                  aria-label={`Выделить символ ${row.symbol}`}
+                  aria-pressed={selectedSymbol === row.symbol}
+                  onclick={() => toggleSelected(row.symbol)}
+                >{row.symbol}</button>
+              </td>
+              <td class="mono">{row.weight}</td>
+              <td class="left mono">{row.huffmanCode}</td>
+              <td class="mono">{row.huffmanLength}</td>
+              <td class="left mono">{row.shannonFanoCode}</td>
+              <td class="mono">{row.shannonFanoLength}</td>
+              <td class="mono">{delta > 0 ? `+${delta}` : delta}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    {:else}
+      <p class="muted" style="padding: 8px 10px; margin: 0">Нет символов для сравнения.</p>
+    {/if}
+  </div>
+
+  <details style="margin-top: 10px">
+    <summary>Разрезы Шеннона — Фано ({sfComparison.splits.length})</summary>
+    <div class="chips" style="margin-top: 8px">
+      {#each sfComparison.splits as split (split.step)}
+        <span class="chip mono">
+          {split.step}. {split.left.join("+")} ({fixed(split.leftWeight, 2)}) | {split.right.join("+")} ({fixed(split.rightWeight, 2)}), Δ {fixed(split.difference, 2)}
+        </span>
+      {/each}
+    </div>
+  </details>
+  <p class="hint">
+    Шеннон — Фано сортирует символы по убыванию весов и на каждом шаге делит список на две части
+    с как можно более близкими суммами весов. Код префиксный по построению, но средняя длина может
+    оказаться больше, чем у Хаффмана: на частотах 35, 17, 17, 16, 15 он даёт 2.31 против 2.30.
+  </p>
+      </Panel>
+    </div>
+  {/if}
+
+  {#if activeTab === "kraft"}
+    <div class="huf-tab-panel" role="tabpanel" id="panel-huffman-kraft" aria-labelledby="tab-huffman-kraft">
+      <Panel class="huf-panel huf-kraft-panel" help={kraftHelp}>
   <h2>Неравенство Крафта и оптимальность</h2>
   <div class="metric-row" id="kraft-summary">
     <div class="metric">
@@ -674,7 +853,7 @@
               style="pointer-events: none">{item.code}</text>
           {/if}
           <line x1={x} y1="72" x2={x} y2="78" stroke="var(--line)" />
-          {#if w >= 28}
+          {#if w >= 56}
             <text
               x={x}
               y="92"
@@ -813,101 +992,13 @@
       а 1, 1, 2 дают 1.25 и невозможны.
     </p>
   </div>
-</section>
-
-<section class="card" id="shannon-fano-section">
-  <h2>Сравнение с кодом Шеннона — Фано</h2>
-  <div class="metric-row" id="shannon-fano-summary">
-    <div class="metric">
-      <span class="k"><Formula tex="L" /> Хаффмана</span>
-      <span class="v">{fmt(sfComparison.huffmanL, 3)}</span>
+      </Panel>
     </div>
-    <div class="metric">
-      <span class="k"><Formula tex="L" /> Шеннона — Фано</span>
-      <span class="v">{fmt(sfComparison.shannonFanoL, 3)}</span>
-    </div>
-    <div class="metric">
-      <span class="k">разница SF − Хаффман</span>
-      <span class="v">{signedFixed(sfComparison.difference, 3)}</span>
-    </div>
-  </div>
-  <div
-    class={`callout ${sfComparison.difference < -1e-9 ? "bad" : sfComparison.difference > 1e-9 ? "warn" : "ok"}`}
-    id="shannon-fano-verdict"
-  >
-    {#if sfComparison.difference > 1e-9}
-      <strong>Хаффман короче на {fixed(sfComparison.difference, 3)} бита на символ.</strong>
-      Жадное дерево снизу вверх оптимально, а деление Шеннона — Фано выбирает разрез лишь приблизительно.
-    {:else if sfComparison.difference < -1e-9}
-      <strong>Шеннон — Фано короче на {fixed(-sfComparison.difference, 3)} бита на символ.</strong>
-      Для префиксных кодов это невозможно: код Хаффмана должен быть не длиннее любого префиксного.
-    {:else}
-      <strong>Средняя длина совпала:</strong> {fmt(sfComparison.huffmanL, 3)} бита на символ.
-      Совпадение средних длин не означает совпадения кодов: отдельные слова могут отличаться.
-    {/if}
-  </div>
+  {/if}
 
-  <div class="tt-wrap" style="margin-top: 10px" id="shannon-fano">
-    {#if sfComparison.rows.length > 0}
-      <table class="data">
-        <thead>
-          <tr>
-            <th class="left">символ</th>
-            <th>вес</th>
-            <th class="left">Хаффман</th>
-            <th>длина</th>
-            <th class="left">Шеннон — Фано</th>
-            <th>длина</th>
-            <th>Δ длины</th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each sfComparison.rows as row}
-            {@const delta = row.shannonFanoLength - row.huffmanLength}
-            <tr class:selected={selectedSymbol === row.symbol}>
-              <td class="left mono">
-                <button
-                  type="button"
-                  class:active={selectedSymbol === row.symbol}
-                  style="min-width: 30px; padding: 2px 8px; font-family: var(--mono)"
-                  aria-label={`Выделить символ ${row.symbol}`}
-                  aria-pressed={selectedSymbol === row.symbol}
-                  onclick={() => toggleSelected(row.symbol)}
-                >{row.symbol}</button>
-              </td>
-              <td class="mono">{row.weight}</td>
-              <td class="left mono">{row.huffmanCode}</td>
-              <td class="mono">{row.huffmanLength}</td>
-              <td class="left mono">{row.shannonFanoCode}</td>
-              <td class="mono">{row.shannonFanoLength}</td>
-              <td class="mono">{delta > 0 ? `+${delta}` : delta}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    {:else}
-      <p class="muted" style="padding: 8px 10px; margin: 0">Нет символов для сравнения.</p>
-    {/if}
-  </div>
-
-  <details style="margin-top: 10px">
-    <summary>Разрезы Шеннона — Фано ({sfComparison.splits.length})</summary>
-    <div class="chips" style="margin-top: 8px">
-      {#each sfComparison.splits as split (split.step)}
-        <span class="chip mono">
-          {split.step}. {split.left.join("+")} ({fixed(split.leftWeight, 2)}) | {split.right.join("+")} ({fixed(split.rightWeight, 2)}), Δ {fixed(split.difference, 2)}
-        </span>
-      {/each}
-    </div>
-  </details>
-  <p class="hint">
-    Шеннон — Фано сортирует символы по убыванию весов и на каждом шаге делит список на две части
-    с как можно более близкими суммами весов. Код префиксный по построению, но средняя длина может
-    оказаться больше, чем у Хаффмана: на частотах 35, 17, 17, 16, 15 он даёт 2.31 против 2.30.
-  </p>
-</section>
-
-<section class="card" id="stream-section">
+  {#if activeTab === "stream"}
+    <div class="huf-tab-panel" role="tabpanel" id="panel-huffman-stream" aria-labelledby="tab-huffman-stream">
+      <Panel class="huf-panel huf-stream-panel" help={streamHelp}>
   <h2>Поток: кодирование и декодирование</h2>
   <div class={`callout ${prefixCheck.ok ? "ok" : "bad"}`} id="prefix-check">
     {#if prefixCheck.ok}
@@ -1066,7 +1157,10 @@
     лишний бит или неверный символ. Префиксный код декодируется без возвратов: как только биты
     совпали с кодом листа, слово заканчивается и чтение начинается заново.
   </p>
-</section>
+      </Panel>
+    </div>
+  {/if}
+</div>
 
 <style>
   .huf-leaf {
