@@ -622,6 +622,12 @@ for (const page of pages) {
         await tab.mouse.move(sx, sy);
         await tab.mouse.down();
         await tab.mouse.move(sx + 40, sy + 24, { steps: 5 });
+        await tab.waitForTimeout(60);
+        const circuitWireLive = await tab
+          .locator(".circ-wire-hit")
+          .evaluateAll((paths) => paths.map((path) => path.getAttribute("d")).join("|"));
+        if (circuitWireBefore === circuitWireLive)
+          failures.push(`${page}: провод не перестраивается во время перетаскивания узла`);
         await tab.mouse.up();
         await tab.waitForTimeout(100);
         const circuitNodeAfter = await circuitNode.boundingBox();

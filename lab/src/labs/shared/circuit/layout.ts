@@ -6,7 +6,6 @@ import { EDITOR_HEIGHT, EDITOR_WIDTH, type NodeGeometry, nodeGeometry } from "./
 import { snapToGrid, WIRE_GRID } from "./wire-router";
 
 const MARGIN = WIRE_GRID * 3;
-const MIN_COL_GAP = WIRE_GRID * 8;
 const MAX_COL_GAP = WIRE_GRID * 25;
 const MAX_ROW_GAP = WIRE_GRID * 6;
 const NODE_GAP = WIRE_GRID;
@@ -138,37 +137,57 @@ export function layoutCircuit(circuit: Circuit): Circuit {
     }
   }
 
-  const widths = columns.map((column) =>
-    column.length ? Math.max(...column.map((node) => geometries.get(node.id)?.w ?? 0)) : 0,
-  );
-  const totalWidths = widths.reduce((sum, width) => sum + width, 0);
-  const columnGap =
-    layerCount > 1
-      ? clamp(Math.floor((EDITOR_WIDTH - MARGIN * 2 - totalWidths) / (layerCount - 1)), MIN_COL_GAP, MAX_COL_GAP)
-      : 0;
-  const totalWidth = totalWidths + columnGap * Math.max(0, layerCount - 1);
-  let cursorX = snapToGrid(MARGIN + Math.max(0, (EDITOR_WIDTH - MARGIN * 2 - totalWidth) / 2));
-
   const availableHeight = EDITOR_HEIGHT - MARGIN * 2;
+  const packedColumns: CircuitNode[][] = [];
+  for (const column of columns) {
+    if (!column.length) continue;
+    let chunk: CircuitNode[] = [];
+    let used = 0;
+    for (const node of column) {
+      const height = geometries.get(node.id)?.h ?? 0;
+      const nextUsed = chunk.length ? used + NODE_GAP + height : height;
+      if (chunk.length && nextUsed > availableHeight) {
+        packedColumns.push(chunk);
+        chunk = [node];
+        used = height;
+      } else {
+        chunk.push(node);
+        used = nextUsed;
+      }
+    }
+    if (chunk.length) packedColumns.push(chunk);
+  }
+
+  const widths = packedColumns.map((column) => Math.max(...column.map((node) => geometries.get(node.id)?.w ?? 0)));
+  const totalWidths = widths.reduce((sum, width) => sum + width, 0);
+  const availableWidth = EDITOR_WIDTH - MARGIN * 2;
+  const rawColumnGap =
+    packedColumns.length > 1 ? Math.floor((availableWidth - totalWidths) / (packedColumns.length - 1)) : 0;
+  const columnGap =
+    packedColumns.length > 1 ? Math.floor(Math.max(0, Math.min(rawColumnGap, MAX_COL_GAP)) / WIRE_GRID) * WIRE_GRID : 0;
+  const totalWidth = totalWidths + columnGap * Math.max(0, packedColumns.length - 1);
+  let cursorX = MARGIN + Math.floor(Math.max(0, availableWidth - totalWidth) / 2 / WIRE_GRID) * WIRE_GRID;
+
   const placed = new Map<string, PlacedNode>();
-  columns.forEach((column, columnIndex) => {
+  packedColumns.forEach((column, columnIndex) => {
     const x = cursorX;
     const heights = column.map((node) => geometries.get(node.id)?.h ?? 0);
     const sumHeights = heights.reduce((sum, height) => sum + height, 0);
     const rowGap =
-      column.length > 1 ? clamp(Math.floor((availableHeight - sumHeights) / (column.length - 1)), 0, MAX_ROW_GAP) : 0;
+      column.length > 1
+        ? clamp(Math.floor((availableHeight - sumHeights) / (column.length - 1)), NODE_GAP, MAX_ROW_GAP)
+        : 0;
     const totalHeight = sumHeights + rowGap * Math.max(0, column.length - 1);
-    let cursorY = snapToGrid(MARGIN + Math.max(0, (availableHeight - totalHeight) / 2));
+    let cursorY = MARGIN + Math.floor(Math.max(0, availableHeight - totalHeight) / 2 / WIRE_GRID) * WIRE_GRID;
     column.forEach((node, index) => {
       const height = heights[index];
-      const maxY = Math.max(MARGIN, EDITOR_HEIGHT - MARGIN - height);
-      const y = clamp(cursorY, MARGIN, snapToGrid(maxY));
+      const y = cursorY;
       const geometry = geometryFor(node, x, y);
       placed.set(node.id, { node: { ...node, x, y }, geometry });
       anchors.set(node.id, y + height / 2);
       cursorY = y + height + rowGap;
     });
-    cursorX = snapToGrid(x + widths[columnIndex] + columnGap);
+    cursorX = x + widths[columnIndex] + columnGap;
   });
 
   const overlapsInColumn = (candidate: PlacedNode): boolean => {

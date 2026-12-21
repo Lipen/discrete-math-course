@@ -169,7 +169,8 @@
     const drag = dragging;
     const position = dragPosition;
     dragging = null;
-    if (position && (position.x !== drag.startX || position.y !== drag.startY)) {
+    const stillExists = circuit.nodes.some((node) => node.id === drag.id);
+    if (position && stillExists && (position.x !== drag.startX || position.y !== drag.startY)) {
       onmovenode(drag.id, position.x, position.y);
     }
     dragPosition = null;

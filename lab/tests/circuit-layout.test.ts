@@ -105,6 +105,55 @@ describe("circuit auto-layout", () => {
     expect(routeBends(laidOut)).toBe(0);
   });
 
+  test("keeps deep chains and crowded columns inside the canvas", () => {
+    const chainNodes: Circuit["nodes"] = [{ id: "in", kind: "input", x: 0, y: 0, label: "A" }];
+    const chainWires: Circuit["wires"] = [];
+    let previous = "in";
+    let previousPort = "y";
+    for (let index = 0; index < 9; index++) {
+      const id = `g${index}`;
+      chainNodes.push({ id, kind: "and", x: 0, y: 0, label: "" });
+      chainWires.push({ id: `w${index}`, from: { node: previous, port: previousPort }, to: { node: id, port: "a" } });
+      previous = id;
+      previousPort = "y";
+    }
+    chainNodes.push({ id: "out", kind: "output", x: 0, y: 0, label: "Y" });
+    chainWires.push({ id: "wo", from: { node: previous, port: previousPort }, to: { node: "out", port: "a" } });
+
+    const crowdedNodes: Circuit["nodes"] = Array.from({ length: 12 }, (_, index) => ({
+      id: `in${index}`,
+      kind: "input" as const,
+      x: index * 32,
+      y: index * 32,
+      label: `I${index}`,
+    }));
+
+    for (const circuit of [
+      { nodes: chainNodes, wires: chainWires },
+      { nodes: crowdedNodes, wires: [] },
+    ]) {
+      const laidOut = layoutCircuit(circuit);
+      const margin = WIRE_GRID * 3;
+      const rects = laidOut.nodes.map((node) => ({ node, geometry: nodeGeometry(node) }));
+      for (const { node, geometry } of rects) {
+        expect(isGridMultiple(node.x)).toBe(true);
+        expect(isGridMultiple(node.y)).toBe(true);
+        expect(node.x).toBeGreaterThanOrEqual(margin - 0.01);
+        expect(node.y).toBeGreaterThanOrEqual(margin - 0.01);
+        expect(node.x + geometry.w).toBeLessThanOrEqual(EDITOR_WIDTH - margin + 0.01);
+        expect(node.y + geometry.h).toBeLessThanOrEqual(EDITOR_HEIGHT - margin + 0.01);
+      }
+      for (let i = 0; i < rects.length; i++) {
+        for (let j = i + 1; j < rects.length; j++) {
+          const a = rects[i].geometry;
+          const b = rects[j].geometry;
+          const overlap = a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+          expect(overlap).toBe(false);
+        }
+      }
+    }
+  });
+
   test("leaves an empty circuit unchanged", () => {
     const circuit: Circuit = { nodes: [], wires: [] };
     expect(layoutCircuit(circuit)).toEqual(circuit);
