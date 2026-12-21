@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../static/lab.css">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../static/labs-base.css">
+    <link rel="stylesheet" href="../static/formula-sheet.css">
   <link rel="stylesheet" href="../static/graph-editor.css">
   <link rel="stylesheet" href="../static/bridges.css">
 </head>
@@ -26,14 +27,31 @@
   </header>
   <main class="lab-main">
     <div id="bridges-app" class="lab-app"></div>
-    <section class="card">
-      <h2>Почему low-link находит разрезы?</h2>
-      <p>DFS строит дерево и нумерует вершины временем входа <span data-tex="d(v)"></span>. Для вершины <span data-tex="v"></span> значение <span data-tex="\operatorname{low}(v)"></span> — минимальное <span data-tex="d(u)"></span> среди <span data-tex="v"></span> и всех вершин, достижимых из её поддерева одним обратным ребром. Если у ребёнка <span data-tex="w"></span> вершины <span data-tex="v"></span> выполняется <span data-tex="\operatorname{low}(w) > d(v)"></span>, то ребро <span data-tex="v w"></span> — мост: из поддерева <span data-tex="w"></span> нет пути в предков <span data-tex="v"></span>. Если же <span data-tex="\operatorname{low}(w) \ge d(v)"></span> и <span data-tex="v"></span> не корень, удаление <span data-tex="v"></span> отделяет поддерево <span data-tex="w"></span>.</p>
-      <p>Для корня DFS условие другое: он является точкой сочленения ровно тогда, когда в его дереве больше одного ребёнка. В неориентированном графе обратные рёбра идут только к предкам; параллельное ребро к родителю не считается обратным проходом по тому же ребру и снимает мост.</p>
-      <p>Если граф несвязный, DFS-лес обрабатывает каждую компоненту отдельно, а мосты и точки сочленения считаются внутри компонент. Для проверки «что ломает граф» достаточно удалить найденный мост или вершину и пересчитать компоненты: мост и точка сочленения — ровно те объекты, после удаления которых число компонент растёт.</p>
-      <p>На двух треугольниках с единственной перемычкой <span data-tex="\operatorname{low}(w) = d(w) > d(v)"></span> для конца перемычки, поэтому она становится мостом, а оба её конца — точками сочленения. У колеса разрезов нет: обратные рёбра держат <span data-tex="\operatorname{low}"></span> на уровне корня.</p>
-      <p class="hint">Что попробовать: запустите DFS по шагам на пресете с перемычкой, найдите момент <span data-tex="\operatorname{low}(w) > d(v)"></span>, затем удалите найденное ребро или вершину кнопкой выемки и пересчитайте компоненты.</p>
-    </section>
+        <section class="card lab-formula-sheet">
+          <h2>Формулы под рукой</h2>
+          <div class="lab-formula-grid">
+            <article class="lab-formula-card">
+              <h3>DFS и low-link</h3>
+              <p>DFS нумерует вершины временем входа <span data-tex="d(v)"></span>. Значение <span data-tex="\operatorname{low}(v)"></span> — минимальное <span data-tex="d(u)"></span> среди <span data-tex="v"></span> и вершин, достижимых из её поддерева одним обратным ребром.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>Мост и точка сочленения</h3>
+              <p>Если у ребёнка <span data-tex="w"></span> вершины <span data-tex="v"></span> выполняется <span data-tex="\operatorname{low}(w) > d(v)"></span>, ребро <span data-tex="vw"></span> — мост: из поддерева <span data-tex="w"></span> нет пути к предкам <span data-tex="v"></span>.</p>
+              <p>Если <span data-tex="\operatorname{low}(w) \ge d(v)"></span> и <span data-tex="v"></span> не корень, удаление <span data-tex="v"></span> отделяет поддерево <span data-tex="w"></span>.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>Корень, параллельные рёбра и компоненты</h3>
+              <p>Корень DFS — точка сочленения ровно тогда, когда у него больше одного ребёнка в дереве. В неориентированном графе обратные рёбра идут только к предкам; параллельное ребро к родителю не считается тем же обратным ребром и снимает мост.</p>
+              <p>В несвязном графе DFS-лес обрабатывает каждую компоненту отдельно; мост или точка сочленения — ровно те объекты, после удаления которых число компонент растёт.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>Пример</h3>
+              <p>У двух треугольников с единственной перемычкой <span data-tex="\operatorname{low}(w) = d(w) > d(v)"></span> для конца перемычки: она становится мостом, а оба её конца — точками сочленения.</p>
+              <p>У колеса разрезов нет: обратные рёбра держат <span data-tex="\operatorname{low}"></span> на уровне корня.</p>
+            </article>
+          </div>
+          <p class="hint">Что попробовать: запустите DFS по шагам на пресете с перемычкой, найдите момент <span data-tex="\operatorname{low}(w) > d(v)"></span>, затем удалите найденное ребро или вершину кнопкой выемки и пересчитайте компоненты.</p>
+        </section>
   </main>
   <footer class="footer">Лаборатория · Графы</footer>
   <script src="/vendor/katex/katex.min.js"></script>

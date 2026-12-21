@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../static/lab.css">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../static/labs-base.css">
+    <link rel="stylesheet" href="../static/formula-sheet.css">
   <link rel="stylesheet" href="../static/circuit.css">
   <link rel="stylesheet" href="../static/timing.css">
   <link rel="stylesheet" href="../static/latches.css">
@@ -27,14 +28,32 @@
   </header>
   <main class="lab-main">
     <div id="latches-app" class="lab-app"></div>
-    <section class="card">
-      <h2>Почему контур хранит бит?</h2>
-      <p>В SR-защёлке два вентиля NOR соединены перекрёстно: выход каждого возвращается на вход другого. У такого контура два устойчивых состояния: <span data-tex="Q = 1, \overline{Q} = 0"></span> и <span data-tex="Q = 0, \overline{Q} = 1"></span>. При <span data-tex="S=R=0"></span> внешние входы молчат, а контур держит последнее записанное значение. На разрешённых входах <span data-tex="Q_{t+1} = S \lor (\overline{R} \land Q_t)"></span>; комбинация <span data-tex="S=R=1"></span> запрещена, потому что оба NOR выдают 0 и состояние выходит из пары противоположных значений.</p>
-      <p>D-защёлка пропускает данные внутрь SR-защёлки через два вентиля AND: <span data-tex="S = C \land D"></span>, <span data-tex="R = C \land \overline{D}"></span>. При <span data-tex="C=1"></span> она прозрачна и повторяет <span data-tex="Q=D"></span>, при <span data-tex="C=0"></span> заперта и хранит бит. Прозрачность — её слабое место: пока <span data-tex="C=1"></span>, любое изменение <span data-tex="D"></span> сразу проходит на выход.</p>
-      <p>D-триггер ставит две D-защёлки последовательно: Master тактируется инверсией такта, Slave — самим тактом. Пока <span data-tex="C=0"></span>, Master открыт и следит за <span data-tex="D"></span>, а Slave заперт. На фронте <span data-tex="C: 0\to 1"></span> Master запоминает значение, а Slave получает его на выход; пока <span data-tex="C=1"></span>, изменения <span data-tex="D"></span> до <span data-tex="Q"></span> не доходят. Это и есть характеристическое уравнение <span data-tex="Q_{t+1}=D"></span> — но только по фронту.</p>
-      <p>Из <span data-tex="n"></span> D-триггеров с общим тактом собирается регистр: он хранит слово из <span data-tex="n"></span> бит и обновляет его целиком по одному фронту. Триггер хранит один бит; контур обратной связи делает из логических вентилей элемент памяти.</p>
-      <p class="hint">Что попробовать: на SR-защёлке подайте <span data-tex="S=R=0"></span> после записи и убедитесь, что контур держит бит; затем разрешите <span data-tex="S=R=1"></span> и посмотрите на <span data-tex="\text{X}"></span> — гонку, где результат зависит от скорости вентиля. На D-триггере меняйте D, пока такт равен 1, и сравните с фронтом.</p>
-    </section>
+        <section class="card lab-formula-sheet">
+          <h2>Формулы под рукой</h2>
+          <div class="lab-formula-grid">
+            <article class="lab-formula-card">
+              <h3>SR-защёлка</h3>
+              <p>Два перекрёстных NOR держат одно из двух состояний: <span data-tex="Q = 1, \overline{Q} = 0"></span> или <span data-tex="Q = 0, \overline{Q} = 1"></span>. При <span data-tex="S=R=0"></span> контур хранит последний бит.</p>
+              <p>На разрешённых входах <span data-tex="Q_{t+1} = S \lor (\overline{R} \land Q_t)"></span>; комбинация <span data-tex="S=R=1"></span> запрещена — оба NOR выдают 0, и состояние выходит из пары противоположных значений.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>D-защёлка</h3>
+              <p>Два AND пропускают данные в SR-защёлку: <span data-tex="S = C \land D"></span>, <span data-tex="R = C \land \overline{D}"></span>.</p>
+              <p>При <span data-tex="C=1"></span> защёлка прозрачна и <span data-tex="Q=D"></span>, при <span data-tex="C=0"></span> заперта и хранит бит. Пока <span data-tex="C=1"></span>, любое изменение <span data-tex="D"></span> сразу проходит на выход.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>D-триггер</h3>
+              <p>Две D-защёлки идут последовательно: Master тактируется инверсией такта, Slave — самим тактом. Пока <span data-tex="C=0"></span>, Master открыт, Slave заперт.</p>
+              <p>На фронте <span data-tex="C: 0 \to 1"></span> Master запоминает значение, а Slave выдаёт его на выход; при <span data-tex="C=1"></span> изменения <span data-tex="D"></span> до <span data-tex="Q"></span> не доходят. Характеристическое уравнение <span data-tex="Q_{t+1}=D"></span> выполняется только по фронту.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>Регистр</h3>
+              <p>Из <span data-tex="n"></span> D-триггеров с общим тактом собирается регистр: он хранит слово из <span data-tex="n"></span> бит и обновляет его целиком по одному фронту.</p>
+              <p>Триггер хранит один бит; контур обратной связи делает из логических вентилей элемент памяти.</p>
+            </article>
+          </div>
+          <p class="hint">Что попробовать: на SR-защёлке подайте <span data-tex="S=R=0"></span> после записи и убедитесь, что контур держит бит; затем разрешите <span data-tex="S=R=1"></span> и посмотрите на <span data-tex="\text{X}"></span> — гонку, где результат зависит от скорости вентиля. На D-триггере меняйте D, пока такт равен 1, и сравните с фронтом.</p>
+        </section>
   </main>
   <footer class="footer">Лаборатория · Схемы и память</footer>
   <script src="/vendor/katex/katex.min.js"></script>

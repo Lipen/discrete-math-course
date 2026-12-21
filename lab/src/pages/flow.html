@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../static/lab.css">
 <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../static/labs-base.css">
+<link rel="stylesheet" href="../static/formula-sheet.css">
 <link rel="stylesheet" href="../static/graph-editor.css">
 <link rel="stylesheet" href="../static/flow.css">
 </head>
@@ -26,14 +27,32 @@
 </header>
 <main class="lab-main">
 <div id="flow-app" class="lab-app"></div>
-<section class="card">
-<h2>Почему max-flow = min-cut?</h2>
-<p>Для любого допустимого потока и любого разреза (A, B) суммарный поток через разрез равен величине потока и не превосходит его пропускной способности. Если увеличивающих путей в остаточной сети уже нет, все рёбра из A в B насыщены, а встречные имеют нулевой поток; значит, поток равен ёмкости разреза и оба значения максимальны.</p>
-<p>Алгоритм Форда — Фалкерсона выбирает любой увеличивающий путь; поиск в ширину (Эдмондс — Карп) всегда берёт кратчайший и гарантирует полиномиальное время. Целые пропускные способности дают целый поток, поэтому та же схема работает для двудольных паросочетаний, отбора проектов и рёберной связности.</p>
-<p>В конце работы насыщенные рёбра A → B образуют минимальный разрез, а вершины, достижимые из <span data-tex="s"></span> в остаточной сети, задают его левую часть.</p>
-<p>Для двудольного графа <span data-tex="(X \cup Y, E)"></span> добавьте источник <span data-tex="s"></span>, сток <span data-tex="t"></span> и рёбра <span data-tex="s \to X"></span>, <span data-tex="X \to Y"></span>, <span data-tex="Y \to t"></span> пропускной способности 1. Насыщенные рёбра <span data-tex="X \to Y"></span> задают наибольшее паросочетание <span data-tex="M"></span>. Чередующийся обход из непокрытых вершин <span data-tex="X"></span> в остаточной сети даёт <span data-tex="Z_X"></span> и <span data-tex="Z_Y"></span>: покрытие <span data-tex="C = (X \setminus Z_X) \cup Z_Y"></span> минимально по Кёнигу, а если <span data-tex="X"></span> покрыт не полностью, <span data-tex="S = Z_X"></span> нарушает условие Холла: <span data-tex="|N(S)| < |S|"></span>.</p>
-  <p class="hint">Что попробовать: запустите шаги Эдмондса — Карпа до упора, включите «Остаточную сеть» и найдите разрез среди вершин, достижимых из s. Клик по ребру открывает его поток и остаток; двойной клик меняет пропускную способность. В режиме паросочетания сравните насыщенные рёбра X → Y с покрытием Кёнига и свидетелем Холла.</p>
-</section>
+  <section class="card lab-formula-sheet">
+    <h2>Формулы под рукой</h2>
+    <div class="lab-formula-grid">
+      <article class="lab-formula-card">
+        <h3>Поток и разрез</h3>
+        <p>Для любого допустимого потока и разреза <span data-tex="(A, B)"></span> поток через разрез равен величине потока и не больше пропускной способности <span data-tex="c(A, B)"></span>.</p>
+        <p>Если увеличивающих путей в остаточной сети нет, все рёбра <span data-tex="A \to B"></span> насыщены, а встречные имеют нулевой поток: <span data-tex="\max f = \min c(A, B)"></span>.</p>
+      </article>
+      <article class="lab-formula-card">
+        <h3>Алгоритм</h3>
+        <p>Форд — Фалкерсон выбирает любой увеличивающий путь; поиск в ширину (Эдмондс — Карп) берёт кратчайший и даёт полиномиальное время.</p>
+        <p>Целые ёмкости дают целый поток, поэтому схема годится для двудольных паросочетаний, отбора проектов и рёберной связности.</p>
+      </article>
+      <article class="lab-formula-card">
+        <h3>Остаточная сеть</h3>
+        <p>В конце насыщенные рёбра <span data-tex="A \to B"></span> образуют минимальный разрез.</p>
+        <p>Его левая часть — вершины, достижимые из <span data-tex="s"></span> в остаточной сети.</p>
+      </article>
+      <article class="lab-formula-card">
+        <h3>Паросочетания и Кёниг</h3>
+        <p>Для двудольного <span data-tex="(X \cup Y, E)"></span> добавьте <span data-tex="s \to X"></span>, <span data-tex="X \to Y"></span>, <span data-tex="Y \to t"></span> ёмкости 1; насыщенные <span data-tex="X \to Y"></span> задают наибольшее паросочетание <span data-tex="M"></span>.</p>
+        <p>Чередующийся обход из непокрытых <span data-tex="X"></span> даёт <span data-tex="Z_X, Z_Y"></span>; покрытие <span data-tex="C = (X \setminus Z_X) \cup Z_Y"></span> минимально по Кёнигу, а при неполном покрытии <span data-tex="S = Z_X"></span> нарушает Холла: <span data-tex="|N(S)| < |S|"></span>.</p>
+      </article>
+    </div>
+    <p class="hint">Что попробовать: запустите шаги Эдмондса — Карпа до упора, включите «Остаточную сеть» и найдите разрез среди вершин, достижимых из s. Клик по ребру открывает его поток и остаток; двойной клик меняет пропускную способность. В режиме паросочетания сравните насыщенные рёбра X → Y с покрытием Кёнига и свидетелем Холла.</p>
+  </section>
 </main>
 <footer class="footer">Лаборатория · Поток и разрез</footer>
 <script src="/vendor/katex/katex.min.js"></script>

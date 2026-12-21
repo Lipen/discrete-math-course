@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="../static/lab.css">
 <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <link rel="stylesheet" href="../static/labs-base.css">
+  <link rel="stylesheet" href="../static/formula-sheet.css">
 </head>
 <body>
 <header class="lab-header">
@@ -24,37 +25,32 @@
 <main class="lab-main">
   <div id="generating-functions-app" class="lab-app"></div>
 
-  <section class="card">
-    <h2>Почему знаменатель задаёт рекуррентность?</h2>
-    <p>
-      Производящая функция последовательности <span data-tex="(a_n)_{n \ge 0}"></span> — это формальный ряд
-      <span data-tex="A(x) = \sum_{n \ge 0} a_n x^n"></span>.
-      Умножение ряда на <span data-tex="x"></span> сдвигает коэффициенты на один шаг, поэтому линейная рекуррентность
-      <span data-tex="a_n = c_1 a_{n-1} + c_2 a_{n-2} + \dots + c_k a_{n-k}"></span> равносильна тождеству
-      <span data-tex="Q(x)A(x) = P(x)"></span> с
-      <span data-tex="Q(x) = 1 - c_1x - c_2x^2 - \dots - c_kx^k"></span>.
-    </p>
-    <p>
-      Многочлен <span data-tex="P(x)"></span> степени меньше <span data-tex="k"></span> собирает первые <span data-tex="k"></span>
-      значений последовательности и поправки на рекуррентность.
-      Поэтому коэффициент при <span data-tex="x^n"></span> в частном <span data-tex="P/Q"></span> обязан совпадать с
-      <span data-tex="a_n"></span> при всех <span data-tex="n"></span>; стенд проверяет это независимо: члены строятся
-      рекуррентностью, а ряд — делением <span data-tex="P"></span> на <span data-tex="Q"></span>.
-    </p>
-    <p>
-      Обратная задача тоже важна: если известна производящая функция, разложение в ряд даёт коэффициенты, а знаменатель
-      показывает рекуррентность. Для комбинаторных семейств множитель <span data-tex="1/(1-x^w)"></span> означает
-      неограниченное число монет номинала <span data-tex="w"></span>, поэтому произведение таких множителей считает
-      разбиения с ограниченными номиналами.
-    </p>
-    <p>
-      Для чисел Фибоначчи <span data-tex="a_n = a_{n-1} + a_{n-2}"></span> с <span data-tex="a_0 = 0"></span> и <span data-tex="a_1 = 1"></span> знаменатель равен <span data-tex="1 - x - x^2"></span>, а числитель — <span data-tex="x"></span>; разложение даёт <span data-tex="0, 1, 1, 2, 3, 5, \dots"></span>.
-    </p>
-    <p>
-      Центральные биномиальные коэффициенты <span data-tex="\binom{2n}{n}"></span> дают пример нерациональной производящей функции: <span data-tex="\sum_n \binom{2n}{n} x^n = (1 - 4x)^{-1/2}"></span>. Отношение соседних коэффициентов <span data-tex="a_n/a_{n-1} = (4n-2)/n"></span> не постоянно, поэтому одной рекуррентностью с постоянными коэффициентами здесь не обойтись.
-    </p>
-    <p class="hint">Что попробовать: введите коэффициенты <span data-tex="c_1 = 1, c_2 = 1"></span> и начальные значения <span data-tex="0, 1"></span>, затем поменяйте один коэффициент и проследите, как меняются знаменатель и первые члены; в разделе монет убедитесь, что множитель <span data-tex="1/(1-x^w)"></span> соответствует неограниченному запасу монет номинала <span data-tex="w"></span>.</p>
-  </section>
+    <section class="card lab-formula-sheet">
+      <h2>Формулы под рукой</h2>
+      <div class="lab-formula-grid">
+        <article class="lab-formula-card">
+          <h3>Производящая функция</h3>
+          <p>Производящая функция последовательности <span data-tex="(a_n)_{n \ge 0}"></span> — формальный ряд <span data-tex="A(x) = \sum_{n \ge 0} a_n x^n"></span>.</p>
+          <p>Умножение на <span data-tex="x"></span> сдвигает коэффициенты на один шаг, а деление на <span data-tex="1 - x^w"></span> соответствует неограниченному числу монет номинала <span data-tex="w"></span>.</p>
+        </article>
+        <article class="lab-formula-card">
+          <h3>Рекуррентность и знаменатель</h3>
+          <p>Линейная рекуррентность <span data-tex="a_n = c_1 a_{n-1} + \dots + c_k a_{n-k}"></span> равносильна <span data-tex="Q(x)A(x) = P(x)"></span> с <span data-tex="Q(x) = 1 - c_1x - \dots - c_kx^k"></span> и <span data-tex="\deg P < k"></span>.</p>
+          <p>Поэтому коэффициент при <span data-tex="x^n"></span> в частном <span data-tex="P/Q"></span> равен <span data-tex="a_n"></span>; стенд сверяет рекуррентность и деление независимо.</p>
+        </article>
+        <article class="lab-formula-card">
+          <h3>Монеты и разбиения</h3>
+          <p>Множитель <span data-tex="1/(1-x^w)"></span> в производящей функции означает неограниченное число монет номинала <span data-tex="w"></span>.</p>
+          <p>Произведение таких множителей считает разбиения с ограниченными номиналами; знаменатель сразу показывает рекуррентность коэффициентов.</p>
+        </article>
+        <article class="lab-formula-card">
+          <h3>Фибоначчи и нерациональный случай</h3>
+          <p>Для <span data-tex="a_n = a_{n-1} + a_{n-2}"></span>, <span data-tex="a_0=0, a_1=1"></span>: <span data-tex="Q(x)=1-x-x^2"></span>, <span data-tex="P(x)=x"></span>, ряд даёт <span data-tex="0, 1, 1, 2, 3, 5, \dots"></span>.</p>
+          <p>Центральные биномиальные коэффициенты дают нерациональную функцию <span data-tex="\sum_n \binom{2n}{n}x^n = (1-4x)^{-1/2}"></span>; отношение <span data-tex="a_n/a_{n-1} = (4n-2)/n"></span> не постоянно, поэтому рекуррентности с постоянными коэффициентами нет.</p>
+        </article>
+      </div>
+      <p class="hint">Что попробовать: введите коэффициенты <span data-tex="c_1 = 1, c_2 = 1"></span> и начальные значения <span data-tex="0, 1"></span>, затем поменяйте один коэффициент и проследите, как меняются знаменатель и первые члены; в разделе монет убедитесь, что множитель <span data-tex="1/(1-x^w)"></span> соответствует неограниченному запасу монет номинала <span data-tex="w"></span>.</p>
+    </section>
 </main>
 <footer class="footer">Лаборатория · Комбинаторика</footer>
 <script src="/vendor/katex/katex.min.js"></script>
