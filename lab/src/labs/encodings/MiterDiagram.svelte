@@ -37,14 +37,14 @@
       : `x1…x${input.n}`,
   );
   const aria = $derived(
-    `Схема митера: ${busLabel}; две схемы A и B; их выходы сравнивает XOR; OR собирает расхождения; ${mLabel}.`,
+    `Схема митера: ${busLabel}; две схемы A и B; их выходы сравнивает XOR; ${mLabel}.`,
   );
 </script>
 
 <div class="enc-miter-diagram">
   <svg
     class="enc-miter-diagram-svg"
-    viewBox="0 0 640 198"
+    viewBox="0 0 548 198"
     role="img"
     aria-label={aria}
   >
@@ -84,41 +84,77 @@
     <path class="enc-miter-wire" d="M 78 94 C 92 94 92 60 106 60" />
     <path class="enc-miter-wire" d="M 78 94 C 92 94 92 138 106 138" />
 
-    <path class="enc-miter-wire" d="M 222 60 C 254 60 254 82 286 82" />
-    <path class="enc-miter-wire" d="M 222 138 C 254 138 254 106 286 106" />
+    <path class="enc-miter-wire" d="M 222 60 C 258 60 264 82 300 82" />
+    <path class="enc-miter-wire" d="M 222 138 C 258 138 264 106 300 106" />
 
     <g class:is-inspected={hotMiter}>
-      <rect class="enc-miter-block-box" x="286" y="66" width="82" height="54" rx="4" />
-      <text class="enc-miter-block-title" x="327" y="88">XOR</text>
-      <text class="enc-miter-block-sub" x="327" y="104">{xorSub}</text>
-    </g>
-    <path class="enc-miter-wire" d="M 368 93 H 408" />
-
-    <g class:is-inspected={hotMiter}>
-      <rect class="enc-miter-block-box" x="408" y="66" width="88" height="54" rx="4" />
-      <text class="enc-miter-block-title" x="452" y="88">OR</text>
-      <text class="enc-miter-block-sub" x="452" y="104">k = 1</text>
+      <rect class="enc-miter-block-box" x="300" y="66" width="90" height="54" rx="4" />
+      <text class="enc-miter-block-title" x="345" y="88">XOR</text>
+      <text class="enc-miter-block-sub" x="345" y="104">{xorSub}</text>
     </g>
     <path
       class={"enc-miter-wire" + (mValue === 1 ? " is-on" : mValue === 0 ? " is-off" : "")}
-      d="M 496 93 H 522"
+      d="M 390 93 H 430"
     />
 
     <g class:is-inspected={hotMiter}>
       <rect
         class={"enc-miter-output-pill" + (mValue === 1 ? " is-on" : mValue === 0 ? " is-off" : "")}
-        x="522"
+        x="430"
         y="79"
         width="84"
         height="28"
         rx="4"
       />
-      <text class="enc-miter-output-text" x="564" y="97">{mLabel}</text>
+      <text class="enc-miter-output-text" x="472" y="97">{mLabel}</text>
     </g>
   </svg>
   <p class="hint enc-miter-diagram-note">
-    Общие входы идут в схемы A и B; их выходы сравнивает XOR, а расхождения собирает OR.
-    Здесь у каждой схемы один выход (<Formula tex="k = 1" />), поэтому OR пропускает d без изменений;
-    при <Formula tex="k > 1" /> на его месте было бы OR-дерево из <Formula tex="k - 1" /> вентилей.
+    Общие входы идут в схемы A и B; XOR сравнивает их выходы.
+    {#if witness}Вход даёт <Formula tex="d = 1" /> и <Formula tex="m = 1" /> — это различающий вход.{:else}На всех входах <Formula tex="f = g" />, поэтому <Formula tex="m = 0" /> и митер невыполним.{/if}
+  </p>
+</div>
+
+<div class="enc-miter-general">
+  <div class="enc-miter-general-title">Общая конструкция митера</div>
+  <svg
+    class="enc-miter-general-svg"
+    viewBox="0 0 566 114"
+    role="img"
+    aria-label="Общая конструкция митера: общие входы подаются на схемы A и B; k пар выходов сравниваются XOR; расхождения собираются OR-деревом в m."
+  >
+    <rect class="enc-miter-input-pill" x="8" y="46" width="62" height="22" rx="3" />
+    <text class="enc-miter-input-text" x="39" y="61">x1…xn</text>
+    <path class="enc-miter-wire" d="M 70 57 H 88" />
+    <path class="enc-miter-wire" d="M 88 31 V 83" />
+    <path class="enc-miter-wire" d="M 88 31 H 104" />
+    <path class="enc-miter-wire" d="M 88 83 H 104" />
+
+    <rect class="enc-miter-block-box" x="104" y="14" width="108" height="34" rx="4" />
+    <text class="enc-miter-block-title" x="158" y="29">Схема A</text>
+    <text class="enc-miter-block-sub" x="158" y="42">f1…fk</text>
+    <rect class="enc-miter-block-box" x="104" y="66" width="108" height="34" rx="4" />
+    <text class="enc-miter-block-title" x="158" y="81">Схема B</text>
+    <text class="enc-miter-block-sub" x="158" y="94">g1…gk</text>
+
+    <path class="enc-miter-wire" d="M 212 31 H 242 V 43 H 272" />
+    <path class="enc-miter-wire" d="M 212 83 H 242 V 68 H 272" />
+    <rect class="enc-miter-block-box" x="272" y="30" width="92" height="50" rx="4" />
+    <text class="enc-miter-block-title" x="318" y="51">XOR</text>
+    <text class="enc-miter-block-sub" x="318" y="68">k вентилей</text>
+
+    <path class="enc-miter-wire" d="M 364 55 H 404" />
+    <text class="enc-miter-block-sub" x="384" y="45">d1…dk</text>
+    <rect class="enc-miter-block-box" x="404" y="30" width="88" height="50" rx="4" />
+    <text class="enc-miter-block-title" x="448" y="51">OR</text>
+    <text class="enc-miter-block-sub" x="448" y="68">дерево</text>
+
+    <path class="enc-miter-wire is-on" d="M 492 55 H 522" />
+    <rect class="enc-miter-output-pill" x="522" y="43" width="36" height="24" rx="4" />
+    <text class="enc-miter-output-text" x="540" y="59">m</text>
+  </svg>
+  <p class="hint enc-miter-general-note">
+    При <Formula tex="k" /> выходах XOR сравнивает <Formula tex="k" /> пар, а OR-дерево собирает расхождения.
+    В этой лаборатории у схем один выход (<Formula tex="k = 1" />), поэтому в конкретной схеме выше остаётся один XOR без OR-ступени.
   </p>
 </div>

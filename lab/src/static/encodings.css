@@ -1207,6 +1207,7 @@ html[data-theme="dark"] .lab-app .enc-lit {
   max-height: 230px;
 }
 .lab-app .enc-miter-diagram-svg text,
+.lab-app .enc-miter-general-svg text,
 .lab-app .enc-ms-svg text {
   font-family: var(--mono);
 }
@@ -1288,6 +1289,30 @@ html[data-theme="dark"] .lab-app .enc-lit {
 }
 .lab-app .enc-miter-diagram-note {
   margin: 2px 0 8px;
+}
+.lab-app .enc-miter-general {
+  margin: 6px 0 10px;
+  padding: 8px 10px 6px;
+  border: 1px dashed var(--line);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+.lab-app .enc-miter-general-title {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lab-app .enc-miter-general-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 160px;
+  margin-top: 2px;
+}
+.lab-app .enc-miter-general-note {
+  margin: 2px 0 0;
 }
 .lab-app .enc-ms {
   margin: 4px 0 6px;
