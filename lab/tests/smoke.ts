@@ -319,6 +319,24 @@ for (const page of pages) {
       await tab.waitForTimeout(100);
       if ((await tab.locator(".rs-slot").count()) !== 7)
         failures.push(`${page}: возврат к GF(8) не восстановил RS(7,k)`);
+      const rsChallenge = tab.locator(".lab-challenge");
+      if ((await rsChallenge.count()) !== 1) failures.push(`${page}: мини-вызов RS не показан`);
+      await rsChallenge.locator("input").fill("0");
+      await rsChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await rsChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
+        failures.push(`${page}: неверный ответ RS-вызова не отмечен`);
+      if ((await rsChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+        failures.push(`${page}: подсказка RS-вызова не отрендерила математику`);
+      await rsChallenge.locator("input").fill("7");
+      await rsChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await rsChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
+        failures.push(`${page}: верный ответ RS-вызова не принят`);
+      await rsChallenge.getByRole("button", { name: "Показать ошибку на стенде", exact: true }).click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".rs-slot.is-error").count()) !== 1)
+        failures.push(`${page}: мини-вызов RS не выставил одну ошибку на стенде`);
+      const rsVerdict = (await tab.locator(".rs-verdict").textContent()) ?? "";
+      if (!rsVerdict.includes("Ошибки 1")) failures.push(`${page}: стенд RS не декодировал сценарий мини-вызова`);
     }
 
     if (page === "reed-muller.html") {
@@ -1047,6 +1065,23 @@ for (const page of pages) {
       await tab.waitForTimeout(80);
       const resetStepText = (await tab.locator(".flow-step-indicator").textContent()) ?? "";
       if (!resetStepText.includes("итог")) failures.push(`${page}: сброс пресета не вернул режим результата`);
+      const flowChallenge = tab.locator(".lab-challenge");
+      if ((await flowChallenge.count()) !== 1) failures.push(`${page}: мини-вызов потока не показан`);
+      await flowChallenge.locator("input").fill("4");
+      await flowChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await flowChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
+        failures.push(`${page}: неверный ответ flow-вызова не отмечен`);
+      if ((await flowChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+        failures.push(`${page}: подсказка flow-вызова не отрендерила математику`);
+      await flowChallenge.locator("input").fill("5");
+      await flowChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await flowChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
+        failures.push(`${page}: верный ответ flow-вызова не принят`);
+      await flowChallenge.getByRole("button", { name: "Показать сеть на стенде", exact: true }).click();
+      await tab.waitForTimeout(100);
+      const flowChallengeValue = (await tab.locator(".flow-max-value").textContent()) ?? "";
+      if (!flowChallengeValue.includes("5"))
+        failures.push(`${page}: мини-вызов потока не выставил max flow 5 на стенде`);
     }
 
     if (page === "rsa.html") {
@@ -1313,6 +1348,24 @@ for (const page of pages) {
       await tab.waitForTimeout(80);
       if (!((await tab.locator("#regex-word-status").textContent()) ?? "").includes("отвергнуто"))
         failures.push(`${page}: слово ab не отвергнуто`);
+      const regexChallenge = tab.locator(".lab-challenge");
+      if ((await regexChallenge.count()) !== 1) failures.push(`${page}: мини-вызов regex не показан`);
+      await regexChallenge.locator("input").fill("4");
+      await regexChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await regexChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
+        failures.push(`${page}: неверный ответ regex-вызова не отмечен`);
+      if ((await regexChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+        failures.push(`${page}: подсказка regex-вызова не отрендерила математику`);
+      await regexChallenge.locator("input").fill("8");
+      await regexChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+      if ((await regexChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
+        failures.push(`${page}: верный ответ regex-вызова не принят`);
+      await regexChallenge.getByRole("button", { name: "Показать автомат на стенде", exact: true }).click();
+      await tab.waitForTimeout(100);
+      if ((await tab.locator(".graph-node").count()) !== 8)
+        failures.push(`${page}: мини-вызов regex не выставил минимальный ДКА из 8 состояний`);
+      if (!((await tab.locator("#regex-source").inputValue()) ?? "").includes("(a|b)*a(a|b)(a|b)"))
+        failures.push(`${page}: мини-вызов regex не выставил нужное выражение`);
     }
 
     if (page === "deduction.html") {

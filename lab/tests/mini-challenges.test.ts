@@ -1,9 +1,14 @@
 import { describe, expect, test } from "bun:test";
+import { analyzeRegex } from "../src/domain/regex";
 import { buildCode, CYCLIC_PRESETS, encode, polyBits } from "../src/labs/cyclic-codes/model";
+import { FLOW_PRESETS, maxFlow } from "../src/labs/flow/model";
 import { closureOf, getGroup, leftCosets } from "../src/labs/groups/model";
 import { kraftForLengths, parseLengthList } from "../src/labs/huffman/model";
 import { rmParameters } from "../src/labs/reed-muller/model";
+import { fieldTex, receivedFor, encode as rsEncode } from "../src/labs/reed-solomon/model";
+import { presetById as regexPresetById } from "../src/labs/regex/model";
 import { rsaKeys } from "../src/labs/rsa/model";
+import { isChallengeAnswer } from "../src/labs/shared/challenge";
 
 describe("lab mini-challenge answers", () => {
   test("cyclic Hamming (7,4) encodes message 1101 to 1101001", () => {
@@ -35,5 +40,31 @@ describe("lab mini-challenge answers", () => {
   test("Kraft sum for lengths 1, 3, 4, 4 is 3/4", () => {
     const lengths = parseLengthList("1, 3, 4, 4");
     expect(kraftForLengths(lengths).kraftSum).toBe(0.75);
+  });
+
+  test("RS(7,3,5) error value at alpha^2 is alpha^5", () => {
+    const message = [1, 2, 4];
+    const codeword = rsEncode(message, "gf8");
+    const received = receivedFor(message, [{ position: 2, value: 0 }], "gf8");
+    expect(codeword[2]).toBe(7);
+    expect(fieldTex(codeword[2], "gf8")).toBe("\\alpha^{5}");
+    expect(received[2]).toBe(0);
+    expect(isChallengeAnswer("α^5", ["α^5", "α5", "7", "alpha^5"])).toBe(true);
+    expect(isChallengeAnswer("7", ["α^5", "α5", "7", "alpha^5"])).toBe(true);
+  });
+
+  test("trace network has maximum flow 5", () => {
+    const preset = FLOW_PRESETS.find((item) => item.id === "trace");
+    if (!preset) throw new Error("preset trace not found");
+    expect(maxFlow(preset.n, preset.edges).maxFlow).toBe(5);
+  });
+
+  test("third-from-end regex minimizes to 8 DFA states", () => {
+    const preset = regexPresetById("third-from-end");
+    if (!preset) throw new Error("preset third-from-end not found");
+    const analysis = analyzeRegex(preset.source);
+    expect(analysis.stats.dfaStates).toBe(9);
+    expect(analysis.stats.minStates).toBe(8);
+    expect(analysis.minDfa.states.length).toBe(8);
   });
 });

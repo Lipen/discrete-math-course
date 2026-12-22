@@ -10,6 +10,7 @@
     type DfaRun,
     type RegexAnalysis,
   } from "../../domain/regex";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
   import Panel from "../shared/Panel.svelte";
@@ -137,6 +138,11 @@
     source = preset.source;
     presetId = preset.id;
     word = preset.sampleWords[0] ?? "";
+    diagramView = "min";
+  }
+
+  function applyChallengeScenario(): void {
+    choosePreset("third-from-end");
     diagramView = "min";
   }
 
@@ -464,6 +470,28 @@
       </div>
     </Panel>
   {/if}
+
+  <ChallengeCard
+    title="Сколько состояний в минимальном ДКА?"
+    prompt="Для языка ниже постройте минимальный ДКА и посчитайте его состояния. Введите целое число."
+    formulas={["L = (a|b)^* a (a|b)(a|b)", "\\Sigma = \\{a,b\\}"]}
+    inputLabel="Число состояний"
+    placeholder="число"
+    accepted={["8"]}
+    hint={"Число классов Майхилла — Нерода $N_{\\min}$: сначала постройте ДКА по подмножествам, затем склейте неразличимые состояния."}
+    explanation="ДКА до минимизации содержит 9 состояний. После склейки двух неразличимых состояний минимальный автомат имеет $8$ состояний."
+    applyLabel="Показать автомат на стенде"
+    onApply={applyChallengeScenario}
+    help={{
+      title: "Минимизация ДКА",
+      summary: "Число состояний после минимизации равно числу классов Майхилла — Нерода.",
+      details: [
+        "ДКА по подмножествам для этого выражения имеет 9 состояний.",
+        "Алгоритм разбиений объединяет состояния с одинаковыми будущими продолжениями.",
+        "Кнопка на стенде выберет пример «Третий с конца — a» и покажет минимальный автомат.",
+      ],
+    }}
+  />
 </div>
 
 <style>

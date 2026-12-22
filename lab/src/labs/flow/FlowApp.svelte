@@ -1,5 +1,6 @@
 <script>
   import { onMount } from "svelte";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
   import Modal from "../shared/Modal.svelte";
@@ -673,6 +674,11 @@
 
   function resetFlowExample() {
     choosePreset(presetById(presetId) ? presetId : basePresetId);
+  }
+
+  function applyChallengeScenario() {
+    changeMode("flow");
+    choosePreset("trace");
   }
 
   function setN(value) {
@@ -1478,6 +1484,29 @@
         </Panel>
       </div>
     </div>
+  {/if}
+  {#if mode === "flow"}
+    <ChallengeCard
+      title="Величина максимального потока"
+      prompt="В сети с вершинами s, a, b, t заданы пропускные способности дуг. Найдите максимальный поток из s в t. Введите целое число."
+      formulas={["s \\to a: 3,\\quad s \\to b: 2,\\quad a \\to b: 1", "a \\to t: 2,\\quad b \\to t: 3"]}
+      inputLabel="Максимальный поток"
+      placeholder="число"
+      accepted={["5"]}
+      hint={"По теореме Форда — Фалкерсона $|f| = c(A,B)$: найдите разрез, который ограничивает поток сверху, и постройте поток той же величины."}
+      explanation={"Поток 5: по 2 единицы идут через $s \\to a \\to t$ и $s \\to b \\to t$, ещё 1 — через $s \\to a \\to b \\to t$. Разрез $\\{s,a,b\\} \\to \\{t\\}$ имеет ёмкость $a\\to t + b\\to t = 2 + 3 = 5$, поэтому большего потока нет."}
+      applyLabel="Показать сеть на стенде"
+      onApply={applyChallengeScenario}
+      help={{
+        title: "Максимальный поток и минимальный разрез",
+        summary: "По теореме Форда — Фалкерсона величина максимального потока равна ёмкости минимального разреза.",
+        details: [
+          "Сумма потоков по рёбрам, выходящим из s, не больше 5.",
+          "Разрез {s,a,b} | {t} пропускает только рёбра a→t и b→t с суммарной ёмкостью 5.",
+          "Кнопка на стенде выберет сеть с тремя увеличивающими путями и покажет разложение потока.",
+        ],
+      }}
+    />
   {/if}
   {#if flowEdgeEdit && edges[flowEdgeEdit.index]}
     {@const editEdge = edges[flowEdgeEdit.index]}

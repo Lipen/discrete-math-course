@@ -1,4 +1,5 @@
 <script>
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
@@ -104,6 +105,11 @@
     received = encode(message, field);
     erasures = [];
     presetId = "custom";
+  }
+
+  function applyChallengeScenario() {
+    const selected = presetById("one-error");
+    if (selected) applyPreset(selected);
   }
 
   function choosePreset(id) {
@@ -548,6 +554,31 @@
       {/if}
     </div>
   </Panel>
+
+  <ChallengeCard
+    title="Найдите значение ошибки"
+    prompt={"В коде RS(7,3,5) над GF(8) сообщение ниже закодировано значениями в точках $1, \\alpha, \\dots, \\alpha^6$. Принятое слово отличается от кодового ровно в одной позиции. Найдите значение ошибки e в этой позиции."}
+    formulas={[
+      "m(x) = 1 + \\alpha x + \\alpha^2 x^2",
+      "r = (\\alpha^5, \\alpha^3, 0, \\alpha^6, \\alpha^6, \\alpha^3, 1)",
+    ]}
+    inputLabel="Значение ошибки"
+    placeholder="например, α^3"
+    accepted={["α^5", "α5", "7", "alpha^5"]}
+    hint={"Сравните принятое слово с ближайшим кодовым: ошибка — разность $e = r_i + c_i$ в GF(8)."}
+    explanation={"Кодовое слово для $m(x)=1+\\alpha x+\\alpha^2x^2$ равно $(\\alpha^5, \\alpha^3, \\alpha^5, \\alpha^6, \\alpha^6, \\alpha^3, 1)$. В позиции $x=\\alpha^2$ значение $\\alpha^5$ заменено на 0, поэтому $e = 0 + \\alpha^5 = \\alpha^5$."}
+    applyLabel="Показать ошибку на стенде"
+    onApply={applyChallengeScenario}
+    help={{
+      title: "Как найти ошибку",
+      summary: "Слово RS задаётся значениями многочлена; одна испорченная точка отличается от ближайшего кодового слова ровно в одном символе.",
+      details: [
+        "Сравните принятое слово с кодовым для m(x) = 1 + αx + α²x².",
+        "В GF(8) сложение совпадает с XOR; искомое значение e = r_i + c_i.",
+        "Кнопка на стенде откроет пресет RS(7,3,5) с одной ошибкой и покажет синдромы и декодирование.",
+      ],
+    }}
+  />
 
   <Panel class="rs-field-panel">
     <div class="panel-head">
