@@ -175,7 +175,7 @@
     arrow(<ab>, <b>, $pi_2$, side: right)
     arrow(<x>, <a>, $f$, stroke: d-stroke, side: left, pos: 0.55)
     arrow(<x>, <b>, $g$, stroke: d-stroke, side: right, pos: 0.55)
-    arrow(<x>, <ab>, $chevron.l f, g chevron.r$, stroke: hi-stroke, side: right)
+    arrow(<x>, <ab>, $la f, g ra$, stroke: hi-stroke, side: right)
   },
 )
 

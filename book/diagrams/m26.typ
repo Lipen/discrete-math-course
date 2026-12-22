@@ -23,11 +23,11 @@
     machine((0, 0), <in>, text(
       size: s-node,
       fill: c-ink,
-    )[$chevron.l M chevron.r w$]),
+    )[$la M ra w$]),
     machine((1, 0), <out>, text(
       size: s-node,
       fill: c-ink,
-    )[$chevron.l M' chevron.r$]),
+    )[$la M' ra$]),
     edge(
       <in>,
       <out>,

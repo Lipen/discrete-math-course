@@ -9,7 +9,7 @@
 #let n-stroke = c-bd + t-bd
 
 // ── Решётка подгрупп ZZ_12 ──
-// Узел chevron.l g chevron.r --- подгруппа, порождённая элементом g.
+// Узел la g ra --- подгруппа, порождённая элементом g.
 #let subgroup-lattice = diagram(
   node-shape: circle,
   node-stroke: n-stroke,
@@ -19,32 +19,32 @@
   spacing: 4.5em,
   node(
     (0, 0),
-    text(size: s-node, fill: c-ink)[$chevron.l 1 chevron.r$],
+    text(size: s-node, fill: c-ink)[$la 1 ra$],
     name: <g1>,
   ),
   node(
     (-1, 1),
-    text(size: s-node, fill: c-ink)[$chevron.l 2 chevron.r$],
+    text(size: s-node, fill: c-ink)[$la 2 ra$],
     name: <g2>,
   ),
   node(
     (1, 1),
-    text(size: s-node, fill: c-ink)[$chevron.l 3 chevron.r$],
+    text(size: s-node, fill: c-ink)[$la 3 ra$],
     name: <g3>,
   ),
   node(
     (-1.5, 2),
-    text(size: s-node, fill: c-ink)[$chevron.l 4 chevron.r$],
+    text(size: s-node, fill: c-ink)[$la 4 ra$],
     name: <g4>,
   ),
   node(
     (0, 2),
-    text(size: s-node, fill: c-ink)[$chevron.l 6 chevron.r$],
+    text(size: s-node, fill: c-ink)[$la 6 ra$],
     name: <g6>,
   ),
   node(
     (-0.9, 3),
-    text(size: s-node, fill: c-ink)[$chevron.l 0 chevron.r$],
+    text(size: s-node, fill: c-ink)[$la 0 ra$],
     name: <g0>,
   ),
   edge(<g1>, <g2>, "-", stroke: e-stroke),
