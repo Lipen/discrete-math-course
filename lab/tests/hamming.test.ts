@@ -20,6 +20,7 @@ import {
   isCodeword,
   isOrthogonal,
   isZeroMatrix,
+  locateInStandardArray,
   messageList,
   minimumDistance,
   minimumNonzeroWeight,
@@ -30,6 +31,7 @@ import {
   permuteVector,
   received,
   SYSTEMATIC_ORDER,
+  standardArray,
   syndrome,
   syndromeVector,
   systematicCodeword,
@@ -328,5 +330,80 @@ describe("extended Hamming (8,4,4)", () => {
       expect(entry.word.slice(0, 4)).toEqual(entry.message);
       expect(gf2MatVec(systematicParityCheck(true), entry.word)).toEqual([0, 0, 0, 0]);
     }
+  });
+});
+
+describe("standard array", () => {
+  test("(7,4) splits into eight cosets with unique weight-1 leaders", () => {
+    const array = standardArray();
+    expect(array.n).toBe(7);
+    expect(array.columns).toHaveLength(16);
+    expect(array.rows).toHaveLength(8);
+    expect(array.perfect).toBe(true);
+    expect(array.rows.map((row) => row.weight)).toEqual([0, 1, 1, 1, 1, 1, 1, 1]);
+    expect(array.rows.map((row) => row.leader.join(""))).toEqual([
+      "0000000",
+      "1000000",
+      "0100000",
+      "0010000",
+      "0001000",
+      "0000100",
+      "0000010",
+      "0000001",
+    ]);
+    expect(array.rows.every((row) => row.ties === 1)).toBe(true);
+    expect(array.rows[0].words.map((word) => word.join(""))).toEqual(array.columns.map((entry) => entry.word.join("")));
+
+    const seen = new Set<string>();
+    for (const row of array.rows) {
+      for (const column of array.columns) {
+        const word = row.words[array.columns.indexOf(column)];
+        expect(syndromeVector(word)).toEqual(row.syndrome);
+        const cell = locateInStandardArray(array, word);
+        expect(cell).toEqual({
+          row: array.rows.indexOf(row),
+          column: array.columns.indexOf(column),
+          leader: row.leader,
+          codeword: column.word,
+          message: column.message,
+          word,
+          ties: row.ties,
+        });
+        const nearest = nearestCodewords(word);
+        expect(row.weight).toBe(nearest[0].distance);
+        expect(nearest).toHaveLength(row.ties);
+        expect(nearest.some((entry) => entry.word.join("") === column.word.join(""))).toBe(true);
+        seen.add(word.join(""));
+      }
+    }
+    expect(seen.size).toBe(128);
+    expect(locateInStandardArray(array, [0, 0, 0])).toBeNull();
+  });
+
+  test("(8,4,4) has sixteen cosets and weight-2 leader ties", () => {
+    const array = standardArray(true);
+    expect(array.n).toBe(8);
+    expect(array.columns).toHaveLength(16);
+    expect(array.rows).toHaveLength(16);
+    expect(array.perfect).toBe(false);
+    expect(array.rows.filter((row) => row.weight === 0)).toHaveLength(1);
+    expect(array.rows.filter((row) => row.weight === 1)).toHaveLength(8);
+    expect(array.rows.filter((row) => row.weight === 2)).toHaveLength(7);
+    expect(array.rows.filter((row) => row.weight === 2).every((row) => row.ties === 4)).toBe(true);
+
+    const seen = new Set<string>();
+    for (const row of array.rows) {
+      for (const word of row.words) {
+        const cell = locateInStandardArray(array, word);
+        expect(cell).not.toBeNull();
+        if (!cell) continue;
+        const nearest = nearestCodewords(word, true);
+        expect(row.weight).toBe(nearest[0].distance);
+        expect(nearest).toHaveLength(row.ties);
+        expect(nearest.some((entry) => entry.word.join("") === cell.codeword.join(""))).toBe(true);
+        seen.add(word.join(""));
+      }
+    }
+    expect(seen.size).toBe(256);
   });
 });

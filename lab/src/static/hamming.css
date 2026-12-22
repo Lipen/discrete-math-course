@@ -1243,13 +1243,205 @@
   color: var(--muted);
 }
 
+.lab-app .hamming-app .hm-array-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 10px 0 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+  scrollbar-width: thin;
+}
+
+.lab-app .hamming-app .hm-array-scroll-hint {
+  display: none;
+}
+
+.lab-app .hamming-app .hm-array-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-app .hamming-app .hm-array-table th,
+.lab-app .hamming-app .hm-array-table td {
+  padding: 0;
+  border-right: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  text-align: center;
+}
+
+.lab-app .hamming-app .hm-array-table tr:last-child th,
+.lab-app .hamming-app .hm-array-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.lab-app .hamming-app .hm-array-table thead th {
+  padding: 5px 2px;
+  background: var(--paper-deep);
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lab-app .hamming-app .hm-array-corner {
+  position: sticky;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  min-width: 112px;
+  width: 112px;
+  border-right: 1px solid var(--line) !important;
+  background: var(--paper-deep) !important;
+  text-align: left !important;
+}
+
+.lab-app .hamming-app .hm-array-corner span,
+.lab-app .hamming-app .hm-array-corner small {
+  display: block;
+}
+
+.lab-app .hamming-app .hm-array-corner span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lab-app .hamming-app .hm-array-corner small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.lab-app .hamming-app .hm-array-col-m {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.lab-app .hamming-app .hm-array-table thead th.decoded-col {
+  background: var(--accent-soft);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  color: var(--ink);
+}
+
+.lab-app .hamming-app .hm-array-table tbody td {
+  padding: 1px 0;
+  background: var(--card);
+}
+
+.lab-app .hamming-app .hm-array-leader {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 118px;
+  width: 118px;
+  padding: 4px 6px !important;
+  border-right: 1px solid var(--line) !important;
+  background: var(--card);
+  text-align: left !important;
+  font-weight: 400;
+  vertical-align: middle;
+}
+
+.lab-app .hamming-app .hm-array-leader .mono {
+  display: block;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.lab-app .hamming-app .hm-array-leader small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.lab-app .hamming-app .hm-array-ties {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.lab-app .hamming-app .hm-array-cell {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lab-app .hamming-app .hm-array-cell:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lab-app .hamming-app .hm-array-cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.lab-app .hamming-app .hm-array-table tr.current-row td {
+  background: color-mix(in srgb, var(--accent) 7%, var(--card));
+}
+
+.lab-app .hamming-app .hm-array-table tr.current-row .hm-array-leader {
+  background: var(--accent-soft);
+}
+
+.lab-app .hamming-app .hm-array-table td.current-cell {
+  background: var(--amber-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--amber);
+}
+
+.lab-app .hamming-app .hm-array-table td.current-cell .hm-array-cell {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.lab-app .hamming-app .hm-array-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.lab-app .hamming-app .hm-array-summary > * {
+  min-width: 0;
+}
+
 @media (max-width: 900px) {
   .lab-app .hamming-app .hamming-word-layout,
   .lab-app .hamming-app .hm-codebook-layout,
+  .lab-app .hamming-app .hm-array-summary,
   .lab-app .hamming-app .hm-matrix-layout,
   .lab-app .hamming-app .hm-systematic-box,
   .lab-app .hamming-app .hm-distance-grid {
     grid-template-columns: 1fr;
+  }
+
+  .lab-app .hamming-app .hm-array-scroll-hint {
+    display: block;
+    margin: 6px 0 0;
   }
 }
 

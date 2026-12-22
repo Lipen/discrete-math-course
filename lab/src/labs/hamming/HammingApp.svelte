@@ -11,11 +11,13 @@
     gf2MatVec,
     hammingPacking,
     isOrthogonal,
+    locateInStandardArray,
     minimumDistance,
     nearestCodewords,
     parityCheckFor,
     permuteVector,
     received,
+    standardArray,
     systematicGenerator,
     systematicOrder,
     systematicP,
@@ -51,6 +53,7 @@
     { id: "word", label: "Код и синдром", panelId: "panel-hamming-word" },
     { id: "matrices", label: "Матрицы H и G", panelId: "panel-hamming-matrices" },
     { id: "codebook", label: "Кодовые слова", panelId: "panel-hamming-codebook" },
+    { id: "array", label: "Стандартное расположение", panelId: "panel-hamming-array" },
   ];
   let activeTab = $state(initialTab(labTabs.map((tab) => tab.id), "word"));
 
@@ -146,6 +149,16 @@
       "Спектр весов (7,4,3): 1 + 7z³ + 7z⁴ + z⁷, откуда d = 3; у расширенного (8,4,4): 1 + 14z⁴ + z⁸, d = 4.",
       "Шар радиуса 1 в (7,4,3) содержит 8 строк, а 16 слов покрывают 16·8 = 128 = 2⁷ строк — код совершенный.",
       "Таблица выделяет переданное слово c и ближайшие к принятому r слова; при двух ошибках ближайших слов несколько и коррекция невозможна.",
+    ],
+  };
+  const arrayHelp = {
+    title: "Стандартное расположение",
+    summary: "Строки — смежные классы кода, столбцы — кодовые слова, ячейки — все принятые слова e ⊕ c.",
+    details: [
+      "Синдром H rᵀ задаёт строку, а первая колонка содержит лидеров минимального веса; первая строка — все 16 кодовых слов.",
+      "В ячейке строки лидера e и столбца сообщения m стоит слово e ⊕ c, где c = mG. Клик по ячейке подставляет это слово как принятое r.",
+      "Для (7,4) восемь строк возглавляют 0 и семь слов веса 1: код совершенный, лидер единственен, декодирование даёт ближайшее слово.",
+      "Для (8,4,4) строк 16: семь строк имеют по четыре лидера веса 2. Таблица выбирает один из них и даёт одно из ближайших слов, а SECDED-декодер двойные ошибки не исправляет.",
     ],
   };
 
@@ -464,6 +477,37 @@
     };
   });
 
+  /* ---------- standard array, cosets and coset leaders ---------- */
+  const standard = $derived(standardArray(extended));
+  const standardCell = $derived(locateInStandardArray(standard, row));
+  const standardRow = $derived(standardCell ? standard.rows[standardCell.row] : null);
+  const standardTieRows = $derived(standard.rows.filter((entry) => entry.ties > 1).length);
+  const standardInfo = $derived.by(() => {
+    if (!standardCell || !standardRow) {
+      return { kind: "warn", text: "Текущее слово не найдено в таблице." };
+    }
+    const decodedTransmitted = standardCell.codeword.join("") === code.join("");
+    if (standardRow.ties > 1) {
+      const extra = extended
+        ? " У расширенного кода (8,4,4) такие строки соответствуют минимуму веса 2; SECDED-декодер на вкладке «Код и синдром» двойные ошибки не исправляет."
+        : "";
+      return {
+        kind: "warn",
+        text: `В строке ${standardRow.ties} лидера минимального веса ${standardRow.weight}. Таблица выбрала одного из них, поэтому возвращает одно из ближайших кодовых слов${decodedTransmitted ? " — в данном случае переданное c" : ""}.${extra}`,
+      };
+    }
+    if (decodedTransmitted) {
+      return {
+        kind: "ok",
+        text: `В строке единственный лидер веса ${standardRow.weight}; таблица возвращает переданное слово c на расстоянии ${standardRow.weight}.`,
+      };
+    }
+    return {
+      kind: "warn",
+      text: `Таблица возвращает ближайшее слово ${standardCell.codeword.join("")} на расстоянии ${standardRow.weight}; оно не совпадает с переданным c.`,
+    };
+  });
+
   function matrixCellTitle(view, rowIndex, columnIndex, value) {
     const pos = displayPositions[columnIndex];
     const rowLabel = String(view.rowLabels[rowIndex]).replaceAll("_", "");
@@ -476,6 +520,15 @@
 
   function toggleBit(position) {
     errorMask ^= 1 << (position - 1);
+  }
+  function pickStandardCell(word) {
+    let mask = 0;
+    for (let index = 0; index < word.length; index++) {
+      if ((word[index] ^ (code[index] ?? 0)) & 1) mask |= 1 << index;
+    }
+    errorMask = mask;
+    selectedPos = null;
+    hoverPos = null;
   }
 
   function selectPosition(position) {
@@ -1327,6 +1380,157 @@
                 Две ошибки для <Formula tex="(7,4)" /> замаскированы под одну: ближайшее слово — не
                 переданное <Formula tex="c" />.
               {/if}
+            </p>
+          </div>
+        </div>
+      </Panel>
+    </div>
+  {/if}
+
+  {#if activeTab === "array"}
+    <div
+      class="tab-panel"
+      role="tabpanel"
+      id="panel-hamming-array"
+      aria-labelledby="tab-hamming-array"
+    >
+      <Panel class="hamming-panel" help={arrayHelp}>
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow">Смежные классы · лидеры · декодирование</div>
+            <h2>Стандартное расположение {extended ? "(8,4,4)" : "(7,4)"}</h2>
+          </div>
+        </div>
+
+        <div class="hm-metrics">
+          <div class="hm-metric">
+            <span>строк</span>
+            <b>{standard.rows.length}</b>
+            <small><Formula tex={`2^{${packing.n - 4}}`} /> смежных классов</small>
+          </div>
+          <div class="hm-metric">
+            <span>столбцов</span>
+            <b>{standard.columns.length}</b>
+            <small><Formula tex="2^4" /> кодовых слов</small>
+          </div>
+          <div class="hm-metric">
+            <span>слов в таблице</span>
+            <b>{packing.space}</b>
+            <small><Formula tex={`2^{${packing.n}}`} /> всего принятых слов</small>
+          </div>
+          <div class="hm-metric">
+            <span>строк с равными лидерами</span>
+            <b>{standardTieRows}</b>
+            <small>{extended ? "по четыре лидера веса 2" : "все лидеры единственны"}</small>
+          </div>
+        </div>
+
+        <p class="hint">
+          Строка задаётся синдромом <Formula tex={"s = H r^T"} />, первая колонка — лидеры
+          минимального веса <Formula tex="e" />, первая строка — все 16 кодовых слов
+          <Formula tex="c = mG" />. Столбцы подписаны сообщением <Formula tex="m" />, а в ячейке
+          стоит слово <Formula tex={"e \\oplus c"} />. Клик по ячейке подставляет это слово как
+          принятое <Formula tex="r" />.
+        </p>
+        <p class="hint hm-array-scroll-hint">На узком экране таблицу можно прокручивать вправо.</p>
+
+        <div class="hm-array-wrap">
+          <table class="hm-array-table">
+            <thead>
+              <tr>
+                <th scope="col" class="hm-array-corner">
+                  <span>лидер</span>
+                  <small>s · wt</small>
+                </th>
+                {#each standard.columns as entry, columnIndex}
+                  <th
+                    scope="col"
+                    class:decoded-col={standardCell?.column === columnIndex}
+                    title={`m = ${entry.message.join("")}, c = ${entry.word.join("")}`}
+                  >
+                    <span class="hm-array-col-m">m</span>
+                    <span class="mono">{entry.message.join("")}</span>
+                  </th>
+                {/each}
+              </tr>
+            </thead>
+            <tbody>
+              {#each standard.rows as stdRow, rowIndex}
+                {@const activeRow = standardCell?.row === rowIndex}
+                <tr class:current-row={activeRow}>
+                  <th scope="row" class="hm-array-leader">
+                    <span class="mono">{stdRow.leader.join("")}</span>
+                    <small>
+                      s={stdRow.syndrome.join("")} · wt={stdRow.weight}
+                      {#if stdRow.ties > 1}
+                        <span class="hm-array-ties">×{stdRow.ties}</span>
+                      {/if}
+                    </small>
+                  </th>
+                  {#each stdRow.words as cellWord, columnIndex}
+                    {@const current =
+                      standardCell?.row === rowIndex && standardCell?.column === columnIndex}
+                    <td class:current-cell={current}>
+                      <button
+                        type="button"
+                        class="hm-array-cell"
+                        aria-pressed={current}
+                        aria-label={`Лидер ${stdRow.leader.join("")}, сообщение ${standard.columns[columnIndex].message.join("")}, слово ${cellWord.join("")}. Подставить как принятое r`}
+                        title={`${stdRow.leader.join("")} ⊕ ${standard.columns[columnIndex].word.join("")} = ${cellWord.join("")}`}
+                        onclick={() => pickStandardCell(cellWord)}
+                      >{cellWord.join("")}</button>
+                    </td>
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hm-array-summary">
+          <div class="hm-nearest-box">
+            <h3>Текущее принятое слово</h3>
+            <div class="hm-nearest-word">
+              <div><small><Formula tex="r" /></small><b class="mono">{row.join("")}</b></div>
+              <div>
+                <small><Formula tex="e" /></small>
+                <b class="mono">{standardCell ? standardCell.leader.join("") : "—"}</b>
+              </div>
+              <div>
+                <small><Formula tex={"\\hat c"} /></small>
+                <b class="mono">{standardCell ? standardCell.codeword.join("") : "—"}</b>
+              </div>
+              <div>
+                <small><Formula tex="m" /></small>
+                <b class="mono">{standardCell ? standardCell.message.join("") : "—"}</b>
+              </div>
+            </div>
+            <div class={`hm-lesson ${standardInfo.kind}`}>{standardInfo.text}</div>
+          </div>
+
+          <div class="hm-nearest-box">
+            <h3>Как читать таблицу</h3>
+            <p class="hint">
+              Строка — смежный класс <Formula tex="e + C" />, поэтому синдром
+              <Formula tex={"H r^T"} /> задаёт её однозначно. Первая колонка — выбранные лидеры
+              минимального веса, а первая строка — кодовые слова.
+            </p>
+            {#if extended}
+              <p class="hint">
+                У <Formula tex="(8,4,4)" /> шестнадцать строк: семь из них имеют минимальный вес 2
+                и по четыре равноправных лидера. Выбранный лидер даёт одно из ближайших кодовых
+                слов; SECDED-декодер на вкладке «Код и синдром» двойные ошибки не исправляет.
+              </p>
+            {:else}
+              <p class="hint">
+                У <Formula tex="(7,4)" /> восемь строк, возглавляемых нулём и семью словами веса 1.
+                Код совершенный: лидер в каждой строке единственен, поэтому таблица всегда
+                возвращает ближайшее кодовое слово.
+              </p>
+            {/if}
+            <p class="hint">
+              В ячейке стоит <Formula tex={"e \\oplus c"} />; если кликнуть по ней, это слово
+              становится принятым <Formula tex="r" />, а остальные вкладки пересчитываются.
             </p>
           </div>
         </div>

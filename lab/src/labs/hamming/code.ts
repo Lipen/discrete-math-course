@@ -353,3 +353,132 @@ export function nearestCodewords(row: number[], extended = false): CodewordDista
   for (const entry of entries) minimum = Math.min(minimum, entry.distance);
   return entries.filter((entry) => entry.distance === minimum);
 }
+
+/* ---------- Standard array: cosets, leaders and nearest-codeword lookup ---------- */
+
+export interface StandardArrayRow {
+  leader: number[];
+  weight: number;
+  syndrome: number[];
+  ties: number;
+  words: number[][];
+}
+
+export interface StandardArray {
+  n: number;
+  k: number;
+  extended: boolean;
+  columns: CodewordEntry[];
+  rows: StandardArrayRow[];
+  perfect: boolean;
+}
+
+export interface StandardArrayCell {
+  row: number;
+  column: number;
+  leader: number[];
+  codeword: number[];
+  message: number[];
+  word: number[];
+  ties: number;
+}
+
+function allBinaryVectors(n: number): number[][] {
+  return Array.from({ length: 1 << n }, (_, value) =>
+    Array.from({ length: n }, (_, bit) => (value >> (n - 1 - bit)) & 1),
+  );
+}
+
+function xorVectors(a: number[], b: number[]): number[] {
+  return a.map((bit, index) => (bit ^ (b[index] ?? 0)) & 1);
+}
+
+function compareVectors(a: number[], b: number[]): number {
+  for (let index = 0; index < Math.min(a.length, b.length); index++) {
+    if (a[index] !== b[index]) return a[index] - b[index];
+  }
+  return a.length - b.length;
+}
+
+function positionValue(bits: number[]): number {
+  return bits.reduce((value, bit, index) => value | ((bit & 1) << index), 0);
+}
+
+export function standardArray(extended = false): StandardArray {
+  const n = extended ? EXTENDED_N : HAMMING_N;
+  const columns = codewordTable(extended);
+  const groups = new Map<string, number[][]>();
+
+  for (const vector of allBinaryVectors(n)) {
+    const key = syndromeVector(vector, extended).join("");
+    const group = groups.get(key);
+    if (group) group.push(vector);
+    else groups.set(key, [vector]);
+  }
+
+  const rows: StandardArrayRow[] = [...groups.values()].map((members) => {
+    let bestWeight = Infinity;
+    let bestLeader: number[] | null = null;
+    let ties = 0;
+
+    for (const member of members) {
+      const memberWeight = weight(member);
+      if (memberWeight < bestWeight) {
+        bestWeight = memberWeight;
+        bestLeader = member;
+        ties = 1;
+      } else if (memberWeight === bestWeight) {
+        ties += 1;
+        if (bestLeader === null || positionValue(member) < positionValue(bestLeader)) {
+          bestLeader = member;
+        }
+      }
+    }
+
+    const leader = bestLeader ?? members[0];
+    return {
+      leader,
+      weight: bestWeight,
+      syndrome: syndromeVector(leader, extended),
+      ties,
+      words: columns.map((entry) => xorVectors(leader, entry.word)),
+    };
+  });
+
+  rows.sort(
+    (a, b) =>
+      a.weight - b.weight ||
+      positionValue(a.leader) - positionValue(b.leader) ||
+      positionValue(a.syndrome) - positionValue(b.syndrome),
+  );
+
+  return {
+    n,
+    k: HAMMING_K,
+    extended,
+    columns,
+    rows,
+    perfect: hammingPacking(extended).perfect,
+  };
+}
+
+export function locateInStandardArray(array: StandardArray, word: number[]): StandardArrayCell | null {
+  if (word.length !== array.n) return null;
+  const key = syndromeVector(word, array.extended).join("");
+  const rowIndex = array.rows.findIndex((row) => row.syndrome.join("") === key);
+  if (rowIndex < 0) return null;
+  const row = array.rows[rowIndex];
+  const codeword = xorVectors(row.leader, word);
+  const columnIndex = array.columns.findIndex((entry) => compareVectors(entry.word, codeword) === 0);
+  if (columnIndex < 0) return null;
+  const column = array.columns[columnIndex];
+  return {
+    row: rowIndex,
+    column: columnIndex,
+    leader: row.leader,
+    codeword: column.word,
+    message: column.message,
+    word,
+    ties: row.ties,
+  };
+}
