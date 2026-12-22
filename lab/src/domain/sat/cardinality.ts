@@ -42,7 +42,7 @@ export interface EncodingInfo {
 export const CARDINALITY_ENCODINGS: EncodingInfo[] = [
   { id: "pairwise", label: "Pairwise", short: "все пары или подмножества k + 1" },
   { id: "sequential", label: "Sequential", short: "префиксный счётчик единиц" },
-  { id: "totalizer", label: "Totalizer", short: "унарная сумма в дереве" },
+  { id: "totalizer", label: "Totalizer", short: "усечённая унарная сумма для at-most-k" },
   { id: "bdd", label: "BDD", short: "автомат по числу единиц" },
 ];
 
@@ -270,13 +270,17 @@ export function buildCardinality(input: CardinalityInput): CardinalityBuilt {
   builder.group("input", "Входные переменные", "x_i = 1 означает, что элемент i выбран");
   if (usesAlo) builder.group("alo", "Хотя бы один", "хотя бы один входной литерал истинен");
   if (usesAtMost) {
-    builder.group("atMost", "Ограничение сверху", `не больше ${limits.atMost}; ${encodingLabel(encoding)}`);
+    builder.group(
+      "atMost",
+      "Ограничение сверху",
+      `не больше ${limits.atMost} истинных переменных; ${encodingLabel(encoding)}`,
+    );
   }
   if (usesAtLeast) {
     builder.group(
       "atLeast",
       "Ограничение снизу",
-      `не меньше ${limits.atLeast}; ${encodingLabel(encoding)} на отрицаниях`,
+      `не меньше ${limits.atLeast} истинных переменных; двойственная ${encodingLabel(encoding)} на отрицаниях`,
     );
   }
   builder.group("aux", "Вспомогательные переменные", "счётчики, узлы BDD или суммы");

@@ -84,17 +84,27 @@
         </p>
       </div>
       <div class="lab-formula-card">
-        <h3>Что именно строится</h3>
+        <h3>Ограничение мощности и его КНФ</h3>
         <p>
-          <span data-tex="\mathrm{ALO}(x_1,\ldots,x_n)"></span> — один дизъюнкт: хотя бы один литерал истинен.
-          <span data-tex="\mathrm{AMO}"></span> запрещает две единицы. Pairwise перечисляет все пары,
-          sequential ведёт префиксный счётчик, totalizer складывает унарные суммы в дереве, BDD кодирует
-          путь по числу уже выбранных.
+          Пусть <span data-tex="E"></span> — конечное множество булевых переменных, а
+          <span data-tex="|M|"></span> — число истинных переменных в полном наборе <span data-tex="M"></span>.
+          Ограничение задаёт допустимый интервал <span data-tex="\ell \le |M| \le r"></span>:
+          ALO — это <span data-tex="\ell = 1, r = |E|"></span>, AMO — <span data-tex="\ell = 0, r = 1"></span>,
+          at-most-k — <span data-tex="\ell = 0, r = k"></span>, at-least-k — <span data-tex="\ell = k, r = |E|"></span>,
+          exactly-k — <span data-tex="\ell = r = k"></span>.
         </p>
         <p>
-          At-most-k обобщает AMO: pairwise перечисляет все подмножества размера <span data-tex="k+1"></span>,
-          sequential и BDD растут как <span data-tex="O(nk)"></span>. At-least-k получается из at-most
-          на отрицаниях, exactly-k — из двух ограничений.
+          КНФ-кодировка <span data-tex="\Psi(E,\ell,r)"></span> над <span data-tex="E"></span> и вспомогательными
+          переменными должна быть выполнима для полного набора <span data-tex="M"></span> ровно тогда, когда
+          <span data-tex="\ell \le |M| \le r"></span>. Pairwise запрещает каждое подмножество размера
+          <span data-tex="k+1"></span>, sequential ведёт префиксный счётчик, totalizer хранит унарные суммы
+          в дереве, BDD отслеживает число единиц слоями.
+        </p>
+        <p>
+          At-least-k получается из at-most на отрицаниях входов, exactly-k — из двух ограничений.
+          В этой лаборатории totalizer намеренно усечён до порога <span data-tex="k+1"></span> и прямых
+          клауз — это компактный вариант статьи для at-most-k; полный totalizer хранит все пороги до
+          <span data-tex="n"></span> с обратными клаузами и компаратором.
         </p>
       </div>
       <div class="lab-formula-card">
