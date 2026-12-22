@@ -328,6 +328,23 @@ export const miterPresets: EncodingPreset<MiterInput>[] = [
     expect: "unsat",
   },
   {
+    id: "half-adder-carry",
+    label: "Полусумматор: ошибка в переносе",
+    input: {
+      n: 2,
+      outputCount: 2,
+      left: [
+        { type: "XOR", a: 0, b: 1 },
+        { type: "AND", a: 0, b: 1 },
+      ],
+      right: [
+        { type: "XOR", a: 0, b: 1 },
+        { type: "OR", a: 0, b: 1 },
+      ],
+    },
+    expect: "sat",
+  },
+  {
     id: "demorgan",
     label: "Законы де Моргана",
     input: {

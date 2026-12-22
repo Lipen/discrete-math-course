@@ -128,6 +128,11 @@ describe("miter equivalence", () => {
     const demorgan = solveCase(presetInput("demorgan"));
     expect(demorgan.model).toBeNull();
     expect(demorgan.witness).toBeNull();
+
+    const wrongCarry = solveCase(presetInput("half-adder-carry"));
+    expect(wrongCarry.model).not.toBeNull();
+    expect(wrongCarry.witness?.leftOutputs).toEqual([true, false]);
+    expect(wrongCarry.witness?.rightOutputs).toEqual([true, true]);
   });
 
   test("each gate type encodes exactly its truth table", () => {

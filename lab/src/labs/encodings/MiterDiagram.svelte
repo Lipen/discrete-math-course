@@ -186,6 +186,7 @@
   </p>
 </div>
 
+{#if !hasOr}
 <div class="enc-miter-general">
   <div class="enc-miter-general-title">Общая конструкция митера</div>
   <svg
@@ -226,7 +227,7 @@
   </svg>
   <p class="hint enc-miter-general-note">
     При <Formula tex="k" /> выходах XOR сравнивает <Formula tex="k" /> пар, а OR-дерево собирает расхождения.
-    В конкретной схеме выше показано текущее k: при <Formula tex="k = 1" /> остаётся один XOR, при
-    <Formula tex="k > 1" /> появляется OR-дерево.
+    Здесь <Formula tex="k = 1" />, поэтому конкретная схема выше использует один XOR без OR-ступени.
   </p>
 </div>
+{/if}

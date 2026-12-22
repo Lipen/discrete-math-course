@@ -1654,6 +1654,14 @@ for (const page of pages) {
       if (!multiDiagram.includes("OR-дерево")) failures.push("encodings: в двухвыходном митере нет OR-дерева");
       const multiTable = (await tab.locator(".enc-miter-table thead").textContent()) ?? "";
       if (!multiTable.includes("m")) failures.push("encodings: в таблице митера нет выхода m");
+      await tab.selectOption("#preset", "half-adder-carry");
+      await tab.waitForTimeout(350);
+      const carryVerdict = await tab.locator("#verdict").textContent();
+      if (!carryVerdict?.includes("SAT"))
+        failures.push("encodings: митер с ошибкой в переносе не нашёл различающий вход");
+      const carryWitness = (await tab.locator(".enc-miter-witness-out").textContent()) ?? "";
+      if (!carryWitness.includes("A = 10") || !carryWitness.includes("B = 11"))
+        failures.push("encodings: свидетель переноса не показал расхождение только в одном выходе");
     }
 
     if (page === "sat.html") {
