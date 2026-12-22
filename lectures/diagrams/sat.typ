@@ -481,7 +481,7 @@
 )
 
 #let dpll-flow = sat-flow([Упростить], [Откат])
-#let cdcl-flow = sat-flow([Распространение], [Анализ, обучение \ и backjump])
+#let cdcl-flow = sat-flow([UP], [Анализ, обучение \ и backjump])
 
 // ── CDCL: граф импликаций конфликта и 1-UIP ──
 #let cdcl-implication = canvas({
