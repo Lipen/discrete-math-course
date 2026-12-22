@@ -80,6 +80,16 @@
       })
       .join("; "),
   );
+  function hasSlotHazard(signal: TimingSignal, index: number): boolean {
+    const slots = signal.transients?.[index];
+    if (!slots || slots.length === 0) return false;
+    const sample = signal.samples[index] ?? 0;
+    const previous = index === 0 ? (slots[0] ?? sample) : (signal.samples[index - 1] ?? 0);
+    return slots.some((bit) => bit !== "X" && bit !== sample && bit !== previous);
+  }
+  const hasHazard = $derived(
+    transient && signals.some((signal) => signal.samples.some((_, index) => hasSlotHazard(signal, index))),
+  );
 
   function max(a: number, b: number): number {
     return Math.max(a, b);
@@ -110,7 +120,7 @@
   ): void {
     const count = Math.max(0, steps);
     if (count === 0) return;
-    const edge = Math.min(4, column * 0.06);
+    const edge = Math.min(12, column * 0.15);
     const clampX = (x: number) => Math.max(plotLeft, Math.min(plotRight, x));
     const bitAt = (index: number): TimingBit => signal.samples[index] ?? 0;
     const yOf = (value: number) => yLow - value * (yLow - yHigh);
@@ -121,13 +131,14 @@
       x1: number;
       bit: TimingBit;
       y: number;
+      glitch: boolean;
     }
     const entries: Slot[] = [];
     for (let index = 0; index < count; index++) {
       const sampleBit = bitAt(index);
-      const previousBit = index === 0 ? sampleBit : bitAt(index - 1);
       const raw = signal.transients?.[index];
       const slotBits = raw && raw.length > 0 ? raw : [sampleBit];
+      const previousBit = index === 0 ? (slotBits[0] ?? sampleBit) : bitAt(index - 1);
       const slotCount = slotBits.length;
       for (let slotIndex = 0; slotIndex < slotCount; slotIndex++) {
         const bit = slotBits[slotIndex] ?? sampleBit;
@@ -140,6 +151,7 @@
           x1: plotLeft + (index + (slotIndex + 1) / slotCount) * column,
           bit,
           y: yOf(value),
+          glitch: bit !== "X" && bit !== sampleBit && bit !== previousBit,
         });
       }
     }
@@ -149,24 +161,31 @@
       right: number;
       bit: TimingBit;
       y: number;
+      glitch: boolean;
     }
     const runs: Run[] = [];
     for (const entry of entries) {
       const last = runs[runs.length - 1];
-      if (last && last.bit === entry.bit && Math.abs(last.y - entry.y) < 0.01) {
+      if (last && last.bit === entry.bit && last.glitch === entry.glitch && Math.abs(last.y - entry.y) < 0.01) {
         last.right = entry.x1;
       } else {
-        runs.push({ left: entry.x0, right: entry.x1, bit: entry.bit, y: entry.y });
+        runs.push({
+          left: entry.x0,
+          right: entry.x1,
+          bit: entry.bit,
+          y: entry.y,
+          glitch: entry.glitch,
+        });
       }
     }
 
     for (const run of runs) {
-      if (run.bit !== "X") continue;
+      if (run.bit !== "X" && !run.glitch) continue;
       const left = clampX(run.left);
       const right = clampX(run.right);
       if (right <= left) continue;
       ctx.save();
-      ctx.globalAlpha = 0.15;
+      ctx.globalAlpha = run.glitch ? 0.12 : 0.15;
       ctx.fillStyle = palette.amber;
       ctx.fillRect(left, yHigh - 1, right - left, yLow - yHigh + 2);
       ctx.restore();
@@ -175,8 +194,9 @@
     let previousY: number | null = null;
     for (const run of runs) {
       const isX = run.bit === "X";
-      ctx.strokeStyle = isX ? palette.amber : color;
-      ctx.lineWidth = isX ? 1.8 : 2.2;
+      const isGlitch = run.glitch;
+      ctx.strokeStyle = isX || isGlitch ? palette.amber : color;
+      ctx.lineWidth = isX ? 1.8 : isGlitch ? 2.4 : 2.2;
       ctx.setLineDash(isX ? [5, 4] : []);
       let segStart = clampX(run.left);
       if (previousY !== null) {
@@ -396,7 +416,7 @@
         return value;
       });
     });
-    if (getMotion() && signals.length > 0 && steps > 0) {
+    if (getMotion() && !transient && signals.length > 0 && steps > 0) {
       tween = { from, to: next, start: now, duration };
       displayed = next;
     } else {
@@ -427,6 +447,10 @@
 
   $effect(() => {
     void transient;
+    if (transient && tween) {
+      displayed = tween.to;
+      tween = null;
+    }
     requestDraw();
   });
 
@@ -475,7 +499,7 @@
         bind:this={canvasEl}
         style={`width:${width}px;height:${height}px`}
         role="img"
-        aria-label={`${ariaLabel}. ${summary}${transient ? ". Переходный процесс: наклонные фронты и задержка распространения." : ""}`}
+        aria-label={`${ariaLabel}. ${summary}${transient ? ". Переходный процесс: наклонные фронты и задержка распространения." : ""}${hasHazard ? " Выброс-газард выделен янтарным." : ""}`}
         onclick={selectAt}
       ></canvas>
     </div>
@@ -488,6 +512,9 @@
       {/if}
       {#if signals.some((signal) => signal.samples.includes("X"))}
         <span><i class="timing-key is-x"></i>X — гонка</span>
+      {/if}
+      {#if hasHazard}
+        <span><i class="timing-key is-hazard"></i>выброс (газард)</span>
       {/if}
       <div class="timing-legend-tail">
         {#if onSelectStep}
