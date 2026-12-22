@@ -56,9 +56,9 @@ describe("miter equivalence", () => {
           expect(row).toBeDefined();
           expect(row.differs).toBe(true);
           expect(witness.inputs).toEqual(row.inputs);
-          expect(witness.leftOutput).toBe(row.leftOutput);
-          expect(witness.rightOutput).toBe(row.rightOutput);
-          expect(witness.leftOutput).not.toBe(witness.rightOutput);
+          expect(witness.leftOutputs).toEqual(row.leftOutputs);
+          expect(witness.rightOutputs).toEqual(row.rightOutputs);
+          expect(witness.leftOutputs).not.toEqual(witness.rightOutputs);
         }
       } else {
         expect(built.unsatReason()).toContain("эквивалентны");
@@ -67,6 +67,53 @@ describe("miter equivalence", () => {
       expect(miterCost(preset.input).totalClauses).toBe(built.formula.clauses.length);
       expect(miterCost(preset.input).variables).toBe(built.formula.vars.length);
     }
+  });
+
+  test("two-output half-adder miter compares pairs and builds an OR tree", () => {
+    const input = presetInput("half-adder");
+    expect(input.outputCount).toBe(2);
+    const { built, model, witness } = solveCase(input);
+    expect(model).toBeNull();
+    expect(witness).toBeNull();
+    const rows = simulateMiter(input);
+    expect(rows).toHaveLength(4);
+    for (const row of rows) {
+      expect(row.leftOutputs).toHaveLength(2);
+      expect(row.rightOutputs).toEqual(row.leftOutputs);
+      expect(row.differs).toBe(false);
+    }
+    const cost = miterCost(input);
+    expect(cost.outputs).toBe(2);
+    expect(cost.miterClauses).toBe(12);
+    expect(cost.variables).toBe(2 + 2 + 5 + 3);
+    expect(
+      built.formula.vars.filter((variable) => /^d\d+$/.test(variable.name)).map((variable) => variable.name),
+    ).toEqual(["d1", "d2"]);
+    expect(built.formula.vars.some((variable) => variable.name === "m")).toBe(true);
+    expect(built.formula.clauses.filter((clause) => clause.group === "assert")).toHaveLength(1);
+  });
+
+  test("multi-output miter finds a differing output pair", () => {
+    const input: MiterInput = {
+      n: 2,
+      outputCount: 2,
+      left: [
+        { type: "XOR", a: 0, b: 1 },
+        { type: "AND", a: 0, b: 1 },
+      ],
+      right: [
+        { type: "XOR", a: 0, b: 1 },
+        { type: "XOR", a: 0, b: 1 },
+      ],
+    };
+    const { model, witness } = solveCase(input);
+    expect(model).not.toBeNull();
+    const row = witness ? simulateMiter(input)[witness.row] : null;
+    expect(row?.differs).toBe(true);
+    expect(witness?.leftOutputs).toEqual(row?.leftOutputs);
+    expect(witness?.rightOutputs).toEqual(row?.rightOutputs);
+    expect(witness?.leftOutputs).toHaveLength(2);
+    expect(witness?.leftOutputs.some((value, index) => value !== witness?.rightOutputs[index])).toBe(true);
   });
 
   test("known examples find the expected differing input", () => {

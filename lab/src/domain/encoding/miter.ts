@@ -16,6 +16,8 @@ export interface MiterInput {
   n: number;
   left: MiterGate[];
   right: MiterGate[];
+  /** Число выходов k: выходы каждой схемы - её последние k вентилей. По умолчанию 1. */
+  outputCount?: number;
 }
 
 export interface MiterWitness {
@@ -23,8 +25,8 @@ export interface MiterWitness {
   row: number;
   leftValues: boolean[];
   rightValues: boolean[];
-  leftOutput: boolean;
-  rightOutput: boolean;
+  leftOutputs: boolean[];
+  rightOutputs: boolean[];
 }
 
 export interface MiterRow extends MiterWitness {
@@ -33,6 +35,7 @@ export interface MiterRow extends MiterWitness {
 
 export interface MiterCost {
   inputs: number;
+  outputs: number;
   gates: number;
   notGates: number;
   andOrGates: number;
@@ -44,8 +47,6 @@ export interface MiterCost {
   truthTableRows: number;
   truthTableClauses: number;
 }
-
-const MITER_CLAUSES = 5;
 
 function applyGate(type: GateType, a: boolean, b: boolean): boolean {
   if (type === "AND") return a && b;
@@ -100,6 +101,19 @@ function validateMiter(input: MiterInput): void {
   if (!Number.isInteger(input.n) || input.n < 1) throw new Error("Число входов должно быть не меньше 1");
   validateCircuit("A", input.n, input.left);
   validateCircuit("B", input.n, input.right);
+  const outputs = input.outputCount ?? 1;
+  if (!Number.isInteger(outputs) || outputs < 1) throw new Error("Число выходов должно быть не меньше 1");
+  if (outputs > input.left.length || outputs > input.right.length) {
+    throw new Error("Число выходов не может превышать число вентилей в каждой схеме");
+  }
+}
+
+/** Выходы схемы: последние outputCount вентилей в порядке их номеров. */
+export function miterOutputWires(input: MiterInput): { left: number[]; right: number[] } {
+  const outputs = input.outputCount ?? 1;
+  const left = Array.from({ length: outputs }, (_, index) => input.n + input.left.length - outputs + index);
+  const right = Array.from({ length: outputs }, (_, index) => input.n + input.right.length - outputs + index);
+  return { left, right };
 }
 
 function evaluateValues(n: number, gates: MiterGate[], inputs: number[]): boolean[] {
@@ -114,21 +128,22 @@ function evaluateValues(n: number, gates: MiterGate[], inputs: number[]): boolea
 
 export function simulateMiter(input: MiterInput): MiterRow[] {
   validateMiter(input);
+  const wires = miterOutputWires(input);
   const rows: MiterRow[] = [];
   for (let row = 0; row < 1 << input.n; row++) {
     const inputs = Array.from({ length: input.n }, (_, wire) => (row >> (input.n - 1 - wire)) & 1);
     const leftValues = evaluateValues(input.n, input.left, inputs);
     const rightValues = evaluateValues(input.n, input.right, inputs);
-    const leftOutput = leftValues[leftValues.length - 1];
-    const rightOutput = rightValues[rightValues.length - 1];
+    const leftOutputs = wires.left.map((wire) => leftValues[wire]);
+    const rightOutputs = wires.right.map((wire) => rightValues[wire]);
     rows.push({
       row,
       inputs,
       leftValues,
       rightValues,
-      leftOutput,
-      rightOutput,
-      differs: leftOutput !== rightOutput,
+      leftOutputs,
+      rightOutputs,
+      differs: leftOutputs.some((value, index) => value !== rightOutputs[index]),
     });
   }
   return rows;
@@ -145,19 +160,22 @@ export function miterCost(input: MiterInput): MiterCost {
     else andOrGates++;
   }
   const gates = input.left.length + input.right.length;
+  const outputs = input.outputCount ?? 1;
   const gateClauses = notGates * 2 + andOrGates * 3 + xorGates * 4;
-  const totalClauses = gateClauses + MITER_CLAUSES;
+  const miterClauses = 4 * outputs + (outputs > 1 ? 3 * (outputs - 1) : 0) + 1;
+  const totalClauses = gateClauses + miterClauses;
   const truthTableRows = 1 << input.n;
   return {
     inputs: input.n,
+    outputs,
     gates,
     notGates,
     andOrGates,
     xorGates,
     gateClauses,
-    miterClauses: MITER_CLAUSES,
+    miterClauses,
     totalClauses,
-    variables: input.n + gates + 1,
+    variables: input.n + gates + 2 * outputs - 1,
     truthTableRows,
     truthTableClauses: truthTableRows,
   };
@@ -166,6 +184,8 @@ export function miterCost(input: MiterInput): MiterCost {
 export function encodeMiter(input: MiterInput): Built<MiterWitness> {
   validateMiter(input);
   const { n, left, right } = input;
+  const outputWires = miterOutputWires(input);
+  const outputs = outputWires.left.length;
   const builder = new CnfBuilder();
   builder.group("inputs", "Общие входы", "один и тот же вход $x_i$ подаётся на обе схемы");
   builder.group(
@@ -178,7 +198,13 @@ export function encodeMiter(input: MiterInput): Built<MiterWitness> {
     "Схема B: вентили Цейтина",
     "для каждого вентиля $z = \\varphi(a, b)$ — точные дизъюнкты: NOT — 2, AND/OR — 3, XOR — 4",
   );
-  builder.group("miter", "Митер: m = A ⊕ B", "выходы схем подаются на XOR: $m$ истинна ровно при их расхождении");
+  builder.group(
+    "miter",
+    outputs === 1 ? "Митер: m = A ⊕ B" : "Митер: XOR выходов и OR-дерево",
+    outputs === 1
+      ? "выходы схем подаются на XOR: $m$ истинна ровно при их расхождении"
+      : "пары выходов сравниваются XOR, расхождения собираются OR-деревом в $m$",
+  );
   builder.group(
     "assert",
     "Выход митера равен 1",
@@ -202,11 +228,38 @@ export function encodeMiter(input: MiterInput): Built<MiterWitness> {
 
   const leftWires = emitCircuit("A", "left", left);
   const rightWires = emitCircuit("B", "right", right);
-  const leftOut = leftWires[leftWires.length - 1];
-  const rightOut = rightWires[rightWires.length - 1];
-  const miter = builder.var("m", "miter", "m");
-  for (const lits of gateClauses("XOR", miter, leftOut, rightOut)) builder.add(lits, "miter");
-  builder.add([miter], "assert");
+  const leftOutVars = outputWires.left.map((wire) => leftWires[wire]);
+  const rightOutVars = outputWires.right.map((wire) => rightWires[wire]);
+
+  const miterNetwork: Array<{ id: number; type: "XOR" | "OR"; a: number; b: number }> = [];
+  function emitMiterGate(type: "XOR" | "OR", name: string, tex: string, a: number, b: number): number {
+    const z = builder.var(name, "miter", tex);
+    for (const lits of gateClauses(type, z, a, b)) builder.add(lits, "miter");
+    miterNetwork.push({ id: z, type, a, b });
+    return z;
+  }
+
+  let finalVar: number;
+  if (outputs === 1) {
+    finalVar = emitMiterGate("XOR", "m", "m", leftOutVars[0], rightOutVars[0]);
+  } else {
+    const diffs = leftOutVars.map((leftVar, index) =>
+      emitMiterGate("XOR", `d${index + 1}`, `d_{${index + 1}}`, leftVar, rightOutVars[index]),
+    );
+    let accumulator = diffs[0];
+    for (let index = 1; index < diffs.length; index++) {
+      const isLast = index === diffs.length - 1;
+      accumulator = emitMiterGate(
+        "OR",
+        isLast ? "m" : `o${index}`,
+        isLast ? "m" : `o_{${index}}`,
+        accumulator,
+        diffs[index],
+      );
+    }
+    finalVar = accumulator;
+  }
+  builder.add([finalVar], "assert");
 
   const leftGateVars = leftWires.slice(n);
   const rightGateVars = rightWires.slice(n);
@@ -223,13 +276,19 @@ export function encodeMiter(input: MiterInput): Built<MiterWitness> {
       for (let gate = 0; gate < right.length; gate++) {
         if ((model[rightGateVars[gate]] === 1) !== rightValues[n + gate]) return null;
       }
-      const leftOutput = leftValues[leftValues.length - 1];
-      const rightOutput = rightValues[rightValues.length - 1];
-      if (leftOutput === rightOutput) return null;
-      if ((model[miter] === 1) !== (leftOutput !== rightOutput)) return null;
+      const leftOutputs = outputWires.left.map((wire) => leftValues[wire]);
+      const rightOutputs = outputWires.right.map((wire) => rightValues[wire]);
+      if (!leftOutputs.some((value, index) => value !== rightOutputs[index])) return null;
+      for (const node of miterNetwork) {
+        const a = model[node.a] === 1;
+        const b = model[node.b] === 1;
+        const expected = node.type === "XOR" ? a !== b : a || b;
+        if ((model[node.id] === 1) !== expected) return null;
+      }
+      if (model[finalVar] !== 1) return null;
       let row = 0;
       for (const bit of inputs) row = (row << 1) | bit;
-      return { inputs, row, leftValues, rightValues, leftOutput, rightOutput };
+      return { inputs, row, leftValues, rightValues, leftOutputs, rightOutputs };
     },
     unsatReason() {
       return `Схемы эквивалентны: митер невыполним на всех ${1 << n} входах.`;
@@ -247,6 +306,26 @@ export const miterPresets: EncodingPreset<MiterInput>[] = [
       right: [{ type: "XOR", a: 0, b: 1 }],
     },
     expect: "sat",
+  },
+  {
+    id: "half-adder",
+    label: "Полусумматор: две реализации",
+    input: {
+      n: 2,
+      outputCount: 2,
+      left: [
+        { type: "XOR", a: 0, b: 1 },
+        { type: "AND", a: 0, b: 1 },
+      ],
+      right: [
+        { type: "OR", a: 0, b: 1 },
+        { type: "AND", a: 0, b: 1 },
+        { type: "NOT", a: 3, b: 3 },
+        { type: "AND", a: 2, b: 4 },
+        { type: "AND", a: 0, b: 3 },
+      ],
+    },
+    expect: "unsat",
   },
   {
     id: "demorgan",

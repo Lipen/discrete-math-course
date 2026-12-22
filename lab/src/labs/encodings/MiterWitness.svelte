@@ -41,6 +41,17 @@
     return bits.map((bit, index) => `x${index + 1} = ${bit}`).join(" · ");
   }
 
+  const outputCount = $derived(input.outputCount ?? 1);
+  const vectorText = (values) => values.map((value) => (value ? 1 : 0)).join("");
+  const sideOutputs = (side) =>
+    witness ? vectorText(side === "left" ? witness.leftOutputs : witness.rightOutputs) : "—";
+  const outputNames = (side) => {
+    const total = input[side].length;
+    return Array.from({ length: outputCount }, (_, index) => gateName(side, total - outputCount + index));
+  };
+  const diffVector = (row) =>
+    row.leftOutputs.map((value, index) => (value !== row.rightOutputs[index] ? 1 : 0)).join("");
+
   const miterValue = $derived.by(() => {
     if (witness) return 1;
     return rows.every((row) => !row.differs) ? 0 : "?";
@@ -51,7 +62,7 @@
   <div class="enc-miter-witness">
     <span class="enc-kicker">Различающий вход</span>
     <b class="enc-miter-witness-bits">{inputLabel(witness.inputs)}</b>
-    <span class="enc-miter-witness-out">A = {witness.leftOutput ? 1 : 0} · B = {witness.rightOutput ? 1 : 0}</span>
+    <span class="enc-miter-witness-out">A = {vectorText(witness.leftOutputs)} · B = {vectorText(witness.rightOutputs)}</span>
   </div>
 {:else}
   <div class="enc-miter-witness">
@@ -75,7 +86,7 @@
       <div class="enc-miter-side-head">
         <b>Схема {side === "left" ? "A" : "B"}{custom ? " · LUT" : ""}</b>
         <span class="enc-count">
-          {input[side].length} вент. · выход {witness ? (side === "left" ? (witness.leftOutput ? 1 : 0) : witness.rightOutput ? 1 : 0) : "—"}
+          {input[side].length} вент. · {outputCount > 1 ? "выходы" : "выход"} {sideOutputs(side)}
         </span>
       </div>
       <MiterSideSchematic
@@ -97,9 +108,9 @@
         </div>
       {/each}
       <div class="enc-miter-output">
-        ответ: {gateName(side, input[side].length - 1)}
+        ответ: {outputNames(side).join(", ")}
         {#if witness}
-          <b> = {side === "left" ? (witness.leftOutput ? 1 : 0) : witness.rightOutput ? 1 : 0}</b>
+          <b> = {sideOutputs(side)}</b>
         {/if}
       </div>
     </div>
@@ -116,6 +127,9 @@
         <th>A</th>
         <th>B</th>
         <th>A ⊕ B</th>
+        {#if outputCount > 1}
+          <th>m</th>
+        {/if}
       </tr>
     </thead>
     <tbody>
@@ -125,15 +139,23 @@
           {#each row.inputs as bit, wire (wire)}
             <td class={hotInputs.has(wire) ? "is-hot" : ""}>{bit}</td>
           {/each}
-          <td>{row.leftOutput ? 1 : 0}</td>
-          <td>{row.rightOutput ? 1 : 0}</td>
-          <td class={row.differs ? "bad" : "ok"}>{row.differs ? 1 : 0}</td>
+          <td>{vectorText(row.leftOutputs)}</td>
+          <td>{vectorText(row.rightOutputs)}</td>
+          <td class={row.differs ? "bad" : "ok"}>{diffVector(row)}</td>
+          {#if outputCount > 1}
+            <td class={row.differs ? "bad" : "ok"}>{row.differs ? 1 : 0}</td>
+          {/if}
         </tr>
       {/each}
     </tbody>
   </table>
 </div>
 <p class="hint">
-  Таблица перебирает все <Formula tex={`2^{${input.n}} = ${rows.length}`} /> входов. Различающий вход — строка, где <Formula tex={"A \\oplus B = 1"} />;
-  если таких строк нет, схемы эквивалентны.
+  Таблица перебирает все <Formula tex={`2^{${input.n}} = ${rows.length}`} /> входов.
+  {#if outputCount === 1}
+    Различающий вход — строка, где <Formula tex={"A \\oplus B = 1"} />; если таких строк нет, схемы эквивалентны.
+  {:else}
+    Выходы сравниваются попарно через XOR, а OR-дерево собирает расхождения в <Formula tex="m" />.
+    Различающий вход — строка, где <Formula tex="m = 1" />; если таких строк нет, схемы эквивалентны.
+  {/if}
 </p>

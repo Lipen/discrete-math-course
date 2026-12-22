@@ -403,6 +403,11 @@
       return null;
     }
   });
+  const miterOutputCaption = $derived(
+    (miterState.outputCount ?? 1) > 1
+      ? `выходы — последние ${miterState.outputCount}`
+      : "выход — последний",
+  );
 
   function miterWireName(side, wire) {
     if (wire < miterState.n) return `x${wire + 1}`;
@@ -443,8 +448,18 @@
 
   function removeMiterGate(side) {
     const gates = miterState[side];
-    if (gates.length <= 1) return;
+    const minGates = Math.max(1, miterState.outputCount ?? 1);
+    if (gates.length <= minGates) return;
     gates.pop();
+    markEdited();
+    clearWordUi();
+  }
+
+  function setMiterOutputCount(value) {
+    const max = Math.min(3, miterState.left.length, miterState.right.length);
+    if (!Number.isInteger(value) || value < 1 || value > max) return;
+    if ((miterState.outputCount ?? 1) === value) return;
+    miterState = { ...miterState, outputCount: value };
     markEdited();
     clearWordUi();
   }
@@ -661,7 +676,12 @@
         });
       const left = randomSide(1 + Math.floor(Math.random() * 3));
       const right = Math.random() < 0.4 ? clone(left) : randomSide(1 + Math.floor(Math.random() * 3));
-      miterState = { n: miterState.n, left, right };
+      miterState = {
+        n: miterState.n,
+        left,
+        right,
+        outputCount: Math.min(miterState.outputCount ?? 1, left.length, right.length),
+      };
     } else {
       const n = graphState.n;
       const edges = [];
@@ -1380,17 +1400,35 @@
           <div class="enc-miter-cost">
             {#if miterStats}
               <span class="enc-stat">входов: {miterStats.inputs}</span>
+              <span class="enc-stat">выходов: {miterStats.outputs}</span>
               <span class="enc-stat">вентилей: {miterStats.gates}</span>
-              <span class="enc-stat">Цейтин: {miterStats.totalClauses} дизъюнктов (5 + {miterStats.gateClauses})</span>
+              <span class="enc-stat">дизъюнктов: {miterStats.totalClauses} (вентили {miterStats.gateClauses} + митер {miterStats.miterClauses})</span>
               <span class="enc-stat">таблица: <Formula tex={`2^{${miterStats.inputs}} = ${miterStats.truthTableRows}`} /> строк / ≤ {miterStats.truthTableClauses} дизъюнктов</span>
             {/if}
+          </div>
+          <div class="enc-row">
+            <div class="field">
+              <span class="field-label">Выходов</span>
+              <div class="segmented" role="group" aria-label="Число выходов митера">
+                {#each [1, 2, 3] as value (value)}
+                  {@const active = (miterState.outputCount ?? 1) === value}
+                  <button
+                    type="button"
+                    class={active ? "active" : ""}
+                    disabled={value > Math.min(miterState.left.length, miterState.right.length)}
+                    aria-pressed={active}
+                    onclick={() => setMiterOutputCount(value)}
+                  >{value}</button>
+                {/each}
+              </div>
+            </div>
           </div>
           <div class="enc-miter-editor">
             {#each ["left", "right"] as side (side)}
               <div class="enc-miter-side">
                 <div class="enc-miter-side-head">
                   <b>Схема {side === "left" ? "A" : "B"}</b>
-                  <span class="enc-count">{miterState[side].length} вент. · выход — последний</span>
+                  <span class="enc-count">{miterState[side].length} вент. · {miterOutputCaption}</span>
                 </div>
                 {#each miterState[side] as gate, index (index)}
                   <div class="enc-miter-gate">
@@ -1460,7 +1498,7 @@
                     data-action="miter-remove-gate"
                     data-side={side}
                     data-focus-key={`miter-${side}-remove`}
-                    disabled={miterState[side].length <= 1}
+                    disabled={miterState[side].length <= Math.max(1, miterState.outputCount ?? 1)}
                     onclick={() => removeMiterGate(side)}
                   >Убрать последний</button>
                 </div>
@@ -1468,8 +1506,8 @@
             {/each}
           </div>
           <p class="hint">
-            Вентиль читает только более ранние провода; выход схемы — последний вентиль.
-            Цейтин кодирует вентиль 2–4 дизъюнктами: рост линеен по числу вентилей, тогда как таблица истинности перебирает <Formula tex="2^n" /> наборов и в худшем случае даёт <Formula tex="2^n" /> дизъюнктов. На малых <Formula tex="n" /> Цейтин может быть длиннее.
+            Вентиль читает только более ранние провода; при <Formula tex="k" /> выходах выходами считаются последние <Formula tex="k" /> вентилей каждой схемы.
+            Цейтин кодирует вентиль 2-4 дизъюнктами: рост линеен по числу вентилей, тогда как таблица истинности перебирает <Formula tex="2^n" /> наборов и в худшем случае даёт <Formula tex="2^n" /> дизъюнктов. На малых <Formula tex="n" /> Цейтин может быть длиннее.
             У пресетов в решении рисуется вентильная схема, у своей схемы — LUT по таблице истинности.
           </p>
         {:else}

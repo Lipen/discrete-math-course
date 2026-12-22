@@ -3,14 +3,15 @@
 
   const sideName = $derived(side === "left" ? "A" : "B");
   const gates = $derived(input[side]);
+  const outputCount = $derived(input.outputCount ?? 1);
   const hotGates = $derived(
     new Set((side === "left" ? highlight?.leftGates : highlight?.rightGates) ?? []),
   );
   const hotInputs = $derived(new Set(highlight?.inputWires ?? []));
   const gateValues = $derived(witness ? (side === "left" ? witness.leftValues : witness.rightValues) : []);
   const inputValues = $derived(witness?.inputs ?? []);
-  const sideOutput = $derived(
-    witness ? ((side === "left" ? witness.leftOutput : witness.rightOutput) ? 1 : 0) : null,
+  const sideOutputs = $derived(
+    witness ? (side === "left" ? witness.leftOutputs : witness.rightOutputs) : [],
   );
 
   function gateSymbol(type) {
@@ -50,7 +51,7 @@
     const firstGateX = startX + inputW + 24;
     const gateX = (layer) => firstGateX + layer * gapX;
     const outputX = gateX(maxDepth - 1) + gateW + 28;
-    const width = outputX + 50;
+    const width = outputX + 52;
 
     const inputs = Array.from({ length: n }, (_, index) => ({
       index,
@@ -114,28 +115,41 @@
       };
     });
 
-    const outputNode = nodes[nodes.length - 1];
-    return {
-      width,
-      height,
-      inputs,
-      wires,
-      nodes,
-      outputX,
-      outputY: outputNode?.y ?? height / 2 - 4,
-    };
+    const k = outputCount;
+    const outputPins = Array.from({ length: k }, (_, outputIndex) => {
+      const gateIndex = list.length - k + outputIndex;
+      const pos = gatePos[gateIndex];
+      const value = witness ? (sideOutputs[outputIndex] ? 1 : 0) : null;
+      return {
+        index: outputIndex,
+        gate: gateIndex,
+        x: outputX,
+        y: pos.y,
+        value,
+        text: `${sideName}${k > 1 ? outputIndex + 1 : ""}${value === null ? "" : `=${value}`}`,
+      };
+    });
+    const outputWires = outputPins.map((pin) => ({
+      key: `out:${pin.index}`,
+      d: `M ${gatePos[pin.gate].x + gateW} ${pin.y} H ${outputX}`,
+      value: pin.value,
+    }));
+
+    return { width, height, inputs, wires, nodes, outputX, outputPins, outputWires };
   });
 
-  const lutBits = $derived(
-    rows.map((row) => ((side === "left" ? row.leftOutput : row.rightOutput) ? 1 : 0)),
+  const lutRowVectors = $derived(
+    rows.map((row) => (side === "left" ? row.leftOutputs : row.rightOutputs).map((value) => (value ? 1 : 0))),
   );
+  const lutRowTexts = $derived(lutRowVectors.map((values) => values.join("")));
+  const lutBits = $derived(lutRowVectors.map((values) => values[0] ?? 0));
   const minterms = $derived(
     lutBits
       .map((bit, index) => (bit ? index : -1))
       .filter((index) => index >= 0),
   );
   const activeRow = $derived(witness ? witness.row : null);
-  const lutHeight = 136;
+  const lutHeight = $derived(136 + Math.max(0, outputCount - 2) * 13);
   const lutInputs = $derived.by(() => {
     const n = input.n;
     const ys =
@@ -146,19 +160,40 @@
           : Array.from({ length: n }, (_, index) => 40 + index * 28);
     return ys.map((y, index) => ({ index, y }));
   });
+  const lutOutputPins = $derived.by(() => {
+    const ys =
+      outputCount === 1
+        ? [68]
+        : outputCount === 2
+          ? [54, 82]
+          : Array.from({ length: outputCount }, (_, index) => 40 + index * 28);
+    return ys.map((y, index) => ({
+      index,
+      y,
+      value: witness ? (sideOutputs[index] ? 1 : 0) : null,
+      text: `${sideName}${outputCount > 1 ? index + 1 : ""}${witness ? `=${sideOutputs[index] ? 1 : 0}` : ""}`,
+    }));
+  });
   const lutCells = $derived.by(() => {
-    const count = lutBits.length;
+    const count = lutRowTexts.length;
     const gap = 2;
-    const cellW = Math.max(6, Math.min(15, Math.floor((144 - Math.max(0, count - 1) * gap) / Math.max(1, count))));
+    const cellW = Math.max(10, Math.min(30, Math.floor((144 - Math.max(0, count - 1) * gap) / Math.max(1, count))));
     const total = count * cellW + Math.max(0, count - 1) * gap;
     const startX = 140 - total / 2;
-    return lutBits.map((bit, index) => ({
-      bit,
+    return lutRowTexts.map((text, index) => ({
+      bit: lutRowVectors[index]?.[0] ?? 0,
+      text,
       index,
       x: startX + index * (cellW + gap),
       w: cellW,
     }));
   });
+  const lutOutputLines = $derived(
+    Array.from({ length: outputCount }, (_, outputIndex) => {
+      const bits = lutRowVectors.map((values) => values[outputIndex] ?? 0).join("");
+      return outputCount === 1 ? `f = ${bits}` : `f${outputIndex + 1} = ${bits}`;
+    }),
+  );
 </script>
 
 {#if custom}
@@ -167,7 +202,7 @@
       class="enc-ms-svg"
       viewBox="0 0 282 {lutHeight}"
       role="img"
-      aria-label={`LUT схемы ${sideName}: ${lutBits.join("")}`}
+      aria-label={`LUT схемы ${sideName}: ${lutOutputLines.join("; ")}`}
     >
       <rect
         class={"enc-ms-lut-chip" + (hotGates.size > 0 ? " is-inspected" : "")}
@@ -178,7 +213,9 @@
         rx="6"
       />
       <text class="enc-ms-lut-title" x="140" y="33">LUT {sideName}</text>
-      <text class="enc-ms-lut-sub" x="140" y="47">своя схема · {input.n} вх.</text>
+      <text class="enc-ms-lut-sub" x="140" y="47">
+        своя схема · {input.n} вх.{outputCount > 1 ? ` × ${outputCount} вых.` : ""}
+      </text>
       {#each lutCells as cell (cell.index)}
         <g class:is-active={activeRow === cell.index}>
           <rect
@@ -189,15 +226,23 @@
             height="22"
             rx="2"
           >
-            <title>m{cell.index} = {cell.bit}</title>
+            <title>m{cell.index} = {cell.text}</title>
           </rect>
-          <text class="enc-ms-lut-bit" x={cell.x + cell.w / 2} y="70">{cell.bit}</text>
+          <text class="enc-ms-lut-bit" x={cell.x + cell.w / 2} y="70">{cell.text}</text>
         </g>
       {/each}
-      <text class="enc-ms-lut-word" x="140" y="94">f = {lutBits.join("")}</text>
-      <text class="enc-ms-lut-minterms" x="140" y="112">
-        {minterms.length ? `Σm(${minterms.join(",")})` : "Σm(∅)"}
-      </text>
+      {#each lutOutputLines as line, index (index)}
+        <text
+          class={index === 0 ? "enc-ms-lut-word" : "enc-ms-lut-minterms"}
+          x="140"
+          y={94 + index * 13}
+        >{line}</text>
+      {/each}
+      {#if outputCount === 1}
+        <text class="enc-ms-lut-minterms" x="140" y="109">
+          {minterms.length ? `Σm(${minterms.join(",")})` : "Σm(∅)"}
+        </text>
+      {/if}
       {#each lutInputs as item (item.index)}
         {@const bit = witness ? (witness.inputs[item.index] ? 1 : 0) : null}
         <g class:is-inspected={hotInputs.has(item.index)}>
@@ -215,18 +260,18 @@
         </g>
         <path class="enc-ms-wire" d={`M 52 ${item.y} H 62`} />
       {/each}
-      <path class="enc-ms-wire" d="M 218 68 H 228" />
-      <rect
-        class={"enc-ms-pin" + (sideOutput === 1 ? " is-on" : sideOutput === 0 ? " is-off" : "")}
-        x="228"
-        y="58"
-        width="44"
-        height="20"
-        rx="3"
-      />
-      <text class="enc-ms-pin-text" x="250" y="72">
-        {sideOutput === null ? sideName : `${sideName}=${sideOutput}`}
-      </text>
+      {#each lutOutputPins as pin (pin.index)}
+        <path class="enc-ms-wire" d={`M 218 ${pin.y} H 228`} />
+        <rect
+          class={"enc-ms-pin" + (pin.value === 1 ? " is-on" : pin.value === 0 ? " is-off" : "")}
+          x="228"
+          y={pin.y - 10}
+          width="44"
+          height="20"
+          rx="3"
+        />
+        <text class="enc-ms-pin-text" x="250" y={pin.y + 4}>{pin.text}</text>
+      {/each}
     </svg>
   </div>
 {:else}
@@ -235,7 +280,7 @@
       class="enc-ms-svg"
       viewBox={`0 0 ${gateSchematic.width} ${gateSchematic.height}`}
       role="img"
-      aria-label={`Схема ${sideName}: ${gates.length} вентилей`}
+      aria-label={`Схема ${sideName}: ${gates.length} вентилей, ${outputCount} выходов`}
     >
       {#each gateSchematic.inputs as item (item.index)}
         {@const bit = witness ? (inputValues[item.index] ? 1 : 0) : null}
@@ -255,15 +300,11 @@
       {/each}
 
       {#each gateSchematic.wires as wire (wire.key)}
-        <path
-          class={"enc-ms-wire" + (wire.value === 1 ? " is-on" : "")}
-          d={wire.d}
-        />
+        <path class={"enc-ms-wire" + (wire.value === 1 ? " is-on" : "")} d={wire.d} />
       {/each}
-      <path
-        class={"enc-ms-wire" + (sideOutput === 1 ? " is-on" : "")}
-        d={`M ${gateSchematic.nodes[gateSchematic.nodes.length - 1].x + 42} ${gateSchematic.outputY} H ${gateSchematic.outputX}`}
-      />
+      {#each gateSchematic.outputWires as wire (wire.key)}
+        <path class={"enc-ms-wire" + (wire.value === 1 ? " is-on" : "")} d={wire.d} />
+      {/each}
 
       {#each gateSchematic.nodes as node (node.index)}
         <g class:is-inspected={node.hot}>
@@ -289,17 +330,19 @@
         </g>
       {/each}
 
-      <rect
-        class={"enc-ms-pin" + (sideOutput === 1 ? " is-on" : sideOutput === 0 ? " is-off" : "")}
-        x={gateSchematic.outputX}
-        y={gateSchematic.outputY - 10}
-        width="42"
-        height="20"
-        rx="3"
-      />
-      <text class="enc-ms-pin-text" x={gateSchematic.outputX + 21} y={gateSchematic.outputY + 4}>
-        {sideOutput === null ? sideName : `${sideName}=${sideOutput}`}
-      </text>
+      {#each gateSchematic.outputPins as pin (pin.index)}
+        <g class:is-inspected={hotGates.has(pin.gate)}>
+          <rect
+            class={"enc-ms-pin" + (pin.value === 1 ? " is-on" : pin.value === 0 ? " is-off" : "")}
+            x={pin.x}
+            y={pin.y - 10}
+            width="46"
+            height="20"
+            rx="3"
+          />
+          <text class="enc-ms-pin-text" x={pin.x + 23} y={pin.y + 4}>{pin.text}</text>
+        </g>
+      {/each}
     </svg>
   </div>
 {/if}

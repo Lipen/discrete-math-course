@@ -1646,6 +1646,14 @@ for (const page of pages) {
       await tab.waitForTimeout(350);
       if ((await tab.locator(".enc-ms-lut-chip").count()) !== 2)
         failures.push("encodings: у своей схемы не показан LUT");
+      await tab.selectOption("#preset", "half-adder");
+      await tab.waitForTimeout(350);
+      const multiVerdict = await tab.locator("#verdict").textContent();
+      if (!multiVerdict?.includes("UNSAT")) failures.push("encodings: двухвыходной митер полусумматора не невыполним");
+      const multiDiagram = (await tab.locator(".enc-miter-diagram-svg").textContent()) ?? "";
+      if (!multiDiagram.includes("OR-дерево")) failures.push("encodings: в двухвыходном митере нет OR-дерева");
+      const multiTable = (await tab.locator(".enc-miter-table thead").textContent()) ?? "";
+      if (!multiTable.includes("m")) failures.push("encodings: в таблице митера нет выхода m");
     }
 
     if (page === "sat.html") {

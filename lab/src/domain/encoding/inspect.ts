@@ -7,7 +7,7 @@ import type { ColorInput, ColorWitness } from "./color";
 import type { FormulaInput, FormulaWitness } from "./formula";
 import type { GraphInput, GraphWitness } from "./graph";
 import type { HamiltonInput, HamiltonWitness } from "./hamilton";
-import type { MiterInput, MiterWitness } from "./miter";
+import { type MiterInput, type MiterWitness, miterOutputWires } from "./miter";
 import type { TreeInput, TreeWitness } from "./tree";
 
 export type EncodingKind = "color" | "hamilton" | "automaton" | "tree" | "formula" | "circuit" | "graph" | "miter";
@@ -1472,6 +1472,8 @@ function circuitVarSpec(ctx: GateContext, id: number): VariableSpec | null {
 type MiterRef =
   | { type: "input"; wire: number }
   | { type: "gate"; side: "left" | "right"; gate: number }
+  | { type: "diff"; index: number }
+  | { type: "or"; index: number }
   | { type: "miter" };
 
 function parseMiterVar(formula: Formula, id: number): MiterRef | null {
@@ -1482,6 +1484,10 @@ function parseMiterVar(formula: Formula, id: number): MiterRef | null {
   if (match) {
     return { type: "gate", side: match[1] === "a" ? "left" : "right", gate: Number(match[2]) - 1 };
   }
+  match = /^d(\d+)$/.exec(name);
+  if (match) return { type: "diff", index: Number(match[1]) - 1 };
+  match = /^o(\d+)$/.exec(name);
+  if (match) return { type: "or", index: Number(match[1]) };
   if (name === "m") return { type: "miter" };
   return null;
 }
@@ -1513,9 +1519,24 @@ function miterInputLabel(witness: MiterWitness): string {
   return witness.inputs.map((bit, index) => `x${index + 1} = ${bit}`).join(", ");
 }
 
+function miterOutputsLabel(witness: MiterWitness): string {
+  const vector = (values: boolean[]) => values.map((value) => (value ? 1 : 0)).join("");
+  return `A = ${vector(witness.leftOutputs)}, B = ${vector(witness.rightOutputs)}`;
+}
+
+function miterOutputGateIndices(input: MiterInput): { left: number[]; right: number[] } {
+  const wires = miterOutputWires(input);
+  return {
+    left: wires.left.map((wire) => wire - input.n),
+    right: wires.right.map((wire) => wire - input.n),
+  };
+}
+
 function miterRefName(ref: MiterRef): string {
   if (ref.type === "input") return `x${ref.wire + 1}`;
   if (ref.type === "gate") return miterGateName(ref.side, ref.gate);
+  if (ref.type === "diff") return `d${ref.index + 1}`;
+  if (ref.type === "or") return `o${ref.index}`;
   return "m";
 }
 
@@ -1559,27 +1580,48 @@ function miterClauseSpec(ctx: ContextOf<"miter">, clause: Clause): ClauseSpec | 
   }
   if (clause.group === "miter") {
     const forbidden = entries.map(({ ref, pos }) => `${miterRefName(ref)} = ${pos ? 0 : 1}`).join(", ");
-    const leftOut = ctx.input.left.length - 1;
-    const rightOut = ctx.input.right.length - 1;
+    const outputs = ctx.input.outputCount ?? 1;
+    const gateEntries = entries
+      .map(({ ref }) => ref)
+      .filter((ref): ref is Extract<MiterRef, { type: "gate" }> => ref.type === "gate");
+    const leftEntry = gateEntries.find((ref) => ref.side === "left");
+    const rightEntry = gateEntries.find((ref) => ref.side === "right");
+    if (leftEntry && rightEntry) {
+      const outputGates = miterOutputGateIndices(ctx.input);
+      const outputIndex = outputGates.left.indexOf(leftEntry.gate);
+      const suffix = outputs === 1 ? "XOR выходов" : `XOR выхода ${outputIndex + 1}`;
+      const miterFact = outputs === 1 ? "m = 1" : `d${outputIndex + 1} = 1`;
+      if (witness) {
+        facts.push(fact("Различающий вход", miterInputLabel(witness)));
+        facts.push(fact("Выходы схем", `${miterOutputsLabel(witness)}, ${miterFact}`, "ok"));
+      }
+      return {
+        title: `Митер · ${suffix}`,
+        semantic:
+          outputs === 1
+            ? `Дизъюнкт XOR митера m = A ⊕ B запрещает комбинацию ${forbidden}. Выход m истинен ровно тогда, когда выходы схем A и B различаются.`
+            : `Дизъюнкт XOR митера d${outputIndex + 1} = f${outputIndex + 1} ⊕ g${outputIndex + 1} запрещает комбинацию ${forbidden}. Он сравнивает соответствующие выходы схем A и B.`,
+        highlights: { miter: true, leftGates: [leftEntry.gate], rightGates: [rightEntry.gate] },
+        facts,
+      };
+    }
+    const outputGates = miterOutputGateIndices(ctx.input);
     if (witness) {
       facts.push(fact("Различающий вход", miterInputLabel(witness)));
-      facts.push(
-        fact("Выходы схем", `A = ${witness.leftOutput ? 1 : 0}, B = ${witness.rightOutput ? 1 : 0}, m = 1`, "ok"),
-      );
+      facts.push(fact("Выходы схем", `${miterOutputsLabel(witness)}, m = 1`, "ok"));
     }
     return {
-      title: "Митер · XOR выходов",
-      semantic: `Дизъюнкт XOR митера m = A ⊕ B запрещает комбинацию ${forbidden}. Выход m истинен ровно тогда, когда выходы схем A и B различаются.`,
-      highlights: { miter: true, leftGates: [leftOut], rightGates: [rightOut] },
+      title: "Митер · OR-дерево",
+      semantic: `Дизъюнкт OR-дерева митера запрещает комбинацию ${forbidden}. Дерево собирает расхождения d_i в m: m истинна, если различается хотя бы одна пара выходов.`,
+      highlights: { miter: true, leftGates: outputGates.left, rightGates: outputGates.right },
       facts,
     };
   }
   if (clause.group === "assert") {
-    const leftOut = ctx.input.left.length - 1;
-    const rightOut = ctx.input.right.length - 1;
+    const outputGates = miterOutputGateIndices(ctx.input);
     if (witness) {
       facts.push(fact("Различающий вход", miterInputLabel(witness), "ok"));
-      facts.push(fact("Выходы схем", `A = ${witness.leftOutput ? 1 : 0}, B = ${witness.rightOutput ? 1 : 0}`, "ok"));
+      facts.push(fact("Выходы схем", `${miterOutputsLabel(witness)}, m = 1`, "ok"));
       facts.push(fact("Митер", "m = 1", "ok"));
     }
     return {
@@ -1588,8 +1630,8 @@ function miterClauseSpec(ctx: ContextOf<"miter">, clause: Clause): ClauseSpec | 
         "Единичный дизъюнкт (m) требует m = 1: существует вход, на котором выходы A и B расходятся. Модель даёт различающий вход; невыполнимость означает эквивалентность схем.",
       highlights: {
         miter: true,
-        leftGates: [leftOut],
-        rightGates: [rightOut],
+        leftGates: outputGates.left,
+        rightGates: outputGates.right,
         ...(witness ? { rows: [witness.row] } : {}),
       },
       facts,
@@ -1633,16 +1675,48 @@ function miterVarSpec(ctx: ContextOf<"miter">, id: number): VariableSpec | null 
       facts,
     };
   }
-  const leftOut = ctx.input.left.length - 1;
-  const rightOut = ctx.input.right.length - 1;
+  if (ref.type === "diff") {
+    const gates = miterOutputGateIndices(ctx.input);
+    const leftGate = gates.left[ref.index];
+    const rightGate = gates.right[ref.index];
+    const highlights: Highlights = { miter: true };
+    if (leftGate !== undefined) highlights.leftGates = [leftGate];
+    if (rightGate !== undefined) highlights.rightGates = [rightGate];
+    if (witness) {
+      facts.push(fact("На различающем входе", miterOutputsLabel(witness), "ok"));
+    }
+    return {
+      title: `Митер · XOR выхода ${ref.index + 1}`,
+      semantic: `d${ref.index + 1} = f${ref.index + 1} ⊕ g${ref.index + 1} сравнивает соответствующие выходы схем A и B.`,
+      highlights,
+      facts,
+    };
+  }
+  if (ref.type === "or") {
+    const gates = miterOutputGateIndices(ctx.input);
+    if (witness) {
+      facts.push(fact("На различающем входе", miterOutputsLabel(witness), "ok"));
+    }
+    return {
+      title: `Митер · OR-дерево o${ref.index}`,
+      semantic: `o${ref.index} — промежуточный OR-вентиль дерева расхождений: он истинен, если хотя бы один из его входов d_i равен 1.`,
+      highlights: { miter: true, leftGates: gates.left, rightGates: gates.right },
+      facts,
+    };
+  }
+  const outputs = ctx.input.outputCount ?? 1;
+  const outputGates = miterOutputGateIndices(ctx.input);
   if (witness) {
     facts.push(fact("Различающий вход", miterInputLabel(witness), "ok"));
-    facts.push(fact("Выходы схем", `A = ${witness.leftOutput ? 1 : 0}, B = ${witness.rightOutput ? 1 : 0}`, "ok"));
+    facts.push(fact("Выходы схем", `${miterOutputsLabel(witness)}, m = 1`, "ok"));
   }
   return {
     title: "Выход митера m",
-    semantic: "m = A ⊕ B истинна ровно тогда, когда выходы схем A и B расходятся; единичный дизъюнкт требует m = 1.",
-    highlights: { miter: true, leftGates: [leftOut], rightGates: [rightOut] },
+    semantic:
+      outputs === 1
+        ? "m = A ⊕ B истинна ровно тогда, когда выходы схем A и B расходятся; единичный дизъюнкт требует m = 1."
+        : "m — выход OR-дерева митера: истинен ровно тогда, когда различается хотя бы одна пара выходов схем A и B; единичный дизъюнкт требует m = 1.",
+    highlights: { miter: true, leftGates: outputGates.left, rightGates: outputGates.right },
     facts,
   };
 }

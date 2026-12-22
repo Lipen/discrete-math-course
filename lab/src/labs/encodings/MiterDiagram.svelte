@@ -8,6 +8,10 @@
   const hotRight = $derived((highlight?.rightGates?.length ?? 0) > 0);
   const hotInputs = $derived(new Set(highlight?.inputWires ?? []));
 
+  const outputCount = $derived(input.outputCount ?? 1);
+  const hasOr = $derived(outputCount > 1);
+  const vectorText = (values) => values.map((value) => (value ? 1 : 0)).join("");
+
   const inputPositions = $derived.by(() => {
     const n = input.n;
     const ys =
@@ -19,17 +23,39 @@
     return ys.map((y, index) => ({ index, y }));
   });
 
-  const leftValue = $derived(witness ? (witness.leftOutput ? 1 : 0) : null);
-  const rightValue = $derived(witness ? (witness.rightOutput ? 1 : 0) : null);
+  const diffBits = $derived(
+    witness
+      ? witness.leftOutputs.map((value, index) => (value !== witness.rightOutputs[index] ? 1 : 0))
+      : equivalent
+        ? Array.from({ length: outputCount }, () => 0)
+        : null,
+  );
+  const diffText = $derived(diffBits ? diffBits.join("") : null);
   const mValue = $derived(witness ? 1 : equivalent ? 0 : null);
 
   const leftSub = $derived(
-    witness ? `f = ${leftValue}` : custom ? "таблица истинности" : `${input.left.length} вент.`,
+    witness
+      ? `f = ${vectorText(witness.leftOutputs)}`
+      : custom
+        ? "таблица истинности"
+        : `${input.left.length} вент.${outputCount > 1 ? ` · ${outputCount} вых.` : ""}`,
   );
   const rightSub = $derived(
-    witness ? `g = ${rightValue}` : custom ? "таблица истинности" : `${input.right.length} вент.`,
+    witness
+      ? `g = ${vectorText(witness.rightOutputs)}`
+      : custom
+        ? "таблица истинности"
+        : `${input.right.length} вент.${outputCount > 1 ? ` · ${outputCount} вых.` : ""}`,
   );
-  const xorSub = $derived(mValue === null ? "d = f ⊕ g" : `d = ${mValue}`);
+  const xorSub = $derived(
+    outputCount === 1
+      ? diffText === null
+        ? "d = f ⊕ g"
+        : `d = ${diffText}`
+      : diffText === null
+        ? "d_i = f_i ⊕ g_i"
+        : `d = ${diffText}`,
+  );
   const mLabel = $derived(`m${mValue === null ? "" : ` = ${mValue}`}`);
   const busLabel = $derived(
     witness
@@ -37,14 +63,19 @@
       : `x1…x${input.n}`,
   );
   const aria = $derived(
-    `Схема митера: ${busLabel}; две схемы A и B; их выходы сравнивает XOR; ${mLabel}.`,
+    `Схема митера: ${busLabel}; две схемы A и B; ${
+      hasOr
+        ? `${outputCount} пар выходов сравнивают XOR, расхождения собирает OR-дерево`
+        : "выходы сравнивает XOR"
+    }; ${mLabel}.`,
   );
+  const svgWidth = $derived(hasOr ? 650 : 550);
 </script>
 
 <div class="enc-miter-diagram">
   <svg
     class="enc-miter-diagram-svg"
-    viewBox="0 0 548 198"
+    viewBox={`0 0 ${svgWidth} 198`}
     role="img"
     aria-label={aria}
   >
@@ -88,30 +119,70 @@
     <path class="enc-miter-wire" d="M 222 138 C 258 138 264 106 300 106" />
 
     <g class:is-inspected={hotMiter}>
-      <rect class="enc-miter-block-box" x="300" y="66" width="90" height="54" rx="4" />
-      <text class="enc-miter-block-title" x="345" y="88">XOR</text>
-      <text class="enc-miter-block-sub" x="345" y="104">{xorSub}</text>
+      <rect class="enc-miter-block-box" x="300" y="66" width="106" height="54" rx="4" />
+      <text class="enc-miter-block-title" x="353" y="88">
+        {outputCount > 1 ? `XOR ×${outputCount}` : "XOR"}
+      </text>
+      <text class="enc-miter-block-sub" x="353" y="104">{xorSub}</text>
     </g>
-    <path
-      class={"enc-miter-wire" + (mValue === 1 ? " is-on" : mValue === 0 ? " is-off" : "")}
-      d="M 390 93 H 430"
-    />
 
-    <g class:is-inspected={hotMiter}>
-      <rect
-        class={"enc-miter-output-pill" + (mValue === 1 ? " is-on" : mValue === 0 ? " is-off" : "")}
-        x="430"
-        y="79"
-        width="84"
-        height="28"
-        rx="4"
+    {#if hasOr}
+      <path
+        class={"enc-miter-wire" + (mValue === 1 ? " is-on" : mValue === 0 ? " is-off" : "")}
+        d="M 406 93 H 424"
       />
-      <text class="enc-miter-output-text" x="472" y="97">{mLabel}</text>
-    </g>
+      <g class:is-inspected={hotMiter}>
+        <rect class="enc-miter-block-box" x="424" y="66" width="100" height="54" rx="4" />
+        <text class="enc-miter-block-title" x="474" y="88">OR-дерево</text>
+        <text class="enc-miter-block-sub" x="474" y="104">{outputCount - 1} вент.</text>
+      </g>
+      <path
+        class={"enc-miter-wire" + (mValue === 1 ? " is-on" : mValue === 0 ? " is-off" : "")}
+        d="M 524 93 H 542"
+      />
+      <g class:is-inspected={hotMiter}>
+        <rect
+          class={"enc-miter-output-pill" + (mValue === 1 ? " is-on" : mValue === 0 ? " is-off" : "")}
+          x="542"
+          y="79"
+          width="84"
+          height="28"
+          rx="4"
+        />
+        <text class="enc-miter-output-text" x="584" y="97">{mLabel}</text>
+      </g>
+    {:else}
+      <path
+        class={"enc-miter-wire" + (mValue === 1 ? " is-on" : mValue === 0 ? " is-off" : "")}
+        d="M 406 93 H 440"
+      />
+      <g class:is-inspected={hotMiter}>
+        <rect
+          class={"enc-miter-output-pill" + (mValue === 1 ? " is-on" : mValue === 0 ? " is-off" : "")}
+          x="440"
+          y="79"
+          width="84"
+          height="28"
+          rx="4"
+        />
+        <text class="enc-miter-output-text" x="482" y="97">{mLabel}</text>
+      </g>
+    {/if}
   </svg>
   <p class="hint enc-miter-diagram-note">
-    Общие входы идут в схемы A и B; XOR сравнивает их выходы.
-    {#if witness}Вход даёт <Formula tex="d = 1" /> и <Formula tex="m = 1" /> — это различающий вход.{:else}На всех входах <Formula tex="f = g" />, поэтому <Formula tex="m = 0" /> и митер невыполним.{/if}
+    Общие входы идут в схемы A и B.
+    {#if hasOr}
+      {outputCount} пар выходов сравнивает XOR, а OR-дерево собирает расхождения в
+      <Formula tex="m" />.
+    {:else}
+      XOR сравнивает их выходы.
+    {/if}
+    {#if witness}
+      Вход даёт <Formula tex={`d = ${diffText}`} /> и <Formula tex="m = 1" /> — это различающий вход.
+    {:else}
+      На всех входах <Formula tex="f = g" />, поэтому <Formula tex={`d = ${diffText ?? "0"}`} /> и
+      <Formula tex="m = 0" /> — митер невыполним.
+    {/if}
   </p>
 </div>
 
@@ -155,6 +226,7 @@
   </svg>
   <p class="hint enc-miter-general-note">
     При <Formula tex="k" /> выходах XOR сравнивает <Formula tex="k" /> пар, а OR-дерево собирает расхождения.
-    В этой лаборатории у схем один выход (<Formula tex="k = 1" />), поэтому в конкретной схеме выше остаётся один XOR без OR-ступени.
+    В конкретной схеме выше показано текущее k: при <Formula tex="k = 1" /> остаётся один XOR, при
+    <Formula tex="k > 1" /> появляется OR-дерево.
   </p>
 </div>
