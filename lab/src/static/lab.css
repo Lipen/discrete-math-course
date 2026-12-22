@@ -824,6 +824,23 @@ white-space: nowrap;
 .math-display {
 overflow-x: auto; overflow-y: hidden; padding: 2px 0;
 }
+/* Theory-card formulas stay atomic: KaTeX's .base chunks must not wrap at a relation. */
+.lab-main > .card .katex,
+.lab-main > .card .katex .katex-html,
+.lab-header .katex,
+.lab-header .katex .katex-html {
+  white-space: nowrap;
+}
+.lab-main > .card .katex {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+}
+.lab-main > .card .katex-display > .katex {
+  display: block;
+}
 .math-display .katex-display {
 margin: 0;
 }

@@ -466,7 +466,7 @@ for (const page of pages) {
       if ((await tab.locator(".grp-coset").count()) !== 2)
         failures.push(`${page}: A3 должна давать два смежных класса в S3`);
       const lagrange = (await tab.locator(".grp-lagrange-box").textContent()) ?? "";
-      if (!lagrange.includes("6 = 2 · 3")) failures.push(`${page}: равенство Лагранжа не показано`);
+      if (!/6\s*=\s*2\s*[·⋅]\s*3/.test(lagrange)) failures.push(`${page}: равенство Лагранжа не показано`);
       await tab.locator(".grp-subgroup-card").first().click();
       await tab.waitForTimeout(80);
       if ((await tab.locator(".grp-coset").count()) !== 6)
