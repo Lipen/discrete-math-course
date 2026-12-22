@@ -27,7 +27,7 @@
   }
 
   let {
-    eyebrow = "Задача",
+    eyebrow = "Мини-задача",
     title,
     prompt,
     formulas = [],
@@ -78,14 +78,16 @@
 </script>
 
 <Panel class={`lab-challenge${className ? ` ${className}` : ""}`} {help}>
-  <div class="lab-challenge-head">
+  <div class="panel-head lab-challenge-head">
     <div>
       <div class="eyebrow">{eyebrow}</div>
-      <h2 id={titleId}>{title}</h2>
+      <h2 id={titleId}>
+        {title}
+        {#if kind === "ok"}
+          <span class="lab-challenge-solved">решено</span>
+        {/if}
+      </h2>
     </div>
-    <span class:is-solved={kind === "ok"} class="lab-challenge-badge">
-      {kind === "ok" ? "решено" : "мини-вызов"}
-    </span>
   </div>
 
   <p class="lab-challenge-prompt"><MathText text={prompt} /></p>

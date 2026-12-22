@@ -1,39 +1,39 @@
 /* Shared mini-challenge card used by lab pages. */
+.lab-app .lab-challenge {
+  border-left: 3px solid var(--accent);
+}
+
 .lab-app .lab-challenge .lab-challenge-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .lab-app .lab-challenge .lab-challenge-head h2 {
   margin-bottom: 0;
 }
 
-.lab-app .lab-challenge-badge {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  padding: 3px 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.lab-app .lab-challenge .lab-challenge-head .eyebrow {
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-.lab-app .lab-challenge-badge.is-solved {
-  border-color: var(--green);
-  background: var(--green-soft);
+.lab-app .lab-challenge-solved {
+  margin-left: 10px;
   color: var(--green);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  vertical-align: middle;
 }
 
 .lab-app .lab-challenge-prompt {
   max-width: 900px;
-  margin: 4px 0 0;
+  margin: 0;
   line-height: 1.55;
 }
 
