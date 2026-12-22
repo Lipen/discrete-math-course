@@ -120,7 +120,7 @@
   ): void {
     const count = Math.max(0, steps);
     if (count === 0) return;
-    const edge = Math.min(12, column * 0.15);
+    const rampWidth = Math.min(column * 0.28, 36);
     const clampX = (x: number) => Math.max(plotLeft, Math.min(plotRight, x));
     const bitAt = (index: number): TimingBit => signal.samples[index] ?? 0;
     const yOf = (value: number) => yLow - value * (yLow - yHigh);
@@ -140,15 +140,21 @@
       const slotBits = raw && raw.length > 0 ? raw : [sampleBit];
       const previousBit = index === 0 ? (slotBits[0] ?? sampleBit) : bitAt(index - 1);
       const slotCount = slotBits.length;
+      // Задержка распространения занимает только начало шага, а установившийся
+      // уровень (последний под-слот) тянется до конца столбца.
+      const transientWidth = slotCount > 1 ? column * 0.36 : 0;
+      const slotStep = slotCount > 1 ? transientWidth / (slotCount - 1) : 0;
+      const columnStart = plotLeft + index * column;
       for (let slotIndex = 0; slotIndex < slotCount; slotIndex++) {
         const bit = slotBits[slotIndex] ?? sampleBit;
         let value = levelOf(bit);
         if (bit === "X") value = 0.5;
         else if (bit === sampleBit) value = values[index] ?? levelOf(bit);
         else if (index > 0 && bit === previousBit) value = values[index - 1] ?? levelOf(bit);
+        const isLast = slotIndex === slotCount - 1;
         entries.push({
-          x0: plotLeft + (index + slotIndex / slotCount) * column,
-          x1: plotLeft + (index + (slotIndex + 1) / slotCount) * column,
+          x0: columnStart + (slotCount > 1 && !isLast ? slotIndex * slotStep : transientWidth),
+          x1: columnStart + (slotCount > 1 && !isLast ? (slotIndex + 1) * slotStep : column),
           bit,
           y: yOf(value),
           glitch: bit !== "X" && bit !== sampleBit && bit !== previousBit,
@@ -199,13 +205,25 @@
       ctx.lineWidth = isX ? 1.8 : isGlitch ? 2.4 : 2.2;
       ctx.setLineDash(isX ? [5, 4] : []);
       let segStart = clampX(run.left);
-      if (previousY !== null) {
-        const end = clampX(Math.min(run.left + edge, run.right));
-        ctx.beginPath();
-        ctx.moveTo(clampX(run.left), previousY);
-        ctx.lineTo(end, run.y);
-        ctx.stroke();
-        segStart = end;
+      if (previousY !== null && Math.abs(previousY - run.y) > 0.01) {
+        const start = clampX(run.left);
+        const runWidth = clampX(run.right) - start;
+        const edgeWidth = Math.min(rampWidth, runWidth);
+        if (edgeWidth > 0.5) {
+          const end = start + edgeWidth;
+          ctx.beginPath();
+          ctx.moveTo(start, previousY);
+          ctx.bezierCurveTo(
+            start + edgeWidth * 0.42,
+            previousY,
+            start + edgeWidth * 0.58,
+            run.y,
+            end,
+            run.y,
+          );
+          ctx.stroke();
+          segStart = end;
+        }
       }
       const segEnd = clampX(run.right);
       if (segEnd > segStart) {
