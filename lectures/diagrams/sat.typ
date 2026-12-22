@@ -403,14 +403,14 @@
   )
   edge-label("rollback.50%", [откат], anchor: "east", padding: 0.2, tone: warm)
 
-  // Корень -> развилка -> решения.
+  // Корень -> развилка -> выборы ветвления.
   draw.line((0, -0.24), (0, -0.55), stroke: signal)
   draw.line((0, -0.55), (-2.7, -0.55), stroke: signal)
   draw.line((0, -0.55), (2.7, -0.55), stroke: signal)
   draw.line((-2.7, -0.55), (-2.7, -1.07), stroke: signal, mark: tree-head)
   draw.line((2.7, -0.55), (2.7, -1.07), stroke: signal, mark: tree-head)
 
-  // Ветви решений.
+  // Ветви ветвления.
   draw.line((-2.7, -1.75), (-2.7, -2.50), stroke: signal, mark: tree-head)
   draw.line((2.7, -1.75), (2.7, -2.37), stroke: signal, mark: tree-head)
   draw.line((2.7, -3.05), (2.7, -3.62), stroke: signal, mark: tree-head)
@@ -471,7 +471,7 @@
   flow-node((0, 2), [Конфликт?], <conflict>, ..flow-choice),
   flow-node((-1, 2), [Все \ переменные?], <all>, ..flow-choice),
   flow-node((-1, 3), [SAT], <sat>, tone: green, shape: shapes.parallelogram),
-  flow-node((-1, 1), [Решение $L$], <decide>),
+  flow-node((-1, 1), [Decision $L$], <decide>),
   flow-node((1, 2), [Уровень 0?], <level>, ..flow-choice),
   flow-node((1, 3), [UNSAT], <unsat>, tone: warm, shape: shapes.parallelogram),
   flow-node((1, 1), action, <action>, tone: action-tone),
@@ -546,7 +546,7 @@
   draw.content((c.at(0), c.at(1) + 0.58), text(
     size: 0.8em,
     fill: muted,
-  )[решение])
+  )[decision])
   node(d, $d$, tone: amber, fill: amber.lighten(86%))
   draw.content((d.at(0), d.at(1) - 0.58), text(
     size: 0.8em,
