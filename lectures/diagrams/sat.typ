@@ -391,16 +391,16 @@
 
   let tree-head = (end: "stealth", fill: cool, scale: 1.0)
 
-  // Откат: из конфликта обратно к решению $x = 0$.
+  // Откат: из конфликта обратно к корню.
   draw.bezier(
     (-3.78, -3.0),
-    (-3.80, -1.45),
-    (-4.55, -3.0),
-    (-4.55, -1.45),
+    (-0.62, 0),
+    (-4.85, -3.0),
+    (-4.85, 0),
     stroke: (paint: warm, thickness: 1.2pt, dash: "dashed", cap: "round"),
     mark: (end: "stealth", fill: warm, scale: 0.9),
   )
-  draw.content((-3.25, -2.15), text(size: 0.8em, fill: warm)[откат])
+  draw.content((-4.95, -1.75), text(size: 0.8em, fill: warm)[откат])
 
   // Корень -> развилка -> решения.
   draw.line((0, -0.24), (0, -0.55), stroke: signal)
