@@ -7,6 +7,8 @@
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import Segmented from "../shared/Segmented.svelte";
+  import StepButtons from "../shared/StepButtons.svelte";
+  import StepModeSwitch from "../shared/StepModeSwitch.svelte";
   import { initialTab, listenTabHash, setTabHash } from "../shared/tabs";
   import {
     bipartiteMatching,
@@ -904,27 +906,23 @@
       </div>
       <div class="flow-graph-steps">
         <div class="flow-step-mode">
-          <Segmented
-            options={[{ id: "result", label: "Результат" }, { id: "steps", label: "По шагам" }]}
-            value={stepMode ? "steps" : "result"}
-            onChange={setStepMode}
-            label="Режим разбора"
-          />
+          <StepModeSwitch {stepMode} onChange={setStepMode} />
         </div>
         {#if stepMode}
-          <div class="flow-step-buttons" role="group" aria-label="Шаги алгоритма">
-            <button type="button" onclick={prevStep} disabled={step === 0}>Назад</button>
-            <button
-              type="button"
-              class="flow-step-next"
-              onclick={nextStep}
-              disabled={!result.ok || step >= stepCount}
-            >
-              Следующий шаг
-            </button>
-            <button type="button" onclick={runAll} disabled={!result.ok || step >= stepCount}>В конец</button>
-            <button type="button" onclick={resetStep} disabled={step === 0}>Сброс</button>
-          </div>
+          <StepButtons
+            className="flow-step-buttons"
+            items={[
+              { label: "Назад", onClick: prevStep, disabled: step === 0 },
+              {
+                label: "Следующий шаг",
+                className: "flow-step-next",
+                onClick: nextStep,
+                disabled: !result.ok || step >= stepCount,
+              },
+              { label: "В конец", onClick: runAll, disabled: !result.ok || step >= stepCount },
+              { label: "Сброс", onClick: resetStep, disabled: step === 0 },
+            ]}
+          />
         {/if}
         <span class="flow-step-indicator">
           {stepMode ? `шаг ${effectiveStep} из ${stepCount}` : `итог: поток ${result.ok ? result.maxFlow : 0}`}

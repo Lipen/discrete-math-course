@@ -4,6 +4,8 @@
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import Segmented from "../shared/Segmented.svelte";
+  import StepButtons from "../shared/StepButtons.svelte";
+  import StepModeSwitch from "../shared/StepModeSwitch.svelte";
   import {
     bfs,
     dfs,
@@ -491,22 +493,24 @@
       </div>
       <div class="gt-stepbar">
         <div class="gt-step-mode">
-          <Segmented
-            options={[{ id: "result", label: "Результат" }, { id: "steps", label: "По шагам" }]}
-            value={stepMode ? "steps" : "result"}
-            onChange={setStepMode}
-            label="Режим разбора"
-          />
+          <StepModeSwitch {stepMode} onChange={setStepMode} />
         </div>
         {#if stepMode}
-          <div class="gt-step-buttons" role="group" aria-label="Шаги обхода">
-            <button type="button" onclick={prevStep} disabled={safeStep === 0}>Назад</button>
-            <button type="button" class="gt-step-next" onclick={nextStep} disabled={safeStep >= stepCount}>
-              Следующий шаг
-            </button>
-            <button type="button" onclick={lastStep} disabled={safeStep >= stepCount}>В конец</button>
-            <button type="button" onclick={resetStep} disabled={safeStep === 0}>Сброс</button>
-          </div>
+          <StepButtons
+            className="gt-step-buttons"
+            label="Шаги обхода"
+            items={[
+              { label: "Назад", onClick: prevStep, disabled: safeStep === 0 },
+              {
+                label: "Следующий шаг",
+                className: "gt-step-next",
+                onClick: nextStep,
+                disabled: safeStep >= stepCount,
+              },
+              { label: "В конец", onClick: lastStep, disabled: safeStep >= stepCount },
+              { label: "Сброс", onClick: resetStep, disabled: safeStep === 0 },
+            ]}
+          />
         {/if}
         <span class="gt-step-indicator">
           {stepMode ? `шаг ${safeStep} из ${stepCount}` : `итог: ${resultOrder || "обход завершён"}`}

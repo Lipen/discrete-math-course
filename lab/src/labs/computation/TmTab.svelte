@@ -1,7 +1,8 @@
 <script>
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
-  import Segmented from "../shared/Segmented.svelte";
+  import StepButtons from "../shared/StepButtons.svelte";
+  import StepModeSwitch from "../shared/StepModeSwitch.svelte";
   import {
     addTmState,
     binaryWordError,
@@ -264,20 +265,18 @@
         />
       </label>
       <div class="theory-mode-switch">
-        <Segmented
-          options={[{ id: "result", label: "Результат" }, { id: "steps", label: "По шагам" }]}
-          value={stepMode ? "steps" : "result"}
-          onChange={setMode}
-          label="Режим разбора"
-        />
+        <StepModeSwitch {stepMode} onChange={setMode} />
       </div>
       {#if stepMode}
-        <div class="theory-step-buttons">
-          <button type="button" onclick={resetStep} disabled={safeCursor === 0}>Сброс</button>
-          <button type="button" onclick={prevStep} disabled={safeCursor === 0}>Назад</button>
-          <button type="button" onclick={nextStep} disabled={atEnd}>Следующий шаг</button>
-          <button type="button" onclick={runAll} disabled={atEnd}>В конец</button>
-        </div>
+        <StepButtons
+          className="theory-step-buttons"
+          items={[
+            { label: "Сброс", onClick: resetStep, disabled: safeCursor === 0 },
+            { label: "Назад", onClick: prevStep, disabled: safeCursor === 0 },
+            { label: "Следующий шаг", onClick: nextStep, disabled: atEnd },
+            { label: "В конец", onClick: runAll, disabled: atEnd },
+          ]}
+        />
       {/if}
     </div>
     <p class="theory-note">{description}</p>

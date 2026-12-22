@@ -3,7 +3,8 @@
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
-  import Segmented from "../shared/Segmented.svelte";
+  import StepButtons from "../shared/StepButtons.svelte";
+  import StepModeSwitch from "../shared/StepModeSwitch.svelte";
   import { binaryWordError, DFA_PRESETS, dfaPresetById, runDfa } from "./model";
 
   const initial = dfaPresetById("ends01") ?? DFA_PRESETS[0];
@@ -177,19 +178,17 @@
         <input class="dfa-word" type="text" inputmode="numeric" value={word} oninput={(event) => setWord(event.currentTarget.value)} aria-invalid={wordError ? "true" : undefined} placeholder="только 0 и 1" />
       </label>
       <div class="theory-mode-switch">
-        <Segmented
-          options={[{ id: "result", label: "Результат" }, { id: "steps", label: "По шагам" }]}
-          value={stepMode ? "steps" : "result"}
-          onChange={setMode}
-          label="Режим разбора"
-        />
+        <StepModeSwitch {stepMode} onChange={setMode} />
       </div>
       {#if stepMode}
-        <div class="theory-step-buttons">
-          <button type="button" onclick={resetStep} disabled={step === 0}>Сброс</button>
-          <button type="button" onclick={nextStep} disabled={atEnd}>Шаг</button>
-          <button type="button" onclick={runAll} disabled={atEnd}>В конец</button>
-        </div>
+        <StepButtons
+          className="theory-step-buttons"
+          items={[
+            { label: "Сброс", onClick: resetStep, disabled: step === 0 },
+            { label: "Шаг", onClick: nextStep, disabled: atEnd },
+            { label: "В конец", onClick: runAll, disabled: atEnd },
+          ]}
+        />
       {/if}
     </div>
     <p class="theory-note">{presetId === "custom" ? "Автомат изменён: отредактируйте переходы или принимающие состояния." : dfaPresetById(presetId)?.description}</p>
