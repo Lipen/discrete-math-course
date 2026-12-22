@@ -226,12 +226,12 @@
 
 .lab-app .grp-table .formula {
   display: inline-block;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1;
 }
 
 .lab-app .grp-head-button .formula {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .lab-app .grp-side {
@@ -690,14 +690,20 @@
   }
 
   .lab-app .grp-table {
-    border-spacing: 3px;
+    --grp-cell-step: 46px;
   }
 
   .lab-app .grp-head-button,
   .lab-app .grp-cell {
-    min-width: 36px;
-    height: 34px;
-    padding: 3px 5px;
+    width: calc(var(--grp-cell-step) - 4px);
+    min-width: 0;
+    height: 36px;
+    padding: 0 2px;
+    font-size: 12px;
+  }
+
+  .lab-app .grp-table .formula,
+  .lab-app .grp-head-button .formula {
     font-size: 12px;
   }
 

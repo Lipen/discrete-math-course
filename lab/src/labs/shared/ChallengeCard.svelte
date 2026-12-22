@@ -82,7 +82,7 @@
     <div>
       <div class="eyebrow">{eyebrow}</div>
       <h2 id={titleId}>
-        {title}
+        <MathText text={title} />
         {#if kind === "ok"}
           <span class="lab-challenge-solved">решено</span>
         {/if}
@@ -102,7 +102,7 @@
 
   <form class="lab-challenge-form" onsubmit={check}>
     <label class="lab-challenge-field">
-      <span>{inputLabel}</span>
+      <span><MathText text={inputLabel} /></span>
       <input
         bind:value
         type="text"
@@ -110,7 +110,7 @@
         disabled={kind === "ok"}
         autocomplete="off"
         spellcheck="false"
-        aria-label={inputLabel}
+        aria-label={inputLabel.replace(/\$/g, "")}
       />
     </label>
     <div class="lab-challenge-actions">
