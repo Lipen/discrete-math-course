@@ -179,8 +179,13 @@ describe("DFA synthesis", () => {
     const endsAb = dfaPresets.find((item) => item.id === "ends-ab");
     const endsAab = dfaPresets.find((item) => item.id === "ends-aab");
     if (!endsAb || !endsAab) throw new Error("нет пресета");
-    expect(solve(encodeDfa({ ...endsAb.input, k: 2 }).formula).model).toBeNull();
+    const small = encodeDfa({ ...endsAb.input, k: 2 });
+    expect(solve(small.formula).model).toBeNull();
+    expect(small.unsatReason()).toContain("попарно различимы");
+    expect(small.unsatReason()).toContain("не меньше 3 состояний");
     expect(solve(encodeDfa({ ...endsAab.input, k: 3 }).formula).model).toBeNull();
+    expect(dfaPresets.some((item) => item.id === "ends-ab-small" && item.expect === "unsat")).toBe(true);
+    expect(dfaPresets.some((item) => item.id === "contains-ab" && item.expect === "sat")).toBe(true);
   });
 
   test("a contradictory dictionary is explained", () => {
@@ -228,8 +233,10 @@ describe("decision tree", () => {
   test("preset references match the function", () => {
     for (const preset of treePresets) {
       const reference = preset.reference;
-      expect(reference).toBeDefined();
-      if (!reference) continue;
+      if (!reference) {
+        expect(preset.expect).toBe("unsat");
+        continue;
+      }
       const leavesFrom = 2 ** preset.input.depth - 1;
       for (let row = 0; row < 8; row++) {
         let node = 0;
@@ -260,8 +267,11 @@ describe("circuit synthesis", () => {
     const parity = circuitPresets.find((item) => item.id === "parity");
     const and3 = circuitPresets.find((item) => item.id === "and3");
     if (!parity || !and3) throw new Error("нет пресета");
-    expect(solve(encodeCircuit({ ...parity.input, gates: 1 }).formula).model).toBeNull();
+    const tight = encodeCircuit({ ...parity.input, gates: 1 });
+    expect(solve(tight.formula).model).toBeNull();
+    expect(tight.unsatReason()).toContain("существенно зависит от 3");
     expect(solve(encodeCircuit({ ...and3.input, gates: 1 }).formula).model).toBeNull();
+    expect(circuitPresets.some((item) => item.id === "parity-tight" && item.expect === "unsat")).toBe(true);
     const two = encodeCircuit({ ...parity.input, gates: 2 });
     const model = solve(two.formula).model;
     expect(model).not.toBeNull();
@@ -281,8 +291,10 @@ describe("circuit synthesis", () => {
     expect(witness?.gates[0].a).toBe(witness?.gates[0].b);
     for (const preset of circuitPresets) {
       const reference = preset.reference;
-      expect(reference).toBeDefined();
-      if (!reference) continue;
+      if (!reference) {
+        expect(preset.expect).toBe("unsat");
+        continue;
+      }
       for (const gate of reference.gates) if (gate.type === "NOT") expect(gate.a).toBe(gate.b);
       expect(referenceOutput(reference.gates)).toEqual(preset.input.f);
     }
@@ -304,8 +316,10 @@ describe("formula tree", () => {
   test("preset references are tree formulas matching the function", () => {
     for (const preset of formulaPresets) {
       const reference = preset.reference;
-      expect(reference).toBeDefined();
-      if (!reference) continue;
+      if (!reference) {
+        expect(preset.expect).toBe("unsat");
+        continue;
+      }
       const gates = reference.gates;
       const uses = new Array(gates.length).fill(0);
       gates.forEach((gate, index) => {
@@ -323,9 +337,12 @@ describe("formula tree", () => {
   });
 
   test("budget changes the answer", () => {
-    expect(solve(encodeFormula({ f: [0, 1, 1, 0, 1, 0, 0, 1], gates: 1 }).formula).model).toBeNull();
+    const tight = encodeFormula({ f: [0, 1, 1, 0, 1, 0, 0, 1], gates: 1 });
+    expect(solve(tight.formula).model).toBeNull();
+    expect(tight.unsatReason()).toContain("существенно зависит от 3");
     expect(solve(encodeFormula({ f: [0, 0, 0, 0, 0, 0, 0, 1], gates: 1 }).formula).model).toBeNull();
     expect(solve(encodeFormula({ f: [0, 0, 0, 1, 0, 1, 1, 1], gates: 3 }).formula).model).toBeNull();
+    expect(formulaPresets.some((item) => item.id === "parity-tight" && item.expect === "unsat")).toBe(true);
   });
 
   test("witness is a tree and matches the function", () => {

@@ -2,6 +2,7 @@
 
 import { applyGate, type CircuitGate, type CircuitWitness, GATE_TYPES, type GateType } from "./circuit";
 import { CnfBuilder } from "./cnf";
+import { essentialVariableCount } from "./function-utils";
 import type { Built, EncodingPreset } from "./types";
 
 const N = 3;
@@ -223,7 +224,11 @@ export function encodeFormula(input: FormulaInput): Built<FormulaWitness> {
       return { gates, output: N + g - 1, values };
     },
     unsatReason() {
-      return null;
+      const essential = essentialVariableCount(input.f);
+      if (essential !== null && essential > g + 1) {
+        return `При g = ${g} дерево разбора может зависеть не более чем от ${g + 1} переменных, а f существенно зависит от ${essential}.`;
+      }
+      return `При g = ${g} ни одно дерево разбора не вычисляет f на всех заданных наборах.`;
     },
   };
 }
@@ -240,6 +245,12 @@ export const formulaPresets: Array<EncodingPreset<FormulaInput> & { reference?: 
         { type: "XOR", a: 3, b: 2 },
       ],
     },
+  },
+  {
+    id: "parity-tight",
+    label: "Чётность трёх: не хватает операций",
+    input: { f: [0, 1, 1, 0, 1, 0, 0, 1], gates: 1 },
+    expect: "unsat",
   },
   {
     id: "and3",

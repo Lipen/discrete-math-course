@@ -28,6 +28,54 @@ export function normalizeWord(text: string): string | null {
   return value;
 }
 
+function findDistinguishableClique(words: Word[], target: number): string[] | null {
+  if (target < 2) return null;
+  const label = new Map<string, boolean>();
+  for (const word of words) label.set(word.text, word.accept);
+  const suffixes = new Set<string>([""]);
+  const prefixSet = new Set<string>([""]);
+  for (const word of words) {
+    for (let start = 0; start < word.text.length; start++) suffixes.add(word.text.slice(start));
+    for (let end = 1; end <= word.text.length; end++) prefixSet.add(word.text.slice(0, end));
+  }
+  const prefixes = [...prefixSet].sort((a, b) => a.length - b.length || a.localeCompare(b)).slice(0, 60);
+  if (prefixes.length < target) return null;
+  const suffixList = [...suffixes];
+  const adjacency = new Map<string, Set<string>>(prefixes.map((prefix) => [prefix, new Set<string>()]));
+  for (let i = 0; i < prefixes.length; i++) {
+    for (let j = i + 1; j < prefixes.length; j++) {
+      const left = prefixes[i];
+      const right = prefixes[j];
+      let distinguishable = false;
+      for (const suffix of suffixList) {
+        const leftLabel = label.get(left + suffix);
+        const rightLabel = label.get(right + suffix);
+        if (leftLabel !== undefined && rightLabel !== undefined && leftLabel !== rightLabel) {
+          distinguishable = true;
+          break;
+        }
+      }
+      if (distinguishable) {
+        adjacency.get(left)?.add(right);
+        adjacency.get(right)?.add(left);
+      }
+    }
+  }
+  const search = (chosen: string[], candidates: string[]): string[] | null => {
+    if (chosen.length === target) return chosen;
+    if (chosen.length + candidates.length < target) return null;
+    for (let index = 0; index < candidates.length; index++) {
+      if (chosen.length + (candidates.length - index) < target) break;
+      const vertex = candidates[index];
+      const next = candidates.slice(index + 1).filter((item) => adjacency.get(vertex)?.has(item));
+      const found = search([...chosen, vertex], next);
+      if (found) return found;
+    }
+    return null;
+  };
+  return search([], prefixes);
+}
+
 export function encodeDfa(input: DfaInput): Built<DfaWitness> {
   const k = input.k;
   const words = input.words;
@@ -140,7 +188,12 @@ export function encodeDfa(input: DfaInput): Built<DfaWitness> {
         if (hasPositive && hasNegative)
           return "Одно состояние либо принимающее, либо нет, поэтому оно не различает принятые и отвергнутые слова.";
       }
-      return null;
+      const clique = findDistinguishableClique(words, k + 1);
+      if (clique) {
+        const shown = clique.map((prefix) => (prefix === "" ? "ε" : prefix)).join(", ");
+        return `Префиксы ${shown} попарно различимы по словарю: для каждой пары найдётся продолжение с разными метками. Нужно не меньше ${clique.length} состояний, а задано k = ${k}.`;
+      }
+      return `Автомат с k = ${k} не согласуется со словарём: любая таблица переходов нарушает хотя бы одну метку.`;
     },
   };
 }
@@ -152,7 +205,7 @@ function labeled(words: string[], rule: (text: string) => boolean): Word[] {
 const evenA = (text: string): boolean => (text.match(/a/g)?.length ?? 0) % 2 === 0;
 const endsAb = (text: string): boolean => text.endsWith("ab");
 const endsAab = (text: string): boolean => text.endsWith("aab");
-const evenLength = (text: string): boolean => text.length % 2 === 0;
+const containsAb = (text: string): boolean => text.includes("ab");
 
 const evenAWords = labeled(
   ["", "a", "b", "aa", "ab", "ba", "bb", "aaa", "aab", "aba", "abb", "baa", "bab", "bba", "aaaa", "abab"],
@@ -166,16 +219,22 @@ const endsAabWords = labeled(
   ["", "a", "b", "ab", "ba", "aa", "bb", "aab", "baa", "aba", "abb", "bab", "bba", "aaab", "baab", "abab"],
   endsAab,
 );
-const evenLengthWords = labeled(
-  ["", "a", "b", "aa", "ab", "ba", "bb", "aaa", "aab", "aba", "abb", "aaaa", "aaab", "aaba", "abaa", "abab"],
-  evenLength,
+const containsAbWords = labeled(
+  ["", "a", "b", "ab", "ba", "aa", "bb", "aab", "aba", "abb", "bab", "baa", "bba", "abab", "baba", "aabb"],
+  containsAb,
 );
 
 export const dfaPresets: EncodingPreset<DfaInput>[] = [
   { id: "even-a", label: "Чётное число a", input: { k: 2, words: evenAWords }, expect: "sat" },
   { id: "ends-ab", label: "Оканчивается на ab", input: { k: 3, words: endsAbWords }, expect: "sat" },
+  {
+    id: "ends-ab-small",
+    label: "Оканчивается на ab: мало состояний",
+    input: { k: 2, words: endsAbWords },
+    expect: "unsat",
+  },
   { id: "ends-aab", label: "Оканчивается на aab", input: { k: 4, words: endsAabWords }, expect: "sat" },
-  { id: "even-length", label: "Чётная длина", input: { k: 2, words: evenLengthWords }, expect: "sat" },
+  { id: "contains-ab", label: "Содержит ab", input: { k: 3, words: containsAbWords }, expect: "sat" },
   {
     id: "contradiction",
     label: "Противоречивый словарь",

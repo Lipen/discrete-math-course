@@ -1,6 +1,7 @@
 /* Bounded circuit synthesis: each gate picks a type and two earlier wires. */
 
 import { CnfBuilder } from "./cnf";
+import { essentialVariableCount } from "./function-utils";
 import type { Built, EncodingPreset } from "./types";
 
 export type GateType = "AND" | "OR" | "XOR" | "NOT";
@@ -238,7 +239,11 @@ export function encodeCircuit(input: CircuitInput): Built<CircuitWitness> {
       return { gates, output, values };
     },
     unsatReason() {
-      return null;
+      const essential = essentialVariableCount(input.f);
+      if (essential !== null && essential > g + 1) {
+        return `При g = ${g} схема с одним выходом может зависеть не более чем от ${g + 1} входов, а f существенно зависит от ${essential}.`;
+      }
+      return `При g = ${g} ни одна схема не вычисляет f на всех заданных наборах.`;
     },
   };
 }
@@ -255,6 +260,12 @@ export const circuitPresets: Array<EncodingPreset<CircuitInput> & { reference?: 
         { type: "XOR", a: 3, b: 2 },
       ],
     },
+  },
+  {
+    id: "parity-tight",
+    label: "Чётность трёх: не хватает вентилей",
+    input: { f: [0, 1, 1, 0, 1, 0, 0, 1], gates: 1 },
+    expect: "unsat",
   },
   {
     id: "and3",

@@ -298,6 +298,12 @@ export const treePresets: Array<EncodingPreset<TreeInput> & { reference?: TreeRe
     },
   },
   {
+    id: "parity-shallow",
+    label: "Чётность трёх: не хватает глубины",
+    input: { f: [0, 1, 1, 0, 1, 0, 0, 1], depth: 2 },
+    expect: "unsat",
+  },
+  {
     id: "and3",
     label: "Конъюнкция трёх",
     input: { f: [0, 0, 0, 0, 0, 0, 0, 1], depth: 3 },
