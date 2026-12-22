@@ -659,6 +659,9 @@ font-size: 14px;
   min-width: 420px;
   height: auto;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   cursor: grab;
   outline: none;
 }

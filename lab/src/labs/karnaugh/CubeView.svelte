@@ -78,12 +78,19 @@
 
   function startDrag(event) {
     const target = event.currentTarget;
-    if (target?.setPointerCapture) target.setPointerCapture(event.pointerId);
-    drag = { x: event.clientX, y: event.clientY, yaw, pitch };
+    if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
+    target?.focus?.();
+    try {
+      target?.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Захват не критичен: указатель уже на канве.
+    }
+    drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, yaw, pitch };
   }
 
   function moveDrag(event) {
-    if (!drag) return;
+    if (!drag || event.pointerId !== drag.pointerId) return;
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
     yaw = drag.yaw - dx * 0.008;
@@ -91,10 +98,16 @@
   }
 
   function endDrag(event) {
-    if (event.currentTarget?.releasePointerCapture) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
+    if (!drag) return;
+    if (event?.pointerId !== undefined && event.pointerId !== drag.pointerId) return;
+    const pointerId = drag.pointerId;
     drag = null;
+    try {
+      const target = event?.currentTarget ?? canvasEl;
+      if (target?.hasPointerCapture?.(pointerId)) target.releasePointerCapture(pointerId);
+    } catch {
+      // Захват уже мог быть потерян.
+    }
   }
 
   function handleKey(event) {
@@ -256,6 +269,7 @@
       onpointermove={moveDrag}
       onpointerup={endDrag}
       onpointercancel={endDrag}
+      onlostpointercapture={endDrag}
       onkeydown={handleKey}
     ></canvas>
   </div>

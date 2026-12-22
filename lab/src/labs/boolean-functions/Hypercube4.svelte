@@ -14,7 +14,9 @@
   let yaw = $state(0);
   let pitch = $state(0.45);
   let twist = $state(0);
-  let drag = $state<{ x: number; y: number; yaw: number; pitch: number } | null>(null);
+  let drag = $state<{ pointerId: number; x: number; y: number; yaw: number; pitch: number } | null>(
+    null,
+  );
   let svgEl = $state<SVGSVGElement | null>(null);
 
   const scene = $derived(buildHypercube4Scene({ width, height, yaw, pitch, twist }));
@@ -29,21 +31,33 @@
   function startDrag(event: PointerEvent): void {
     const target = event.target as Element | null;
     if (target?.closest?.(".hc4-node")) return;
-    svgEl?.setPointerCapture?.(event.pointerId);
-    drag = { x: event.clientX, y: event.clientY, yaw, pitch };
+    if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
+    svgEl?.focus?.();
+    try {
+      svgEl?.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Захват не критичен: слушатели pointer*-событий остаются на svg.
+    }
+    drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, yaw, pitch };
   }
 
   function moveDrag(event: PointerEvent): void {
-    if (!drag) return;
+    if (!drag || event.pointerId !== drag.pointerId) return;
     yaw = drag.yaw - (event.clientX - drag.x) * 0.008;
     pitch = Math.max(-1.25, Math.min(1.25, drag.pitch + (event.clientY - drag.y) * 0.008));
   }
 
   function endDrag(event: PointerEvent): void {
-    if (svgEl?.hasPointerCapture?.(event.pointerId)) {
-      svgEl.releasePointerCapture(event.pointerId);
-    }
+    if (!drag) return;
+    if (event && event.pointerId !== drag.pointerId) return;
+    const pointerId = drag.pointerId;
     drag = null;
+    try {
+      if (svgEl?.hasPointerCapture?.(pointerId)) svgEl.releasePointerCapture(pointerId);
+    } catch {
+      // Захват уже мог быть потерян браузером.
+    }
   }
 
   function handleKey(event: KeyboardEvent): void {
@@ -105,6 +119,7 @@
     onpointermove={moveDrag}
     onpointerup={endDrag}
     onpointercancel={endDrag}
+    onlostpointercapture={endDrag}
     onkeydown={handleKey}
   >
     {#each scene.edges as edge (edge.key)}
