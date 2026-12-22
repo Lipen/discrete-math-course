@@ -1597,6 +1597,29 @@ for (const page of pages) {
       if (!encReference?.includes("Эталон")) failures.push("encodings: эталон пресета не показан");
       const encFormulaVerdict = await tab.locator("#verdict").textContent();
       if (!encFormulaVerdict?.includes("SAT")) failures.push("encodings: формула-дерево не решена");
+      const truthCell = tab.locator('#editor button[data-action="truth"][data-row="0"]');
+      if ((await truthCell.count()) !== 1) {
+        failures.push("encodings: нет клетки таблицы истинности");
+      } else {
+        const truthBefore = (await truthCell.textContent())?.trim();
+        await truthCell.click();
+        const truthAfterClick = (await truthCell.textContent())?.trim();
+        if (truthBefore === "1" ? truthAfterClick !== "0" : truthAfterClick !== "1")
+          failures.push("encodings: обычный клик по f не переключает 0/1");
+        await tab.keyboard.down("Shift");
+        await truthCell.click();
+        await tab.keyboard.up("Shift");
+        if ((await truthCell.textContent())?.trim() !== "?") failures.push("encodings: Shift+клик по f не ставит ?");
+        await truthCell.click();
+        if ((await truthCell.textContent())?.trim() !== "0") failures.push("encodings: обычный клик не снимает ?");
+        await truthCell.hover();
+        await tab.mouse.down();
+        await tab.waitForTimeout(600);
+        await tab.mouse.up();
+        if ((await truthCell.textContent())?.trim() !== "?")
+          failures.push("encodings: долгое нажатие по f не ставит ?");
+        await truthCell.click();
+      }
       await tab.click('#modes button[data-mode="graph"]');
       await tab.waitForTimeout(100);
       await tab.click("#solve");

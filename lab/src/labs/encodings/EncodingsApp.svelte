@@ -736,9 +736,13 @@
     inspected = null;
   }
 
-  function toggleTruth(row) {
+  function toggleTruth(row, action = "toggle") {
     const values = mode === "tree" ? treeState.f : mode === "formula" ? formulaState.f : circuitState.f;
-    values[row] = values[row] === 0 ? 1 : values[row] === 1 ? -1 : 0;
+    if (action === "unknown") {
+      values[row] = values[row] === -1 ? 0 : -1;
+    } else {
+      values[row] = values[row] === 0 ? 1 : 0;
+    }
     markEdited();
   }
 
@@ -1311,7 +1315,7 @@
             <button type="button" data-action="fill-truth" data-value="0" data-focus-key="truth-0" onclick={() => fillTruth(0)}>Все 0</button>
             <button type="button" data-action="fill-truth" data-value="1" data-focus-key="truth-1" onclick={() => fillTruth(1)}>Все 1</button>
           </div>
-          <p class="hint">Клик по значению f переключает 0 → 1 → «?» (не важно). Глубина — максимальное число тестов на пути.</p>
+          <p class="hint">Клик по f переключает 0/1; Shift+клик или долгое нажатие — «?» (не важно). Глубина — максимальное число тестов на пути.</p>
         {:else if mode === "formula"}
           <div class="enc-row">
             <div class="field">
@@ -1337,7 +1341,7 @@
             <button type="button" data-action="fill-truth" data-value="0" data-focus-key="truth-0" onclick={() => fillTruth(0)}>Все 0</button>
             <button type="button" data-action="fill-truth" data-value="1" data-focus-key="truth-1" onclick={() => fillTruth(1)}>Все 1</button>
           </div>
-          <p class="hint">Базис — AND, OR, XOR и одноместный NOT; дерево разбора не переиспользует результаты. «?» в таблице — безразличный набор.</p>
+          <p class="hint">Базис — AND, OR, XOR и одноместный NOT; дерево разбора не переиспользует результаты. Клик по f — 0/1, Shift+клик или долгое нажатие — «?» (безразличный набор).</p>
         {:else if mode === "circuit"}
           <div class="enc-row">
             <div class="field">
@@ -1363,7 +1367,7 @@
             <button type="button" data-action="fill-truth" data-value="0" data-focus-key="truth-0" onclick={() => fillTruth(0)}>Все 0</button>
             <button type="button" data-action="fill-truth" data-value="1" data-focus-key="truth-1" onclick={() => fillTruth(1)}>Все 1</button>
           </div>
-          <p class="hint">Базис: AND, OR, XOR, одноместный NOT. Схема читает только более ранние провода; «?» в таблице — безразличный набор.</p>
+          <p class="hint">Базис: AND, OR, XOR, одноместный NOT. Схема читает только более ранние провода. Клик по f — 0/1, Shift+клик или долгое нажатие — «?» (безразличный набор).</p>
         {:else if mode === "miter"}
           <div class="enc-miter-cost">
             {#if miterStats}
