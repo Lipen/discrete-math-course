@@ -565,12 +565,12 @@ _Атомарное высказывание_ --- это высказывани�
     [Коммутативность], [$p and q equiv q and p$], [$p or q equiv q or p$],
 
     [Ассоциативность],
-    [$(p and q) and r equiv p and (q and r)$],
-    [$(p or q) or r equiv p or (q or r)$],
+    [$(p and q) and r \ equiv p and (q and r)$],
+    [$(p or q) or r \ equiv p or (q or r)$],
 
     [Дистрибутивность],
-    [$p and (q or r) equiv (p and q) or (p and r)$],
-    [$p or (q and r) equiv (p or q) and (p or r)$],
+    [$p and (q or r) \ equiv (p and q) or (p and r)$],
+    [$p or (q and r) \ equiv (p or q) and (p or r)$],
 
     [Идемпотентность], [$p and p equiv p$], [$p or p equiv p$],
 
@@ -588,7 +588,7 @@ _Атомарное высказывание_ --- это высказывани�
 
     [Отрицание импликации], [$not (p imply q) equiv p and not q$], [---],
 
-    [Экспортация], [$(p and q) imply r equiv p imply (q imply r)$], [---],
+    [Экспортация], [$(p and q) imply r \ equiv p imply (q imply r)$], [---],
   )
 ]
 
