@@ -1,5 +1,6 @@
 <script>
   import { onMount } from "svelte";
+  import MathText from "./MathText.svelte";
   import { lockBodyScroll } from "./scroll-lock";
 
   let { eyebrow = "", title, description = "", onClose, children, footer, focusSelector = "" } = $props();
@@ -66,8 +67,8 @@
     <header class="modal-head">
       <div>
         {#if eyebrow}<div class="eyebrow">{eyebrow}</div>{/if}
-        <h2 id={titleId}>{title}</h2>
-        {#if description}<p>{description}</p>{/if}
+        <h2 id={titleId}><MathText text={title} /></h2>
+        {#if description}<p><MathText text={description} /></p>{/if}
       </div>
       <button bind:this={closeButton} type="button" class="modal-close" aria-label="Закрыть" onclick={onClose}>×</button>
     </header>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import MathText from "./MathText.svelte";
   import Modal from "./Modal.svelte";
 
   interface HelpContent {
@@ -58,9 +59,9 @@
   >?</button>
   {#if hovered && !open}
     <span class="help-tip" id={tipId} role="tooltip">
-      <b>{content.title ?? "Справка"}</b>
+      <b><MathText text={content.title ?? "Справка"} /></b>
       {#if content.summary}
-        <span>{content.summary}</span>
+        <span><MathText text={content.summary} /></span>
       {/if}
       <small>Нажмите, чтобы открыть подробную справку</small>
     </span>
@@ -77,7 +78,7 @@
     {#if content.details?.length}
       <ul class="help-details">
         {#each content.details as detail}
-          <li>{detail}</li>
+          <li><MathText text={detail} /></li>
         {/each}
       </ul>
     {/if}
