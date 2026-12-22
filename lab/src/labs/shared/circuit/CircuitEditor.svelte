@@ -20,6 +20,11 @@
   let dragging = $state(null);
   let pendingFrom = $state(null);
   let dragPosition = $state(null);
+  let dragCleanup = null;
+
+  $effect(() => () => {
+    dragCleanup?.();
+  });
 
   $effect(() => {
     void circuit;
@@ -134,14 +139,50 @@
     return values[portKey(wire.from.node, wire.from.port)] ?? 0;
   }
 
+  function clearDragListeners() {
+    if (dragCleanup) dragCleanup();
+  }
+
   function startDrag(event, node) {
     if (event.button !== 0) return;
     event.stopPropagation();
+    event.preventDefault();
+    event.currentTarget?.focus?.();
     onselect({ type: "node", id: node.id });
     const point = toSvg(event);
-    dragging = { id: node.id, dx: point.x - node.x, dy: point.y - node.y, startX: node.x, startY: node.y };
+    const pointerId = event.pointerId;
+    dragging = {
+      id: node.id,
+      dx: point.x - node.x,
+      dy: point.y - node.y,
+      startX: node.x,
+      startY: node.y,
+      pointerId,
+    };
     dragPosition = null;
-    svgEl?.setPointerCapture?.(event.pointerId);
+    try {
+      svgEl?.setPointerCapture?.(pointerId);
+    } catch {
+      // Захват указателя не критичен: ниже подстраховывают слушатели window.
+    }
+    const onMove = (moveEvent) => {
+      if (moveEvent.pointerId === pointerId) moveNode(moveEvent);
+    };
+    const onEnd = (endEvent) => {
+      if (endEvent.pointerId === pointerId) endDrag();
+    };
+    const onBlur = () => endDrag();
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onEnd);
+    window.addEventListener("pointercancel", onEnd);
+    window.addEventListener("blur", onBlur);
+    dragCleanup = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("pointercancel", onEnd);
+      window.removeEventListener("blur", onBlur);
+      dragCleanup = null;
+    };
   }
 
   function boundedNodePosition(node, x, y) {
@@ -163,17 +204,22 @@
     dragPosition = { id: dragging.id, x: position.x, y: position.y };
   }
 
-  function endDrag(event) {
+  function endDrag() {
     if (!dragging) return;
-    svgEl?.releasePointerCapture?.(event.pointerId);
     const drag = dragging;
     const position = dragPosition;
     dragging = null;
+    dragPosition = null;
+    clearDragListeners();
+    try {
+      svgEl?.releasePointerCapture?.(drag.pointerId);
+    } catch {
+      // Захват уже мог быть потерян браузером.
+    }
     const stillExists = circuit.nodes.some((node) => node.id === drag.id);
     if (position && stillExists && (position.x !== drag.startX || position.y !== drag.startY)) {
       onmovenode(drag.id, position.x, position.y);
     }
-    dragPosition = null;
   }
 
   function focusNode(node) {
@@ -297,9 +343,6 @@
     role="application"
     aria-label="Редактор логической схемы"
     tabindex="0"
-    onpointermove={moveNode}
-    onpointerup={endDrag}
-    onpointercancel={endDrag}
     onkeydown={keydown}
   >
     <defs>

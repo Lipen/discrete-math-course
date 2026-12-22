@@ -779,12 +779,13 @@ for (const page of pages) {
       const circuitNode = tab.locator(".circ-node").first();
       await circuitNode.scrollIntoViewIfNeeded();
       const circuitNodeBefore = await circuitNode.boundingBox();
+      const circuitTextBox = await circuitNode.locator("text").first().boundingBox();
       const circuitWireBefore = await tab
         .locator(".circ-wire-hit")
         .evaluateAll((paths) => paths.map((path) => path.getAttribute("d")).join("|"));
-      if (circuitNodeBefore) {
-        const sx = circuitNodeBefore.x + circuitNodeBefore.width / 2;
-        const sy = circuitNodeBefore.y + circuitNodeBefore.height / 2;
+      if (circuitNodeBefore && circuitTextBox) {
+        const sx = circuitTextBox.x + circuitTextBox.width / 2;
+        const sy = circuitTextBox.y + circuitTextBox.height / 2;
         await tab.mouse.move(sx, sy);
         await tab.mouse.down();
         await tab.mouse.move(sx + 40, sy + 24, { steps: 5 });
@@ -796,6 +797,8 @@ for (const page of pages) {
           failures.push(`${page}: провод не перестраивается во время перетаскивания узла`);
         await tab.mouse.up();
         await tab.waitForTimeout(100);
+        const circuitSelection = await tab.evaluate(() => window.getSelection()?.toString() ?? "");
+        if (circuitSelection) failures.push(`${page}: при перетаскивании узла выделился текст «${circuitSelection}»`);
         const circuitNodeAfter = await circuitNode.boundingBox();
         if (
           !circuitNodeAfter ||
@@ -808,6 +811,16 @@ for (const page of pages) {
           .evaluateAll((paths) => paths.map((path) => path.getAttribute("d")).join("|"));
         if (circuitWireBefore === circuitWireAfter)
           failures.push(`${page}: провод не перетрассировался после перемещения узла`);
+        await tab.mouse.move(sx + 120, sy + 80, { steps: 3 });
+        await tab.waitForTimeout(40);
+        const circuitNodeSettled = await circuitNode.boundingBox();
+        if (
+          circuitNodeAfter &&
+          circuitNodeSettled &&
+          (Math.abs(circuitNodeSettled.x - circuitNodeAfter.x) > 1 ||
+            Math.abs(circuitNodeSettled.y - circuitNodeAfter.y) > 1)
+        )
+          failures.push(`${page}: узел продолжил двигаться после отпускания кнопки`);
       }
       if ((await tab.locator(".timing-canvas").count()) !== 1)
         failures.push(`${page}: временная диаграмма схемы не показана сразу`);
