@@ -1257,6 +1257,27 @@
   display: none;
 }
 
+.lab-app .hamming-app .hm-array-link {
+  margin-top: 10px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.lab-app .hamming-app .hm-array-link:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lab-app .hamming-app .hm-array-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .lab-app .hamming-app .hm-array-table {
   width: max-content;
   min-width: 100%;

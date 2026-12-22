@@ -890,6 +890,9 @@
                 </span>
               {/if}
             </div>
+            <button type="button" class="hm-array-link" onclick={() => (activeTab = "array")}>
+              Показать строку в стандартном расположении
+            </button>
           </div>
         </div>
       </Panel>
@@ -1381,6 +1384,9 @@
                 переданное <Formula tex="c" />.
               {/if}
             </p>
+            <button type="button" class="hm-array-link" onclick={() => (activeTab = "array")}>
+              Сравнить со стандартным расположением
+            </button>
           </div>
         </div>
       </Panel>
