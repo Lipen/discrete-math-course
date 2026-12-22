@@ -2,9 +2,10 @@
 
 import { describe, expect, test } from "bun:test";
 import { dfaPresets, encodeDfa } from "../src/domain/encoding/automaton";
-import { circuitPresets, encodeCircuit } from "../src/domain/encoding/circuit";
+import { applyGate, circuitPresets, encodeCircuit } from "../src/domain/encoding/circuit";
 import { type Formula, solve, unsatisfiedClauses } from "../src/domain/encoding/cnf";
 import { colorPresets, encodeColoring } from "../src/domain/encoding/color";
+import { encodeFormula, formulaPresets, formulaText } from "../src/domain/encoding/formula";
 import { encodeGraph, graphPresets } from "../src/domain/encoding/graph";
 import { encodeHamilton, hamiltonPresets } from "../src/domain/encoding/hamilton";
 import { petersenEdges } from "../src/domain/encoding/petersen";
@@ -27,6 +28,17 @@ function checkPresets<T>(presets: EncodingPreset<T>[], encode: (input: T) => Bui
     const built = encode(preset.input);
     checkBuilt(built, preset.expect === "sat");
   }
+}
+
+function referenceOutput(gates: Array<{ type: Parameters<typeof applyGate>[0]; a: number; b: number }>): number[] {
+  return Array.from({ length: 8 }, (_, row) => {
+    const values = new Array(3 + gates.length).fill(false);
+    for (let wire = 0; wire < 3; wire++) values[wire] = ((row >> (2 - wire)) & 1) === 1;
+    gates.forEach((gate, index) => {
+      values[3 + index] = applyGate(gate.type, values[gate.a], values[gate.b]);
+    });
+    return values[3 + gates.length - 1] ? 1 : 0;
+  });
 }
 
 describe("DPLL", () => {
@@ -212,6 +224,31 @@ describe("decision tree", () => {
     expect(and3Reason).toContain("Дерево глубины 2 невозможно");
     expect(and3Reason).toContain("x1=1");
   });
+
+  test("preset references match the function", () => {
+    for (const preset of treePresets) {
+      const reference = preset.reference;
+      expect(reference).toBeDefined();
+      if (!reference) continue;
+      const leavesFrom = 2 ** preset.input.depth - 1;
+      for (let row = 0; row < 8; row++) {
+        let node = 0;
+        while (node < leavesFrom) {
+          const variable = reference.tests[node];
+          const bit = (row >> (2 - variable)) & 1;
+          node = bit === 0 ? 2 * node + 1 : 2 * node + 2;
+        }
+        expect(reference.labels[node]).toBe(preset.input.f[row]);
+      }
+    }
+  });
+
+  test("don't-care rows drop the constraint", () => {
+    const full = encodeTree({ f: [0, 0, 0, 0, 0, 0, 0, 1], depth: 1 });
+    expect(solve(full.formula).model).toBeNull();
+    const partial = encodeTree({ f: [-1, -1, -1, -1, -1, -1, -1, 1], depth: 1 });
+    expect(solve(partial.formula).model).not.toBeNull();
+  });
 });
 
 describe("circuit synthesis", () => {
@@ -232,6 +269,93 @@ describe("circuit synthesis", () => {
     const witness = two.decode(model);
     expect(witness).not.toBeNull();
     expect(witness?.gates.every((gate) => gate.type === "XOR" || gate.type === "NOT")).toBe(true);
+  });
+
+  test("NOT gate has a single input and preset references match", () => {
+    const neg = encodeCircuit({ f: [1, 1, 1, 1, 0, 0, 0, 0], gates: 1 });
+    const result = solve(neg.formula);
+    expect(result.model).not.toBeNull();
+    if (!result.model) return;
+    const witness = neg.decode(result.model);
+    expect(witness?.gates[0].type).toBe("NOT");
+    expect(witness?.gates[0].a).toBe(witness?.gates[0].b);
+    for (const preset of circuitPresets) {
+      const reference = preset.reference;
+      expect(reference).toBeDefined();
+      if (!reference) continue;
+      for (const gate of reference.gates) if (gate.type === "NOT") expect(gate.a).toBe(gate.b);
+      expect(referenceOutput(reference.gates)).toEqual(preset.input.f);
+    }
+  });
+
+  test("don't-care rows drop the constraint", () => {
+    const full = encodeCircuit({ f: [0, 0, 0, 0, 0, 0, 0, 1], gates: 1 });
+    expect(solve(full.formula).model).toBeNull();
+    const partial = encodeCircuit({ f: [-1, -1, -1, -1, -1, -1, -1, 1], gates: 1 });
+    expect(solve(partial.formula).model).not.toBeNull();
+  });
+});
+
+describe("formula tree", () => {
+  test("presets solve as declared", () => {
+    checkPresets(formulaPresets, (input) => encodeFormula(input));
+  });
+
+  test("preset references are tree formulas matching the function", () => {
+    for (const preset of formulaPresets) {
+      const reference = preset.reference;
+      expect(reference).toBeDefined();
+      if (!reference) continue;
+      const gates = reference.gates;
+      const uses = new Array(gates.length).fill(0);
+      gates.forEach((gate, index) => {
+        expect(gate.a).toBeLessThan(3 + index);
+        expect(gate.b).toBeLessThan(3 + index);
+        if (gate.type === "NOT") expect(gate.a).toBe(gate.b);
+        if (gate.a >= 3) uses[gate.a - 3] += 1;
+        if (gate.type !== "NOT" && gate.b >= 3) uses[gate.b - 3] += 1;
+      });
+      expect(uses[gates.length - 1]).toBe(0);
+      expect(uses.slice(0, -1).every((count) => count === 1)).toBe(true);
+      expect(referenceOutput(gates)).toEqual(preset.input.f);
+      expect(formulaText(gates).length).toBeGreaterThan(0);
+    }
+  });
+
+  test("budget changes the answer", () => {
+    expect(solve(encodeFormula({ f: [0, 1, 1, 0, 1, 0, 0, 1], gates: 1 }).formula).model).toBeNull();
+    expect(solve(encodeFormula({ f: [0, 0, 0, 0, 0, 0, 0, 1], gates: 1 }).formula).model).toBeNull();
+    expect(solve(encodeFormula({ f: [0, 0, 0, 1, 0, 1, 1, 1], gates: 3 }).formula).model).toBeNull();
+  });
+
+  test("witness is a tree and matches the function", () => {
+    const built = encodeFormula({ f: [0, 1, 0, 1, 0, 0, 1, 1], gates: 4 });
+    const result = solve(built.formula);
+    expect(result.model).not.toBeNull();
+    if (!result.model) return;
+    const witness = built.decode(result.model);
+    expect(witness).not.toBeNull();
+    if (!witness) return;
+    const uses = new Array(witness.gates.length).fill(0);
+    witness.gates.forEach((gate, index) => {
+      if (gate.type === "NOT") expect(gate.a).toBe(gate.b);
+      if (gate.a >= 3) uses[gate.a - 3] += 1;
+      if (gate.type !== "NOT" && gate.b >= 3) uses[gate.b - 3] += 1;
+      expect(gate.a).toBeLessThan(3 + index);
+      expect(gate.b).toBeLessThan(3 + index);
+    });
+    expect(uses.slice(0, -1).every((count) => count === 1)).toBe(true);
+    const target = [0, 1, 0, 1, 0, 0, 1, 1];
+    for (let row = 0; row < 8; row++) {
+      expect(witness.values[witness.output][row] ? 1 : 0).toBe(target[row]);
+    }
+  });
+
+  test("don't-care rows drop the constraint", () => {
+    const full = encodeFormula({ f: [0, 0, 0, 0, 0, 0, 0, 1], gates: 1 });
+    expect(solve(full.formula).model).toBeNull();
+    const partial = encodeFormula({ f: [-1, -1, -1, -1, -1, -1, -1, 1], gates: 1 });
+    expect(solve(partial.formula).model).not.toBeNull();
   });
 });
 

@@ -4,6 +4,7 @@ import { CnfBuilder } from "./cnf";
 import type { Built, EncodingPreset } from "./types";
 
 export interface TreeInput {
+  /** Значения функции на восьми наборах: 0, 1 или -1 («не важно»). */
   f: number[];
   depth: number;
 }
@@ -13,6 +14,24 @@ export interface TreeWitness {
   tests: number[];
   labels: number[];
   leavesFrom: number;
+}
+
+export interface TreeReference {
+  tests: number[];
+  labels: number[];
+}
+
+/** Компактная запись дерева решений как вложенного условия. */
+export function decisionTreeText(tests: number[], labels: number[], depth: number): string {
+  function walk(node: number, level: number): string {
+    if (level === depth) return String(labels[node]);
+    const zero = walk(2 * node + 1, level + 1);
+    const one = walk(2 * node + 2, level + 1);
+    if (zero === one) return zero;
+    return `(x${tests[node] + 1} ? ${one} : ${zero})`;
+  }
+  const text = walk(0, 0);
+  return text.startsWith("(") && text.endsWith(")") ? text.slice(1, -1) : text;
 }
 
 const N = 3;
@@ -72,6 +91,7 @@ export function encodeTree(input: TreeInput): Built<TreeWitness> {
   }
 
   for (let row = 0; row < 1 << N; row++) {
+    if (f[row] === -1) continue;
     for (let leaf = leavesFrom; leaf < nodeCount; leaf++) {
       builder.add([-reach[row][leaf], f[row] === 1 ? label[leaf] : -label[leaf]], "leaf");
     }
@@ -94,7 +114,7 @@ export function encodeTree(input: TreeInput): Built<TreeWitness> {
       for (let row = 0; row < 1 << N; row++) {
         let node = 0;
         while (node < leavesFrom) node = bitAt(row, tests[node]) === 0 ? 2 * node + 1 : 2 * node + 2;
-        if (labels[node] !== f[row]) return null;
+        if (f[row] !== -1 && labels[node] !== f[row]) return null;
       }
       return { depth, tests, labels, leavesFrom };
     },
@@ -146,7 +166,11 @@ function impossibilityCertificate(f: number[], depth: number): TreeCertificate |
   function solve(fixed: number[], remaining: number): TreeCertificate | null {
     const key = `${fixed.map((value) => (value === -1 ? "*" : String(value))).join("")}:${remaining}`;
     if (cache.has(key)) return cache.get(key) ?? null;
-    const rows = rowsFor(fixed);
+    const rows = rowsFor(fixed).filter((row) => f[row] !== -1);
+    if (rows.length === 0) {
+      cache.set(key, null);
+      return null;
+    }
     const firstValue = f[rows[0]];
     const differing = rows.find((row) => f[row] !== firstValue);
     if (differing === undefined) {
@@ -205,7 +229,8 @@ function hasConstantSubcubeAtDepth(f: number[], depth: number): boolean {
       for (let index = 0; index < fixedVariables.length; index++) {
         fixed[fixedVariables[index]] = (assignment >> (fixedVariables.length - 1 - index)) & 1;
       }
-      const rows = rowsFor(fixed);
+      const rows = rowsFor(fixed).filter((row) => f[row] !== -1);
+      if (rows.length === 0) continue;
       const firstValue = f[rows[0]];
       if (rows.every((row) => f[row] === firstValue)) return true;
     }
@@ -251,29 +276,45 @@ function binary(row: number): string {
   return row.toString(2).padStart(N, "0");
 }
 
-export const treePresets: EncodingPreset<TreeInput>[] = [
+export const treePresets: Array<EncodingPreset<TreeInput> & { reference?: TreeReference }> = [
   {
     id: "majority",
     label: "Медиана трёх",
     input: { f: [0, 0, 0, 1, 0, 1, 1, 1], depth: 3 },
     expect: "sat",
+    reference: {
+      tests: [0, 1, 1, 2, 2, 2, 2],
+      labels: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1],
+    },
   },
   {
     id: "parity",
     label: "Чётность трёх",
     input: { f: [0, 1, 1, 0, 1, 0, 0, 1], depth: 3 },
     expect: "sat",
+    reference: {
+      tests: [0, 1, 1, 2, 2, 2, 2],
+      labels: [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1],
+    },
   },
   {
     id: "and3",
     label: "Конъюнкция трёх",
     input: { f: [0, 0, 0, 0, 0, 0, 0, 1], depth: 3 },
     expect: "sat",
+    reference: {
+      tests: [0, 1, 1, 2, 2, 2, 2],
+      labels: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    },
   },
   {
     id: "mux",
     label: "Мультиплексор",
     input: { f: [0, 1, 0, 1, 0, 0, 1, 1], depth: 2 },
     expect: "sat",
+    reference: {
+      tests: [0, 2, 1],
+      labels: [0, 0, 0, 0, 1, 0, 1],
+    },
   },
 ];

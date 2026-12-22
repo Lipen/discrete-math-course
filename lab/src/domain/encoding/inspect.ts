@@ -4,18 +4,20 @@ import type { DfaInput, DfaWitness } from "./automaton";
 import type { CircuitInput, CircuitWitness, GateType } from "./circuit";
 import type { Clause, Formula } from "./cnf";
 import type { ColorInput, ColorWitness } from "./color";
+import type { FormulaInput, FormulaWitness } from "./formula";
 import type { GraphInput, GraphWitness } from "./graph";
 import type { HamiltonInput, HamiltonWitness } from "./hamilton";
 import type { MiterInput, MiterWitness } from "./miter";
 import type { TreeInput, TreeWitness } from "./tree";
 
-export type EncodingKind = "color" | "hamilton" | "automaton" | "tree" | "circuit" | "graph" | "miter";
+export type EncodingKind = "color" | "hamilton" | "automaton" | "tree" | "formula" | "circuit" | "graph" | "miter";
 
 interface WitnessMap {
   color: ColorWitness;
   hamilton: HamiltonWitness;
   automaton: DfaWitness;
   tree: TreeWitness;
+  formula: FormulaWitness;
   circuit: CircuitWitness;
   graph: GraphWitness;
   miter: MiterWitness;
@@ -26,6 +28,7 @@ interface InputMap {
   hamilton: HamiltonInput;
   automaton: DfaInput;
   tree: TreeInput;
+  formula: FormulaInput;
   circuit: CircuitInput;
   graph: GraphInput;
   miter: MiterInput;
@@ -42,6 +45,7 @@ export type InspectionContext = {
 }[EncodingKind];
 
 type ContextOf<K extends EncodingKind> = Extract<InspectionContext, { kind: K }>;
+type GateContext = Extract<InspectionContext, { kind: "circuit" | "formula" }>;
 
 export interface TransitionRef {
   q: number;
@@ -1002,7 +1006,7 @@ function wireValue(witness: CircuitWitness, wire: number, row: number): boolean 
   return values[row] ?? null;
 }
 
-function circuitClauseSpec(ctx: ContextOf<"circuit">, clause: Clause): ClauseSpec | null {
+function circuitClauseSpec(ctx: GateContext, clause: Clause): ClauseSpec | null {
   const entries: Array<{ ref: CircuitRef; pos: boolean }> = [];
   for (const lit of clause.lits) {
     const ref = parseCircuitVar(ctx.formula, Math.abs(lit));
@@ -1063,6 +1067,34 @@ function circuitClauseSpec(ctx: ContextOf<"circuit">, clause: Clause): ClauseSpe
       };
     }
     return null;
+  }
+  if (clause.group === "unary") {
+    const typeEntry = entries.find(({ ref }) => ref.type === "type");
+    if (!typeEntry) return null;
+    if (typeEntry.ref.type !== "type" || typeEntry.ref.gateType !== "NOT") return null;
+    const gate = typeEntry.ref.gate;
+    const selectors = entries.filter(({ ref }) => ref.type === "selector");
+    if (selectors.length !== 2) return null;
+    const refs = selectors.map(({ ref }) => ref as Extract<CircuitRef, { type: "selector" }>);
+    if (refs.some((ref) => ref.gate !== gate) || refs[0].wire !== refs[1].wire) return null;
+    const wire = refs[0].wire;
+    const subject = ctx.kind === "formula" ? "Операция" : "Вентиль";
+    if (witness) {
+      const item = witness.gates[gate];
+      facts.push(
+        fact(
+          ctx.kind === "formula" ? "Операция в объекте" : "Вентиль в объекте",
+          `g${gate + 1} = ${item.type}, a = ${wireName(item.a)}, b = ${wireName(item.b)}`,
+          item.type === "NOT" ? "ok" : "muted",
+        ),
+      );
+    }
+    return {
+      title: `${subject} g${gate + 1} · NOT: один вход`,
+      semantic: `Если ${ctx.kind === "formula" ? "операция" : "вентиль"} g${gate + 1} имеет тип NOT, оба слота указывают на ${wireName(wire)}: у отрицания один вход.`,
+      highlights: { gates: [gate] },
+      facts,
+    };
   }
   if (clause.group === "output") {
     if (entries.length !== 1 || entries[0].ref.type !== "value") return null;
@@ -1219,7 +1251,127 @@ function circuitClauseSpec(ctx: ContextOf<"circuit">, clause: Clause): ClauseSpe
   return null;
 }
 
-function circuitVarSpec(ctx: ContextOf<"circuit">, id: number): VariableSpec | null {
+function formulaUseGate(ref: CircuitRef): { used: number; reader: number } | null {
+  if (ref.type === "selector" && ref.slot === "a" && ref.wire >= 3) {
+    return { used: ref.wire - 3, reader: ref.gate };
+  }
+  if (ref.type === "useB") {
+    return { used: ref.gate, reader: ref.later };
+  }
+  return null;
+}
+
+function formulaReaders(witness: FormulaWitness, gate: number): number[] {
+  const readers: number[] = [];
+  witness.gates.forEach((item, index) => {
+    if (index <= gate) return;
+    if (item.a === 3 + gate || (item.type !== "NOT" && item.b === 3 + gate)) readers.push(index);
+  });
+  return readers;
+}
+
+function formulaClauseSpec(ctx: ContextOf<"formula">, clause: Clause): ClauseSpec | null {
+  const entries: Array<{ ref: CircuitRef; pos: boolean }> = [];
+  for (const lit of clause.lits) {
+    const ref = parseCircuitVar(ctx.formula, Math.abs(lit));
+    if (!ref) return null;
+    entries.push({ ref, pos: lit > 0 });
+  }
+  if (!entries.length) return null;
+  const witness = ctx.witness;
+  const facts: InspectFact[] = [];
+  if (clause.group === "tree") {
+    const useEntry = entries.find(({ ref }) => ref.type === "useB");
+    const hasSelectorB = entries.some(({ ref }) => ref.type === "selector" && ref.slot === "b");
+    const hasNotType = entries.some(({ ref }) => ref.type === "type" && ref.gateType === "NOT");
+    if (useEntry && useEntry.ref.type === "useB" && (hasSelectorB || hasNotType)) {
+      const use = useEntry.ref;
+      const selectorEntry = entries.find(({ ref }) => ref.type === "selector" && ref.slot === "b");
+      if (selectorEntry && selectorEntry.ref.type === "selector") {
+        const selector = selectorEntry.ref;
+        if (selector.gate !== use.later || selector.wire !== 3 + use.gate) return null;
+        if (witness) {
+          const item = witness.gates[use.later];
+          facts.push(
+            fact(
+              "Вход b в объекте",
+              `g${use.later + 1}.b = ${wireName(item.b)}`,
+              item.type !== "NOT" && item.b === 3 + use.gate ? "ok" : "muted",
+            ),
+          );
+        }
+        return {
+          title: `Операция g${use.gate + 1} в g${use.later + 1} · вход b`,
+          semantic: `u(${use.later + 1},${use.gate + 1}) истинна, если операция g${use.later + 1} читает результат g${use.gate + 1} через вход b и не является NOT.`,
+          highlights: { gates: [use.gate, use.later] },
+          facts,
+        };
+      }
+      const typeEntry = entries.find(({ ref }) => ref.type === "type");
+      if (
+        typeEntry &&
+        typeEntry.ref.type === "type" &&
+        typeEntry.ref.gate === use.later &&
+        typeEntry.ref.gateType === "NOT"
+      ) {
+        if (witness) facts.push(fact("Операция в объекте", `g${use.later + 1} = ${witness.gates[use.later].type}`));
+        return {
+          title: `u(${use.later + 1},${use.gate + 1}) · не для NOT`,
+          semantic: `У операции g${use.later + 1} типа NOT один аргумент, поэтому u(${use.later + 1},${use.gate + 1}) ложна.`,
+          highlights: { gates: [use.gate, use.later] },
+          facts,
+        };
+      }
+      return null;
+    }
+    const parsed = entries.map(({ ref }) => formulaUseGate(ref));
+    if (parsed.some((item) => item === null)) return null;
+    const uses = parsed as Array<{ used: number; reader: number }>;
+    const gate = uses[0].used;
+    if (uses.some((item) => item.used !== gate)) return null;
+    const readers = [...new Set(uses.map((item) => item.reader))];
+    if (entries.every(({ pos }) => pos)) {
+      if (witness) {
+        const actual = formulaReaders(witness, gate);
+        facts.push(
+          fact(
+            "Читатели в объекте",
+            actual.length ? actual.map((index) => `g${index + 1}`).join(", ") : "нет",
+            actual.length === 1 ? "ok" : "bad",
+          ),
+        );
+      }
+      return {
+        title: `Операция g${gate + 1} · используется`,
+        semantic: `Результат операции g${gate + 1} обязан войти ровно в одну более позднюю операцию: формула — дерево, а не схема с общими проводами.`,
+        highlights: { gates: [gate, ...readers] },
+        facts,
+      };
+    }
+    if (entries.length === 2 && entries.every(({ pos }) => !pos)) {
+      if (witness) {
+        const actual = formulaReaders(witness, gate);
+        facts.push(
+          fact(
+            "Читатели в объекте",
+            actual.length ? actual.map((index) => `g${index + 1}`).join(", ") : "нет",
+            actual.length <= 1 ? "ok" : "bad",
+          ),
+        );
+      }
+      return {
+        title: `Операция g${gate + 1} · один читатель`,
+        semantic: `Результат операции g${gate + 1} не может читаться двумя более поздними операциями (${readers.map((index) => `g${index + 1}`).join(", ")}) одновременно.`,
+        highlights: { gates: [gate, ...readers] },
+        facts,
+      };
+    }
+    return null;
+  }
+  return null;
+}
+
+function circuitVarSpec(ctx: GateContext, id: number): VariableSpec | null {
   const ref = parseCircuitVar(ctx.formula, id);
   if (!ref) return null;
   const facts: InspectFact[] = [];
@@ -1647,7 +1799,9 @@ export function describeClause(ctx: InspectionContext, index: number): Inspectio
   else if (ctx.kind === "automaton") spec = dfaClauseSpec(ctx, clause);
   else if (ctx.kind === "tree") spec = treeClauseSpec(ctx, clause);
   else if (ctx.kind === "circuit") spec = circuitClauseSpec(ctx, clause);
-  else if (ctx.kind === "miter") spec = miterClauseSpec(ctx, clause);
+  else if (ctx.kind === "formula") {
+    spec = clause.group === "tree" ? formulaClauseSpec(ctx, clause) : circuitClauseSpec(ctx, clause);
+  } else if (ctx.kind === "miter") spec = miterClauseSpec(ctx, clause);
   else spec = graphClauseSpec(ctx, clause);
   return buildClauseInspection(ctx, index, spec);
 }
@@ -1659,7 +1813,7 @@ export function describeVariable(ctx: InspectionContext, id: number): Inspection
   else if (ctx.kind === "hamilton") spec = hamiltonVarSpec(ctx, id);
   else if (ctx.kind === "automaton") spec = dfaVarSpec(ctx, id);
   else if (ctx.kind === "tree") spec = treeVarSpec(ctx, id);
-  else if (ctx.kind === "circuit") spec = circuitVarSpec(ctx, id);
+  else if (ctx.kind === "circuit" || ctx.kind === "formula") spec = circuitVarSpec(ctx, id);
   else if (ctx.kind === "miter") spec = miterVarSpec(ctx, id);
   else spec = graphVarSpec(ctx, id);
   return buildVariableInspection(ctx, id, spec);

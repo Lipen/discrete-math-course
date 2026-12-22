@@ -17,13 +17,13 @@
           <td>
             <button
               type="button"
-              class={"enc-bit" + (value === 1 ? " on" : "")}
+              class={"enc-bit" + (value === 1 ? " on" : "") + (value === -1 ? " unknown" : "")}
               data-action="truth"
               data-row={String(row)}
               aria-pressed={value === 1 ? "true" : "false"}
-              aria-label={`Значение на наборе ${row.toString(2).padStart(3, "0")}`}
+              aria-label={`Значение на наборе ${row.toString(2).padStart(3, "0")}: ${value === -1 ? "не важно" : value}`}
               onclick={() => onToggle(row)}
-            >{value}</button>
+            >{value === -1 ? "?" : value}</button>
           </td>
         </tr>
       {/each}

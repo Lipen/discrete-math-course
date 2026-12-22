@@ -15,4 +15,6 @@ export interface EncodingPreset<T> {
   label: string;
   input: T;
   expect: "sat" | "unsat";
+  /** Известное (эталонное) решение для пресета; показывается в лаборатории. */
+  reference?: unknown;
 }

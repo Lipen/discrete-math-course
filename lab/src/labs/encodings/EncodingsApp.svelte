@@ -1,20 +1,22 @@
 <script>
   import { tick } from "svelte";
   import { dfaPresets, encodeDfa, normalizeWord } from "../../domain/encoding/automaton";
-  import { circuitPresets, encodeCircuit, GATE_TYPES } from "../../domain/encoding/circuit";
+  import { circuitPresets, circuitProgram, encodeCircuit, GATE_TYPES } from "../../domain/encoding/circuit";
   import { solve } from "../../domain/encoding/cnf";
   import { colorPresets, encodeColoring } from "../../domain/encoding/color";
+  import { encodeFormula, formulaPresets, formulaText } from "../../domain/encoding/formula";
   import { encodeGraph, graphPresets } from "../../domain/encoding/graph";
   import { edgeKey, graphical, mantelBound } from "../../domain/encoding/graph-utils";
   import { encodeHamilton, hamiltonPresets } from "../../domain/encoding/hamilton";
   import { describeClause, describeVariable } from "../../domain/encoding/inspect";
   import { encodeMiter, miterCost, miterPresets } from "../../domain/encoding/miter";
-  import { encodeTree, treePresets } from "../../domain/encoding/tree";
+  import { decisionTreeText, encodeTree, treePresets } from "../../domain/encoding/tree";
   import CircuitWitness from "./CircuitWitness.svelte";
   import ColorWitness from "./ColorWitness.svelte";
   import DfaWitness from "./DfaWitness.svelte";
   import EdgeList from "./EdgeList.svelte";
   import FormulaSection from "./FormulaSection.svelte";
+  import FormulaWitness from "./FormulaWitness.svelte";
   import Formula from "../shared/Formula.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import GraphPreview from "./GraphPreview.svelte";
@@ -36,6 +38,7 @@
   let hamiltonState = $state(clone(hamiltonPresets[0].input));
   let dfaState = $state(clone(dfaPresets[0].input));
   let treeState = $state(clone(treePresets[0].input));
+  let formulaState = $state(clone(formulaPresets[0].input));
   let circuitState = $state(clone(circuitPresets[0].input));
   let graphState = $state(clone(graphPresets[0].input));
   let miterState = $state(clone(miterPresets[0].input));
@@ -66,6 +69,7 @@
     hamilton: hamiltonPresets[0].id,
     automaton: dfaPresets[0].id,
     tree: treePresets[0].id,
+    formula: formulaPresets[0].id,
     circuit: circuitPresets[0].id,
     graph: graphPresets[0].id,
     miter: miterPresets[0].id,
@@ -76,6 +80,7 @@
     if (mode === "hamilton") return encodeHamilton(hamiltonState).formula;
     if (mode === "automaton") return encodeDfa(dfaState).formula;
     if (mode === "tree") return encodeTree(treeState).formula;
+    if (mode === "formula") return encodeFormula(formulaState).formula;
     if (mode === "circuit") return encodeCircuit(circuitState).formula;
     if (mode === "miter") return encodeMiter(miterState).formula;
     return encodeGraph(graphState).formula;
@@ -99,6 +104,7 @@
     if (mode === "automaton")
       return `${dfaState.words.length} ${pluralRu(dfaState.words.length, "слово", "слова", "слов")} · ${dfaState.k} сост.`;
     if (mode === "tree") return `3 переменные · глубина ${treeState.depth}`;
+    if (mode === "formula") return `3 переменные · ${formulaState.gates} оп.`;
     if (mode === "circuit") return `3 переменные · ${circuitState.gates} вент.`;
     if (mode === "miter")
       return `${miterState.n} ${pluralRu(miterState.n, "вход", "входа", "входов")} · ${miterState.left.length + miterState.right.length} вент.`;
@@ -118,6 +124,7 @@
       return `ДКА на ${states} ${pluralRu(states, "состояние", "состояния", "состояний")}`;
     }
     if (mode === "tree") return `дерево глубины ${witness.depth}`;
+    if (mode === "formula") return `дерево разбора · ${witness.gates.length} оп.`;
     if (mode === "circuit") {
       const gates = witness.gates.length;
       return `${gates} ${pluralRu(gates, "вентиль", "вентиля", "вентилей")}`;
@@ -217,6 +224,14 @@
         model,
         input: treeState,
         witness: lastWitness?.mode === "tree" ? lastWitness.data : null,
+      };
+    if (mode === "formula")
+      return {
+        kind: "formula",
+        formula,
+        model,
+        input: formulaState,
+        witness: lastWitness?.mode === "formula" ? lastWitness.data : null,
       };
     if (mode === "circuit")
       return {
@@ -323,6 +338,25 @@
       { label: "узлов", value: String(result.stats.nodes) },
       { label: "время", value: timeLabel(lastElapsed) },
     ];
+  });
+
+  const reference = $derived.by(() => {
+    if (mode === "tree") {
+      const preset = treePresets.find((item) => item.id === chosen.tree);
+      if (!preset?.reference) return null;
+      return { label: preset.label, text: decisionTreeText(preset.reference.tests, preset.reference.labels, preset.input.depth) };
+    }
+    if (mode === "formula") {
+      const preset = formulaPresets.find((item) => item.id === chosen.formula);
+      if (!preset?.reference) return null;
+      return { label: preset.label, text: formulaText(preset.reference.gates) };
+    }
+    if (mode === "circuit") {
+      const preset = circuitPresets.find((item) => item.id === chosen.circuit);
+      if (!preset?.reference) return null;
+      return { label: preset.label, text: circuitProgram(preset.reference.gates) };
+    }
+    return null;
   });
 
   const quest = $derived(metaOf(mode));
@@ -467,6 +501,7 @@
       hamiltonState.edges = trimEdges(hamiltonState.edges, value);
     } else if (param === "dfa-k") dfaState.k = value;
     else if (param === "tree-depth") treeState.depth = value;
+    else if (param === "formula-gates") formulaState.gates = value;
     else if (param === "circuit-gates") circuitState.gates = value;
     else if (param === "graph-n") {
       const previous = graphState.degrees;
@@ -509,6 +544,10 @@
       const preset = treePresets.find((item) => item.id === id);
       if (!preset) return;
       treeState = clone(preset.input);
+    } else if (mode === "formula") {
+      const preset = formulaPresets.find((item) => item.id === id);
+      if (!preset) return;
+      formulaState = clone(preset.input);
     } else if (mode === "circuit") {
       const preset = circuitPresets.find((item) => item.id === id);
       if (!preset) return;
@@ -576,6 +615,22 @@
         let node = 0;
         while (node < leavesFrom) node = bitAt(row, tests[node]) === 0 ? 2 * node + 1 : 2 * node + 2;
         return labels[node];
+      });
+    } else if (mode === "formula") {
+      formulaState.gates = 2 + Math.floor(Math.random() * 2);
+      const gates = Array.from({ length: formulaState.gates }, (_, index) => {
+        const type = GATE_TYPES[Math.floor(Math.random() * GATE_TYPES.length)];
+        const a = index === 0 ? Math.floor(Math.random() * 3) : 3 + index - 1;
+        const b = type === "NOT" ? a : Math.floor(Math.random() * 3);
+        return { type, a, b };
+      });
+      formulaState.f = Array.from({ length: 8 }, (_, row) => {
+        const values = new Array(3 + gates.length).fill(false);
+        for (let wire = 0; wire < 3; wire++) values[wire] = bitAt(row, wire) === 1;
+        gates.forEach((gate, index) => {
+          values[3 + index] = gateValue(gate.type, values[gate.a], values[gate.b]);
+        });
+        return values[3 + gates.length - 1] ? 1 : 0;
       });
     } else if (mode === "circuit") {
       circuitState.gates = 2 + Math.floor(Math.random() * 2);
@@ -682,13 +737,14 @@
   }
 
   function toggleTruth(row) {
-    const values = mode === "tree" ? treeState.f : circuitState.f;
-    values[row] = values[row] === 1 ? 0 : 1;
+    const values = mode === "tree" ? treeState.f : mode === "formula" ? formulaState.f : circuitState.f;
+    values[row] = values[row] === 0 ? 1 : values[row] === 1 ? -1 : 0;
     markEdited();
   }
 
   function fillTruth(value) {
     if (mode === "tree") treeState.f = new Array(8).fill(value);
+    else if (mode === "formula") formulaState.f = new Array(8).fill(value);
     else if (mode === "circuit") circuitState.f = new Array(8).fill(value);
     markEdited();
     clearWordUi();
@@ -817,6 +873,7 @@
         color: colorState,
         automaton: dfaState,
         tree: treeState,
+        formula: formulaState,
         circuit: circuitState,
       });
       if (minimum) lastMin = minimum;
@@ -850,6 +907,7 @@
     else if (mode === "hamilton") solveScenario(encodeHamilton(hamiltonState), "hamilton");
     else if (mode === "automaton") solveScenario(encodeDfa(dfaState), "automaton");
     else if (mode === "tree") solveScenario(encodeTree(treeState), "tree");
+    else if (mode === "formula") solveScenario(encodeFormula(formulaState), "formula");
     else if (mode === "circuit") solveScenario(encodeCircuit(circuitState), "circuit");
     else if (mode === "miter") solveScenario(encodeMiter(miterState), "miter");
     else solveScenario(encodeGraph(graphState), "graph");
@@ -1253,7 +1311,33 @@
             <button type="button" data-action="fill-truth" data-value="0" data-focus-key="truth-0" onclick={() => fillTruth(0)}>Все 0</button>
             <button type="button" data-action="fill-truth" data-value="1" data-focus-key="truth-1" onclick={() => fillTruth(1)}>Все 1</button>
           </div>
-          <p class="hint">Клик по значению f переключает бит. Глубина — максимальное число тестов на пути.</p>
+          <p class="hint">Клик по значению f переключает 0 → 1 → «?» (не важно). Глубина — максимальное число тестов на пути.</p>
+        {:else if mode === "formula"}
+          <div class="enc-row">
+            <div class="field">
+              <span class="field-label">Операций</span>
+              <div class="segmented" role="group" aria-label="Операций">
+                {#each [1, 2, 3, 4, 5] as value (value)}
+                  <button
+                    type="button"
+                    class={value === formulaState.gates ? "active" : ""}
+                    data-action="param"
+                    data-param="formula-gates"
+                    data-value={String(value)}
+                    data-focus-key={`param-formula-gates-${value}`}
+                    aria-pressed={value === formulaState.gates ? "true" : "false"}
+                    onclick={() => applyParam("formula-gates", value)}
+                  >{value}</button>
+                {/each}
+              </div>
+            </div>
+          </div>
+          <TruthTable values={formulaState.f} onToggle={toggleTruth} />
+          <div class="btn-row enc-quick">
+            <button type="button" data-action="fill-truth" data-value="0" data-focus-key="truth-0" onclick={() => fillTruth(0)}>Все 0</button>
+            <button type="button" data-action="fill-truth" data-value="1" data-focus-key="truth-1" onclick={() => fillTruth(1)}>Все 1</button>
+          </div>
+          <p class="hint">Базис — AND, OR, XOR и одноместный NOT; дерево разбора не переиспользует результаты. «?» в таблице — безразличный набор.</p>
         {:else if mode === "circuit"}
           <div class="enc-row">
             <div class="field">
@@ -1279,7 +1363,7 @@
             <button type="button" data-action="fill-truth" data-value="0" data-focus-key="truth-0" onclick={() => fillTruth(0)}>Все 0</button>
             <button type="button" data-action="fill-truth" data-value="1" data-focus-key="truth-1" onclick={() => fillTruth(1)}>Все 1</button>
           </div>
-          <p class="hint">Базис: AND, OR, XOR, NOT. Схема линейна: каждый вентиль читает только более ранние провода.</p>
+          <p class="hint">Базис: AND, OR, XOR, одноместный NOT. Схема читает только более ранние провода; «?» в таблице — безразличный набор.</p>
         {:else if mode === "miter"}
           <div class="enc-miter-cost">
             {#if miterStats}
@@ -1443,6 +1527,16 @@
             {/if}
           </div>
         {/if}
+        {#if mode === "tree" || mode === "formula" || mode === "circuit"}
+          <div class="enc-reference" data-reference={reference ? "preset" : "custom"}>
+            <span class="enc-reference-title">{reference ? `Эталон · ${reference.label}` : "Эталон"}</span>
+            {#if reference}
+              <pre class="enc-program">{reference.text}</pre>
+            {:else}
+              <p class="hint">Функция своя — эталона нет: решение подбирает решатель.</p>
+            {/if}
+          </div>
+        {/if}
       </div>
     </div>
 
@@ -1512,6 +1606,8 @@
                     treeRow = row;
                   }}
                 />
+              {:else if lastWitness.mode === "formula"}
+                <FormulaWitness witness={lastWitness.data} highlight={inspection?.highlights ?? null} />
               {:else if lastWitness.mode === "circuit"}
                 <CircuitWitness witness={lastWitness.data} highlight={inspection?.highlights ?? null} />
               {:else if lastWitness.mode === "miter"}

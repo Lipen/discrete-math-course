@@ -7,21 +7,49 @@ export type GateType = "AND" | "OR" | "XOR" | "NOT";
 export const GATE_TYPES: GateType[] = ["AND", "OR", "XOR", "NOT"];
 
 export interface CircuitInput {
+  /** Значения функции на восьми наборах: 0, 1 или -1 («не важно»). */
   f: number[];
   gates: number;
 }
 
+export interface CircuitGate {
+  type: GateType;
+  a: number;
+  b: number;
+}
+
 export interface CircuitWitness {
-  gates: Array<{ type: GateType; a: number; b: number }>;
+  gates: CircuitGate[];
   output: number;
   values: boolean[][];
+}
+
+export interface CircuitReference {
+  gates: CircuitGate[];
+}
+
+/** Имена проводов: переменные x1..x3 и результаты вентилей g1..gN. */
+export function wireName(wire: number): string {
+  return wire < 3 ? `x${wire + 1}` : `g${wire - 2}`;
+}
+
+/** Текст программы схемы: по строке на вентиль и строка выхода. */
+export function circuitProgram(gates: CircuitGate[]): string {
+  const lines = gates.map((gate, index) => {
+    const a = wireName(gate.a);
+    if (gate.type === "NOT") return `g${index + 1} = ¬${a}`;
+    const symbol = gate.type === "AND" ? "∧" : gate.type === "OR" ? "∨" : "⊕";
+    return `g${index + 1} = ${a} ${symbol} ${wireName(gate.b)}`;
+  });
+  lines.push(`выход = ${wireName(3 + gates.length - 1)}`);
+  return lines.join("\n");
 }
 
 function inputBit(row: number, wire: number): number {
   return (row >> (2 - wire)) & 1;
 }
 
-function applyGate(type: GateType, a: boolean, b: boolean): boolean {
+export function applyGate(type: GateType, a: boolean, b: boolean): boolean {
   if (type === "AND") return a && b;
   if (type === "OR") return a || b;
   if (type === "XOR") return a !== b;
@@ -43,6 +71,7 @@ export function encodeCircuit(input: CircuitInput): Built<CircuitWitness> {
     "Входы выбраны из более ранних проводов",
     "каждый из двух входов — ровно один провод слева от вентиля",
   );
+  builder.group("unary", "У NOT один вход", "если вентиль NOT, слоты a и b указывают на один и тот же провод");
   builder.group("eval", "Значение вентиля однозначно", "тип и значения входов задают значение выхода вентиля");
   builder.group(
     "usage",
@@ -94,6 +123,14 @@ export function encodeCircuit(input: CircuitInput): Built<CircuitWitness> {
     val.push(valRow);
   }
 
+  for (let gate = 0; gate < g; gate++) {
+    const wires = n + gate;
+    for (let wire = 0; wire < wires; wire++) {
+      builder.add([-ty[gate][3], -selA[gate][wire], selB[gate][wire]], "unary");
+      builder.add([-ty[gate][3], -selB[gate][wire], selA[gate][wire]], "unary");
+    }
+  }
+
   function valueLiteral(wire: number, row: number): number | boolean {
     if (wire < n) return inputBit(row, wire) === 1;
     return val[wire - n][row];
@@ -142,7 +179,10 @@ export function encodeCircuit(input: CircuitInput): Built<CircuitWitness> {
     }
     builder.add(uses, "usage");
   }
-  for (let row = 0; row < 1 << n; row++) builder.add([f[row] === 1 ? val[g - 1][row] : -val[g - 1][row]], "output");
+  for (let row = 0; row < 1 << n; row++) {
+    if (f[row] === -1) continue;
+    builder.add([f[row] === 1 ? val[g - 1][row] : -val[g - 1][row]], "output");
+  }
 
   return {
     formula: builder.finish(),
@@ -193,7 +233,7 @@ export function encodeCircuit(input: CircuitInput): Built<CircuitWitness> {
         for (let gate = 0; gate < g; gate++) {
           values[n + gate][row] = applyGate(gates[gate].type, values[gates[gate].a][row], values[gates[gate].b][row]);
         }
-        if (values[output][row] !== (f[row] === 1)) return null;
+        if (f[row] !== -1 && values[output][row] !== (f[row] === 1)) return null;
       }
       return { gates, output, values };
     },
@@ -203,29 +243,57 @@ export function encodeCircuit(input: CircuitInput): Built<CircuitWitness> {
   };
 }
 
-export const circuitPresets: EncodingPreset<CircuitInput>[] = [
+export const circuitPresets: Array<EncodingPreset<CircuitInput> & { reference?: CircuitReference }> = [
   {
     id: "parity",
     label: "Чётность трёх",
     input: { f: [0, 1, 1, 0, 1, 0, 0, 1], gates: 2 },
     expect: "sat",
+    reference: {
+      gates: [
+        { type: "XOR", a: 0, b: 1 },
+        { type: "XOR", a: 3, b: 2 },
+      ],
+    },
   },
   {
     id: "and3",
     label: "Конъюнкция трёх",
     input: { f: [0, 0, 0, 0, 0, 0, 0, 1], gates: 2 },
     expect: "sat",
+    reference: {
+      gates: [
+        { type: "AND", a: 0, b: 1 },
+        { type: "AND", a: 3, b: 2 },
+      ],
+    },
   },
   {
     id: "majority",
     label: "Медиана трёх",
     input: { f: [0, 0, 0, 1, 0, 1, 1, 1], gates: 4 },
     expect: "sat",
+    reference: {
+      gates: [
+        { type: "AND", a: 0, b: 1 },
+        { type: "OR", a: 0, b: 1 },
+        { type: "AND", a: 4, b: 2 },
+        { type: "OR", a: 3, b: 5 },
+      ],
+    },
   },
   {
     id: "mux",
     label: "Мультиплексор",
     input: { f: [0, 1, 0, 1, 0, 0, 1, 1], gates: 4 },
     expect: "sat",
+    reference: {
+      gates: [
+        { type: "NOT", a: 0, b: 0 },
+        { type: "AND", a: 3, b: 2 },
+        { type: "AND", a: 0, b: 1 },
+        { type: "OR", a: 4, b: 5 },
+      ],
+    },
   },
 ];

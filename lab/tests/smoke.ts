@@ -1572,12 +1572,18 @@ for (const page of pages) {
       await tab.waitForTimeout(300);
       const odd = await tab.locator("#solution .callout").textContent();
       if (!odd?.includes("Нечётный цикл")) failures.push("encodings: нет сертификата нечётного цикла");
-      for (const mode of ["color", "hamilton", "automaton", "tree", "circuit", "graph"]) {
+      for (const mode of ["color", "hamilton", "automaton", "tree", "formula", "circuit", "graph"]) {
         await tab.click(`#modes button[data-mode="${mode}"]`);
         await tab.waitForTimeout(150);
         const bad = await tab.locator(".katex-error").count();
         if (bad) failures.push(`encodings: ${mode}: KaTeX errors ${bad}`);
       }
+      await tab.click('#modes button[data-mode="formula"]');
+      await tab.waitForTimeout(300);
+      const encReference = await tab.locator(".enc-reference").first().textContent();
+      if (!encReference?.includes("Эталон")) failures.push("encodings: эталон пресета не показан");
+      const encFormulaVerdict = await tab.locator("#verdict").textContent();
+      if (!encFormulaVerdict?.includes("SAT")) failures.push("encodings: формула-дерево не решена");
       await tab.click('#modes button[data-mode="graph"]');
       await tab.waitForTimeout(100);
       await tab.click("#solve");
@@ -1844,7 +1850,7 @@ for (const page of pages) {
       await activateState(tab.getByRole("tab", { name: "Семейство RM(r,m)", exact: true }), "семейство RM(r,m)");
     }
     if (page === "encodings.html") {
-      for (const name of ["Цикл", "Автомат", "Дерево", "Схема", "Граф", "Митер"]) {
+      for (const name of ["Цикл", "Автомат", "Дерево решений", "Формула", "Схема", "Граф", "Митер"]) {
         await activateState(tab.getByRole("button", { name, exact: true }), name, 40);
       }
     }

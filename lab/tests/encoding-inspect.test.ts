@@ -5,6 +5,7 @@ import { dfaPresets, encodeDfa } from "../src/domain/encoding/automaton";
 import { circuitPresets, encodeCircuit } from "../src/domain/encoding/circuit";
 import { type Formula, solve } from "../src/domain/encoding/cnf";
 import { colorPresets, encodeColoring } from "../src/domain/encoding/color";
+import { encodeFormula, formulaPresets } from "../src/domain/encoding/formula";
 import { encodeGraph, graphPresets } from "../src/domain/encoding/graph";
 import { edgeKey } from "../src/domain/encoding/graph-utils";
 import { encodeHamilton, hamiltonPresets } from "../src/domain/encoding/hamilton";
@@ -121,6 +122,17 @@ describe("inspection coverage", () => {
       const { built, model, witness } = solveCase(preset.input, encodeCircuit);
       const ctx: InspectionContext = {
         kind: "circuit",
+        formula: built.formula,
+        input: preset.input,
+        witness,
+        model,
+      };
+      assertCoverage(ctx);
+    }
+    for (const preset of formulaPresets) {
+      const { built, model, witness } = solveCase(preset.input, encodeFormula);
+      const ctx: InspectionContext = {
+        kind: "formula",
         formula: built.formula,
         input: preset.input,
         witness,
