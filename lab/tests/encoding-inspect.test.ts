@@ -543,3 +543,22 @@ describe("unmapped pieces and UNSAT", () => {
     expect(describeVariable(ctx, 2)).toBeNull();
   });
 });
+
+describe("formula tree inspection", () => {
+  test("double-use clause explains both input slots", () => {
+    const preset = formulaPresets[0];
+    const { built, model, witness } = solveCase(preset.input, encodeFormula);
+    const ctx: InspectionContext = {
+      kind: "formula",
+      formula: built.formula,
+      input: preset.input,
+      witness,
+      model,
+    };
+    const matches = built.formula.clauses
+      .map((_, index) => describeClause(ctx, index))
+      .filter((info) => info?.title.includes("не на два входа"));
+    expect(matches.length).toBeGreaterThan(0);
+    for (const info of matches) expect(info?.semantic).toContain("входами a и b");
+  });
+});

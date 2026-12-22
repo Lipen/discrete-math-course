@@ -1359,9 +1359,12 @@ function formulaClauseSpec(ctx: ContextOf<"formula">, clause: Clause): ClauseSpe
           ),
         );
       }
+      const sameReader = uses[0].reader === uses[1].reader;
       return {
-        title: `Операция g${gate + 1} · один читатель`,
-        semantic: `Результат операции g${gate + 1} не может читаться двумя более поздними операциями (${readers.map((index) => `g${index + 1}`).join(", ")}) одновременно.`,
+        title: sameReader ? `Операция g${gate + 1} · не на два входа` : `Операция g${gate + 1} · один читатель`,
+        semantic: sameReader
+          ? `Результат операции g${gate + 1} не может одновременно быть входами a и b операции g${uses[0].reader + 1}: дерево не дублирует аргумент.`
+          : `Результат операции g${gate + 1} не может читаться двумя более поздними операциями (${readers.map((index) => `g${index + 1}`).join(", ")}) одновременно.`,
         highlights: { gates: [gate, ...readers] },
         facts,
       };
