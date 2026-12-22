@@ -219,15 +219,15 @@ $
 #align(center)[#scale(80%, reflow: true)[#dpll-tree]]
 
 #grid(columns: (1fr, 1fr), gutter: 1.2em)[
-  #Block[Ветвь $x = 0$][
-    Дизъюнкт $(x or y)$ требует $y = 1$, а $(x or overline(y))$ --- $overline(y) = 1$.
+  #Block[Ветвь #box[$x = 0$]][
+    Дизъюнкт #box[$(x or y)$] требует #box[$y = 1$], а #box[$(x or overline(y))$] --- #box[$overline(y) = 1$].
     Это конфликт.
     Поиск возвращается к корню.
   ]
 ][
-  #Block[Ветвь $x = 1$][
-    Дизъюнкты $(overline(x) or z)$ и $(overline(z) or y)$ дают $z = 1$ и $y = 1$.
-    Модель $x = y = z = 1$.
+  #Block[Ветвь #box[$x = 1$]][
+    Дизъюнкты #box[$(overline(x) or z)$] и #box[$(overline(z) or y)$] дают #box[$z = 1$] и #box[$y = 1$].
+    Модель #box[$x = y = z = 1$].
   ]
 ]
 
