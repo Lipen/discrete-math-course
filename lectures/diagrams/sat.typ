@@ -492,27 +492,48 @@
 
 // ── CDCL: граф импликаций конфликта и 1-UIP ──
 #let cdcl-implication = canvas({
-  let edge = (paint: ink-soft, thickness: 1pt, cap: "round")
-  let head = (end: "stealth", fill: ink-soft, scale: 0.8)
+  let edge = (paint: ink-soft, thickness: 1.1pt, cap: "round")
+  let head = (end: "stealth", fill: ink-soft, scale: 0.78)
   let node(pos, body, tone: cool, fill: panel-cool) = {
-    draw.circle(pos, radius: 0.27, fill: fill, stroke: 1.2pt + tone)
+    draw.circle(pos, radius: 0.26, fill: fill, stroke: 1.2pt + tone)
     draw.content(pos, text(fill: ink)[#body])
   }
-  let near(p, q, r: 0.27, gap: 0.08) = {
+  let near(p, q, r: 0.26, gap: 0.08) = {
     let dx = q.at(0) - p.at(0)
     let dy = q.at(1) - p.at(1)
     let len = calc.sqrt(dx * dx + dy * dy)
     let s = (r + gap) / len
     (p.at(0) + dx * s, p.at(1) + dy * s)
   }
+  let lane(x0, x1, tone, fill, title) = {
+    draw.rect(
+      (x0, 2.0),
+      (x1, -2.12),
+      radius: 0.14,
+      fill: fill,
+      stroke: (
+        paint: tone.transparentize(55%),
+        thickness: 0.8pt,
+        dash: "dashed",
+      ),
+    )
+    draw.content(
+      ((x0 + x1) / 2, 2.32),
+      text(size: 0.8em, weight: "bold", fill: ink)[#title],
+    )
+  }
 
-  let a = (-3.9, 0.4)
-  let b = (-3.9, -1.0)
-  let c = (-2.0, 0.9)
-  let d = (0.0, 0.2)
-  let e = (2.5, 0.7)
-  let f = (1.8, -0.6)
-  let bot = (2.3, -1.8)
+  lane(-2.9, -1.9, violet, violet.transparentize(94%), [Ур. 1])
+  lane(-1.8, -0.4, muted, muted.transparentize(95%), [Ур. 2])
+  lane(-0.3, 2.7, cool, cool.transparentize(94%), [Ур. 3])
+
+  let a = (-2.4, -1.15)
+  let b = (-1.1, 0.4)
+  let c = (0.3, 1.15)
+  let d = (0.3, 0.15)
+  let e = (1.35, 0.85)
+  let f = (1.35, -0.2)
+  let bot = (2.05, -1.15)
 
   for (p, q) in ((c, d), (d, e), (d, f), (e, bot), (f, bot)) {
     draw.line(near(p, q), near(q, p), stroke: edge, mark: head)
@@ -520,36 +541,44 @@
   draw.line(
     near(a, bot),
     near(bot, a),
-    stroke: (paint: violet, thickness: 1.1pt),
+    stroke: (paint: violet, thickness: 1.2pt),
     mark: (end: "stealth", fill: violet, scale: 0.8),
   )
 
   node(a, $a$, tone: violet, fill: violet.lighten(88%))
   draw.content((a.at(0), a.at(1) - 0.58), text(
-    size: 0.8em,
+    size: 0.74em,
     fill: muted,
-  )[уровень 1])
+  )[decision])
 
   draw.circle(
     b,
-    radius: 0.27,
+    radius: 0.26,
     fill: white,
     stroke: (paint: muted, thickness: 0.8pt, dash: "dashed"),
   )
   draw.content(b, text(fill: muted)[$b$])
-  draw.content((b.at(0) + 0.42, b.at(1)), anchor: "west", text(
-    size: 0.8em,
+  draw.content((b.at(0), b.at(1) - 0.58), text(
+    size: 0.74em,
     fill: muted,
-  )[уровень 2 · вне конфликта])
+  )[decision])
+  draw.content((b.at(0), b.at(1) + 0.94), text(
+    size: 0.68em,
+    fill: muted,
+  )[вне])
+  draw.content((b.at(0), b.at(1) + 0.68), text(
+    size: 0.68em,
+    fill: muted,
+  )[конфликта])
 
   node(c, $c$)
   draw.content((c.at(0), c.at(1) + 0.58), text(
-    size: 0.8em,
+    size: 0.74em,
     fill: muted,
   )[decision])
   node(d, $d$, tone: amber, fill: amber.lighten(86%))
   draw.content((d.at(0), d.at(1) - 0.58), text(
-    size: 0.8em,
+    size: 0.74em,
     fill: amber,
     weight: "bold",
   )[1-UIP])
@@ -557,15 +586,15 @@
   node(f, $f$)
 
   draw.rect(
-    (bot.at(0) - 0.27, bot.at(1) + 0.27),
-    (bot.at(0) + 0.27, bot.at(1) - 0.27),
+    (bot.at(0) - 0.26, bot.at(1) + 0.26),
+    (bot.at(0) + 0.26, bot.at(1) - 0.26),
     radius: 0.08,
     fill: panel-warm,
     stroke: 1.2pt + warm,
   )
   draw.content(bot, text(fill: warm)[$square$])
   draw.content((bot.at(0), bot.at(1) - 0.58), text(
-    size: 0.8em,
+    size: 0.74em,
     fill: warm,
   )[конфликт])
 })
