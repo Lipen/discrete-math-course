@@ -45,6 +45,7 @@
 #let F = Red[`F`]
 
 // === Special symbols and constants ===
+#let angle = sym.chevron
 #let la = $chevron.l$
 #let ra = $chevron.r$
 #let Blank = math.class("normal", sym.square.stroked)
