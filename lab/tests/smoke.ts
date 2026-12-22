@@ -1591,10 +1591,27 @@ for (const page of pages) {
         const bad = await tab.locator(".katex-error").count();
         if (bad) failures.push(`encodings: ${mode}: KaTeX errors ${bad}`);
       }
+      await tab.click('#modes button[data-mode="automaton"]');
+      await tab.waitForTimeout(250);
+      const dfaTransitionCells = await tab
+        .locator(".enc-table")
+        .first()
+        .locator("tbody tr")
+        .first()
+        .locator("td")
+        .allTextContents();
+      if (
+        dfaTransitionCells.length < 3 ||
+        !dfaTransitionCells[1]?.trim().startsWith("q") ||
+        !dfaTransitionCells[2]?.trim().startsWith("q")
+      )
+        failures.push("encodings: таблица переходов ДКА без q-префиксов");
       await tab.click('#modes button[data-mode="formula"]');
       await tab.waitForTimeout(300);
       const encReference = await tab.locator(".enc-reference").first().textContent();
       if (!encReference?.includes("Эталон")) failures.push("encodings: эталон пресета не показан");
+      if (!encReference?.includes("эталонных вариантов"))
+        failures.push("encodings: эталон не поясняет возможное отличие от модели");
       const encFormulaVerdict = await tab.locator("#verdict").textContent();
       if (!encFormulaVerdict?.includes("SAT")) failures.push("encodings: формула-дерево не решена");
       const truthCell = tab.locator('#editor button[data-action="truth"][data-row="0"]');
@@ -1620,6 +1637,14 @@ for (const page of pages) {
           failures.push("encodings: долгое нажатие по f не ставит ?");
         await truthCell.click();
       }
+      await tab.selectOption("#preset", "parity-tight");
+      await tab.waitForTimeout(350);
+      const tightVerdict = await tab.locator("#verdict").textContent();
+      if (!tightVerdict?.includes("UNSAT")) failures.push("encodings: UNSAT-пресет формулы не невыполним");
+      if ((await tab.locator(".enc-reference").getAttribute("data-reference")) !== "unsat")
+        failures.push("encodings: панель эталона не отметила UNSAT-пресет");
+      const tightReason = (await tab.locator("#solution .callout").textContent()) ?? "";
+      if (!tightReason.includes("существенно зависит")) failures.push("encodings: UNSAT формулы без внятной причины");
       await tab.click('#modes button[data-mode="graph"]');
       await tab.waitForTimeout(100);
       await tab.click("#solve");

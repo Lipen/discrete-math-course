@@ -138,8 +138,8 @@
       {#each Array.from({ length: k }, (_, q) => q) as q (q)}
         <tr class={hotStates.has(q) ? "is-inspected" : ""}>
           <td class="left">q{q}{witness.reachable[q] ? "" : " · недостижимо"}</td>
-          <td>{witness.next[q][0]}</td>
-          <td>{witness.next[q][1]}</td>
+          <td>q{witness.next[q][0]}</td>
+          <td>q{witness.next[q][1]}</td>
           <td>{witness.accepting[q] ? "да" : "нет"}</td>
         </tr>
       {/each}

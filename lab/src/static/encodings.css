@@ -74,6 +74,20 @@ margin: 0;
 .lab-app .enc-panel-tools {
 display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0;
 }
+.lab-app .enc-reason-details {
+margin-top: 6px;
+font-size: 12px;
+}
+.lab-app .enc-reason-details summary {
+cursor: pointer;
+color: var(--muted);
+font-weight: 600;
+}
+.lab-app .enc-reason-details > span {
+display: block;
+margin-top: 4px;
+line-height: 1.45;
+}
 .lab-app .enc-preset {
   display: flex; flex-direction: row; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; white-space: nowrap;
 }

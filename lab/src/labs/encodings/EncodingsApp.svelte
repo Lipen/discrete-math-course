@@ -359,6 +359,13 @@
     return null;
   });
 
+  const referencePreset = $derived.by(() => {
+    if (mode === "tree") return treePresets.find((item) => item.id === chosen.tree) ?? null;
+    if (mode === "formula") return formulaPresets.find((item) => item.id === chosen.formula) ?? null;
+    if (mode === "circuit") return circuitPresets.find((item) => item.id === chosen.circuit) ?? null;
+    return null;
+  });
+
   const quest = $derived(metaOf(mode));
   const presets = $derived(
     presetsFor(mode).map((item) => ({ id: item.id, text: presetOptionLabel(mode, item) })),
@@ -477,6 +484,15 @@
 
   function focusWordInput() {
     wordInputEl?.focus();
+  }
+
+  function reasonHeadline(reason) {
+    if (!reason || reason.length <= 300) return reason;
+    const branch = reason.indexOf(" (");
+    const rawHead = branch > 0 ? reason.slice(0, branch) : `${reason.slice(0, 260).trimEnd()}…`;
+    const head = /[.!?…]$/.test(rawHead) ? rawHead : `${rawHead}.`;
+    const tail = reason.includes("Постоянных подкубов нет.") ? " Постоянных подкубов нет." : "";
+    return `${head}${tail}`;
   }
 
   function resetSolution(message = "Формула пересобрана. Нажмите «Решить».") {
@@ -1579,10 +1595,19 @@
           </div>
         {/if}
         {#if mode === "tree" || mode === "formula" || mode === "circuit"}
-          <div class="enc-reference" data-reference={reference ? "preset" : "custom"}>
-            <span class="enc-reference-title">{reference ? `Эталон · ${reference.label}` : "Эталон"}</span>
+          <div class="enc-reference" data-reference={reference ? "preset" : referencePreset ? "unsat" : "custom"}>
+            <span class="enc-reference-title">
+              {reference
+                ? `Эталон · ${reference.label}`
+                : referencePreset
+                  ? `Пресет · ${referencePreset.label}`
+                  : "Эталон"}
+            </span>
             {#if reference}
               <pre class="enc-program">{reference.text}</pre>
+              <p class="hint">Один из возможных эталонных вариантов; решатель может найти другую эквивалентную форму.</p>
+            {:else if referencePreset}
+              <p class="hint">У этого пресета при заданных параметрах решения нет: формула невыполнима (UNSAT).</p>
             {:else}
               <p class="hint">Функция своя — эталона нет: решение подбирает решатель.</p>
             {/if}
@@ -1700,7 +1725,13 @@
           {:else}
             <div class="callout bad">
               <b>{lastReason ? "Сертификат" : "Причина"}</b>
-              <span>{lastReason ?? "DPLL закрыл все ветки: каждая ветка поиска упирается в конфликт."}</span>
+              <span>{lastReason ? reasonHeadline(lastReason) : "DPLL закрыл все ветки: каждая ветка поиска упирается в конфликт."}</span>
+              {#if lastReason && lastReason.length > 300}
+                <details class="enc-reason-details">
+                  <summary>Подробный разбор ветвей</summary>
+                  <span>{lastReason}</span>
+                </details>
+              {/if}
             </div>
           {/if}
         {:else}
