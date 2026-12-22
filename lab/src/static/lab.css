@@ -34,14 +34,6 @@ font-family: "JetBrains Mono";
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
     U+2215, U+FEFF, U+FFFD;
 }
-@font-face {
-font-family: "Lab Arrows";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("fonts/arrows-mono.woff2") format("woff2");
-  unicode-range: U+2190-2195;
-}
 :root {
 --ink: #101216;
   --muted: #4f4a42;
@@ -63,9 +55,9 @@ font-family: "Lab Arrows";
   --violet-soft: #ece7ff;
   --blue: #2447ff;
   --blue-soft: #dfe5ff;
-  --mono: "Lab Arrows", "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --sans: "Lab Arrows", "Golos Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --display: "Lab Arrows", "Golos Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: "Golos Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --display: "Golos Text", "Segoe UI", system-ui, sans-serif;
   --serif: var(--display);
   --radius-lg: 18px;
   --shadow-soft: 0 18px 50px rgba(24, 34, 45, .07);
