@@ -235,7 +235,7 @@ $
 
 == Алгоритм CDCL
 
-*CDCL* (_conflict-driven clause learning_, обучение дизъюнктам, управляемое конфликтами) учится на конфликтах вместо простого отката.
+*CDCL* (_conflict-driven clause learning_) --- обучение на конфликтах вместо простого отката.
 
 #align(center)[#scale(80%, reflow: true)[#cdcl-flow]]
 
