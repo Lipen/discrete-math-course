@@ -377,6 +377,8 @@ for (const page of pages) {
       await rmChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await rmChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверный ответ RM-вызова не отмечен`);
+      if ((await rmChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+        failures.push(`${page}: подсказка RM-вызова не отрендерила математику`);
       await rmChallenge.locator("input").fill("11");
       await rmChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await rmChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
@@ -424,6 +426,8 @@ for (const page of pages) {
         failures.push(`${page}: верный ответ мини-вызова не принят`);
       if ((await hammingChallenge.locator(".lab-challenge-solution").count()) !== 1)
         failures.push(`${page}: решение мини-вызова не раскрыто`);
+      if ((await hammingChallenge.locator(".lab-challenge-solution .katex").count()) < 1)
+        failures.push(`${page}: математика решения мини-вызова не отрендерена`);
       await hammingChallenge.getByRole("button", { name: "Показать этот случай на стенде", exact: true }).click();
       await tab.waitForTimeout(100);
       if ((await tab.locator(".pos.error").count()) !== 1)
@@ -455,6 +459,8 @@ for (const page of pages) {
       await groupsChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await groupsChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверный ответ групп не отмечен`);
+      if ((await groupsChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+        failures.push(`${page}: подсказка групп не отрендерила математику`);
       await groupsChallenge.locator("input").fill("4");
       await groupsChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await groupsChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
@@ -506,6 +512,8 @@ for (const page of pages) {
       await cycChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await cycChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверное слово циклического вызова не отмечено`);
+      if ((await cycChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+        failures.push(`${page}: подсказка циклического вызова не отрендерила математику`);
       await cycChallenge.locator("input").fill("1101001");
       await cycChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await cycChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
@@ -1114,6 +1122,8 @@ for (const page of pages) {
       await rsaChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await rsaChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверный ответ RSA-вызова не отмечен`);
+      if ((await rsaChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+        failures.push(`${page}: подсказка RSA-вызова не отрендерила математику`);
       await rsaChallenge.locator("input").fill("2753");
       await rsaChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await rsaChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
@@ -1191,6 +1201,8 @@ for (const page of pages) {
       await hufChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await hufChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверная сумма Крафта не отмечена`);
+      if ((await hufChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+        failures.push(`${page}: подсказка Хаффмана не отрендерила математику`);
       await hufChallenge.locator("input").fill("3/4");
       await hufChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await hufChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
@@ -1675,6 +1687,16 @@ for (const page of pages) {
       await tab.waitForTimeout(80);
       const boundsTwo = (await tab.locator("#bounds").textContent()) ?? "";
       if (!boundsTwo.includes("Наименьшая верхняя граница: 2.")) failures.push(`${page}: для S={1,2} в D4 неверна НВГ`);
+    }
+
+    const solvedChallenge = tab.locator(".lab-challenge");
+    if (page !== "hamming.html" && (await solvedChallenge.count()) === 1) {
+      if ((await solvedChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
+        failures.push(`${page}: мини-вызов не решён к концу прохода`);
+      if ((await solvedChallenge.locator(".lab-challenge-solution .katex").count()) < 1)
+        failures.push(`${page}: математика решения мини-вызова не отрендерена`);
+      if ((await solvedChallenge.locator(".katex-error").count()) > 0)
+        failures.push(`${page}: в мини-вызове есть ошибка KaTeX`);
     }
 
     const beforeTheme = await tab.evaluate(() => document.documentElement.dataset.theme);
