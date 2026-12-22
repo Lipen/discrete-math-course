@@ -276,6 +276,22 @@
       ctx.fillRect(plotLeft + activeStep * column, 2, column, height - 4);
     }
 
+    if (steps > 1) {
+      ctx.save();
+      ctx.strokeStyle = palette.muted;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (let index = 1; index < steps; index++) {
+        const x = Math.round(plotLeft + index * column) + 0.5;
+        ctx.moveTo(x, topPad - 4);
+        ctx.lineTo(x, height - bottomPad + 2);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
     ctx.font = '600 12px "JetBrains Mono", monospace';
