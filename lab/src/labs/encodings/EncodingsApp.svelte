@@ -978,20 +978,28 @@
     <div>
       <div class="enc-panel-head">
         <h3>Данные</h3>
-        <PresetPicker
-          mode="select"
-          label="Экземпляр"
-          className="enc-preset"
-          selectId="preset"
-          value={chosen[mode]}
-          groups={[{
-            items: [
-              { id: "custom", label: "своя" },
-              ...presets.map((item) => ({ id: item.id, label: item.text })),
-            ],
-          }]}
-          onChoose={applyPreset}
-        />
+        <div class="enc-panel-tools">
+          <PresetPicker
+            mode="select"
+            label="Экземпляр"
+            className="enc-preset"
+            selectId="preset"
+            value={chosen[mode]}
+            groups={[{
+              items: [
+                { id: "custom", label: "своя" },
+                ...presets.map((item) => ({ id: item.id, label: item.text })),
+              ],
+            }]}
+            onChoose={applyPreset}
+          />
+          <button
+            id="random"
+            type="button"
+            title="Сгенерировать случайные данные для текущего режима"
+            onclick={randomize}
+          >Случайно</button>
+        </div>
       </div>
 
       <div id="editor">
@@ -1547,7 +1555,7 @@
 
     <div>
       <div class="enc-panel-head">
-        <h3>Свидетель</h3>
+        <h3>Решатель</h3>
         <span id="verdict-pill" class={"pill" + (pillKind ? " " + pillKind : "")}>{pillText}</span>
       </div>
       <div class="btn-row">
@@ -1558,7 +1566,6 @@
           title="Решить (Ctrl+Enter)"
           onclick={solveCurrent}
         >Решить</button>
-        <button id="random" type="button" onclick={randomize}>Случайно</button>
         <span class="enc-hotkey" aria-hidden="true">Ctrl ↵</span>
       </div>
       <div
