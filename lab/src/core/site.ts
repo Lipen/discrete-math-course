@@ -151,7 +151,7 @@ export function mountSiteBar(catalog: Catalog): void {
 
     if (previous) {
       const link = el("a", { href: previous.file, class: "pager-link prev" });
-      link.innerHTML = `<span class="pager-kicker">← предыдущая</span><span class="pager-title">${previous.title}</span>`;
+      link.innerHTML = `<span class="pager-kicker"><span class="ui-chev left" aria-hidden="true"></span>предыдущая</span><span class="pager-title">${previous.title}</span>`;
       nav.appendChild(link);
     } else {
       nav.appendChild(document.createElement("span"));
@@ -162,7 +162,7 @@ export function mountSiteBar(catalog: Catalog): void {
 
     if (next) {
       const link = el("a", { href: next.file, class: "pager-link next" });
-      link.innerHTML = `<span class="pager-kicker">следующая →</span><span class="pager-title">${next.title}</span>`;
+      link.innerHTML = `<span class="pager-kicker">следующая<span class="ui-chev right" aria-hidden="true"></span></span><span class="pager-title">${next.title}</span>`;
       nav.appendChild(link);
     } else {
       nav.appendChild(document.createElement("span"));
@@ -176,7 +176,7 @@ export function mountSiteBar(catalog: Catalog): void {
 
   function backToTop(): void {
     const button = el("button", { class: "lab-top", type: "button", "aria-label": "Наверх", title: "Наверх" });
-    button.innerHTML = '<span aria-hidden="true">↑</span>';
+    button.innerHTML = '<span class="ui-chev up" aria-hidden="true"></span>';
     button.tabIndex = -1;
     document.body.appendChild(button);
     const sync = (): void => {

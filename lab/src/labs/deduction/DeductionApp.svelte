@@ -603,13 +603,13 @@
                 type="button"
                 class="semantic-page"
                 aria-label="Предыдущий контрпример"
-                onclick={() => stepWitness(-1)}>←</button>
+                onclick={() => stepWitness(-1)}><span class="ui-arrow-text" aria-hidden="true">←</span></button>
               <span>контрпример {witnessInfo.cursor + 1} из {witnessInfo.count}</span>
               <button
                 type="button"
                 class="semantic-page"
                 aria-label="Следующий контрпример"
-                onclick={() => stepWitness(1)}>→</button>
+                onclick={() => stepWitness(1)}><span class="ui-arrow-text" aria-hidden="true">→</span></button>
             {:else}
               <span>контрпример</span>
             {/if}

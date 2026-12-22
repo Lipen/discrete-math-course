@@ -827,3 +827,21 @@ html[data-theme="dark"] .lab-app .tag-alt {
     font-size: 11px;
   }
 }
+
+/* Inline arrow glyphs in app UI use the mono stack instead of a random fallback. */
+.lab-app .move-arrow,
+.lab-app .map-arrow,
+.lab-app .cyc-arrow,
+.lab-app .enc-pipe-arrow,
+.lab-app .flow-arrow-symbol,
+.lab-app .fol-skolem-arrow,
+.lab-app .grp-arrow,
+.lab-app .hamming-decoded-arrow,
+.lab-app .ie-pair-arrow,
+.lab-app .qm-glue-op,
+.lab-app .rsa-flow-arrow,
+.lab-app .sat-pipe-arrow,
+.lab-app .nfa-closure-arrow {
+  font-family: var(--mono);
+  line-height: 1;
+}

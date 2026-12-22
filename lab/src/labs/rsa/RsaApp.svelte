@@ -852,9 +852,9 @@
                 </div>
               </div>
               <div class="rsa-pow-controls" role="group" aria-label="Шаги возведения в степень">
-                <button type="button" onclick={() => stepPow(-1)} disabled={safePowStep <= 0} aria-label="Предыдущий шаг">←</button>
+                <button type="button" onclick={() => stepPow(-1)} disabled={safePowStep <= 0} aria-label="Предыдущий шаг"><span class="ui-arrow-text" aria-hidden="true">←</span></button>
                 <span class="rsa-pow-count">шаг {safePowStep + 1} / {pow.steps.length}</span>
-                <button type="button" onclick={() => stepPow(1)} disabled={safePowStep >= pow.steps.length - 1} aria-label="Следующий шаг">→</button>
+                <button type="button" onclick={() => stepPow(1)} disabled={safePowStep >= pow.steps.length - 1} aria-label="Следующий шаг"><span class="ui-arrow-text" aria-hidden="true">→</span></button>
               </div>
             </div>
             <div class="rsa-pow-bits" aria-label="Биты показателя">

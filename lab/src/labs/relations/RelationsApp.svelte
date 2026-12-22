@@ -631,14 +631,14 @@
                 aria-label="Предыдущий шаг"
                 disabled={!stepper || stepper.index === 0}
                 onclick={stepBack}
-              >←</button>
+              ><span class="ui-arrow-text" aria-hidden="true">←</span></button>
               <button
                 id="step-next"
                 type="button"
                 aria-label="Следующий шаг"
                 disabled={!stepper || stepper.index >= stepper.steps.length}
                 onclick={stepForward}
-              >→</button>
+              ><span class="ui-arrow-text" aria-hidden="true">→</span></button>
               <button
                 id="step-end"
                 type="button"

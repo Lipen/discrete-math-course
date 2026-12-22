@@ -274,7 +274,7 @@
               data-focus-key={"order-up-" + v}
               disabled={index === 0}
               onclick={() => swapOrder(index, -1)}
-            >↑</button><button
+            ><span class="ui-arrow-text" aria-hidden="true">↑</span></button><button
               type="button"
               class="down"
               title="Ниже"
@@ -282,7 +282,7 @@
               data-focus-key={"order-down-" + v}
               disabled={index === order.length - 1}
               onclick={() => swapOrder(index, 1)}
-            >↓</button></span>
+            ><span class="ui-arrow-text" aria-hidden="true">↓</span></button></span>
         {/each}
       </div>
 
@@ -411,7 +411,7 @@
                 data-focus-key={"apply-order-up-" + v}
                 disabled={index === 0}
                 onclick={() => swapApplyOrder(index, -1)}
-              >↑</button><button
+              ><span class="ui-arrow-text" aria-hidden="true">↑</span></button><button
                 type="button"
                 class="down"
                 title="Ниже"
@@ -419,7 +419,7 @@
                 data-focus-key={"apply-order-down-" + v}
                 disabled={index === applyVarOrder.length - 1}
                 onclick={() => swapApplyOrder(index, 1)}
-              >↓</button></span>
+              ><span class="ui-arrow-text" aria-hidden="true">↓</span></button></span>
           {/each}
         </div>
       </div>

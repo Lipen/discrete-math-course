@@ -79,7 +79,7 @@
           aria-label={"Уменьшить уровень строки " + (index + 1)}
           title="Уровень меньше"
           disabled={line.depth <= 0}
-          onclick={() => onDepth(index, -1)}>←</button>
+          onclick={() => onDepth(index, -1)}><span class="ui-arrow-text" aria-hidden="true">←</span></button>
         <span class="fitch-level-value" aria-label={"Уровень " + line.depth}>{line.depth}</span>
         <button
           class="fitch-level-btn"
@@ -88,7 +88,7 @@
           data-index={String(index)}
           aria-label={"Увеличить уровень строки " + (index + 1)}
           title="Уровень больше"
-          onclick={() => onDepth(index, 1)}>→</button>
+          onclick={() => onDepth(index, 1)}><span class="ui-arrow-text" aria-hidden="true">→</span></button>
       </div>
     </div>
   {/if}
