@@ -491,7 +491,10 @@
     const branch = reason.indexOf(" (");
     const rawHead = branch > 0 ? reason.slice(0, branch) : `${reason.slice(0, 260).trimEnd()}…`;
     const head = /[.!?…]$/.test(rawHead) ? rawHead : `${rawHead}.`;
-    const tail = reason.includes("Постоянных подкубов нет.") ? " Постоянных подкубов нет." : "";
+    const tail =
+      reason.includes("Постоянных подкубов нет.") && !head.includes("Постоянных подкубов нет.")
+        ? " Постоянных подкубов нет."
+        : "";
     return `${head}${tail}`;
   }
 
