@@ -1,8 +1,10 @@
 <script>
   import Formula from "../shared/Formula.svelte";
   import { simulateMiter } from "../../domain/encoding/miter";
+  import MiterDiagram from "./MiterDiagram.svelte";
+  import MiterSideSchematic from "./MiterSideSchematic.svelte";
 
-  let { input, witness = null, highlight = null } = $props();
+  let { input, witness = null, highlight = null, custom = false } = $props();
 
   const rows = $derived.by(() => simulateMiter(input));
   const hotLeft = $derived(new Set(highlight?.leftGates ?? []));
@@ -59,15 +61,31 @@
   </div>
 {/if}
 
+<MiterDiagram
+  {input}
+  {witness}
+  {custom}
+  {highlight}
+  equivalent={miterValue === 0}
+/>
+
 <div class="enc-miter-grid">
   {#each ["left", "right"] as side (side)}
     <div class="enc-miter-side">
       <div class="enc-miter-side-head">
-        <b>Схема {side === "left" ? "A" : "B"}</b>
+        <b>Схема {side === "left" ? "A" : "B"}{custom ? " · LUT" : ""}</b>
         <span class="enc-count">
           {input[side].length} вент. · выход {witness ? (side === "left" ? (witness.leftOutput ? 1 : 0) : witness.rightOutput ? 1 : 0) : "—"}
         </span>
       </div>
+      <MiterSideSchematic
+        {input}
+        {side}
+        {custom}
+        {witness}
+        {highlight}
+        {rows}
+      />
       {#each input[side] as gate, index (index)}
         {@const hot = (side === "left" ? hotLeft : hotRight).has(index)}
         <div class={"enc-miter-line" + (hot ? " is-inspected" : "")}>
@@ -85,12 +103,6 @@
         {/if}
       </div>
     </div>
-    {#if side === "left"}
-      <div class={"enc-miter-mid" + (hotMiter ? " is-inspected" : "")}>
-        <span class="enc-miter-xor">⊕</span>
-        <span class="enc-miter-mname">m = {miterValue}</span>
-      </div>
-    {/if}
   {/each}
 </div>
 

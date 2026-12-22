@@ -1462,6 +1462,7 @@
           <p class="hint">
             Вентиль читает только более ранние провода; выход схемы — последний вентиль.
             Цейтин кодирует вентиль 2–4 дизъюнктами: рост линеен по числу вентилей, тогда как таблица истинности перебирает <Formula tex="2^n" /> наборов и в худшем случае даёт <Formula tex="2^n" /> дизъюнктов. На малых <Formula tex="n" /> Цейтин может быть длиннее.
+            У пресетов в решении рисуется вентильная схема, у своей схемы — LUT по таблице истинности.
           </p>
         {:else}
           <div class="enc-row">
@@ -1619,6 +1620,7 @@
                   input={miterState}
                   witness={lastWitness.data}
                   highlight={inspection?.highlights ?? null}
+                  custom={chosen.miter === "custom"}
                 />
               {:else}
                 <GraphWitness
@@ -1644,7 +1646,12 @@
               <b>Эквивалентны</b>
               <span>{lastReason ?? `Митер невыполним: схемы совпадают на всех ${1 << miterState.n} входах.`}</span>
             </div>
-            <MiterWitness input={miterState} witness={null} highlight={inspection?.highlights ?? null} />
+            <MiterWitness
+              input={miterState}
+              witness={null}
+              highlight={inspection?.highlights ?? null}
+              custom={chosen.miter === "custom"}
+            />
           {:else}
             <div class="callout bad">
               <b>{lastReason ? "Сертификат" : "Причина"}</b>

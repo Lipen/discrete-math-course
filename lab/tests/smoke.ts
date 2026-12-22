@@ -1585,7 +1585,7 @@ for (const page of pages) {
       await tab.waitForTimeout(300);
       const odd = await tab.locator("#solution .callout").textContent();
       if (!odd?.includes("Нечётный цикл")) failures.push("encodings: нет сертификата нечётного цикла");
-      for (const mode of ["color", "hamilton", "automaton", "tree", "formula", "circuit", "graph"]) {
+      for (const mode of ["color", "hamilton", "automaton", "tree", "formula", "circuit", "graph", "miter"]) {
         await tab.click(`#modes button[data-mode="${mode}"]`);
         await tab.waitForTimeout(150);
         const bad = await tab.locator(".katex-error").count();
@@ -1634,6 +1634,18 @@ for (const page of pages) {
       await tab.waitForTimeout(300);
       const mantel = await tab.locator("#solution .callout").textContent();
       if (!mantel?.includes("Мантель")) failures.push("encodings: нет границы Мантеля");
+      await tab.click('#modes button[data-mode="miter"]');
+      await tab.waitForTimeout(300);
+      if ((await tab.locator(".enc-miter-diagram-svg").count()) !== 1) failures.push("encodings: нет схемы митера");
+      if ((await tab.locator(".enc-ms-gate-box").count()) < 2) failures.push("encodings: нет вентильных схем A и B");
+      if ((await tab.locator(".enc-ms-lut-chip").count()) !== 0)
+        failures.push("encodings: у пресета неожиданно показан LUT");
+      await tab.selectOption('select[data-action="miter-gate-type"][data-side="left"][data-gate="0"]', "AND");
+      await tab.waitForTimeout(120);
+      await tab.click("#solve");
+      await tab.waitForTimeout(350);
+      if ((await tab.locator(".enc-ms-lut-chip").count()) !== 2)
+        failures.push("encodings: у своей схемы не показан LUT");
     }
 
     if (page === "sat.html") {
