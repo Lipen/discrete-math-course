@@ -273,34 +273,66 @@ $
 
 Конфликтный дизъюнкт разрешается с причинами литералов уровня 3.
 
-#grid(
-  columns: (1.05fr, 0.95fr),
-  gutter: 1.4em,
-  align: (left + top, center + horizon),
-)[
-  #table(
-    columns: 3,
-    align: (left, left, left),
-    stroke: table-rule,
-    table.header([*Дизъюнкт*], [*Причина*], [*Резольвента*]),
-    [$(overline(e) or overline(f) or overline(a))$],
-    [$(overline(d) or e)$],
-    [$(overline(d) or overline(f) or overline(a))$],
+#table(
+  columns: (1fr, 1fr, 1fr),
+  align: (left, left, left),
+  stroke: table-rule,
+  table.header([*Дизъюнкт*], [*Причина*], [*Резольвента*]),
+  [$(overline(e) or overline(f) or overline(a))$],
+  [$(overline(d) or e)$],
+  [$(overline(d) or overline(f) or overline(a))$],
 
-    [$(overline(d) or overline(f) or overline(a))$],
-    [$(overline(d) or f)$],
-    [$(overline(a) or overline(d))$],
-  )
+  [$(overline(d) or overline(f) or overline(a))$],
+  [$(overline(d) or f)$],
+  [$(overline(a) or overline(d))$],
+)
 
+#grid(columns: (1fr, 1fr), gutter: 1.2em)[
   В выученном дизъюнкте остался один литерал уровня 3, $overline(d)$.
   Это *1-UIP*, то есть ближайшая к конфликту вершина, через которую проходят все пути от $c$.
-
+][
   #important[
     Второй по старшинству уровень в #box[$(overline(a) or overline(d))$] равен 1.
     Backjump идёт с уровня 3 на 1, и дизъюнкт становится единичным.
   ]
+]
+
+#note[
+  Рёбра графа импликаций CDCL задаются причинами из разобранного конфликта.
+  Это *не* граф импликаций 2-SAT.
+  В 2-SAT рёбра задаёт статическая формула, а здесь граф зависит от текущего присваивания и уровней.
+]
+
+== Граф импликаций CDCL
+
+Вершины графа соответствуют литералам присваивания, а рёбра показывают причины распространения.
+
+#grid(
+  columns: (1.02fr, 0.98fr),
+  gutter: 1.3em,
+  align: (left + top, center + horizon),
+)[
+  #table(
+    columns: (auto, auto, auto),
+    align: (center, center, left),
+    stroke: table-rule,
+    table.header([*Уровень*], [*Ребро*], [*Дизъюнкт*]),
+    [3], [#box[$c -> d$]], [$(overline(c) or d)$],
+    [3], [#box[$d -> e$]], [$(overline(d) or e)$],
+    [3], [#box[$d -> f$]], [$(overline(d) or f)$],
+    [1, 3],
+    [#box[$e, f, a -> square$]],
+    [$(overline(e) or overline(f) or overline(a))$],
+  )
+
+  Переменные $a, b, c$ выбраны решениями на уровнях 1, 2, 3.
+  На уровне 3 лежат $c, d, e, f$ и конфликт, а $d$ является 1-UIP.
 ][
-  #cdcl-implication
+  #align(center)[
+    #text(size: 0.85em, fill: colors.muted)[Граф импликаций CDCL]
+    #v(0.3em)
+    #cdcl-implication
+  ]
 ]
 
 == Backjump и модель CDCL

@@ -540,7 +540,7 @@
   draw.content((b.at(0) + 0.42, b.at(1)), anchor: "west", text(
     size: 0.8em,
     fill: muted,
-  )[вне конфликта])
+  )[уровень 2 · вне конфликта])
 
   node(c, $c$)
   draw.content((c.at(0), c.at(1) + 0.58), text(
