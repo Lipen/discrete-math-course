@@ -191,7 +191,8 @@ function buildV4(): Group {
     label: "Код C",
     name: "Группа слов чётности",
     symbolTex: "V_4",
-    description: "Кодовые слова {000, 011, 101, 110} с операцией XOR: каждый ненулевой элемент имеет порядок 2.",
+    description:
+      "Кодовые слова $\\{000, 011, 101, 110\\}$ с операцией поразрядного XOR: каждый ненулевой элемент имеет порядок $2$.",
     elements,
     identity: 0,
     operation: (a, b) => indexByValue.get(values[a] ^ values[b]) ?? 0,
@@ -209,7 +210,7 @@ function buildGf8(): Group {
     label: "GF(8)*",
     name: "Мультипликативная группа поля",
     symbolTex: "\\mathrm{GF}(8)^*",
-    description: "Ненулевые элементы поля GF(8) по умножению: циклическая группа порядка 7.",
+    description: "Ненулевые элементы поля $\\mathrm{GF}(8)$ по умножению: циклическая группа порядка $7$.",
     elements,
     identity: 0,
     operation: (a, b) => (a + b) % 7,

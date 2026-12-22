@@ -1,6 +1,7 @@
 <script lang="ts">
   import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
+  import MathText from "../shared/MathText.svelte";
   import Panel from "../shared/Panel.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import Tabs from "../shared/Tabs.svelte";
@@ -31,9 +32,9 @@
     title: "Группа и элементы",
     summary: "Выберите группу и исследуйте её таблицу, порядки и подгруппы.",
     details: [
-      "Кнопки S3, Z12, Код C и GF(8)* переключают конечную группу. Таблица Кэли показывает все произведения a · b.",
+      "Кнопки $S_3$, $\\mathbb{Z}_{12}$, кода чётности и $\\mathrm{GF}(8)^*$ переключают конечную группу. Таблица Кэли показывает все произведения $a \\cdot b$.",
       "Клик по заголовку строки или столбца выбирает элемент. Его порядок и циклическая подгруппа пересчитываются сразу.",
-      "Во вкладке «Подгруппы и Лагранж» набор генераторов замыкается в подгруппу H, а группа раскладывается на смежные классы aH.",
+      "Во вкладке «Подгруппы и Лагранж» набор генераторов замыкается в подгруппу $H$, а группа раскладывается на смежные классы $aH$.",
     ],
   };
 
@@ -42,7 +43,7 @@
     summary: "Строка и столбец задают произведение элементов группы.",
     details: [
       "В клетке на пересечении строки $a$ и столбца $b$ стоит $a \\cdot b$. Для неабелевой группы порядок множителей важен: $a \\cdot b$ и $b \\cdot a$ могут различаться.",
-      "Подсветка показывает выбранный элемент и его строку с столбцом.",
+      "Подсветка показывает выбранный элемент и его строку и столбец.",
       "Нейтральный элемент $e$ стоит в каждой строке и каждом столбце ровно один раз; обратный к $a$ — элемент на пересечении с $e$.",
     ],
   };
@@ -149,11 +150,11 @@
       </div>
       <div class="grp-group-summary">
         <h2>{group.name} <Formula tex={group.symbolTex} /></h2>
-        <p>{group.description}</p>
+        <p><MathText text={group.description} /></p>
       </div>
       <div class="grp-metrics" aria-label="Свойства группы">
         <span class="grp-metric"><b>{group.elements.length}</b><small>размер группы</small></span>
-        <span class="grp-metric"><b>{group.orders[selectedElement]}</b><small>порядок {group.elements[selectedElement].label}</small></span>
+        <span class="grp-metric"><b>{group.orders[selectedElement]}</b><small>порядок {@render elementLabel(group.elements[selectedElement])}</small></span>
         <span class="grp-metric"><b>{group.abelian ? "да" : "нет"}</b><small>абелева</small></span>
       </div>
     </div>
@@ -178,7 +179,7 @@
               <div class="eyebrow">Операция</div>
               <h2>Таблица Кэли</h2>
             </div>
-            <span class="grp-table-hint">строка · столбец</span>
+            <span class="grp-table-hint">строка и столбец</span>
           </div>
           <div class="grp-table-scroll">
             <table class="grp-table" style={`--grp-columns: ${group.elements.length}`}>
@@ -250,11 +251,11 @@
               </div>
             </div>
             <div class="grp-power-box">
-              <span class="control-label">Степени элемента: g^0, g^1, ...</span>
+              <span class="control-label">Степени элемента: <MathText text={"$g^0, g^1, \\dots$"} /></span>
               <div class="grp-chip-row">
                 {#each elementPowers as elementId, exponent (exponent)}
                   <span class="grp-inline-power">
-                    <small>{exponent === 0 ? "g^0" : exponent === 1 ? "g" : `g^${exponent}`}</small>
+                    <small><Formula tex={exponent === 0 ? "g^0" : exponent === 1 ? "g" : `g^{${exponent}}`} /></small>
                     <span class="grp-chip">{@render elementLabel(group.elements[elementId])}</span>
                   </span>
                   {#if exponent < elementPowers.length - 1}<span class="grp-arrow">→</span>{/if}
@@ -263,7 +264,7 @@
             </div>
             <div class="grp-cyclic-box">
               <div class="grp-inline-heading">
-                <h3>Циклическая подгруппа {"⟨g⟩"}</h3>
+                <h3>Циклическая подгруппа <MathText text={"$\\langle g \\rangle$"} /></h3>
                 <span class="grp-badge">{cyclicSubgroup.length} элем.</span>
               </div>
               <div class="grp-chip-row">
@@ -309,11 +310,11 @@
           <div class="panel-head">
             <div>
               <div class="eyebrow">Генераторы</div>
-              <h2>Подгруппа H</h2>
+              <h2>Подгруппа <MathText text="$H$" /></h2>
             </div>
-            <span class="grp-badge">|H| = {currentSubgroupElements.length}</span>
+            <span class="grp-badge"><MathText text={`$|H| = ${currentSubgroupElements.length}$`} /></span>
           </div>
-          <p class="grp-note">Отметьте элементы, которые порождают подгруппу; пустой набор даёт тривиальную подгруппу {"{e}"}.</p>
+          <p class="grp-note">Отметьте элементы, которые порождают подгруппу; пустой набор даёт тривиальную подгруппу <MathText text={"$\\{e\\}$"} />.</p>
           <div class="grp-generator-grid">
             {#each group.elements as element (element.id)}
               <button
@@ -329,7 +330,7 @@
             {/each}
           </div>
           <div class="grp-equation-box">
-            <span class="grp-eq-prefix">H = ⟨</span>
+            <span class="grp-eq-prefix"><Formula tex="H = \langle" /></span>
             {#if generatedLabels.length === 0}
               <span class="grp-plain">∅</span>
             {:else}
@@ -338,10 +339,10 @@
                 {@render elementLabel(group.elements[elementId])}
               {/each}
             {/if}
-            <span class="grp-eq-prefix">⟩</span>
+            <span class="grp-eq-prefix"><Formula tex="\rangle" /></span>
           </div>
           <div class="grp-h-elements">
-            <span class="control-label">Элементы H</span>
+            <span class="control-label">Элементы <MathText text="$H$" /></span>
             <div class="grp-chip-row">
               {#each currentSubgroupElements as elementId (elementId)}
                 <span class="grp-chip is-accent">{@render elementLabel(group.elements[elementId])}</span>
@@ -350,7 +351,7 @@
           </div>
           <div class="grp-lagrange-box">
             <Formula tex={"|G| = [G : H] \\cdot |H|"} />
-            <span>{lagrange.groupSize} = {lagrange.index} · {lagrange.subgroupSize}</span>
+            <span><Formula tex={`${lagrange.groupSize} = ${lagrange.index} \\cdot ${lagrange.subgroupSize}`} /></span>
             <span class="grp-check">{lagrange.productOk ? "✓ Лагранж выполнен" : "× не подгруппа"}</span>
           </div>
         </Panel>
@@ -359,11 +360,11 @@
           <div class="panel-head">
             <div>
               <div class="eyebrow">Разбиение группы</div>
-              <h2>Смежные классы aH</h2>
+              <h2>Смежные классы <MathText text="$aH$" /></h2>
             </div>
-            <span class="grp-badge">индекс {lagrange.index}</span>
+            <span class="grp-badge"><MathText text={`$[G : H] = ${lagrange.index}$`} /></span>
           </div>
-          <p class="grp-note">Каждый класс — сдвиг подгруппы H на представителя a. Классы не пересекаются и покрывают всю группу.</p>
+          <p class="grp-note"><MathText text="Каждый класс — сдвиг подгруппы $H$ на представителя $a$. Классы не пересекаются и покрывают всю группу." /></p>
           <div class="grp-coset-list">
             {#each cosets as coset, index (coset.representative)}
               <div
@@ -373,7 +374,7 @@
                 <div class="grp-coset-head">
                   <span class="grp-coset-rep">
                     <span class="grp-coset-rep-name">{@render elementLabel(group.elements[coset.representative])}</span>
-                    <small>H</small>
+                    <small><Formula tex="H" /></small>
                   </span>
                   <span class="grp-coset-size">{coset.elements.length} элем.</span>
                 </div>
@@ -407,7 +408,7 @@
               onclick={() => chooseSubgroup(subgroup)}
             >
               <span class="grp-subgroup-card-head">
-                <b>|H| = {subgroup.size}</b>
+                <b><MathText text={`$|H| = ${subgroup.size}$`} /></b>
                 {#if subgroup.key === currentSubgroupKey}<span class="grp-current-label">выбрана</span>{/if}
               </span>
               <span class="grp-subgroup-elements">
@@ -421,7 +422,7 @@
                 {:else if subgroup.size === group.elements.length}
                   вся группа
                 {:else if subgroup.generators.length > 0}
-                  генераторы: {subgroup.generators.map((id) => group.elements[id].label).join(", ")}
+                  генераторы: {#each subgroup.generators as generatorId, index (generatorId)}{#if index > 0}<span class="grp-comma">,</span>{/if}{@render elementLabel(group.elements[generatorId])}{/each}
                 {:else}
                   подгруппа
                 {/if}
