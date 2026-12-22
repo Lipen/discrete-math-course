@@ -399,8 +399,9 @@
     (-4.85, 0),
     stroke: (paint: warm, thickness: 1.2pt, dash: "dashed", cap: "round"),
     mark: (end: "stealth", fill: warm, scale: 0.9),
+    name: "rollback",
   )
-  draw.content((-4.95, -1.75), text(size: 0.8em, fill: warm)[откат])
+  edge-label("rollback.50%", [откат], anchor: "east", padding: 0.2, tone: warm)
 
   // Корень -> развилка -> решения.
   draw.line((0, -0.24), (0, -0.55), stroke: signal)
