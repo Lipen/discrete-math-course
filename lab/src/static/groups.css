@@ -145,14 +145,21 @@
 }
 
 .lab-app .grp-table {
+  --grp-cell-step: 50px;
   border-collapse: separate;
-  border-spacing: 4px;
+  border-spacing: 0;
+  table-layout: fixed;
+  width: calc((var(--grp-columns) + 1) * var(--grp-cell-step));
   margin: 0 auto;
   font-family: var(--mono);
 }
 
-.lab-app .grp-table th {
-  padding: 0;
+.lab-app .grp-table th,
+.lab-app .grp-table td {
+  width: var(--grp-cell-step);
+  padding: 2px;
+  vertical-align: middle;
+  text-align: center;
   font-weight: 600;
 }
 
@@ -160,16 +167,18 @@
   color: var(--muted);
   font-size: 18px;
   text-align: center;
+  vertical-align: middle;
 }
 
 .lab-app .grp-head-button,
 .lab-app .grp-cell {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 42px;
-  height: 36px;
-  padding: 4px 7px;
+  width: calc(var(--grp-cell-step) - 4px);
+  min-width: 0;
+  height: 38px;
+  padding: 0 3px;
   border: 1px solid var(--line-soft);
   border-radius: 7px;
   background: var(--surface);

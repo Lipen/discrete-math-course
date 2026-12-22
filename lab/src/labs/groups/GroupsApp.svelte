@@ -51,8 +51,8 @@
     title: "Порядок и циклическая подгруппа",
     summary: "Порядок элемента — наименьшее k > 0 с g^k = e.",
     details: [
-      "Степени g^0 = e, g^1, g^2, ... рано или поздно повторяются; до первого возврата в e они дают ровно ord(g) различных элементов.",
-      "Эти степени образуют циклическую подгруппу ⟨g⟩. По теореме Лагранжа ord(g) делит |G|.",
+      "Степени g^0 = e, g^1, g^2, ... рано или поздно повторяются; до первого возврата в e они дают ровно порядок элемента — число различных элементов.",
+      "Эти степени образуют циклическую подгруппу ⟨g⟩. По теореме Лагранжа порядок элемента делит размер группы.",
       "Если ⟨g⟩ совпадает со всей группой, элемент g называется образующим.",
     ],
   };
@@ -152,8 +152,8 @@
         <p>{group.description}</p>
       </div>
       <div class="grp-metrics" aria-label="Свойства группы">
-        <span class="grp-metric"><b>{group.elements.length}</b><small>порядок |G|</small></span>
-        <span class="grp-metric"><b>{group.orders[selectedElement]}</b><small>ord({group.elements[selectedElement].label})</small></span>
+        <span class="grp-metric"><b>{group.elements.length}</b><small>размер группы</small></span>
+        <span class="grp-metric"><b>{group.orders[selectedElement]}</b><small>порядок {group.elements[selectedElement].label}</small></span>
         <span class="grp-metric"><b>{group.abelian ? "да" : "нет"}</b><small>абелева</small></span>
       </div>
     </div>
@@ -163,7 +163,7 @@
           {item.label}: {item.ok ? "да" : "нет"}
         </span>
       {/each}
-      <span class="grp-axiom is-note">порядок элемента делит |G|</span>
+      <span class="grp-axiom is-note">порядок элемента делит размер группы</span>
     </div>
   </Panel>
 
@@ -245,8 +245,8 @@
             <div class="grp-selected-head">
               <span class="grp-selected-symbol">{@render elementLabel(group.elements[selectedElement])}</span>
               <div class="grp-selected-meta">
-                <b>порядок {selectedOrder}</b>
-                <span>ord(g) | |G|: {selectedOrder} | {group.elements.length}</span>
+                <b>порядок элемента: {selectedOrder}</b>
+                <span>Порядок элемента делит размер группы: {selectedOrder} делит {group.elements.length}</span>
               </div>
             </div>
             <div class="grp-power-box">
@@ -293,7 +293,7 @@
                   onclick={() => (selectedElement = element.id)}
                 >
                   <span class="grp-order-name">{@render elementLabel(element)}</span>
-                  <small>ord {group.orders[element.id]}</small>
+                  <small>порядок {group.orders[element.id]}</small>
                 </button>
               {/each}
             </div>
