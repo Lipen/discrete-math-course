@@ -640,12 +640,7 @@
   leaf(2.2, $x_4$)
   node(a, 1.45, 0.82, [A], $a_1, a_2$)
   node(b, 1.45, 0.82, [B], $b_1, b_2$)
-  node(c, 2.05, 0.9, [C], $c_1, c_2, c_3$, tone: green, fill: panel-green)
-  draw.content(
-    (2.55, 2.7),
-    anchor: "west",
-    text(size: 0.8em, fill: muted)[$K + 1 = 3$],
-  )
+  node(c, 2.6, 0.9, [C], $c_1, c_2, c_3, c_4$, tone: green, fill: panel-green)
 })
 
 // ── BDD-счётчик: слои состояний при n = 4, k = 2 ──
