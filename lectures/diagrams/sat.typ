@@ -378,7 +378,7 @@
 
 // ── Дерево DPLL: ветвь x=0 упирается в конфликт, x=1 даёт модель ──
 #let dpll-tree = canvas({
-  let node(pos, body, tone: cool, fill: panel-cool, w: 1.2, h: 0.45) = {
+  let node(pos, body, tone: cool, fill: panel-cool, w: 1.05, h: 0.30) = {
     draw.rect(
       (pos.at(0) - w, pos.at(1) + h),
       (pos.at(0) + w, pos.at(1) - h),
@@ -389,43 +389,49 @@
     draw.content(pos, text(fill: tone)[#body])
   }
 
-  // Откат: из конфликта обратно к корню.
+  let tree-head = (end: "stealth", fill: cool, scale: 1.0)
+
+  // Откат: из конфликта обратно к решению $x = 0$.
   draw.bezier(
-    (-3.8, -3.2),
-    (-3.9, -1.9),
-    (-4.7, -2.7),
-    (-4.4, -2.2),
+    (-3.78, -3.0),
+    (-3.80, -1.45),
+    (-4.55, -3.0),
+    (-4.55, -1.45),
     stroke: (paint: warm, thickness: 1.2pt, dash: "dashed", cap: "round"),
-    mark: (end: "stealth", fill: warm),
+    mark: (end: "stealth", fill: warm, scale: 0.9),
   )
-  draw.content((-4.55, -2.55), text(size: 0.8em, fill: warm)[откат])
+  draw.content((-3.25, -2.15), text(size: 0.8em, fill: warm)[откат])
 
-  draw.line((0, -0.4), (0, -0.8), stroke: signal)
-  draw.line((0, -0.8), (-2.7, -0.8), (-2.7, -1.0), stroke: signal, mark: head)
-  draw.line((0, -0.8), (2.7, -0.8), (2.7, -1.0), stroke: signal, mark: head)
+  // Корень -> развилка -> решения.
+  draw.line((0, -0.24), (0, -0.55), stroke: signal)
+  draw.line((0, -0.55), (-2.7, -0.55), stroke: signal)
+  draw.line((0, -0.55), (2.7, -0.55), stroke: signal)
+  draw.line((-2.7, -0.55), (-2.7, -1.07), stroke: signal, mark: tree-head)
+  draw.line((2.7, -0.55), (2.7, -1.07), stroke: signal, mark: tree-head)
 
-  draw.line((-2.7, -1.95), (-2.7, -2.7), stroke: signal, mark: head)
-  draw.line((2.7, -1.95), (2.7, -2.3), stroke: signal, mark: head)
-  draw.line((2.7, -3.25), (2.7, -3.6), stroke: signal, mark: head)
+  // Ветви решений.
+  draw.line((-2.7, -1.75), (-2.7, -2.50), stroke: signal, mark: tree-head)
+  draw.line((2.7, -1.75), (2.7, -2.37), stroke: signal, mark: tree-head)
+  draw.line((2.7, -3.05), (2.7, -3.62), stroke: signal, mark: tree-head)
 
-  node((0, 0), $F$, tone: ink, fill: white, w: 0.55, h: 0.35)
-  node((-2.7, -1.5), $x = 0$)
-  node((2.7, -1.5), $x = 1$)
+  node((0, 0), $F$, tone: ink, fill: white, w: 0.55, h: 0.24)
+  node((-2.7, -1.45), $x = 0$)
+  node((2.7, -1.45), $x = 1$)
 
   draw.rect(
-    (-3.75, -2.75),
-    (-1.65, -3.75),
+    (-3.75, -2.58),
+    (-1.65, -3.42),
     radius: 4pt,
     fill: panel-warm,
     stroke: 1.1pt + warm,
   )
-  draw.content((-2.7, -3.05), text(fill: warm)[$y = 1$])
-  draw.content((-2.7, -3.45), text(fill: warm)[$overline(y) = 1$])
-  draw.content((-2.7, -4.05), text(size: 0.8em, fill: warm)[конфликт])
+  draw.content((-2.7, -2.86), text(fill: warm)[$y = 1$])
+  draw.content((-2.7, -3.2), text(fill: warm)[$overline(y) = 1$])
+  draw.content((-2.7, -3.72), text(size: 0.8em, fill: warm)[конфликт])
 
-  node((2.7, -2.8), $z = 1$)
-  node((2.7, -4.1), $y = 1$, tone: green, fill: panel-green)
-  draw.content((2.7, -4.72), text(size: 0.8em, fill: green)[модель])
+  node((2.7, -2.75), $z = 1$)
+  node((2.7, -4.0), $y = 1$, tone: green, fill: panel-green)
+  draw.content((2.7, -4.68), text(size: 0.8em, fill: green)[модель])
 })
 
 // ── Потоки DPLL и CDCL ──
