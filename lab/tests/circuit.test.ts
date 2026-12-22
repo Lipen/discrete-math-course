@@ -124,4 +124,26 @@ describe("latch schematic scenes", () => {
       }
     });
   }
+
+  test("SR captions follow the selected phase", () => {
+    const base = initialState("sr").history[0];
+    const captions = (s: boolean, r: boolean, q: 0 | 1 | "X" = 0) => {
+      const sample = {
+        ...base,
+        inputs: { ...base.inputs, s, r },
+        q,
+        qbar: q === "X" ? ("X" as const) : q === 1 ? (0 as const) : (1 as const),
+      };
+      return buildSchematic("sr", sample).labels.map((label) => label.text);
+    };
+    expect(captions(true, false)).toContain("S поднимает Q");
+    expect(captions(true, false).some((text) => text.includes("обратная связь"))).toBe(false);
+    expect(captions(false, true)).toContain("R опускает Q");
+    expect(captions(false, false, 1)).toContain("S=R=0: хранение");
+    expect(captions(false, false, 1)).toContain("обратная связь держит Q");
+    expect(captions(false, false, "X")).toContain("S=R=0: гонка");
+    expect(captions(false, false, "X")).toContain("обратная связь: гонка");
+    expect(captions(true, true)).toContain("S=R=1: запрещено");
+    expect(captions(true, true).some((text) => text.includes("обратная связь"))).toBe(false);
+  });
 });

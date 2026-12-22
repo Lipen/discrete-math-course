@@ -87,6 +87,23 @@ function srScene(sample: Sample): CircuitScene {
     ),
   ];
 
+  const action =
+    sample.inputs.s && sample.inputs.r
+      ? "S=R=1: запрещено"
+      : sample.inputs.s
+        ? "S поднимает Q"
+        : sample.inputs.r
+          ? "R опускает Q"
+          : sample.q === "X"
+            ? "S=R=0: гонка"
+            : "S=R=0: хранение";
+  const feedback =
+    !sample.inputs.s && !sample.inputs.r
+      ? sample.q === "X"
+        ? "обратная связь: гонка"
+        : "обратная связь держит Q"
+      : null;
+
   return {
     width: 660,
     height: 270,
@@ -103,8 +120,8 @@ function srScene(sample: Sample): CircuitScene {
       term(12, rIn.y + 4, `R = ${bitText(sample.inputs.r)}`),
       term(568, qbarOut.y + 4, `Q̄ = ${bitText(sample.qbar)}`),
       term(568, qOut.y + 4, `Q = ${bitText(sample.q)}`),
-      small(250, 42, "S поднимает Q"),
-      small(418, 134, "обратная связь"),
+      small(250, 42, action),
+      ...(feedback ? [small(418, 134, feedback)] : []),
     ],
   };
 }
