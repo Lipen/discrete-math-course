@@ -291,3 +291,48 @@
     )[выученный дизъюнкт: $overline(x_4) or overline(x_5)$]),
   )
 }
+
+// ── Шаблоны кодирования: домен, подмножество, порядок и трасса ──
+#let encoding-patterns = {
+  let pnode(pos, name, title, body, fill: c-fl) = node(
+    pos,
+    {
+      text(size: s-node, fill: c-ink, weight: "bold")[#title]
+      linebreak()
+      text(size: s-cap, fill: c-muted)[#body]
+    },
+    name: name,
+    shape: rect,
+    fill: fill,
+    stroke: t-bd + c-bd,
+    inset: 5pt,
+    corner-radius: 4pt,
+    width: 9em,
+  )
+  diagram(
+    spacing: (3.2em, 2.8em),
+    pnode((0, 0), <task>, [Структура задачи], [что выбирает решение], fill: c-conn),
+    pnode(
+      (-2.7, 1),
+      <domain>,
+      [Домен],
+      [$x(v, c)$: одно значение],
+      fill: c-atom,
+    ),
+    pnode(
+      (0, 1),
+      <subset>,
+      [Подмножество],
+      [$x_v$: выбор элементов],
+    ),
+    pnode(
+      (2.7, 1),
+      <trace>,
+      [Порядок и трасса],
+      [$p(v, i)$, $r(w, i, q)$],
+    ),
+    edge(<task>, <domain>, "->", stroke: c-edge + t-ed),
+    edge(<task>, <subset>, "->", stroke: c-edge + t-ed),
+    edge(<task>, <trace>, "->", stroke: c-edge + t-ed),
+  )
+}
