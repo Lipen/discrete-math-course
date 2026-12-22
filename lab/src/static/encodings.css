@@ -183,6 +183,10 @@ padding: 3px 7px;
   color: var(--muted);
   background: transparent;
 }
+.lab-app .enc-bit[data-long-pressing="true"] {
+  outline: 2px dashed var(--accent);
+  outline-offset: -3px;
+}
 .lab-app .enc-word-add {
 display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0;
 }

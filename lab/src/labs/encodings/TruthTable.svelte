@@ -26,7 +26,6 @@
               class={"enc-bit" + (value === 1 ? " on" : "") + (value === -1 ? " unknown" : "")}
               data-action="truth"
               data-row={String(row)}
-              aria-pressed={value === 1 ? "true" : "false"}
               aria-label={`Значение на наборе ${row.toString(2).padStart(3, "0")}: ${value === -1 ? "не важно" : value}; клик — 0/1, долгое нажатие, Shift или ПКМ — ?`}
               title="Клик: 0 ↔ 1. Долгое нажатие, Shift или ПКМ: ?"
               onclick={(event) => handleClick(event, row)}
