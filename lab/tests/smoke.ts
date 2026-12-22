@@ -1590,6 +1590,8 @@ for (const page of pages) {
       await tab.waitForTimeout(300);
       const graphVerdict = await tab.locator("#verdict").textContent();
       if (!graphVerdict?.includes("SAT")) failures.push("encodings: граф по степеням не построен");
+      if ((await tab.locator(".enc-edge-list .enc-degree-chip").count()) < 1)
+        failures.push("encodings: в графе не показаны рёбра");
       await tab.selectOption("#preset", "k4");
       await tab.waitForTimeout(300);
       const mantel = await tab.locator("#solution .callout").textContent();

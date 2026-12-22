@@ -46,7 +46,18 @@
   </svg>
 </div>
 
+<div class="enc-edge-list">
+  <span class="enc-legend-label">Рёбра</span>
+  {#if witness.edges.length}
+    {#each witness.edges as [u, v] (edgeKey(u, v))}
+      <span class={"enc-degree-chip" + (hotEdges.has(edgeKey(u, v)) ? " is-inspected" : "")}>{u + 1}–{v + 1}</span>
+    {/each}
+  {:else}
+    <span class="enc-edge-empty">нет рёбер</span>
+  {/if}
+</div>
 <div class="enc-legend">
+  <span class="enc-legend-label">Степени</span>
   {#each witness.degrees as degree, vertex (vertex)}
     <span class={"enc-degree-chip" + (hotVertices.has(vertex) ? " is-inspected" : "")}>v{vertex + 1}: {degree}</span>
   {/each}
