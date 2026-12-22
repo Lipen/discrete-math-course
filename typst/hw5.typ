@@ -40,7 +40,7 @@
 #let deg = math.op("deg")
 #let Adj = math.op("Adj")
 
-#let pair(a, b) = $angle.l #a, #b angle.r$
+#let pair(a, b) = $la #a, #b ra$
 
 // Color helpers
 #let Green(x) = text(green.darken(20%), x)

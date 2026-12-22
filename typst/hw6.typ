@@ -36,7 +36,7 @@
 // Custom operators for formal language theory
 #let lang(x) = $cal(L)(#x)$
 #let power(x) = $cal(P)(#x)$
-#let conf(q, s) = $angle.l #q, #s angle.r$
+#let conf(q, s) = $la #q, #s ra$
 #let Blank = math.class("normal", sym.square.stroked)
 #let regex(s) = raw(s)
 
@@ -248,7 +248,7 @@ A _formal language_ over alphabet $Sigma$ is any set $L subset.eq Sigma^*$.
       + ${ a^n mid(|) n >= 0 }$
       + ${ a^n b^n mid(|) n >= 0 }$
       + ${ a^n b^n c^n mid(|) n >= 0 }$
-      + ${ angle.l M, w angle.r mid(|) "TM" M "halts on input" w }$
+      + ${ la M, w ra mid(|) "TM" M "halts on input" w }$
     ]
 
 ]
@@ -822,7 +822,7 @@ The language $cal(L)(G)$ is the set of all terminal strings derivable from $S$.
     if all symbols are matched, it accepts.
 
     For each input, show the computation as a sequence of _configurations_
-    (using the notation $angle.l alpha; q; beta angle.r$ where $q$ is the current state,
+    (using the notation $la alpha; q; beta ra$ where $q$ is the current state,
     $alpha$ is the tape to the left of the head, $beta$ is the tape at and to the right of the head).
     State whether $cal(M)$ _accepts_, _rejects_, or _loops_.
 
@@ -859,11 +859,11 @@ The language $cal(L)(G)$ is the set of all terminal strings derivable from $S$.
     Justify briefly (cite Rice's theorem, known reductions, or direct arguments).
 
     #tasklist("prob10c", format: "(a)")[
-      + ${ angle.l M angle.r mid(|) M "is a TM with exactly 5 states" }$
-      + ${ angle.l M, w angle.r mid(|) M "accepts" w "within 1000 steps" }$
-      + ${ angle.l M angle.r mid(|) M "accepts the empty string" epsilon }$
-      + ${ angle.l M angle.r mid(|) cal(L)(M) "is infinite" }$
-      + ${ angle.l M angle.r mid(|) cal(L)(M) = Sigma^* }$ (the TM accepts _everything_)
+      + ${ la M ra mid(|) M "is a TM with exactly 5 states" }$
+      + ${ la M, w ra mid(|) M "accepts" w "within 1000 steps" }$
+      + ${ la M ra mid(|) M "accepts the empty string" epsilon }$
+      + ${ la M ra mid(|) cal(L)(M) "is infinite" }$
+      + ${ la M ra mid(|) cal(L)(M) = Sigma^* }$ (the TM accepts _everything_)
     ]
 ]
 
@@ -986,12 +986,12 @@ The language $cal(L)(G)$ is the set of all terminal strings derivable from $S$.
   Let $P$ be a property of languages such that:
   - $P$ is _semantic_: it refers only to the language, not to the specific TM that recognizes it;
   - $P$ is _non-trivial_: there exist TMs $M_1, M_2$ with $cal(L)(M_1) in P$ and $cal(L)(M_2) notin P$.
-  Then ${ angle.l M angle.r mid(|) cal(L)(M) in P }$ is _undecidable_.
+  Then ${ la M ra mid(|) cal(L)(M) in P }$ is _undecidable_.
 ]
 
 #tasklist("prob13")[
   + *Rice's theorem.*
-    For each property $P$, determine whether ${ angle.l M angle.r mid(|) cal(L)(M) in P }$ is decidable.
+    For each property $P$, determine whether ${ la M ra mid(|) cal(L)(M) in P }$ is decidable.
     If~undecidable, cite Rice's theorem and verify that $P$ is non-trivial.
     If decidable, explain why.
 
@@ -1017,22 +1017,22 @@ The language $cal(L)(G)$ is the set of all terminal strings derivable from $S$.
       + What is wrong with this algorithm?
         For which inputs does it give the wrong answer?
       + Even if we let $k -> infinity$ ("simulate forever"), why doesn't this solve the halting problem?
-      + The actual proof of the halting problem undecidability constructs a TM $D$ that, on input $angle.l M angle.r$, loops iff $M$ halts on $angle.l M angle.r$, and halts iff $M$ does not halt on $angle.l M angle.r$.
-        What happens when we run $D$ on $angle.l D angle.r$?
+      + The actual proof of the halting problem undecidability constructs a TM $D$ that, on input $la M ra$, loops iff $M$ halts on $la M ra$, and halts iff $M$ does not halt on $la M ra$.
+        What happens when we run $D$ on $la D ra$?
         Describe the contradiction that arises.
     ]
 
   + *Reduction.*
     Recall:
     $
-      A_"TM" & = { angle.l M, w angle.r mid(|) M "accepts" w }, \
-      "HALT" & = { angle.l M, w angle.r mid(|) M "halts on" w }.
+      A_"TM" & = { la M, w ra mid(|) M "accepts" w }, \
+      "HALT" & = { la M, w ra mid(|) M "halts on" w }.
     $
 
     Using the undecidability of $"HALT"$, prove that $A_"TM"$ is also undecidable.
-    Construct a many-one reduction $"HALT" scripts(<=)_m A_"TM"$: a computable function $f$ such that for every input $angle.l M, w angle.r$:
+    Construct a many-one reduction $"HALT" scripts(<=)_m A_"TM"$: a computable function $f$ such that for every input $la M, w ra$:
     $
-      angle.l M, w angle.r in "HALT" quad iff quad f(angle.l M, w angle.r) in A_"TM".
+      la M, w ra in "HALT" quad iff quad f(la M, w ra) in A_"TM".
     $
 ]
 

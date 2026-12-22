@@ -233,7 +233,7 @@ Formal languages are classified by _Chomsky hierarchy_ --- a nested family of in
     [0],
     [Recursively Enumerable],
     [Turing Machines],
-    [${ angle.l M, w angle.r mid(|) M "halts on" w }$],
+    [${ la M, w ra mid(|) M "halts on" w }$],
   )
 ]
 
@@ -279,7 +279,7 @@ The language encodes all inputs for which the answer is "yes".
     $ "VALID" = { phi mid(|) phi "is a valid (universally true) formula" } $
 
     *Halting Problem (HALT):* Given a TM $M$ and input $w$, does $M$ halt on $w$?
-    $ "HALT" = { angle.l M, w angle.r mid(|) "TM" M "halts on input" w } $
+    $ "HALT" = { la M, w ra mid(|) "TM" M "halts on input" w } $
   ]
 ]
 #pagebreak()
@@ -2277,9 +2277,9 @@ _Backus--Naur Form_ (BNF) is the standard notation for writing CFGs in language 
 #definition[
   A _BNF rule_ has the form:
   $
-    angle.l "symbol" angle.r quad ::= quad alpha_1 quad | quad alpha_2 quad | quad dots quad | quad alpha_k
+    la "symbol" ra quad ::= quad alpha_1 quad | quad alpha_2 quad | quad dots quad | quad alpha_k
   $
-  - $angle.l "symbol" angle.r$ is a _non-terminal_ (written in angle brackets); corresponds to a CFG variable.
+  - $la "symbol" ra$ is a _non-terminal_ (written in angle brackets); corresponds to a CFG variable.
   - Each $alpha_i$ is a sequence of _terminals_ (quoted strings) and non-terminals.
   - "$::=$" means "is defined as".
   - "$|$" separates alternatives.
@@ -3566,15 +3566,15 @@ To ask "does $M$ halt on $w$?" we need to _feed $M$ itself as an input_ to anoth
 That requires encoding machines as strings.
 
 #definition[
-  The _encoding_ $angle.l M angle.r in {0,1}^*$ of a TM $M$ is a canonical binary string representation of its description: the state list, alphabet, and transition table, encoded in some fixed format.
+  The _encoding_ $la M ra in {0,1}^*$ of a TM $M$ is a canonical binary string representation of its description: the state list, alphabet, and transition table, encoded in some fixed format.
 
-  We write $angle.l M, w angle.r$ for the encoding of the pair $(M, w)$.
+  We write $la M, w ra$ for the encoding of the pair $(M, w)$.
 ]
 
 #Block(color: yellow)[
   *Key insight:* TMs can read their _own descriptions_ as input.
   This is _programs as data_ --- and it is why the Halting Problem is well-formed.
-  The question "does $M$ halt on $angle.l M angle.r$?" is mathematically well-defined.
+  The question "does $M$ halt on $la M ra$?" is mathematically well-defined.
 ]
 
 #pagebreak()
@@ -3598,7 +3598,7 @@ That requires encoding machines as strings.
 == Universal Machines
 
 #theorem[
-  There exists a single TM $U$ such that, on input $angle.l M, w angle.r$, the machine $U$ simulates the computation of $M$ on $w$.
+  There exists a single TM $U$ such that, on input $la M, w ra$, the machine $U$ simulates the computation of $M$ on $w$.
 ]
 
 #proof[
@@ -3697,7 +3697,7 @@ That requires encoding machines as strings.
   Given a TM $cal(M)$ and an input $w$, does $cal(M)$ halt on $w$?
 
   $
-    "HALT" = { angle.l cal(M), w angle.r mid(|) cal(M) "is a TM that halts on input" w }
+    "HALT" = { la cal(M), w ra mid(|) cal(M) "is a TM that halts on input" w }
   $
 ]
 
@@ -3709,14 +3709,14 @@ That requires encoding machines as strings.
   By _diagonalization_.
   Assume for contradiction that some TM $H$ decides $"HALT"$.
 
-  Construct a TM $D$ that, on input $angle.l cal(M) angle.r$:
-  + Run $H$ on $angle.l cal(M), angle.l cal(M) angle.r angle.r$.
-  + If $H$ accepts (i.e., $cal(M)$ halts on $angle.l cal(M) angle.r$), then _loop forever_.
+  Construct a TM $D$ that, on input $la cal(M) ra$:
+  + Run $H$ on $la cal(M), la cal(M) ra ra$.
+  + If $H$ accepts (i.e., $cal(M)$ halts on $la cal(M) ra$), then _loop forever_.
   + If $H$ rejects, then _accept_.
 
-  Now consider $D$ on input $angle.l D angle.r$:
-  - If $D$ halts on $angle.l D angle.r$, then $H$ accepts, so $D$ loops. Contradiction.
-  - If $D$ does not halt on $angle.l D angle.r$, then $H$ rejects, so $D$ accepts (halts). Contradiction.
+  Now consider $D$ on input $la D ra$:
+  - If $D$ halts on $la D ra$, then $H$ accepts, so $D$ loops. Contradiction.
+  - If $D$ does not halt on $la D ra$, then $H$ rejects, so $D$ accepts (halts). Contradiction.
 
   In either case we get a contradiction, so $H$ cannot exist.
 ]
@@ -3734,7 +3734,7 @@ That requires encoding machines as strings.
 
 #definition[Acceptance Problem][
   $
-    "A"_"TM" = { angle.l M, w angle.r mid(|) M "accepts" w }
+    "A"_"TM" = { la M, w ra mid(|) M "accepts" w }
   $
 ]
 
@@ -3746,10 +3746,10 @@ That requires encoding machines as strings.
   _Recognizable:_ simulate $M$ on $w$. If $M$ accepts, accept. If $M$ rejects or loops, our simulator may simply run forever.
 
   _Undecidable:_ reduce HALT to $"A"_"TM"$.
-  Given $angle.l M, w angle.r$, construct a machine $N$ that ignores its own input, simulates $M$ on $w$, and accepts iff that simulation ever halts.
+  Given $la M, w ra$, construct a machine $N$ that ignores its own input, simulates $M$ on $w$, and accepts iff that simulation ever halts.
   Then
   $
-    angle.l M, w angle.r in "HALT" iff angle.l N, 0 angle.r in "A"_"TM"
+    la M, w ra in "HALT" iff la N, 0 ra in "A"_"TM"
   $
   so a decider for $"A"_"TM"$ would also decide HALT.
 ]
@@ -3782,14 +3782,14 @@ The Halting Problem is just one undecidable problem. Rice's theorem shows that _
 
 #theorem[Rice's Theorem][
   Every non-trivial semantic property of TMs is undecidable.
-  That is, if $P$ is non-trivial and semantic, then ${ angle.l M angle.r mid(|) P(M) }$ is undecidable.
+  That is, if $P$ is non-trivial and semantic, then ${ la M ra mid(|) P(M) }$ is undecidable.
 ]
 
 #proof[
   Assume WLOG that $P(M_emptyset) = "false"$ where $cal(L)(M_emptyset) = emptyset$.
   Since $P$ is non-trivial, there exists some machine $M_P$ with $P(M_P) = "true"$.
 
-  Reduce HALT to $P$: given $angle.l M, w angle.r$, build a machine $M'$ that on input $x$ first simulates $M$ on $w$.
+  Reduce HALT to $P$: given $la M, w ra$, build a machine $M'$ that on input $x$ first simulates $M$ on $w$.
   - If the simulation of $M$ on $w$ ever halts, then $M'$ continues by simulating $M_P$ on $x$.
   - If the simulation never halts, then $M'$ never reaches the second phase.
 
@@ -3905,10 +3905,10 @@ The Halting Problem is just one undecidable problem. Rice's theorem shows that _
 + *Decidability:*
   Classify each property as decidable (D), recognizable but not decidable (R), or not even recognizable (N).
   Justify each answer:
-  - ${ angle.l M angle.r mid(|) M "accepts the empty string" }$
-  - ${ angle.l M angle.r mid(|) M "halts on all inputs" }$
-  - ${ angle.l M angle.r mid(|) M "has exactly 7 states" }$
-  - ${ angle.l M_1, M_2 angle.r mid(|) cal(L)(M_1) = cal(L)(M_2) }$
+  - ${ la M ra mid(|) M "accepts the empty string" }$
+  - ${ la M ra mid(|) M "halts on all inputs" }$
+  - ${ la M ra mid(|) M "has exactly 7 states" }$
+  - ${ la M_1, M_2 ra mid(|) cal(L)(M_1) = cal(L)(M_2) }$
 
 + *Rice's Theorem:*
   For each property below, state whether Rice's Theorem applies.
@@ -3920,7 +3920,7 @@ The Halting Problem is just one undecidable problem. Rice's theorem shows that _
   - $M$ has a transition on symbol $\$$.
 
 #Block(color: orange)[
-  *Challenge:* prove that $"HALT" scripts(<=)_m { angle.l M angle.r mid(|) cal(L)(M) != emptyset }$ by an explicit reduction.
+  *Challenge:* prove that $"HALT" scripts(<=)_m { la M ra mid(|) cal(L)(M) != emptyset }$ by an explicit reduction.
   Then conclude $"EMPTY"_"TM"$ is undecidable.
 ]
 

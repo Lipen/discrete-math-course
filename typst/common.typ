@@ -81,7 +81,8 @@
 #let intersect = sym.inter
 #let symdiff = sym.triangle
 #let sim = sym.tilde
-#let angle = sym.chevron
+#let la = $chevron.l$
+#let ra = $chevron.r$
 #let bmat = math.mat.with(delim: "[")
 #let Bmat = math.mat.with(delim: "{")
 #let vmat = math.mat.with(delim: "|")

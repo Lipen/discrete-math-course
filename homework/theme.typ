@@ -115,7 +115,8 @@
 #let nrel(x) = math.class("relation", x + [̸])
 // Система Гильберта: индекс H сидит в нижнем индексе, а не под глифом.
 #let provesH = rel($scripts(proves)_"H"$)
-#let angle = sym.chevron
+#let la = $chevron.l$
+#let ra = $chevron.r$
 #let bmat = math.mat.with(delim: "[")
 #let Bmat = math.mat.with(delim: "{")
 #let vmat = math.mat.with(delim: "|")

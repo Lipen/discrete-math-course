@@ -4262,8 +4262,8 @@ Many _real-world_ problems ask: _"how much can move from A to B through a networ
 == Flow Network
 
 #definition[
-  A _flow network_ is a tuple $N = angle.l V, E, s, t, c angle.r$ where:
-  - $G = angle.l V, E angle.r$ is a directed graph,
+  A _flow network_ is a tuple $N = la V, E, s, t, c ra$ where:
+  - $G = la V, E ra$ is a directed graph,
   - $s in V$ is the _source_ and $t in V$ is the _sink_ (with $s != t$),
   - $c : E to RR_(>=0)$ is the _capacity_ function assigning a non-negative real number to each edge.
 
@@ -4934,7 +4934,7 @@ To find maximum flows, we need to answer: _"where can we still push more flow?"_
 ]
 
 #lovelace.pseudocode-list(hooks: 0.5em)[
-  - *Input:* Flow network $N = angle.l V, E, s, t, c angle.r$
+  - *Input:* Flow network $N = la V, E, s, t, c ra$
   - *Output:* Maximum flow $f$
   + Set $f(e) = 0$ for all $e in E$
   + *while* there exists an $s$-$t$ path $P$ in residual network $N_f$ *do*
@@ -5341,7 +5341,7 @@ Hence the total number of augmentations is $O(V E)$, and each BFS costs $O(E)$.
 #pagebreak()
 
 #lovelace.pseudocode-list(hooks: 0.5em)[
-  - *Input:* Flow network $N = angle.l V, E, s, t, c angle.r$
+  - *Input:* Flow network $N = la V, E, s, t, c ra$
   - *Output:* Maximum flow $f$
   + Set $f(e) = 0$ for all $e in E$
   + *while* BFS finds an $s$-$t$ path $P$ in residual network $N_f$ *do*
