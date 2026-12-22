@@ -60,7 +60,10 @@ margin: 0; color: var(--muted); font-size: 13.5px;
 color: var(--ink) !important; font-size: 14px !important;
 }
 .lab-app .enc-witness-def {
-margin-top: 4px !important;
+  margin-top: 4px !important;
+}
+.lab-app .enc-nowrap {
+  white-space: nowrap;
 }
 .lab-app .enc-work {
 margin-top: 4px;
