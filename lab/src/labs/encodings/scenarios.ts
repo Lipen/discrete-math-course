@@ -170,11 +170,21 @@ export function presetsFor(id: Mode): PresetOption[] {
 
 export function presetOptionLabel(mode: Mode, item: PresetOption): string {
   const input = item.input as
-    | { k?: number; depth?: number; gates?: number; n?: number; left?: unknown[]; right?: unknown[] }
+    | {
+        k?: number;
+        depth?: number;
+        gates?: number;
+        n?: number;
+        outputCount?: number;
+        left?: unknown[];
+        right?: unknown[];
+      }
     | undefined;
   if (mode === "miter") {
     const gates = (input?.left?.length ?? 0) + (input?.right?.length ?? 0);
-    return `${item.label} · ${input?.n ?? "?"} вх. · ${gates} вент.`;
+    const outputs = input?.outputCount ?? 1;
+    const outputsPart = outputs > 1 ? ` · ${outputs} вых.` : "";
+    return `${item.label} · ${input?.n ?? "?"} вх.${outputsPart} · ${gates} вент.`;
   }
   const reference =
     mode === "color" || mode === "automaton"

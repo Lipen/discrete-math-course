@@ -1648,6 +1648,9 @@ for (const page of pages) {
         failures.push("encodings: у своей схемы не показан LUT");
       await tab.selectOption("#preset", "half-adder");
       await tab.waitForTimeout(350);
+      const halfAdderOption = (await tab.locator('#preset option[value="half-adder"]').textContent()) ?? "";
+      if (!halfAdderOption.includes("2 вых.") || !halfAdderOption.includes("7 вент."))
+        failures.push("encodings: подпись пресета полусумматора не показывает выходы и вентили");
       const multiVerdict = await tab.locator("#verdict").textContent();
       if (!multiVerdict?.includes("UNSAT")) failures.push("encodings: двухвыходной митер полусумматора не невыполним");
       const multiDiagram = (await tab.locator(".enc-miter-diagram-svg").textContent()) ?? "";
