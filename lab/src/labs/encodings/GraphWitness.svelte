@@ -39,9 +39,9 @@
       <text
         x={points[vertex].x}
         y={points[vertex].y + 5}
-        class="enc-node-label"
+        class="enc-node-label enc-node-label-sm"
         text-anchor="middle"
-      >{vertex + 1}</text>
+      >v{vertex + 1}</text>
     {/each}
   </svg>
 </div>
@@ -50,7 +50,7 @@
   <span class="enc-legend-label">Рёбра</span>
   {#if witness.edges.length}
     {#each witness.edges as [u, v] (edgeKey(u, v))}
-      <span class={"enc-degree-chip" + (hotEdges.has(edgeKey(u, v)) ? " is-inspected" : "")}>{u + 1}–{v + 1}</span>
+      <span class={"enc-degree-chip" + (hotEdges.has(edgeKey(u, v)) ? " is-inspected" : "")}>v{u + 1}—v{v + 1}</span>
     {/each}
   {:else}
     <span class="enc-edge-empty">нет рёбер</span>

@@ -1592,6 +1592,8 @@ for (const page of pages) {
       if (!graphVerdict?.includes("SAT")) failures.push("encodings: граф по степеням не построен");
       if ((await tab.locator(".enc-edge-list .enc-degree-chip").count()) < 1)
         failures.push("encodings: в графе не показаны рёбра");
+      const graphEdgesText = (await tab.locator(".enc-edge-list").textContent()) ?? "";
+      if (!graphEdgesText.includes("v1")) failures.push("encodings: рёбра графа не подписаны вершинами");
       await tab.selectOption("#preset", "k4");
       await tab.waitForTimeout(300);
       const mantel = await tab.locator("#solution .callout").textContent();
