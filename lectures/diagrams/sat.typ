@@ -101,46 +101,76 @@
 })
 
 // ── Конденсация: B -> not y / y -> A ──
-#let condensation-2sat = canvas({
-  let box(pos, label, order, tone: cool, sub: none) = {
-    draw.rect(
-      (pos.at(0) - 1.0, pos.at(1) + 0.5),
-      (pos.at(0) + 1.0, pos.at(1) - 0.5),
-      radius: 0.15,
-      fill: panel-cool,
-      stroke: 1.1pt + tone,
-    )
-    draw.content((pos.at(0), pos.at(1) + 0.1), text(fill: ink)[#label])
-    if sub != none {
-      draw.content((pos.at(0), pos.at(1) - 0.24), text(
-        size: 0.8em,
-        fill: ink-soft,
-      )[#sub])
+#let condensation-2sat = diagram(
+  spacing: 2.2em,
+  {
+    let comp(order, label, sub, tone) = {
+      let sub-body = if sub != none {
+        text(size: 0.78em, fill: ink)[#sub]
+      } else {
+        text(size: 0.78em, fill: ink)[ ]
+      }
+      stack(
+        dir: ttb,
+        spacing: 0pt,
+        align(center, text(size: 0.82em, weight: "bold", fill: tone)[#order]),
+        text(weight: "bold", fill: ink, size: 1.15em)[#label],
+        sub-body,
+      )
     }
-    draw.circle((pos.at(0) - 0.75, pos.at(1) + 0.3), radius: 0.12, fill: tone)
-    draw.content(
-      (pos.at(0) - 0.75, pos.at(1) + 0.3),
-      text(size: 0.8em, fill: white)[#order],
+
+    let edge-style = (paint: ink, thickness: 1.2pt)
+    node(
+      (0, -1.0),
+      comp(1, $B$, $overline(x), overline(z)$, cool),
+      name: <b>,
+      shape: shapes.rect,
+      width: 4.8em,
+      height: 2.9em,
+      fill: cool.lighten(90%),
+      stroke: 1.1pt + cool,
+      corner-radius: 4pt,
     )
-  }
+    node(
+      (1.35, 0),
+      comp(3, $y$, none, violet),
+      name: <y>,
+      shape: shapes.rect,
+      width: 4.8em,
+      height: 2.9em,
+      fill: violet.lighten(90%),
+      stroke: 1.1pt + violet,
+      corner-radius: 4pt,
+    )
+    node(
+      (-1.35, 0),
+      comp(2, $overline(y)$, none, violet),
+      name: <ny>,
+      shape: shapes.rect,
+      width: 4.8em,
+      height: 2.9em,
+      fill: violet.lighten(90%),
+      stroke: 1.1pt + violet,
+      corner-radius: 4pt,
+    )
+    node(
+      (0, 1.0),
+      comp(4, $A$, $x, z$, warm),
+      name: <a>,
+      shape: shapes.rect,
+      width: 4.8em,
+      height: 2.9em,
+      fill: warm.lighten(90%),
+      stroke: 1.1pt + warm,
+      corner-radius: 4pt,
+    )
 
-  let b = (-2.1, 0)
-  let ny = (0, -1.35)
-  let y = (0, 1.35)
-  let a = (2.1, 0)
-
-  box(b, $B$, 1, sub: $overline(x), overline(z)$)
-  box(ny, $overline(y)$, 2, tone: ink)
-  box(y, $y$, 3, tone: ink)
-  box(a, $A$, 4, tone: warm, sub: $x, z$)
-
-  let edge = (paint: ink-soft, thickness: 1.4pt, cap: "round")
-  let edge-head = (end: "stealth", fill: ink-soft)
-  draw.line((-1.0, 0.25), (-0.25, 0.95), stroke: edge, mark: edge-head)
-  draw.line((-1.0, -0.25), (-0.25, -0.95), stroke: edge, mark: edge-head)
-  draw.line((0.25, 0.95), (1.0, 0.25), stroke: edge, mark: edge-head)
-  draw.line((0.25, -0.95), (1.0, -0.25), stroke: edge, mark: edge-head)
-})
+    edge(<b.south-west>, <ny.north>, "-}>", stroke: edge-style)
+    edge(<b.south-east>, <y.north>, "-}>", stroke: edge-style)
+    edge(<ny.south>, <a.north-west>, "-}>", stroke: edge-style)
+    edge(<y.south>, <a.north-east>, "-}>", stroke: edge-style)
+  },
+)
 
 // ── Митер: общие входы, XOR выходов ──
 #let miter(numbers: false) = canvas({
