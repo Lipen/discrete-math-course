@@ -285,7 +285,7 @@ $
     columns: (auto, auto, auto),
     align: (center, center, left),
     stroke: table-rule,
-    table.header([*Уровень*], [*Ребро*], [*Дизъюнкт-причина*]),
+    table.header([*Уровень*], [*Ребро*], [*Причина*]),
     [3], [#box[$c -> d$]], [$(overline(c) or d)$],
     [3], [#box[$d -> e$]], [$(overline(d) or e)$],
     [3], [#box[$d -> f$]], [$(overline(d) or f)$],
