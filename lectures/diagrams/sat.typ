@@ -266,18 +266,39 @@
   weight: "semibold",
   fill: ink,
 )[#body]
+#let proof-leaf-label(body, tone: muted) = text(
+  size: 0.78em,
+  weight: "semibold",
+  fill: tone,
+)[#body]
+#let proof-leaf(label, body, tone: muted) = stack(
+  dir: ttb,
+  spacing: 7pt,
+  align(center, proof-leaf-label(label, tone: tone)),
+  body,
+)
 
 #let cdcl-resolution-tree = prooftree(
   rule(
     name: proof-rule-name[по $f$],
     rule(
       name: proof-rule-name[по $e$],
-      $(overline(e) or overline(f) or overline(a))$,
-      $(overline(d) or e)$,
+      proof-leaf(
+        [конфликт],
+        $(overline(e) or overline(f) or overline(a))$,
+        tone: warm,
+      ),
+      proof-leaf([причина $e$], $(overline(d) or e)$, tone: cool),
       $(overline(d) or overline(f) or overline(a))$,
     ),
-    $(overline(d) or f)$,
-    $(overline(a) or overline(d))$,
+    proof-leaf([причина $f$], $(overline(d) or f)$, tone: cool),
+    box(
+      fill: green.lighten(90%),
+      stroke: 0.8pt + green,
+      inset: (x: 4pt, y: 2pt),
+      radius: 2pt,
+      $overline(a) or overline(d)$,
+    ),
   ),
   stroke: proof-rule-stroke,
 )

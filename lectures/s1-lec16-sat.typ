@@ -271,7 +271,7 @@ $
 
 == Граф импликаций CDCL
 
-Ребро $u -> v$ означает, что из $u = 1$ дизъюнкт-причина выводит $v = 1$.
+В таблице decision выбирает литерал, а распространение выводит его по дизъюнкту-причине.
 Последняя строка --- конфликтный дизъюнкт, ложный при $e = f = a = 1$.
 Столбцы графа --- уровни решения, а запись $l@d$ означает, что $l$ истинен на уровне $d$.
 
@@ -284,17 +284,18 @@ $
     columns: (auto, auto, auto),
     align: (center, center, left),
     stroke: table-rule,
-    table.header([*Уровень*], [*Ребро*], [*Причина*]),
-    [3], [#box[$c -> d$]], [$(overline(c) or d)$],
-    [3], [#box[$d -> e$]], [$(overline(d) or e)$],
-    [3], [#box[$d -> f$]], [$(overline(d) or f)$],
-    [1 и 3],
-    [#box[$e, f, a -> square$]],
-    [$(overline(e) or overline(f) or overline(a))$],
+    inset: (x: 5pt, y: 2pt),
+    table.header([*Уровень*], [*Вывод*], [*Причина*]),
+    [1], [$a = 1$], [decision],
+    [2], [$b = 1$], [decision],
+    [3], [$c = 1$], [decision],
+    [3], [$d = 1$], [$(overline(c) or d)$],
+    [3], [$e = 1$], [$(overline(d) or e)$],
+    [3], [$f = 1$], [$(overline(d) or f)$],
+    [1 и 3], [конфликт], [$(overline(e) or overline(f) or overline(a))$],
   )
 
-  Ветвления --- $a@1$, $b@2$, $c@3$, распространение --- $d@3$, $e@3$, $f@3$.
-  Узел $d$ является 1-UIP, а $b@2$ остаётся вне конфликта.
+  Узел $d$ --- 1-UIP, а выбор $b = 1$ на уровне 2 в конфликте не участвует.
 ][
   #align(center)[
     #cdcl-implication
@@ -310,7 +311,7 @@ $
   gutter: 1.2em,
   align: (center + horizon, left + top),
 )[
-  #scale(115%, reflow: true)[#cdcl-resolution-tree]
+  #scale(110%, reflow: true)[#cdcl-resolution-tree]
 ][
   В выученном дизъюнкте остался один литерал уровня 3, $overline(d)$.
   Это *1-UIP* (_first unique implication point_) --- ближайшая к конфликту вершина, через которую проходят все пути от $c$.
