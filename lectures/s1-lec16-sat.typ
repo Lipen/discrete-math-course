@@ -5,8 +5,8 @@
 )
 #import "diagrams/sat.typ": (
   bdd-counter, cdcl-flow, cdcl-implication, cdcl-resolution-tree, clique-graph,
-  condensation-2sat, dpll-flow, dpll-tree, flow, implication-graph-2sat-full,
-  multiplier, resolution-dag, sudoku-grid, totalizer-tree,
+  dpll-flow, dpll-tree, flow, implication-graph-2sat-full, multiplier,
+  resolution-dag, sudoku-grid, totalizer-tree,
 )
 #import "diagrams/smt.typ": dl-negative-cycle, dpll-t-architecture
 #import "diagrams/graphs.typ": petersen
@@ -169,35 +169,27 @@ SCC находятся за $O(n + m)$, поэтому 2-SAT разрешима 
 
 == Почему работает критерий 2-SAT?
 
-Пути в графе импликаций --- это выводы, поэтому из $a -> b$ и $a = 1$ следует $b = 1$.
+Пути в графе импликаций --- это выводы, а дополнения обращают рёбра.
 
 #grid(
-  columns: (0.98fr, 1.02fr),
-  gutter: 1.2em,
-  align: (center + horizon, left + top),
+  columns: (1fr, 1fr),
+  gutter: 1.4em,
+  align: (left + top, left + top),
 )[
-  #align(center)[
-    #scale(92%, reflow: true)[#condensation-2sat]
-  ]
-  #v(0.25em)
-  #align(center)[
-    #text(
-      size: 0.84em,
-      fill: colors.ink,
-    )[При порядке $B(1)$, $overline(y)(2)$, $y(3)$, $A(4)$ в парах $B,A$ и $overline(y),y$ выбраны $A$ и $y$, поэтому $x = y = z = 1$.]
+  #Block[Цикл в SCC даёт противоречие][
+    Если есть пути $x -> overline(x)$ и $overline(x) -> x$, то при $x = 1$ первый требует $overline(x) = 1$, а при $x = 0$ второй требует $x = 1$.
+    Оба случая противоречат себе, поэтому модели нет.
   ]
 ][
-  #Block[Если $x$ и $overline(x)$ в одной SCC][
-    Есть пути $x -> overline(x)$ и $overline(x) -> x$.
-    При $x = 1$ первый требует $overline(x) = 1$, при $x = 0$ второй требует $x = 1$.
-    Оба варианта противоречат себе, поэтому модели нет.
+  #Block[Без противоположных пар строим модель][
+    Стянем SCC в ациклический граф, где $C -> D$ даёт $overline(D) -> overline(C)$.
+    Идём в обратном топологическом порядке и выбираем компоненту, если её дополнение ещё не выбрано.
+    Тогда выбор $C$ при $C -> D$ влечёт $D$, иначе $overline(D)$ выбрали бы раньше и обратное ребро исключило бы $C$.
   ]
+]
 
-  #Block[Если дополнения в разных SCC][
-    Идём от 4 к 1 и выбираем компоненту, если её дополнение ещё не выбрано.
-    Рёбра дополнений обратны, поэтому $C -> D$ даёт $overline(D) -> overline(C)$.
-    Тогда $overline(D) < overline(C) < C < D$, значит, $D$ тоже выбрана.
-  ]
+#important[
+  В примере выбор компонент $A$ и $y$ даёт модель $x = y = z = 1$, а $B$ и $overline(y)$ остаются ложными.
 ]
 
 == Единичное распространение
