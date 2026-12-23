@@ -272,11 +272,12 @@ $
 
 == Граф импликаций CDCL
 
-Вершины графа --- литералы, рёбра --- причины распространения.
-Столбцы --- уровни решения, запись $l@d$ означает, что $l$ истинен на уровне $d$.
+Ребро $u -> v$ означает, что из $u = 1$ дизъюнкт-причина выводит $v = 1$.
+Последняя строка --- конфликтный дизъюнкт, ложный при $e = f = a = 1$.
+Столбцы графа --- уровни решения, а запись $l@d$ означает, что $l$ истинен на уровне $d$.
 
 #grid(
-  columns: (1.02fr, 0.98fr),
+  columns: (1.05fr, 0.95fr),
   gutter: 1.3em,
   align: (left + top, center + horizon),
 )[
@@ -284,11 +285,11 @@ $
     columns: (auto, auto, auto),
     align: (center, center, left),
     stroke: table-rule,
-    table.header([*Уровень*], [*Ребро*], [*Дизъюнкт*]),
+    table.header([*Уровень*], [*Ребро*], [*Дизъюнкт-причина*]),
     [3], [#box[$c -> d$]], [$(overline(c) or d)$],
     [3], [#box[$d -> e$]], [$(overline(d) or e)$],
     [3], [#box[$d -> f$]], [$(overline(d) or f)$],
-    [1, 3],
+    [1 и 3],
     [#box[$e, f, a -> square$]],
     [$(overline(e) or overline(f) or overline(a))$],
   )
@@ -310,14 +311,14 @@ $
   gutter: 1.2em,
   align: (center + horizon, left + top),
 )[
-  #scale(105%, reflow: true)[#cdcl-resolution-tree]
+  #scale(115%, reflow: true)[#cdcl-resolution-tree]
 ][
   В выученном дизъюнкте остался один литерал уровня 3, $overline(d)$.
   Это *1-UIP* (_first unique implication point_) --- ближайшая к конфликту вершина, через которую проходят все пути от $c$.
 
   #important[
-    В дизъюнкте #box[$(overline(a) or overline(d))$] литерал $overline(d)$ с уровня 3, а $overline(a)$ --- с уровня 1.
-    Backjump идёт с уровня 3 на 1, и дизъюнкт становится единичным.
+    В дизъюнкте #box[$(overline(a) or overline(d))$] литерал $overline(d)$ имеет уровень 3, а $overline(a)$ --- уровень 1.
+    Backjump идёт с 3 на 1, и дизъюнкт становится единичным.
   ]
 ]
 
