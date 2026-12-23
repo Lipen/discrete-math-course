@@ -258,6 +258,56 @@
   draw.line((3.3, -2.2), (3.3, -2.52), stroke: signal, mark: head)
 })
 
+// ── CDCL: дерево резолюций для выученного дизъюнкта ──
+#let cdcl-resolution-tree = canvas({
+  let rule = (paint: ink-soft, thickness: 1pt, cap: "round")
+  let clause(pos, body, tone: ink) = draw.content(
+    pos,
+    text(size: 0.86em, fill: tone)[#body],
+  )
+  let leaf-note(pos, body) = draw.content(
+    pos,
+    text(size: 0.68em, fill: muted)[#body],
+  )
+  let inference(y, x0, x1, label) = {
+    draw.line((x0, y), (x1, y), stroke: rule)
+    draw.content(
+      ((x0 + x1) / 2, y + 0.23),
+      text(size: 0.68em, fill: muted)[#label],
+    )
+  }
+
+  let ay = 2.45
+  let my = 1.05
+  let by = -0.45
+
+  clause((-2.4, ay), $(overline(e) or overline(f) or overline(a))$)
+  clause((0.1, ay), $(overline(d) or e)$)
+  leaf-note((-2.4, ay + 0.55), [конфликт])
+  leaf-note((0.1, ay + 0.55), [причина $e$])
+
+  inference(1.78, -3.55, 1.15, [резолюция по $e$])
+
+  clause((-1.15, my), $(overline(d) or overline(f) or overline(a))$)
+  clause((1.55, my), $(overline(d) or f)$)
+  leaf-note((1.55, my + 0.57), [причина $f$])
+
+  inference(0.35, -2.65, 3.05, [резолюция по $f$])
+
+  draw.rect(
+    (-0.95, by + 0.32),
+    (1.35, by - 0.32),
+    radius: 4pt,
+    fill: green.lighten(88%),
+    stroke: 1pt + green,
+  )
+  clause((0.2, by), $(overline(a) or overline(d))$, tone: green.darken(20%))
+  draw.content(
+    (0.2, by - 0.75),
+    text(size: 0.68em, fill: green)[выученный дизъюнкт],
+  )
+})
+
 // ── Поток шагов: рамки со стрелками ──
 #let flow(steps, w: 3.25, gap: 0.9) = canvas({
   for (i, s) in steps.enumerate() {

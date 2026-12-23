@@ -4,9 +4,9 @@
   map-coloring-ghost, sat-ghost, syntax-semantics-ghost,
 )
 #import "diagrams/sat.typ": (
-  bdd-counter, cdcl-flow, cdcl-implication, clique-graph, dpll-flow, dpll-tree,
-  flow, implication-graph-2sat-full, multiplier, resolution-dag, sudoku-grid,
-  totalizer-tree,
+  bdd-counter, cdcl-flow, cdcl-implication, cdcl-resolution-tree, clique-graph,
+  dpll-flow, dpll-tree, flow, implication-graph-2sat-full, multiplier,
+  resolution-dag, sudoku-grid, totalizer-tree,
 )
 #import "diagrams/smt.typ": dl-negative-cycle, dpll-t-architecture
 #import "diagrams/graphs.typ": petersen
@@ -305,24 +305,16 @@ $
 
 Конфликтный дизъюнкт разрешается с причинами литералов уровня 3.
 
-#table(
-  columns: (1fr, 1fr, 1fr),
-  align: (left, left, left),
-  stroke: table-rule,
-  table.header([*Дизъюнкт*], [*Причина*], [*Резольвента*]),
-  [$(overline(e) or overline(f) or overline(a))$],
-  [$(overline(d) or e)$],
-  [$(overline(d) or overline(f) or overline(a))$],
-
-  [$(overline(d) or overline(f) or overline(a))$],
-  [$(overline(d) or f)$],
-  [$(overline(a) or overline(d))$],
-)
-
-#grid(columns: (1fr, 1fr), gutter: 1.2em)[
+#grid(
+  columns: (1.05fr, 0.95fr),
+  gutter: 1.2em,
+  align: (center + horizon, left + top),
+)[
+  #scale(105%, reflow: true)[#cdcl-resolution-tree]
+][
   В выученном дизъюнкте остался один литерал уровня 3, $overline(d)$.
   Это *1-UIP* (_first unique implication point_) --- ближайшая к конфликту вершина, через которую проходят все пути от $c$.
-][
+
   #important[
     В дизъюнкте #box[$(overline(a) or overline(d))$] литерал $overline(d)$ с уровня 3, а $overline(a)$ --- с уровня 1.
     Backjump идёт с уровня 3 на 1, и дизъюнкт становится единичным.
@@ -330,9 +322,8 @@ $
 ]
 
 #note[
-  Рёбра графа импликаций CDCL задаются причинами из текущего конфликта.
-  Это *не* граф импликаций 2-SAT.
-  В 2-SAT рёбра задаёт статическая формула, а здесь граф зависит от текущего присваивания и уровней.
+  Рёбра графа CDCL задаются причинами из текущего конфликта.
+  Это *не* граф 2-SAT --- там статическая формула, а здесь присваивание и уровни.
 ]
 
 == Backjump и модель CDCL
