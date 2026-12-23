@@ -5,8 +5,8 @@
 )
 #import "diagrams/sat.typ": (
   bdd-counter, cdcl-flow, cdcl-implication, cdcl-resolution-tree, clique-graph,
-  dpll-flow, dpll-tree, flow, implication-graph-2sat-full, multiplier,
-  resolution-dag, sudoku-grid, totalizer-tree,
+  condensation-2sat, dpll-flow, dpll-tree, flow, implication-graph-2sat-full,
+  multiplier, resolution-dag, sudoku-grid, totalizer-tree,
 )
 #import "diagrams/smt.typ": dl-negative-cycle, dpll-t-architecture
 #import "diagrams/graphs.typ": petersen
@@ -136,46 +136,69 @@
 
 == 2-SAT через импликации
 
-В 2-КНФ дизъюнкт $(l_1 or l_2)$ равносилен двум импликациям
-$
-  overline(l_1) imply l_2, quad overline(l_2) imply l_1 .
-$
-Вершины графа --- литералы, рёбра --- импликации.
+Клауза $(l_1 or l_2)$ равносильна двум импликациям $overline(l_1) -> l_2$ и $overline(l_2) -> l_1$.
+Вершины графа импликаций --- литералы, рёбра --- эти импликации.
 
 #grid(
-  columns: (1fr, 1fr),
+  columns: (1.05fr, 0.95fr),
   gutter: 1.2em,
   align: (center + horizon, left + top),
 )[
-  #scale(90%, reflow: true)[#implication-graph-2sat-full]
+  #align(center)[
+    #scale(90%, reflow: true)[#implication-graph-2sat-full]
+  ]
+  #align(center)[
+    #text(
+      size: 0.78em,
+      fill: colors.muted,
+    )[$B = {overline(x), overline(z)}$, $A = {x, z}$, а $y$ и $overline(y)$ --- одиночные SCC]
+  ]
 ][
   $
     F = (x or y) and (overline(x) or z) and (overline(y) or z) and (overline(z) or x) .
   $
 
-  #Block[Критерий][
-    Формула невыполнима тогда и только тогда, когда литерал и его отрицание лежат в одной компоненте сильной связности.
-    Здесь $x$ и $overline(x)$ в разных компонентах, модель --- $x = y = z = 1$.
+  #Block[Критерий выполнимости][
+    *SCC* --- литералы, между которыми есть путь в обе стороны.
+    Формула 2-КНФ невыполнима тогда и только тогда, когда литерал и его отрицание лежат в одной SCC.
+    В примере $x in A$, $overline(x) in B$, поэтому формула выполнима, например при $x = y = z = 1$.
   ]
 ]
 
-$2$-SAT решается за линейное время, а 3-SAT NP-полна.
+SCC находятся за $O(n + m)$, поэтому 2-SAT разрешима линейно, а 3-SAT NP-полна.
 
 == Почему работает критерий 2-SAT?
 
-Пути в графе импликаций --- это выводы.
-Если $a -> b$ и $a = 1$, то $b$ тоже равно $1$.
+Пути в графе импликаций --- это выводы, поэтому из $a -> b$ и $a = 1$ следует $b = 1$.
 
-#Block[Цикл даёт противоречие][
-  Если $x$ и $overline(x)$ лежат в одной компоненте сильной связности, есть пути $x -> overline(x)$ и $overline(x) -> x$.
-  Если $x = 1$, первый путь требует $overline(x) = 1$.
-  Если $x = 0$, то $overline(x) = 1$, и обратный путь требует $x = 1$.
-  Ни один выбор не выживает, поэтому модели нет.
-]
+#grid(
+  columns: (0.95fr, 1.05fr),
+  gutter: 1.2em,
+  align: (center + horizon, left + top),
+)[
+  #align(center)[
+    #scale(100%, reflow: true)[#condensation-2sat]
+  ]
+  #v(0.2em)
+  #text(
+    size: 0.78em,
+    fill: colors.muted,
+  )[Компоненты пронумерованы топологически, стрелки идут от меньшего номера к большему.]
+  #note[
+    В примере пары $B/A$ и $overline(y)/y$ дают более поздние $A$ и $y$, то есть модель $x = y = z = 1$.
+  ]
+][
+  #Block[Если $x$ и $overline(x)$ в одной SCC][
+    Есть пути $x -> overline(x)$ и $overline(x) -> x$.
+    При $x = 1$ первый путь требует $overline(x) = 1$, а при $x = 0$ второй требует $x = 1$.
+    Оба выбора противоречат себе, поэтому модели нет.
+  ]
 
-#Block[Конденсация даёт модель][
-  Если таких пар нет, возьмём топологический порядок компонент и объявим истинными литералы из более поздних компонент.
-  Противоположные литералы лежат в разных компонентах, поэтому выбор согласован.
+  #Block[Если таких пар нет][
+    Стянем SCC в DAG, где $C -> D$ даёт $overline(D) -> overline(C)$.
+    В топологическом порядке выберем в каждой паре более позднюю компоненту.
+    Тогда $overline(D) < overline(C) < C < D$, значит, $D$ тоже истинна.
+  ]
 ]
 
 == Единичное распространение
