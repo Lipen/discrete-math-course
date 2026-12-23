@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAT-плейграунд · лаборатория</title>
+  <script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/sat-BnexUUf1.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+  <link rel="modulepreload" crossorigin href="./assets/GraphEditor-j_TgTbmH.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/counting-D0BNOiKJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/petersen-BQESERlE.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/GraphEditor-863fIl5d.css">
+  <link rel="stylesheet" crossorigin href="./assets/sat-BFH-ygNU.css">
+  <link rel="stylesheet" crossorigin href="./assets/formula-sheet-Bs9n7PLM.css">
+</head>
+<body class="sat-page">
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">SAT</span>
+  </nav>
+  <h1>SAT-плейграунд</h1>
+  <p class="lead">
+    Сравните четыре кодировки ограничений мощности — pairwise, sequential, totalizer и BDD — на одном наборе входных переменных. Полученную КНФ решают полный DPLL и локальный WalkSAT, а модель проверяется по всем дизъюнктам. В режиме 2-SAT та же формула разбирается на граф импликаций, компоненты сильной связности и конкретный конфликт.
+  </p>
+</header>
+
+<main class="lab-main">
+  <div id="sat-app" class="lab-app"></div>
+
+  <section class="card lab-formula-sheet sat-mode-2sat">
+    <h2>2-SAT: импликации и компоненты</h2>
+    <div class="lab-formula-grid">
+      <div class="lab-formula-card">
+        <h3>Граф импликаций</h3>
+        <p>
+          Дизъюнкт <span data-tex="(l_1 \lor l_2)"></span> равносилен двум импликациям
+          <span data-tex="\neg l_1 \to l_2"></span> и <span data-tex="\neg l_2 \to l_1"></span>.
+          Вершины графа — все <span data-tex="2n"></span> литералов, рёбра — эти импликации.
+        </p>
+        <p>
+          Формула невыполнима тогда и только тогда, когда литерал <span data-tex="x"></span>
+          и его отрицание <span data-tex="\neg x"></span> лежат в одной компоненте сильной связности.
+        </p>
+      </div>
+      <div class="lab-formula-card">
+        <h3>Почему 3-SAT сложнее</h3>
+        <p>
+          КСС находят алгоритмом Косарайю или Тарьяна за <span data-tex="O(n + m)"></span>.
+          В конденсации — DAG компонент — номер истинности литерала определяется порядком КСС.
+        </p>
+        <p>
+          В 3-КНФ дизъюнкт <span data-tex="(l_1 \lor l_2 \lor l_3)"></span> не разлагается в пару рёбер.
+          Графовый метод не переносится, а 3-SAT NP-полна по теореме Кука — Левина; полиномиальный
+          алгоритм означал бы <span data-tex="P = NP"></span>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card lab-formula-sheet sat-mode-sat">
+    <h2>SAT: кодировки и поиск</h2>
+    <div class="lab-formula-grid">
+      <div class="lab-formula-card">
+        <h3>WalkSAT</h3>
+        <p>
+          На каждом шаге выбирается неудовлетворённый дизъюнкт. С вероятностью 0.45 переключается
+          случайная переменная из него, иначе — переменная с минимальным break count.
+        </p>
+        <p>
+          Случайный шаг выпутывает из локальных минимумов, жадный минимизирует число сломанных
+          дизъюнктов. После 800 флипов — рестарт, после 12 000 — остановка.
+        </p>
+      </div>
+      <div class="lab-formula-card">
+        <h3>Полный или неполный</h3>
+        <p>
+          WalkSAT не перебирает все назначения. Остановка без модели означает «не нашёл за отведённые
+          флипы», а не «формула невыполнима». UNSAT в лаборатории всегда означает DPLL.
+        </p>
+        <p>
+          В трассе видны первые 200 флипов: дизъюнкт, выбранная переменная, причина выбора и изменение
+          числа нарушений.
+        </p>
+      </div>
+      <div class="lab-formula-card">
+        <h3>Ограничение мощности и его КНФ</h3>
+        <p>
+          Пусть <span data-tex="E"></span> — конечное множество булевых переменных, а
+          <span data-tex="|M|"></span> — число истинных переменных в полном наборе <span data-tex="M"></span>.
+          Ограничение задаёт допустимый интервал <span data-tex="\ell \le |M| \le r"></span>:
+          ALO — это <span data-tex="\ell = 1, r = |E|"></span>, AMO — <span data-tex="\ell = 0, r = 1"></span>,
+          at-most-k — <span data-tex="\ell = 0, r = k"></span>, at-least-k — <span data-tex="\ell = k, r = |E|"></span>,
+          exactly-k — <span data-tex="\ell = r = k"></span>.
+        </p>
+        <p>
+          КНФ-кодировка <span data-tex="\Psi(E,\ell,r)"></span> над <span data-tex="E"></span> и вспомогательными
+          переменными должна быть выполнима для полного набора <span data-tex="M"></span> ровно тогда, когда
+          <span data-tex="\ell \le |M| \le r"></span>. Pairwise запрещает каждое подмножество размера
+          <span data-tex="k+1"></span>, sequential ведёт префиксный счётчик, totalizer хранит унарные суммы
+          в дереве, BDD отслеживает число единиц слоями.
+        </p>
+        <p>
+          At-least-k получается из at-most на отрицаниях входов, exactly-k — из двух ограничений.
+          В этой лаборатории totalizer намеренно усечён до порога <span data-tex="k+1"></span> и прямых
+          клауз — это компактный вариант статьи для at-most-k; полный totalizer хранит все пороги до
+          <span data-tex="n"></span> с обратными клаузами и компаратором.
+        </p>
+      </div>
+      <div class="lab-formula-card">
+        <h3>Куда смотреть дальше</h3>
+        <p>
+          Шесть сведений NP-задач к КНФ — в лаборатории
+          <a href="encodings.html">NP-задачи в КНФ</a>.
+        </p>
+        <p class="hint">
+          Что попробовать: переключите кодировку при <span data-tex="n = 10"></span> и
+          <span data-tex="k = 3"></span> — сравните число дизъюнктов и вспомогательных переменных,
+          затем запустите DPLL и WalkSAT на невыполнимой формуле и проследите, где WalkSAT
+          останавливается без доказательства.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">Лаборатория · SAT</footer>
+<script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

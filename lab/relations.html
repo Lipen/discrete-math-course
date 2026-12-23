@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Замыкания отношения · лаборатория</title>
+<script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+<link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/relations-B7HVs4Pb.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+  <link rel="modulepreload" crossorigin href="./assets/GraphEditor-j_TgTbmH.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/sets-CybifnUd.js">
+  <link rel="modulepreload" crossorigin href="./assets/graph-gOlshyZ3.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/GraphEditor-863fIl5d.css">
+  <link rel="stylesheet" crossorigin href="./assets/relations-BErTZYhc.css">
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Отношения</span>
+  </nav>
+  <h1>Замыкания отношения</h1>
+  <p class="lead">
+    Отношение на конечном множестве читается сразу как матрица, граф и список пар. Меняйте пары и смотрите, какие из них добавляет замыкание, где ломается свойство и какие элементы склеивает фактор-множество.
+  </p>
+</header>
+
+<main class="lab-main relations-page">
+  <div id="relations-app" class="lab-app"></div>
+
+  <section class="rel-theory">
+    <div class="rel-theory-head">
+      <span class="panel-kicker">Справочник</span>
+      <p>Четыре взгляда на отношение и его замыкание.</p>
+    </div>
+    <div class="rel-theory-grid">
+      <article>
+        <h3>Свойства</h3>
+        <p>Рефлексивность требует всей диагонали, симметричность — зеркальных пар, транзитивность — чтобы из <span data-tex="xRy"></span> и <span data-tex="yRz"></span> следовало <span data-tex="xRz"></span>.</p>
+      </article>
+      <article>
+        <h3>Замыкание</h3>
+        <p>Минимальное надмножество с нужным свойством. Добавляются только обязательные пары: пошаговый режим показывает раунд, новую пару и путь-свидетель.</p>
+      </article>
+      <article>
+        <h3>Эквивалентность</h3>
+        <p>Рефлексивное, симметричное и транзитивное отношение режет множество на классы: они не пересекаются и вместе покрывают всё.</p>
+      </article>
+      <article>
+        <h3>Фактор</h3>
+        <p>Фактор-множество — множество классов. Внутри класса элементы неразличимы, между классами отношение задаёт связи и порядок.</p>
+      </article>
+    </div>
+  </section>
+
+    <section class="card">
+    <h2>Какая добавка замыкает отношение и что склеивает фактор?</h2>
+    <p>Замыкание добавляет только обязательные пары. Если в отношении есть <span data-tex="(1,2)"></span> и <span data-tex="(2,3)"></span>, транзитивное замыкание обязано добавить <span data-tex="(1,3)"></span>; каждая новая пара лежит на пути из исходных, поэтому убрать её нельзя.</p>
+    <p>Фактор-множество склеивает элементы одного класса эквивалентности. В матрице это видно как одинаковые строки классов, в графе — как компоненты; внутри компоненты элементы неразличимы, а отношение на факторе уже не содержит петель и лишних пар.</p>
+    <p class="hint">Что попробовать: добавьте пару, нарушающую одно свойство, включите пошаговое замыкание и найдите путь-свидетель; затем включите эквивалентность и посмотрите, как классы сжимаются в фактор.</p>
+  </section>
+
+
+</main>
+
+<footer class="footer">Лаборатория · Отношения</footer>
+
+<script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

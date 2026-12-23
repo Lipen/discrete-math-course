@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Беспорядки и переучёт · лаборатория</title>
+  <script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/inclusion-exclusion-CnT3h5Ag.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+  <link rel="modulepreload" crossorigin href="./assets/Panel-BzA3C06u.js">
+  <link rel="modulepreload" crossorigin href="./assets/PresetPicker-B7G5Q6ny.js">
+  <link rel="modulepreload" crossorigin href="./assets/Segmented-SANa-Ick.js">
+  <link rel="modulepreload" crossorigin href="./assets/counting-D0BNOiKJ.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/inclusion-exclusion-DhCjs1bb.css">
+</head>
+<body>
+  <header class="lab-header">
+    <nav class="lab-nav">
+      <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+      <span class="sep">/</span>
+      <span class="here">Включения-исключения</span>
+    </nav>
+    <h1>Беспорядки и переучёт</h1>
+    <p class="lead">
+      Наивная сумма <span data-tex="\sum |A_i|"></span> считает объекты с несколькими плохими свойствами несколько раз.
+      Формула включений-исключений чередует знаки и возвращает точный счёт.
+      Здесь она работает на беспорядках и сюръекциях: развёрнутая сумма, конкретные объекты и независимый перебор.
+    </p>
+  </header>
+  <main class="lab-main">
+    <div id="inclusion-exclusion-app" class="lab-app"></div>
+    <section class="card">
+      <h2>Почему формула работает?</h2>
+      <p>Если из <span data-tex="m"></span> плохих событий <span data-tex="A_1, \dots, A_m"></span> вычесть объединение, останутся объекты, не попавшие ни в одно из них. Наивная сумма <span data-tex="\sum_i |A_i|"></span> считает объект ровно с <span data-tex="r"></span> плохими свойствами <span data-tex="r"></span> раз, поэтому поправка должна быть <span data-tex="1"></span>. Формула включений-исключений добивается этого знакопеременной суммой по всем пересечениям:
+      <span data-tex="\left|\bigcup_{i=1}^{m} A_i\right| = \sum_{\varnothing \ne S \subseteq \{1,\dots,m\}} (-1)^{|S|+1}\left|\bigcap_{i\in S} A_i\right|"></span>.</p>
+      <p>Для беспорядков <span data-tex="n"></span> событий <span data-tex="A_i"></span> требуют, чтобы элемент <span data-tex="i"></span> остался на месте. Фиксация <span data-tex="k"></span> элементов оставляет <span data-tex="(n-k)!"></span> перестановок; чередование знаков вычитает их из <span data-tex="n!"></span> и оставляет <span data-tex="!n"></span>. При <span data-tex="n = 3"></span> из шести перестановок беспорядков ровно два.</p>
+      <p>Для сюръекций <span data-tex="k"></span> событий <span data-tex="A_j"></span> запрещают ящик <span data-tex="j"></span>; запрет <span data-tex="i"></span> ящиков оставляет <span data-tex="(k-i)^n"></span> функций, а после поправки остаётся <span data-tex="k!\,S(n,k)"></span>.</p>
+      <p class="hint">Что попробовать: включите беспорядки при <span data-tex="n = 3"></span>, найдите объект, который наивная сумма посчитала больше одного раза (тождественная перестановка попадает в три события), и вычтите пересечением. Затем переключитесь на сюръекции и проверьте, что формула даёт тот же счёт, что и независимый перебор.</p>
+    </section>
+  </main>
+  <footer class="footer">Лаборатория · Включения-исключения</footer>
+  <script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

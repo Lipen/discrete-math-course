@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Дерево Хаффмана · лаборатория</title>
+    <script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+    <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+    <script type="module" crossorigin src="./assets/huffman-rKQX2TX-.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+    <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+    <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+    <link rel="modulepreload" crossorigin href="./assets/Panel-BzA3C06u.js">
+    <link rel="modulepreload" crossorigin href="./assets/ChallengeCard-cSN0cmPx.js">
+    <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+    <link rel="modulepreload" crossorigin href="./assets/bits-aA9-u7Zu.js">
+    <link rel="modulepreload" crossorigin href="./assets/PresetPicker-B7G5Q6ny.js">
+    <link rel="modulepreload" crossorigin href="./assets/Segmented-SANa-Ick.js">
+    <link rel="modulepreload" crossorigin href="./assets/tabs-t0LY8AeO.js">
+    <link rel="modulepreload" crossorigin href="./assets/Tabs-zGuIDy56.js">
+    <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+    <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+    <link rel="stylesheet" crossorigin href="./assets/ChallengeCard-D7968x86.css">
+    <link rel="stylesheet" crossorigin href="./assets/huffman-BJOU30Au.css">
+    <link rel="stylesheet" crossorigin href="./assets/formula-sheet-Bs9n7PLM.css">
+  </head>
+  <body>
+    <header class="lab-header">
+      <nav class="lab-nav">
+        <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+        <span class="sep">/</span>
+        <span class="here">Сжатие</span>
+      </nav>
+      <h1>Дерево Хаффмана</h1>
+      <p class="lead">
+        Соберите префиксный код жадно: на каждом шаге два самых лёгких узла становятся братьями. Стенд ведёт по шагам
+        от частот к дереву, затем к кодовым словам, длинам, Крафту и потоку битов; сравнение с Шенноном — Фано показывает,
+        где жадный разрез проигрывает.
+      </p>
+    </header>
+    <main class="lab-main">
+      <div id="huffman-app" class="lab-app"></div>
+      <section class="card lab-formula-sheet">
+        <h2>Формулы под рукой</h2>
+        <div class="lab-formula-grid">
+          <article class="lab-formula-card">
+            <h3>Префиксный код</h3>
+            <p>Ни одно кодовое слово не является началом другого. Листья дерева — символы, путь от корня к листу — кодовое слово, его длина — глубина листа.</p>
+            <p>При чтении потока слева направо декодер не возвращается назад: как только биты совпали с листом, слово закончилось.</p>
+          </article>
+          <article class="lab-formula-card">
+            <h3>Жадное слияние</h3>
+            <p>Выбираем два узла наименьшего веса и заменяем родителем с весом-суммой. В оптимальном дереве два минимальных веса можно сделать братьями на максимальной глубине; обмен весов не увеличивает стоимость.</p>
+            <p>При равных весах возникает ничья, но любой допустимый выбор даёт ту же минимальную среднюю длину <span data-tex="L"></span>.</p>
+          </article>
+          <article class="lab-formula-card">
+            <h3>Крафт и граница Шеннона</h3>
+            <p>Для префиксного кода <span data-tex="\sum 2^{-l_i} \le 1"></span>; слово длины <span data-tex="l"></span> занимает отрезок длины <span data-tex="2^{-l}"></span> на <span data-tex="[0, 1)"></span>.</p>
+            <p>Средняя длина и энтропия связаны <span data-tex="H \le L < H + 1"></span>; запас <span data-tex="L - H"></span> — цена префиксного кода.</p>
+          </article>
+          <article class="lab-formula-card">
+            <h3>Шеннон — Фано и поток</h3>
+            <p>Шеннон — Фано делит отсортированный список сверху вниз на две части с близкими весами. Код префиксный, но не всегда оптимальный: на 35, 17, 17, 16, 15 выходит 2.31 против 2.30 у Хаффмана.</p>
+            <p>В потоке можно испортить бит или оборвать слово и увидеть, где декодер сбивается с пути.</p>
+          </article>
+        </div>
+        <p class="hint">
+          Что попробовать: переключите пресет на равные веса, пройдите слияния по шагам, затем испортите один бит в потоке
+          и посмотрите, где декодер потеряет границу символа.
+        </p>
+      </section>
+    </main>
+    <footer class="footer">Лаборатория · Сжатие</footer>
+    <script src="./vendor/katex/katex.min.js"></script>
+  </body>
+</html>

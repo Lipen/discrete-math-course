@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вывод в стиле Фитча · лаборатория</title>
+<script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+<link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/deduction-BUSuCqks.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/counting-D0BNOiKJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/logic-CeWbQPg-.js">
+  <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+  <link rel="modulepreload" crossorigin href="./assets/PresetPicker-B7G5Q6ny.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/deduction-Cgp6Wh89.css">
+  <link rel="stylesheet" crossorigin href="./assets/formula-sheet-Bs9n7PLM.css">
+</head>
+<body class="fitch-page">
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Натуральная дедукция</span>
+  </nav>
+  <h1>Вывод в стиле Фитча</h1>
+  <p class="lead">
+    Соберите вывод Фитча из посылок: откройте подвывод, сошлись на строки, примените правило. Стенд проверит каждую ссылку и уровень, а на ошибке покажет оценку, где посылки истинны, а заключение ложно.
+  </p>
+</header>
+
+<main class="lab-main">
+  <div id="deduction-app" class="lab-app"></div>
+
+  <section class="card lab-formula-sheet">
+    <h2>Формулы под рукой</h2>
+    <div class="lab-formula-grid">
+      <div class="lab-formula-card">
+        <h3>Введение и устранение</h3>
+        <p>
+          Каждая связка имеет правила введения и устранения.
+          <span data-tex="\land I"></span> собирает конъюнкцию, <span data-tex="\land E"></span> достаёт из неё часть.
+        </p>
+        <p>
+          Натуральный вывод проверяет шаг по схеме правила: ссылки должны указывать на предыдущие строки,
+          а заключение — совпадать с требуемой формулой.
+        </p>
+      </div>
+      <div class="lab-formula-card">
+        <h3>Подвывод и ссылки</h3>
+        <p>
+          Допущение открывает подвывод: строки внутри остаются на его глубине, закрывающая строка возвращается
+          на уровень выше. Стрелки уровня меняют вложенность прямо у строки.
+        </p>
+        <p>
+          На строку внутри подвывода можно ссылаться только изнутри него; закрывающее правило указывает диапазон
+          целиком. Ссылка на закрытый подвывод или строку без формулы отклоняется.
+        </p>
+      </div>
+      <div class="lab-formula-card">
+        <h3>Проверка и контрмодель</h3>
+        <p>
+          Для ошибочного шага строится контрмодель: оценка переменных, при которой указанные ссылки истинны,
+          а заключение ложно. Из <span data-tex="A \land B"></span> правило <span data-tex="\land E"></span>
+          выводит <span data-tex="B"></span>; ссылка на строку закрытого подвывода отклоняется.
+        </p>
+        <p>
+          Цель достигнута, когда её формула выведена на глубине 0 без ошибок.
+        </p>
+      </div>
+      <div class="lab-formula-card">
+        <h3>Проверка и поиск</h3>
+        <p>
+          Проверка готового вывода линейна по числу шагов, а поиск вывода — отдельная и дорогая задача.
+          Поэтому стенд проверяет каждый шаг и показывает причину ошибки, а не ищет доказательство целиком.
+        </p>
+        <p class="hint">
+          Что попробовать: начните с пресета «modus ponens», добавьте допущение и закройте его правилом
+          <span data-tex="\to I"></span>; затем намеренно сошлись на строку из закрытого подвывода и посмотрите
+          на подсветку ошибки и контрмодель.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">Лаборатория · Натуральная дедукция</footer>
+
+<script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

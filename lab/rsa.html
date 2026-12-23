@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Учебный RSA: ключи и атаки · лаборатория</title>
+    <script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+    <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+    <script type="module" crossorigin src="./assets/rsa-qJdzDi8U.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+    <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+    <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+    <link rel="modulepreload" crossorigin href="./assets/Panel-BzA3C06u.js">
+    <link rel="modulepreload" crossorigin href="./assets/ChallengeCard-cSN0cmPx.js">
+    <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+    <link rel="modulepreload" crossorigin href="./assets/PresetPicker-B7G5Q6ny.js">
+    <link rel="modulepreload" crossorigin href="./assets/Segmented-SANa-Ick.js">
+    <link rel="modulepreload" crossorigin href="./assets/tabs-t0LY8AeO.js">
+    <link rel="modulepreload" crossorigin href="./assets/Tabs-zGuIDy56.js">
+    <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+    <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+    <link rel="stylesheet" crossorigin href="./assets/ChallengeCard-D7968x86.css">
+    <link rel="stylesheet" crossorigin href="./assets/rsa-B0g4evEh.css">
+    <link rel="stylesheet" crossorigin href="./assets/formula-sheet-Bs9n7PLM.css">
+  </head>
+  <body>
+    <header class="lab-header">
+      <nav class="lab-nav">
+        <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+        <span class="sep">/</span>
+        <span class="here">RSA</span>
+      </nav>
+      <h1>Учебный RSA: ключи и атаки</h1>
+      <p class="lead">
+        Пройдите практический маршрут: соберите ключи, проведите сообщение через канал, проверьте подпись и разберите,
+        как учебный RSA ломается от малой экспоненты, общего модуля или слишком маленького <span data-tex="n"></span>.
+        Вкладка Диффи — Хеллмана показывает обмен ключами, дискретный логарифм и человека посередине.
+      </p>
+    </header>
+    <main class="lab-main">
+      <div id="rsa-app" class="lab-app"></div>
+      <section class="card lab-formula-sheet">
+        <h2>Формулы под рукой</h2>
+        <div class="lab-formula-grid">
+          <article class="lab-formula-card">
+            <h3>Ключи RSA</h3>
+            <p><span data-tex="n = p q"></span>, <span data-tex="\varphi(n) = (p - 1)(q - 1)"></span> и <span data-tex="e d \equiv 1 \pmod{\varphi(n)}"></span>.</p>
+            <p>Открытый ключ — <span data-tex="(n, e)"></span>, закрытый — <span data-tex="(n, d)"></span>. Сообщение всегда берут по модулю <span data-tex="n"></span>.</p>
+          </article>
+          <article class="lab-formula-card">
+            <h3>Канал и подпись</h3>
+            <p>Шифрование: <span data-tex="c = m^e \bmod n"></span>, расшифровка <span data-tex="m = c^d \bmod n"></span>.</p>
+            <p>Подпись: <span data-tex="s = m^d \bmod n"></span>, проверка <span data-tex="s^e \equiv m \pmod n"></span>. В реальных схемах добавляют хеш и OAEP или PSS.</p>
+          </article>
+          <article class="lab-formula-card">
+            <h3>Границы модели</h3>
+            <p>Без паддинга шифротекст податлив. Общий модуль с двумя <span data-tex="e"></span> и малая экспонента <span data-tex="e = 3"></span> при трёх модулях вскрывают сообщение по линейной комбинации и КТО.</p>
+            <p>Факторизация <span data-tex="n = p q"></span> сразу даёт <span data-tex="\varphi(n)"></span> и закрытый ключ.</p>
+          </article>
+          <article class="lab-formula-card">
+            <h3>Диффи — Хеллман</h3>
+            <p>Алиса и Боб публикуют <span data-tex="A = g^a"></span> и <span data-tex="B = g^b"></span>; общий секрет <span data-tex="s = B^a = A^b = g^{ab} \bmod p"></span>.</p>
+            <p>Атака Полига — Хеллмана работает при гладком <span data-tex="p - 1"></span>, а подмена публичных значений без аутентификации даёт человека посередине.</p>
+          </article>
+        </div>
+        <p class="hint">
+          Что попробовать: начните с малого пресета <span data-tex="(55, 3)"></span>, включите пошаговую расшифровку, затем
+          откройте вкладку атак и проверьте каждую границу на своих числах.
+        </p>
+      </section>
+    </main>
+    <footer class="footer">Лаборатория · RSA</footer>
+    <script src="./vendor/katex/katex.min.js"></script>
+  </body>
+</html>

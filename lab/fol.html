@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Модель и кванторы · лаборатория</title>
+<script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+<link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/fol-CcdcTknZ.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/graph-gOlshyZ3.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/fol-bQ7OGK4R.css">
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Логика первого порядка</span>
+  </nav>
+  <h1>Модель и кванторы</h1>
+  <p class="lead">
+    Одна формула первого порядка может быть истинна в одной модели и ложна в другой. Стройте конечную модель, переставляйте кванторы и смотрите, где меняется свидетель, а где появляется контрпример.
+  </p>
+</header>
+
+<main class="lab-main fol-page">
+  <div id="fol-app" class="lab-app"></div>
+
+  <section class="card">
+    <h2>Где свидетель и где контрпример?</h2>
+    <p>Свидетель подтверждает ∃, контрпример опровергает ∀. Порядок кванторов меняет зависимость свидетеля от предыдущих переменных, поэтому ∃y∀x и ∀x∃y — разные утверждения; стенд строит конечную модель и проверяет все оценки.</p>
+    <p>В модели из двух элементов с отношением «сосед» утверждение <span data-tex="\forall x \exists y\, R(x,y)"></span> истинно, если у каждого есть сосед; <span data-tex="\exists y \forall x\, R(x,y)"></span> требует одной вершины, соседней со всеми, и может быть ложно. Разница ровно в том, кто выбирает <span data-tex="y"></span>: после <span data-tex="x"></span> или до него.</p>
+    <p>Перебор оценок — <span data-tex="|D|^n"></span>; для малых доменов это полная проверка, а не эвристика. Семантика первого порядка лежит в основе баз данных, верификации и автоматического доказательства.</p>
+    <p class="hint">Что попробовать: оставьте в модели двухэлементный домен, сделайте отношение симметричным и переставьте кванторы в формуле; проследите, где свидетель может зависеть от <span data-tex="x"></span>, а где нет.</p>
+  </section>
+</main>
+
+<footer class="footer">Лаборатория · Логика первого порядка</footer>
+
+<script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

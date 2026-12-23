@@ -1,0 +1,2 @@
+function e(e,t,n=!1){if(!window.katex)return e.textContent=t,e;try{window.katex.render(t,e,{displayMode:n,throwOnError:!1,strict:!1,trust:!1,output:`html`})}catch{e.textContent=t}return e}function t(t=document){t.querySelectorAll(`[data-tex]`).forEach(t=>{e(t,t.getAttribute(`data-tex`)||``,t.getAttribute(`data-display`)===`1`)})}document.readyState===`loading`?document.addEventListener(`DOMContentLoaded`,()=>t(document)):t(document);
+//# sourceMappingURL=math-ConK-Imu.js.map

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Код Рида — Соломона · лаборатория</title>
+  <script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/reed-solomon-4h0MWrbs.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+  <link rel="modulepreload" crossorigin href="./assets/Panel-BzA3C06u.js">
+  <link rel="modulepreload" crossorigin href="./assets/ChallengeCard-cSN0cmPx.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/PresetPicker-B7G5Q6ny.js">
+  <link rel="modulepreload" crossorigin href="./assets/Segmented-SANa-Ick.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/ChallengeCard-D7968x86.css">
+  <link rel="stylesheet" crossorigin href="./assets/reed-solomon-YUhwvE2I.css">
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Коды Рида — Соломона</span>
+  </nav>
+  <h1>Код Рида — Соломона</h1>
+  <p class="lead">
+    <span data-tex="\mathrm{RS}(n, k)"></span> над <span data-tex="\mathrm{GF}(8)"></span> или <span data-tex="\mathrm{GF}(16)"></span> кодирует многочлен сообщения его значениями в <span data-tex="n"></span> точках.
+    Ошибки исправляются интерполяцией или системой Берлекампа — Уэлча; один испорченный символ может скрывать несколько бит.
+  </p>
+</header>
+
+<main class="lab-main">
+  <div id="reed-solomon-app" class="lab-app"></div>
+
+  <section class="card">
+    <h2>Почему RS исправляет ошибки?</h2>
+    <p>Многочлен степени меньше <span data-tex="k"></span> однозначно задаётся значениями в любых <span data-tex="k"></span> точках. Поэтому два разных кодовых слова совпадают не более чем в <span data-tex="k - 1"></span> позициях, а расстояние кода равно <span data-tex="d = n - k + 1"></span> и достигает границы Синглтона. При <span data-tex="e \le t = \left\lfloor (n - k)/2 \right\rfloor"></span> правильный многочлен — единственный, согласующийся с принятым словом хотя бы в <span data-tex="n - t"></span> позициях.</p>
+    <p>Стирание с известной позицией требует <span data-tex="d - 1"></span> проверок, а неизвестная ошибка стоит двух: декодеру нужно найти и позицию, и значение. Коды Рида — Соломона работают с символами, поэтому царапина диска или пакетная ошибка считаются числом испорченных символов; они используются в QR-кодах, CD/DVD и спутниковой связи.</p>
+    <p class="hint">Что попробовать: внесите одну ошибку в позицию и посмотрите, как синдромы указывают на неё; затем добавьте вторую и проверьте, что при <span data-tex="e \le t"></span> интерполяция восстанавливает исходный многочлен. Сравните символьную ошибку <span data-tex="\mathrm{GF}(8)"></span> с несколькими испорченными битами и переключитесь на стирание.</p>
+</section>
+</main>
+
+<footer class="footer">Лаборатория · Коды Рида — Соломона</footer>
+<script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

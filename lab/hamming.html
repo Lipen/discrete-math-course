@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Синдром Хэмминга · лаборатория</title>
+<script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+<link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/hamming-CLjJnC9-.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+  <link rel="modulepreload" crossorigin href="./assets/Panel-BzA3C06u.js">
+  <link rel="modulepreload" crossorigin href="./assets/ChallengeCard-cSN0cmPx.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/bits-aA9-u7Zu.js">
+  <link rel="modulepreload" crossorigin href="./assets/BitRow-c44yPQYK.js">
+  <link rel="modulepreload" crossorigin href="./assets/PresetPicker-B7G5Q6ny.js">
+  <link rel="modulepreload" crossorigin href="./assets/Segmented-SANa-Ick.js">
+  <link rel="modulepreload" crossorigin href="./assets/tabs-t0LY8AeO.js">
+  <link rel="modulepreload" crossorigin href="./assets/Tabs-zGuIDy56.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/ChallengeCard-D7968x86.css">
+  <link rel="stylesheet" crossorigin href="./assets/hamming-DhnYVm9E.css">
+  <link rel="stylesheet" crossorigin href="./assets/formula-sheet-Bs9n7PLM.css">
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Коды Хэмминга</span>
+  </nav>
+  <h1>Синдром Хэмминга</h1>
+  <p class="lead">
+    Код Хэмминга <span data-tex="(7,4)"></span> и расширенный <span data-tex="(8,4,4)"></span> над <span data-tex="\mathrm{GF}(2)"></span>: проверочная и порождающая матрицы, синдром как <span data-tex="s = H r^T"></span>, все 16 кодовых слов, стандартное расположение, минимальное расстояние и совершенная граница <span data-tex="16 \cdot 8 = 2^7"></span>. Расширенный код добавляет общий бит чётности и работает как SECDED.
+  </p>
+</header>
+
+<main class="lab-main">
+  <div id="hamming-app" class="lab-app"></div>
+
+  <section class="card lab-formula-sheet">
+    <h2>Формулы под рукой</h2>
+    <div class="lab-formula-grid">
+      <article class="lab-formula-card">
+        <h3>Матрицы H и G</h3>
+        <p>В порядке <span data-tex="(p_1, p_2, d_1, p_4, d_2, d_3, d_4)"></span> столбцы <span data-tex="H"></span> размера <span data-tex="3 \times 7"></span> — двоичные записи номеров позиций <span data-tex="1, \dots, 7"></span>, а строки — три контрольные группы.</p>
+        <p>Строки <span data-tex="G"></span> размера <span data-tex="4 \times 7"></span> — образы единичных сообщений; кодирование <span data-tex="c = mG"></span>, ортогональность <span data-tex="G H^T = 0"></span>.</p>
+      </article>
+      <article class="lab-formula-card">
+        <h3>Синдром и систематический вид</h3>
+        <p>Для принятого слова <span data-tex="s = H r^T"></span>. При одиночной ошибке синдром совпадает со столбцом испорченной позиции и прямо задаёт её номер.</p>
+        <p>В порядке <span data-tex="(d_1, d_2, d_3, d_4, p_1, p_2, p_4)"></span> матрицы принимают вид <span data-tex="G' = (I_4 \mid P)"></span> и <span data-tex="H' = (P^T \mid I_3)"></span>; сообщение читается из первых четырёх позиций.</p>
+      </article>
+      <article class="lab-formula-card">
+        <h3>Расстояние и совершенность</h3>
+        <p>Код линеен, поэтому <span data-tex="d"></span> равно минимальному весу ненулевого слова. Спектр <span data-tex="(7,4,3)"></span>: <span data-tex="1 + 7z^3 + 7z^4 + z^7"></span>, откуда <span data-tex="d = 3"></span>.</p>
+        <p>Шар радиуса 1 содержит <span data-tex="1 + 7 = 8"></span> строк, а <span data-tex="16 \cdot 8 = 128 = 2^7"></span> — код совершенный, ближайшее слово единственно.</p>
+      </article>
+      <article class="lab-formula-card">
+        <h3>Стандартное расположение</h3>
+        <p>Строки — смежные классы <span data-tex="e + C"></span>, первая колонка — лидеры минимального веса, первая строка — 16 кодовых слов. В ячейке строки <span data-tex="e"></span> и столбца <span data-tex="c"></span> стоит <span data-tex="e \oplus c"></span>.</p>
+        <p>У <span data-tex="(7,4)"></span> восемь строк с единственными лидерами <span data-tex="0"></span> и веса 1, поэтому декодирование всегда даёт ближайшее слово. У <span data-tex="(8,4,4)"></span> шестнадцать строк: семь строк имеют по четыре лидера веса 2, и SECDED такие двойные ошибки не исправляет.</p>
+      </article>
+      <article class="lab-formula-card">
+        <h3>Расширение (8,4,4) и SECDED</h3>
+        <p>Добавляем общую чётность <span data-tex="p_0 = c_1 \oplus \dots \oplus c_7"></span>: к <span data-tex="H"></span> добавляется строка из единиц, к <span data-tex="G"></span> — столбец чётности.</p>
+        <p>Расстояние становится <span data-tex="d = 4"></span>, спектр <span data-tex="1 + 14z^4 + z^8"></span>, а <span data-tex="16 \cdot 9 = 144 < 256"></span> — код не совершенный, зато SECDED исправляет одну ошибку и обнаруживает две.</p>
+      </article>
+    </div>
+    <p class="hint">Что попробовать: переключите один бит сообщения и найдите изменившиеся строки <span data-tex="G"></span>; затем внесите одну ошибку и сверьте синдром с номером испорченной позиции. На расширенном коде внесите две ошибки и посмотрите, почему декодер сообщает о повреждении вместо исправления.</p>
+  </section>
+
+</main>
+
+<footer class="footer">Лаборатория · Коды Хэмминга</footer>
+<script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

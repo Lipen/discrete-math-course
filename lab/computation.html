@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Автоматы, лента и неразрешимость · лаборатория</title>
+<script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+<link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/computation-BFcwJldz.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+  <link rel="modulepreload" crossorigin href="./assets/GraphEditor-j_TgTbmH.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/Segmented-SANa-Ick.js">
+  <link rel="modulepreload" crossorigin href="./assets/tabs-t0LY8AeO.js">
+  <link rel="modulepreload" crossorigin href="./assets/counting-D0BNOiKJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/Panel-BzA3C06u.js">
+  <link rel="modulepreload" crossorigin href="./assets/PresetPicker-B7G5Q6ny.js">
+  <link rel="modulepreload" crossorigin href="./assets/StepModeSwitch-72dkAlnl.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/GraphEditor-863fIl5d.css">
+  <link rel="stylesheet" crossorigin href="./assets/computation-B6fo6LkW.css">
+</head>
+<body>
+<header class="lab-header">
+<nav class="lab-nav">
+<a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+<span class="sep">/</span>
+<span class="here">Теория вычислений</span>
+</nav>
+<h1>Автоматы, лента и неразрешимость</h1>
+<p class="lead">
+Четыре стенда в одной лаборатории: ДКА, НКА, машина Тьюринга и градация разрешимости. Меняйте таблицы переходов, запускайте слово по шагам и смотрите, где автомат справляется, а где начинается неразрешимость.
+</p>
+</header>
+<main class="lab-main">
+<div id="computation-app" class="lab-app"></div>
+<section class="card">
+<h2>От автомата до неразрешимости</h2>
+<p>Конечный автомат помнит только номер состояния и узнаёт регулярные языки. Недетерминированный автомат допускает несколько переходов по одному символу и спонтанные ε-переходы; ε-замыкание и конструкция подмножеств превращают его в эквивалентный ДКА, цена которого может вырасти до <span data-tex="2^n"></span> состояний. Машина Тьюринга получает бесконечную ленту, головку и таблицу переходов; на ней формулируются разрешимые и полуразрешимые задачи. Разделение «распознать» и «решить» принципиально: полу-решение может не остановиться на слове вне языка, а разрешающий алгоритм обязан остановиться всегда.</p>
+<p>Проблема останова неразрешима: по программе H построим машину D, которая на своём коде делает противоположное ответу H. Ограничение симуляции числом шагов не решает проблему — долгий останов неотличим от бесконечного цикла, пока машина не остановилась.</p>
+  <p class="hint">Что попробовать: прогоните слово в ДКА и в НКА, сравните множество состояний с построенным ДКА; на машине Тьюринга запустите 101 и 111 для прибавления единицы и увеличьте лимит шагов — «не остановилась за N» не равно «зациклилась». В карточках языков проверьте, какие задачи разрешимы, полуразрешимы и неразрешимы.</p>
+</section>
+</main>
+<footer class="footer">Лаборатория · Теория вычислений</footer>
+<script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

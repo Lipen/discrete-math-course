@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лаборатории · Дискретная математика</title>
+<script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+<link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/index-Ctwx5JNp.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+</head>
+<body class="hub-page">
+<header class="hub-hero">
+  <div>
+    <h1>Лаборатории</h1>
+    <p class="lead">
+      Курс в виде стендов, которые можно крутить руками. Переставьте вершину, переключите бит, испортите кодовое слово или соберите схему — определения и теоремы сразу покажут, что именно сломалось и почему.
+      Разделы идут от отношений и алгебры через бесконечность, логику и булевы функции к кодам, числам, графам, вычислениям и комбинаторике.
+    </p>
+    <div class="hub-actions" id="hero-actions">
+      <a class="btn btn-primary" href="#labs">Выбрать стенд</a>
+    </div>
+  </div>
+  <div class="hero-poster">
+    <div class="poster-top" aria-hidden="true"><span>стенды</span><span>ДМ</span></div>
+    <div class="poster-title">Маршрут</div>
+    <div class="poster-modules" id="poster-modules"></div>
+  </div>
+</header>
+
+<main class="lab-main">
+  <section id="labs">
+    <div class="section-head">
+      <div>
+        <h2>Стенды</h2>
+        <p>Выбирайте раздел в фильтрах или ищите по названию, теме и тегу. Звёздочка отмечает эталонные лаборатории.</p>
+      </div>
+      <div class="catalog-tools">
+        <label class="catalog-search">
+          <span class="sr-only">Поиск по лабораториям</span>
+          <input
+            id="lab-search"
+            type="search"
+            placeholder="Поиск по названию, теме и тегу"
+            autocomplete="off"
+            spellcheck="false"
+            aria-controls="module-list"
+          >
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <div class="filters" id="filters"></div>
+      </div>
+    </div>
+    <p class="catalog-summary" id="catalog-summary" role="status" aria-live="polite"></p>
+    <div class="tag-legend" aria-label="Подписи на карточках лабораторий">
+      <span class="tag facet-object" title="Экспонат: что лежит перед вами"><span class="facet-glyph" aria-hidden="true">◆</span>экспонат</span>
+      <span class="tag facet-lever" title="Управление: что вы меняете под руками"><span class="facet-glyph" aria-hidden="true">↻</span>управление</span>
+      <span class="tag facet-check" title="Проверка: что стенд считает и сверяет"><span class="facet-glyph" aria-hidden="true">✓</span>проверка</span>
+      <span class="tag-legend-note">каждая карточка рассказывает, что внутри · что меняется · что проверяет стенд</span>
+    </div>
+    <div id="module-list"></div>
+    <div class="catalog-empty" id="catalog-empty" hidden>
+      <b>Ничего не нашлось.</b>
+      <span>Попробуйте другой запрос или сбросьте фильтры.</span>
+      <button type="button" class="btn" id="catalog-reset">Сбросить фильтры</button>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  Лаборатории · Дискретная математика
+</footer>
+
+<script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Формула и дерево разбора · лаборатория</title>
+<script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+<link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/statements-CXKCjYmk.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/logic-CeWbQPg-.js">
+  <link rel="modulepreload" crossorigin href="./assets/counting-D0BNOiKJ.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/statements-Bp80Mg-R.css">
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Высказывания</span>
+  </nav>
+  <h1>Формула и дерево разбора</h1>
+  <p class="lead">
+    Соберите формулу из связок и посмотрите на неё как на дерево разбора, таблицу истинности и канонические формы. Стенд проверит эквивалентность на всех наборах, построит СДНФ и СКНФ и покажет, какой узел дерева вычислил значение.
+  </p>
+</header>
+
+<main class="lab-main">
+  <div id="statements-app" class="lab-app"></div>
+
+  <section class="card">
+    <h2>Что доказывает эквивалентность?</h2>
+    <p>Формула и её дерево разбора задают одну булеву функцию; таблица истинности перечисляет все наборы. Эквивалентность означает совпадение столбцов значений, а не одинаковую запись; стенд строит дерево и проверяет законы на всех наборах.</p>
+    <p>Например, <span data-tex="p \to q"></span> и <span data-tex="\neg p \lor q"></span> дают одинаковый столбец на всех четырёх наборах, хотя записи разные. Таблица — <span data-tex="O(2^n)"></span> строк, дерево — <span data-tex="O(n)"></span> узлов; для <span data-tex="n \le 6"></span> перебор полный.</p>
+    <p class="hint">Что попробовать: соберите закон де Моргана и его искажённую версию, затем кликните по строке таблицы — в дереве подсветится путь вычисления, а СДНФ и СКНФ перестроятся по новым значениям.</p>
+  </section>
+</main>
+
+<footer class="footer">Лаборатория · Логика высказываний</footer>
+<script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

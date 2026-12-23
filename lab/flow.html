@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поток и разрез · лаборатория</title>
+<script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+<link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/flow-MAHrI5WW.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+  <link rel="modulepreload" crossorigin href="./assets/Panel-BzA3C06u.js">
+  <link rel="modulepreload" crossorigin href="./assets/ChallengeCard-cSN0cmPx.js">
+  <link rel="modulepreload" crossorigin href="./assets/GraphEditor-j_TgTbmH.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/PresetPicker-B7G5Q6ny.js">
+  <link rel="modulepreload" crossorigin href="./assets/Segmented-SANa-Ick.js">
+  <link rel="modulepreload" crossorigin href="./assets/StepModeSwitch-72dkAlnl.js">
+  <link rel="modulepreload" crossorigin href="./assets/tabs-t0LY8AeO.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/ChallengeCard-D7968x86.css">
+  <link rel="stylesheet" crossorigin href="./assets/GraphEditor-863fIl5d.css">
+  <link rel="stylesheet" crossorigin href="./assets/flow-VanIruxD.css">
+  <link rel="stylesheet" crossorigin href="./assets/formula-sheet-Bs9n7PLM.css">
+</head>
+<body>
+<header class="lab-header">
+<nav class="lab-nav">
+<a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+<span class="sep">/</span>
+<span class="here">Поток и разрез</span>
+</nav>
+<h1>Поток и разрез</h1>
+<p class="lead">
+Сеть из рёбер с пропускными способностями: здесь одновременно видны максимальный поток и минимальный разрез.
+Прокручивайте шаги Эдмондса — Карпа и переключайте остаточную сеть; в режиме паросочетания та же конструкция даёт покрытие Кёнига и свидетеля Холла.
+</p>
+</header>
+<main class="lab-main">
+<div id="flow-app" class="lab-app"></div>
+  <section class="card lab-formula-sheet">
+    <h2>Формулы под рукой</h2>
+    <div class="lab-formula-grid">
+      <article class="lab-formula-card">
+        <h3>Поток и разрез</h3>
+        <p>Для любого допустимого потока и разреза <span data-tex="(A, B)"></span> поток через разрез равен величине потока и не больше пропускной способности <span data-tex="c(A, B)"></span>.</p>
+        <p>Если увеличивающих путей в остаточной сети нет, все рёбра <span data-tex="A \to B"></span> насыщены, а встречные имеют нулевой поток: <span data-tex="\max f = \min c(A, B)"></span>.</p>
+      </article>
+      <article class="lab-formula-card">
+        <h3>Алгоритм</h3>
+        <p>Форд — Фалкерсон выбирает любой увеличивающий путь; поиск в ширину (Эдмондс — Карп) берёт кратчайший и даёт полиномиальное время.</p>
+        <p>Целые ёмкости дают целый поток, поэтому схема годится для двудольных паросочетаний, отбора проектов и рёберной связности.</p>
+      </article>
+      <article class="lab-formula-card">
+        <h3>Остаточная сеть</h3>
+        <p>В конце насыщенные рёбра <span data-tex="A \to B"></span> образуют минимальный разрез.</p>
+        <p>Его левая часть — вершины, достижимые из <span data-tex="s"></span> в остаточной сети.</p>
+      </article>
+      <article class="lab-formula-card">
+        <h3>Паросочетания и Кёниг</h3>
+        <p>Для двудольного <span data-tex="(X \cup Y, E)"></span> добавьте <span data-tex="s \to X"></span>, <span data-tex="X \to Y"></span>, <span data-tex="Y \to t"></span> ёмкости 1; насыщенные <span data-tex="X \to Y"></span> задают наибольшее паросочетание <span data-tex="M"></span>.</p>
+        <p>Чередующийся обход из непокрытых <span data-tex="X"></span> даёт <span data-tex="Z_X, Z_Y"></span>; покрытие <span data-tex="C = (X \setminus Z_X) \cup Z_Y"></span> минимально по Кёнигу, а при неполном покрытии <span data-tex="S = Z_X"></span> нарушает Холла: <span data-tex="|N(S)| < |S|"></span>.</p>
+      </article>
+    </div>
+    <p class="hint">Что попробовать: запустите шаги Эдмондса — Карпа до упора, включите «Остаточную сеть» и найдите разрез среди вершин, достижимых из <span data-tex="s"></span>. Клик по ребру открывает его поток и остаток; двойной клик меняет пропускную способность. В режиме паросочетания сравните насыщенные рёбра <span data-tex="X \to Y"></span> с покрытием Кёнига и свидетелем Холла.</p>
+  </section>
+</main>
+<footer class="footer">Лаборатория · Поток и разрез</footer>
+<script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

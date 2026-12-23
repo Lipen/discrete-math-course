@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Модели и следствие · лаборатория</title>
+<script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+<link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/semantics-CNgdnTE5.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/counting-D0BNOiKJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/logic-CeWbQPg-.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/semantics-MEqigwSL.css">
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Семантика</span>
+  </nav>
+  <h1>Модели и следствие</h1>
+  <p class="lead">
+    Если из посылок следует <span data-tex="\varphi"></span>, то в каждой модели посылок <span data-tex="\varphi"></span> истинно. Меняйте посылки и ищите минимальную модель, где заключение ложно; при следовании стенд покажет минимальное невыполнимое ядро.
+  </p>
+</header>
+
+<main class="lab-main">
+  <div id="semantics-app" class="lab-app"></div>
+
+  <section class="card">
+    <h2>Какая минимальная модель ломает следование?</h2>
+    <p><span data-tex="\Gamma \models \varphi"></span> означает: в каждой модели, где истинны все посылки, истинно <span data-tex="\varphi"></span>. Контрпример — модель <span data-tex="\Gamma"></span>, где <span data-tex="\varphi"></span> ложно; минимальная модель делает ошибку видимой и не требует перебора всех моделей. Если посылок нет, проверяется общезначимость <span data-tex="\varphi"></span>. Двойственный взгляд переписывает вопрос как невыполнимость <span data-tex="\Gamma \cup \{\neg\varphi\}"></span>: при следовании ядро формул минимально невыполнимо, а без следствия та же модель даёт минимальный контрпример. Сертификат минимальности перечисляет строки-свидетели для каждого удаления из ядра.</p>
+    <p>Пример: из <span data-tex="P"></span> и <span data-tex="P \to Q"></span> следует <span data-tex="Q"></span>. Если убрать вторую посылку, модель <span data-tex="P = 1, Q = 0"></span> ломает следование и становится минимальным контрпримером.</p>
+    <p>Полный перебор — <span data-tex="2^n"></span> моделей для <span data-tex="n"></span> атомов; для <span data-tex="n \le 8"></span> это точная проверка. Семантика логического следствия — основа SAT и SMT, верификации и баз знаний.</p>
+    <p class="hint">Что попробовать: добавьте лишнюю посылку и убедитесь, что минимальное ядро её отбрасывает; затем переключитесь на неверное заключение и прочитайте контрпример по строкам модели.</p>
+  </section>
+</main>
+
+<footer class="footer">Лаборатория · Семантика</footer>
+
+<script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

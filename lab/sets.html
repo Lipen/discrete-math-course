@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тождества и контрпримеры · лаборатория</title>
+<script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+<link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/sets-DHq34b5i.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/sets-B4MQQILH.css">
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Множества</span>
+  </nav>
+  <h1>Тождества и контрпримеры</h1>
+  <p class="lead">
+    Соберите два выражения из объединения, пересечения, разности, симметрической разности и дополнения и спросите, совпадают ли они. Восемь типов элементов — полный список случаев; неверное тождество сразу получает конкретный контрпример.
+  </p>
+</header>
+
+<main class="lab-main sets-page">
+  <div id="sets-app" class="lab-app"></div>
+
+    <section class="card">
+    <h2>Тождество или совпадение?</h2>
+    <p>Элемент описывается тремя битами принадлежности A, B, C; всего восемь классов. Тождество верно, если на всех восьми классах левая и правая части совпадают; контрпример — конкретный элемент, а не словесное сомнение.</p>
+    <p>Например, <span data-tex="A \setminus (B \cup C)"></span> и <span data-tex="(A \setminus B) \cap (A \setminus C)"></span> совпадают на всех восьми типах, а замена пересечения на объединение открывает контрпример: элемент из <span data-tex="A \cap B"></span> вне <span data-tex="C"></span>.</p>
+    <p>Полный перебор — <span data-tex="2^3 = 8"></span> случаев, для <span data-tex="n"></span> множеств — <span data-tex="2^n"></span>. Тождества лежат в основе алгебры множеств, булевой алгебры и SQL-запросов; контрпример — стандартный способ опровержения.</p>
+    <p class="hint">Что попробовать: соберите левую и правую части закона де Моргана, затем замените одно объединение на пересечение и найдите тип элемента, на котором появится расхождение.</p>
+  </section>
+
+
+</main>
+
+<footer class="footer">Лаборатория · Множества</footer>
+
+<script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

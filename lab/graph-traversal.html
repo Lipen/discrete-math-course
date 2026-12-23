@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Обходы графа · лаборатория</title>
+  <script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/graph-traversal-DmcVCU09.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+  <link rel="modulepreload" crossorigin href="./assets/GraphEditor-j_TgTbmH.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/Panel-BzA3C06u.js">
+  <link rel="modulepreload" crossorigin href="./assets/PresetPicker-B7G5Q6ny.js">
+  <link rel="modulepreload" crossorigin href="./assets/Segmented-SANa-Ick.js">
+  <link rel="modulepreload" crossorigin href="./assets/StepModeSwitch-72dkAlnl.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/GraphEditor-863fIl5d.css">
+  <link rel="stylesheet" crossorigin href="./assets/graph-traversal-DIhNycLu.css">
+  <link rel="stylesheet" crossorigin href="./assets/formula-sheet-Bs9n7PLM.css">
+</head>
+<body>
+  <header class="lab-header">
+    <nav class="lab-nav">
+      <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+      <span class="sep">/</span>
+      <span class="here">Обходы графа</span>
+    </nav>
+    <h1>Обходы графа</h1>
+    <p class="lead">
+      Один граф, два обхода: BFS расходится слоями и находит кратчайшие расстояния по числу рёбер, DFS уходит в глубину и расставляет времена входа и выхода.
+      Шаг за шагом видны очередь, стек, дерево обхода и судьба каждого ребра.
+    </p>
+  </header>
+  <main class="lab-main">
+    <div id="graph-traversal-app" class="lab-app"></div>
+        <section class="card lab-formula-sheet">
+          <h2>Формулы под рукой</h2>
+          <div class="lab-formula-grid">
+            <article class="lab-formula-card">
+              <h3>Поиск в ширину</h3>
+              <p>BFS открывает вершины в порядке роста расстояния от старта. Очередь хранит границу волны, а рёбра первого открытия образуют дерево BFS.</p>
+              <p>Кратчайший путь по числу рёбер идёт по родителям; не попавшие в дерево рёбра соединяют уже открытые вершины и показывают циклы или альтернативные маршруты.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>Поиск в глубину</h3>
+              <p>DFS хранит в стеке текущий путь. Вершина получает время входа <span data-tex="d(v)"></span> и время выхода <span data-tex="f(v)"></span>; в стеке она серая, после выхода чёрная.</p>
+              <p>В ориентированном графе рёбра делятся на древесные, обратные (в серую вершину), прямые (в потомка) и сшивающие; обратное ребро сразу даёт цикл. В неориентированном графе недревесные рёбра — обратные.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>Топологический порядок</h3>
+              <p>Если в ориентированном графе нет обратных рёбер, DFS выдаёт топологический порядок: вершины сортируются по убыванию времени выхода.</p>
+              <p>Для неориентированного графа отсутствие обратных рёбер означает, что достижимая часть — дерево или лес.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>Что сравнить</h3>
+              <p>BFS даёт слои и кратчайшие пути, DFS — лес и времена входа/выхода.</p>
+              <p>Ребро, замыкающее цикл, — обратное ребро DFS; ациклический граф даёт топологический порядок по убыванию <span data-tex="f(v)"></span>.</p>
+            </article>
+          </div>
+          <p class="hint">Что попробовать: прогоните BFS и DFS на одном графе, выберите другую стартовую вершину и переключите ориентацию. Сравните слой BFS с лесом DFS и найдите ребро, которое замыкает цикл; затем перейдите к ациклическому графу и получите топологический порядок.</p>
+        </section>
+  </main>
+  <footer class="footer">Лаборатория · Графы</footer>
+  <script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

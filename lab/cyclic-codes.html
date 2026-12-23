@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Циклические коды и многочлены · лаборатория</title>
+    <script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+    <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+    <script type="module" crossorigin src="./assets/cyclic-codes-C9tNdJxg.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+    <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+    <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+    <link rel="modulepreload" crossorigin href="./assets/Panel-BzA3C06u.js">
+    <link rel="modulepreload" crossorigin href="./assets/ChallengeCard-cSN0cmPx.js">
+    <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+    <link rel="modulepreload" crossorigin href="./assets/BitRow-c44yPQYK.js">
+    <link rel="modulepreload" crossorigin href="./assets/PresetPicker-B7G5Q6ny.js">
+    <link rel="modulepreload" crossorigin href="./assets/Segmented-SANa-Ick.js">
+    <link rel="modulepreload" crossorigin href="./assets/tabs-t0LY8AeO.js">
+    <link rel="modulepreload" crossorigin href="./assets/Tabs-zGuIDy56.js">
+    <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+    <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+    <link rel="stylesheet" crossorigin href="./assets/ChallengeCard-D7968x86.css">
+    <link rel="stylesheet" crossorigin href="./assets/cyclic-codes-L8NKFqJ5.css">
+  </head>
+  <body>
+    <header class="lab-header">
+      <nav class="lab-nav">
+        <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+        <span class="sep">/</span>
+        <span class="here">Коды и сжатие</span>
+      </nav>
+      <h1>Циклические коды и многочлены</h1>
+      <p class="lead">
+        Слово длины <span data-tex="n"></span> — многочлен над <span data-tex="\mathrm{GF}(2)"></span>. Выберите делитель <span data-tex="g(x)"></span> многочлена <span data-tex="x^n + 1"></span>: кратные <span data-tex="g(x)"></span> образуют циклический код, а деление столбиком, систематический кодер и синдром показывают, как многочлен задаёт весь код.
+      </p>
+    </header>
+
+    <main class="lab-main">
+      <div id="cyclic-codes-app" class="lab-app"></div>
+
+      <section class="card">
+        <h2>Почему делитель <span data-tex="x^n + 1"></span> задаёт код?</h2>
+        <p>Многочлены над <span data-tex="\mathrm{GF}(2)"></span> складываются по XOR коэффициентов, а умножение на <span data-tex="x"></span> сдвигает коэффициенты. По модулю <span data-tex="x^n + 1"></span> сдвиг замыкается в циклический сдвиг слова: коэффициент при <span data-tex="x^{n-1}"></span> переходит в младшую позицию.</p>
+        <p>Если <span data-tex="g(x)"></span> делит <span data-tex="x^n + 1"></span>, то множество кратных <span data-tex="C = \{m(x)g(x) \mid \deg m &lt; k\}"></span> замкнуто по сложению и сдвигу. Степень <span data-tex="g"></span> равна <span data-tex="n - k"></span>, поэтому в коде <span data-tex="2^k"></span> слов; проверочный многочлен <span data-tex="h(x) = (x^n + 1) / g(x)"></span> задаёт условие <span data-tex="c(x)h(x) \equiv 0 \pmod{x^n + 1}"></span>.</p>
+        <p>При систематическом кодировании сообщение ставят в старшие степени: <span data-tex="c(x) = x^{n-k} m(x) + r(x)"></span>, где <span data-tex="r"></span> — остаток деления на <span data-tex="g"></span>. Синдром <span data-tex="s(x) = r(x) \bmod g(x)"></span> зависит только от ошибки; для одиночной ошибки в позиции <span data-tex="x^i"></span> он равен <span data-tex="x^i \bmod g(x)"></span>, и различные остатки указывают позицию однозначно.</p>
+        <p class="hint">Что попробовать: в коде Хэмминга <span data-tex="(7, 4)"></span> с <span data-tex="g(x) = x^3 + x + 1"></span> декодируйте сообщение <span data-tex="1101"></span> — получится слово <span data-tex="1101001"></span>. Испортите один бит и найдите совпавший синдром в таблице; затем перейдите к длине <span data-tex="15"></span> и соберите БЧХ <span data-tex="(15, 7, 5)"></span> из двух множителей степени <span data-tex="4"></span>.</p>
+      </section>
+    </main>
+
+    <footer class="footer">Лаборатория · Коды и сжатие</footer>
+    <script src="./vendor/katex/katex.min.js"></script>
+  </body>
+</html>

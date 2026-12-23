@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мосты и сочленения · лаборатория</title>
+  <script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/bridges-NRM7J5nd.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+  <link rel="modulepreload" crossorigin href="./assets/GraphEditor-j_TgTbmH.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/Panel-BzA3C06u.js">
+  <link rel="modulepreload" crossorigin href="./assets/PresetPicker-B7G5Q6ny.js">
+  <link rel="modulepreload" crossorigin href="./assets/Segmented-SANa-Ick.js">
+  <link rel="modulepreload" crossorigin href="./assets/StepModeSwitch-72dkAlnl.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/GraphEditor-863fIl5d.css">
+  <link rel="stylesheet" crossorigin href="./assets/bridges-C41uCeO6.css">
+  <link rel="stylesheet" crossorigin href="./assets/formula-sheet-Bs9n7PLM.css">
+</head>
+<body>
+  <header class="lab-header">
+    <nav class="lab-nav">
+      <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+      <span class="sep">/</span>
+      <span class="here">Мосты и сочленения</span>
+    </nav>
+    <h1>Мосты и сочленения</h1>
+    <p class="lead">
+      Какое одно ребро или одна вершина рвёт сеть? DFS с low-link находит все мосты и точки сочленения за один проход.
+      Шаг за шагом видны дерево DFS, обратные рёбра, значение <span data-tex="\operatorname{low}(v)"></span> и компоненты после выемки.
+    </p>
+  </header>
+  <main class="lab-main">
+    <div id="bridges-app" class="lab-app"></div>
+        <section class="card lab-formula-sheet">
+          <h2>Формулы под рукой</h2>
+          <div class="lab-formula-grid">
+            <article class="lab-formula-card">
+              <h3>DFS и low-link</h3>
+              <p>DFS нумерует вершины временем входа <span data-tex="d(v)"></span>. Значение <span data-tex="\operatorname{low}(v)"></span> — минимальное <span data-tex="d(u)"></span> среди <span data-tex="v"></span> и вершин, достижимых из её поддерева одним обратным ребром.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>Мост и точка сочленения</h3>
+              <p>Если у ребёнка <span data-tex="w"></span> вершины <span data-tex="v"></span> выполняется <span data-tex="\operatorname{low}(w) > d(v)"></span>, ребро <span data-tex="vw"></span> — мост: из поддерева <span data-tex="w"></span> нет пути к предкам <span data-tex="v"></span>.</p>
+              <p>Если <span data-tex="\operatorname{low}(w) \ge d(v)"></span> и <span data-tex="v"></span> не корень, удаление <span data-tex="v"></span> отделяет поддерево <span data-tex="w"></span>.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>Корень, параллельные рёбра и компоненты</h3>
+              <p>Корень DFS — точка сочленения ровно тогда, когда у него больше одного ребёнка в дереве. В неориентированном графе обратные рёбра идут только к предкам; параллельное ребро к родителю не считается тем же обратным ребром и снимает мост.</p>
+              <p>В несвязном графе DFS-лес обрабатывает каждую компоненту отдельно; мост или точка сочленения — ровно те объекты, после удаления которых число компонент растёт.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>Пример</h3>
+              <p>У двух треугольников с единственной перемычкой <span data-tex="\operatorname{low}(w) = d(w) > d(v)"></span> для конца перемычки: она становится мостом, а оба её конца — точками сочленения.</p>
+              <p>У колеса разрезов нет: обратные рёбра держат <span data-tex="\operatorname{low}"></span> на уровне корня.</p>
+            </article>
+          </div>
+          <p class="hint">Что попробовать: запустите DFS по шагам на пресете с перемычкой, найдите момент <span data-tex="\operatorname{low}(w) > d(v)"></span>, затем удалите найденное ребро или вершину кнопкой выемки и пересчитайте компоненты.</p>
+        </section>
+  </main>
+  <footer class="footer">Лаборатория · Графы</footer>
+  <script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

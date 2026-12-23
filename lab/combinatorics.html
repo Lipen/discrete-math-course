@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Двенадцатеричный путь · лаборатория</title>
+<script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+<link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/combinatorics-Dq22SHoG.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+  <link rel="modulepreload" crossorigin href="./assets/Panel-BzA3C06u.js">
+  <link rel="modulepreload" crossorigin href="./assets/Segmented-SANa-Ick.js">
+  <link rel="modulepreload" crossorigin href="./assets/counting-D0BNOiKJ.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/combinatorics-BvSsOpYQ.css">
+</head>
+<body>
+<header class="lab-header">
+<nav class="lab-nav">
+<a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+<span class="sep">/</span>
+<span class="here">Комбинаторика</span>
+</nav>
+<h1>Двенадцатеричный путь</h1>
+<p class="lead">
+Шары и ящики: различимы или нет, с ограничениями или без. Двенадцать клеток — один вопрос о функциях из <span data-tex="n"></span> шаров в <span data-tex="k"></span> ящиков: различаемость задаёт, какие переименования мы забываем. Карточка с пометкой <span data-tex="\times N"></span> склеивает <span data-tex="N"></span> размеченных функций в одну орбиту.
+</p>
+</header>
+<main class="lab-main">
+<div id="combinatorics-app" class="lab-app"></div>
+<section class="card">
+<h2>Почему случаев ровно двенадцать?</h2>
+<p>Есть два выбора для шаров (различимые или неразличимые), два для ящиков и три ограничения: функция произвольна, каждый ящик не пуст или в каждом ящике не больше одного шара. Дважды дважды три — двенадцать. С точки зрения функций это четыре способа выбрать, какие переименования мы разрешаем забыть, и три ограничения на образ или прообразы. В каждой клетке считается число орбит, а карточка с <span data-tex="\times N"></span> показывает размер орбиты.</p>
+<p>Числа Стирлинга второго рода <span data-tex="S(n,k)"></span> разбивают множество различимых шаров на <span data-tex="k"></span> непустых неразличимых блоков; <span data-tex="p_k(n)"></span> считает разбиения числа <span data-tex="n"></span> на <span data-tex="k"></span> частей. Формулы в клетках различны, но значения могут совпадать: при <span data-tex="n = 3, k = 2"></span> положительные композиции и разбиения на не более чем две части дают одно число 2.</p>
+<p class="hint">Что попробовать: зафиксируйте <span data-tex="n = 3"></span>, <span data-tex="k = 2"></span> и пройдите по клеткам, меняя только различимость шаров и ящиков; затем найдите две клетки с одинаковым числом (например, положительные композиции и разбиения на не более чем две части) и объясните, почему значения совпали. Конфигурации перечисляются с потолком 120, а полный счёт в таблице всегда точный.</p>
+</section>
+</main>
+<footer class="footer">Лаборатория · Комбинаторика</footer>
+<script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

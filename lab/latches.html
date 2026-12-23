@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Защёлки и триггеры · лаборатория</title>
+  <script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/latches-Bz7fRRI7.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/TimingDiagram-Bq9J16lN.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+  <link rel="modulepreload" crossorigin href="./assets/Panel-BzA3C06u.js">
+  <link rel="modulepreload" crossorigin href="./assets/Segmented-SANa-Ick.js">
+  <link rel="modulepreload" crossorigin href="./assets/counting-D0BNOiKJ.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/TimingDiagram-BFi7oaCg.css">
+  <link rel="stylesheet" crossorigin href="./assets/latches-Dehx8afP.css">
+  <link rel="stylesheet" crossorigin href="./assets/formula-sheet-Bs9n7PLM.css">
+</head>
+<body>
+  <header class="lab-header">
+    <nav class="lab-nav">
+      <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+      <span class="sep">/</span>
+      <span class="here">Защёлки и триггеры</span>
+    </nav>
+    <h1>Защёлки и триггеры</h1>
+    <p class="lead">
+      Комбинационная схема забывает вход сразу после смены. Два перекрёстных NOR удерживают бит, сигнал C делает защёлку прозрачной или запертой, а пара защёлок Master-Slave превращает её в триггер с захватом по фронту.
+      Переключайте входы и смотрите, как меняются провода и состояние Q на временной диаграмме.
+    </p>
+  </header>
+  <main class="lab-main">
+    <div id="latches-app" class="lab-app"></div>
+        <section class="card lab-formula-sheet">
+          <h2>Формулы под рукой</h2>
+          <div class="lab-formula-grid">
+            <article class="lab-formula-card">
+              <h3>SR-защёлка</h3>
+              <p>Два перекрёстных NOR держат одно из двух состояний: <span data-tex="Q = 1, \overline{Q} = 0"></span> или <span data-tex="Q = 0, \overline{Q} = 1"></span>. При <span data-tex="S=R=0"></span> контур хранит последний бит.</p>
+              <p>На разрешённых входах <span data-tex="Q_{t+1} = S \lor (\overline{R} \land Q_t)"></span>; комбинация <span data-tex="S=R=1"></span> запрещена — оба NOR выдают 0, и состояние выходит из пары противоположных значений.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>D-защёлка</h3>
+              <p>Два AND пропускают данные в SR-защёлку: <span data-tex="S = C \land D"></span>, <span data-tex="R = C \land \overline{D}"></span>.</p>
+              <p>При <span data-tex="C=1"></span> защёлка прозрачна и <span data-tex="Q=D"></span>, при <span data-tex="C=0"></span> заперта и хранит бит. Пока <span data-tex="C=1"></span>, любое изменение <span data-tex="D"></span> сразу проходит на выход.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>D-триггер</h3>
+              <p>Две D-защёлки идут последовательно: Master тактируется инверсией такта, Slave — самим тактом. Пока <span data-tex="C=0"></span>, Master открыт, Slave заперт.</p>
+              <p>На фронте <span data-tex="C: 0 \to 1"></span> Master запоминает значение, а Slave выдаёт его на выход; при <span data-tex="C=1"></span> изменения <span data-tex="D"></span> до <span data-tex="Q"></span> не доходят. Характеристическое уравнение <span data-tex="Q_{t+1}=D"></span> выполняется только по фронту.</p>
+            </article>
+            <article class="lab-formula-card">
+              <h3>Регистр</h3>
+              <p>Из <span data-tex="n"></span> D-триггеров с общим тактом собирается регистр: он хранит слово из <span data-tex="n"></span> бит и обновляет его целиком по одному фронту.</p>
+              <p>Триггер хранит один бит; контур обратной связи делает из логических вентилей элемент памяти.</p>
+            </article>
+          </div>
+          <p class="hint">Что попробовать: на SR-защёлке подайте <span data-tex="S=R=0"></span> после записи и убедитесь, что контур держит бит; затем разрешите <span data-tex="S=R=1"></span> и посмотрите на <span data-tex="\text{X}"></span> — гонку, где результат зависит от скорости вентиля. На D-триггере меняйте D, пока такт равен 1, и сравните с фронтом.</p>
+        </section>
+  </main>
+  <footer class="footer">Лаборатория · Схемы и память</footer>
+  <script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

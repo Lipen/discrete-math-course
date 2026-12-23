@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Регулярные выражения и автомат · лаборатория</title>
+<script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+<link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <script type="module" crossorigin src="./assets/regular-expressions-BrLl4pim.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+  <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+  <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+  <link rel="modulepreload" crossorigin href="./assets/GraphEditor-j_TgTbmH.js">
+  <link rel="modulepreload" crossorigin href="./assets/Panel-BzA3C06u.js">
+  <link rel="modulepreload" crossorigin href="./assets/ChallengeCard-cSN0cmPx.js">
+  <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+  <link rel="modulepreload" crossorigin href="./assets/counting-D0BNOiKJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/PresetPicker-B7G5Q6ny.js">
+  <link rel="modulepreload" crossorigin href="./assets/Segmented-SANa-Ick.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+  <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+  <link rel="stylesheet" crossorigin href="./assets/GraphEditor-863fIl5d.css">
+  <link rel="stylesheet" crossorigin href="./assets/ChallengeCard-D7968x86.css">
+  <link rel="stylesheet" crossorigin href="./assets/regular-expressions-DGEB8t4V.css">
+  <link rel="stylesheet" crossorigin href="./assets/formula-sheet-Bs9n7PLM.css">
+</head>
+<body>
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">Теория вычислений</span>
+  </nav>
+  <h1>Регулярные выражения и автомат</h1>
+  <p class="lead">
+    Соберите регулярное выражение над <span data-tex="\Sigma = \{a,b\}"></span> и проследите весь путь: ε-NFA Томпсона, детерминизация по подмножествам, разбиение Майхилла — Нерода. Слово проверяется по трассе, а таблицы переходов и классы эквивалентности показывают, где состояния склеиваются.
+  </p>
+</header>
+<main class="lab-main">
+  <div id="regular-expressions-app" class="lab-app"></div>
+
+  <section class="card lab-formula-sheet">
+    <h2>Формулы под рукой</h2>
+    <div class="lab-formula-grid">
+      <article class="lab-formula-card">
+        <h3>Регулярный язык</h3>
+        <p>Три операции: объединение <span data-tex="L_1 \cup L_2"></span>, конкатенация <span data-tex="L_1 L_2"></span> и итерация <span data-tex="L^*"></span>. База — пустое слово <span data-tex="\varepsilon"></span> и буквы алфавита.</p>
+        <p>Теорема Клини: регулярные языки совпадают с языками, распознаваемыми конечными автоматами.</p>
+      </article>
+      <article class="lab-formula-card">
+        <h3>Томпсон и подмножества</h3>
+        <p>Конструкция Томпсона собирает ε-NFA по синтаксическому дереву за один проход; число состояний растёт линейно от длины выражения.</p>
+        <p>Детерминизация хранит множества состояний и берёт ε-замыкание целей перехода по букве; пустое множество даёт тупиковое состояние.</p>
+      </article>
+      <article class="lab-formula-card">
+        <h3>Майхилл — Нерода</h3>
+        <p>Состояния эквивалентны, если любое продолжение слова даёт одинаковый ответ. Разбиение начинается с принимающих и непринимающих состояний и уточняется по переходам до устойчивости.</p>
+        <p>Классы разбиения — состояния минимального ДКА; эквивалентность проверяется поиском контрпримера в произведении автоматов.</p>
+      </article>
+      <article class="lab-formula-card">
+        <h3>Слово и трасса</h3>
+        <p>Слово читается по ДКА слева направо. Принятое слово заканчивается в принимающем состоянии, отвергнутое — в непринимающем.</p>
+        <p>Пример: <span data-tex="a^*b^*"></span> принимает пустое слово, <span data-tex="aaab"></span> и <span data-tex="b"></span>, но отвергает <span data-tex="ba"></span>.</p>
+      </article>
+    </div>
+    <p class="hint">Что попробовать: введите <span data-tex="a^*b^*"></span>, прогоните слово <span data-tex="ba"></span> и найдите шаг, где оно отвергается; затем добавьте альтернативу <span data-tex="(a|b)^*"></span> и сравните число состояний минимального ДКА.</p>
+  </section>
+</main>
+<footer class="footer">Лаборатория · Теория вычислений</footer>
+<script src="./vendor/katex/katex.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Группы и смежные классы · лаборатория</title>
+    <script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+    <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+    <script type="module" crossorigin src="./assets/groups-Ci_H0Iui.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/site-CkXxni9t.js">
+    <link rel="modulepreload" crossorigin href="./assets/Formula-UWrUlfVf.js">
+    <link rel="modulepreload" crossorigin href="./assets/Modal-CD3OkCyV.js">
+    <link rel="modulepreload" crossorigin href="./assets/Panel-BzA3C06u.js">
+    <link rel="modulepreload" crossorigin href="./assets/ChallengeCard-cSN0cmPx.js">
+    <link rel="modulepreload" crossorigin href="./assets/math-ConK-Imu.js">
+    <link rel="modulepreload" crossorigin href="./assets/Segmented-SANa-Ick.js">
+    <link rel="modulepreload" crossorigin href="./assets/tabs-t0LY8AeO.js">
+    <link rel="modulepreload" crossorigin href="./assets/Tabs-zGuIDy56.js">
+    <link rel="stylesheet" crossorigin href="./assets/site-BdEbtQrU.css">
+    <link rel="stylesheet" crossorigin href="./assets/Formula-CWaiO1-4.css">
+    <link rel="stylesheet" crossorigin href="./assets/ChallengeCard-D7968x86.css">
+    <link rel="stylesheet" crossorigin href="./assets/groups-BX_CPcsx.css">
+  </head>
+  <body>
+    <header class="lab-header">
+      <nav class="lab-nav">
+        <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+        <span class="sep">/</span>
+        <span class="here">Алгебра и группы</span>
+      </nav>
+      <h1>Группы и смежные классы</h1>
+      <p class="lead">
+        Одна таблица Кэли показывает операцию целиком, а степени, подгруппы и смежные классы объясняют теорему Лагранжа. Переключайте группы, выбирайте элементы и собирайте подгруппу генераторами.
+      </p>
+    </header>
+
+    <main class="lab-main">
+      <div id="groups-app" class="lab-app"></div>
+
+      <section class="card">
+        <h2>Почему порядок подгруппы делит порядок группы?</h2>
+        <p>Подгруппа <span data-tex="H"></span> — непустое подмножество группы <span data-tex="G"></span>, замкнутое по операции и обратному элементу. Сдвиг <span data-tex="aH = \{a \cdot h \mid h \in H\}"></span> переводит <span data-tex="H"></span> в себя биективно, поэтому каждый смежный класс содержит ровно <span data-tex="|H|"></span> элементов.</p>
+        <p>Если два смежных класса пересекаются, они совпадают: из <span data-tex="a \cdot h_1 = b \cdot h_2"></span> следует <span data-tex="a = b \cdot h_2 \cdot h_1^{-1}"></span>, а значит <span data-tex="aH = bH"></span>. Поэтому классы разбивают группу на <span data-tex="[G : H]"></span> равных кусков и <span data-tex="|G| = [G : H] \cdot |H|"></span>. В частности, <span data-tex="\operatorname{ord}(g)"></span> делит <span data-tex="|G|"></span>, а в поле <span data-tex="\mathrm{GF}(q)"></span> любой ненулевой элемент удовлетворяет <span data-tex="a^{q-1} = 1"></span>.</p>
+        <p class="hint">Что попробовать: в группе <span data-tex="S_3"></span> выберите элемент <span data-tex="(123)"></span> и посмотрите на подгруппу <span data-tex="A_3"></span> порядка <span data-tex="3"></span>; затем выберите транспозицию <span data-tex="(12)"></span> и сравните размеры подгрупп. В группе слов чётности <span data-tex="\{000, 011, 101, 110\}"></span> проверьте, что каждый ненулевой элемент имеет порядок <span data-tex="2"></span> и порождает подгруппу из двух слов.</p>
+      </section>
+    </main>
+
+    <footer class="footer">Лаборатория · Алгебра и группы</footer>
+    <script src="./vendor/katex/katex.min.js"></script>
+  </body>
+</html>
