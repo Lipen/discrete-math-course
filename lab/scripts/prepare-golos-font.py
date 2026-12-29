@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Instance the pinned upstream Golos Text variable font as static Regular.
+"""Download the pinned upstream Golos Text Regular and verify its provenance.
 
 This is a maintenance script and is intentionally not part of predev or prebuild.
 Run it manually when updating the vendored text font.
@@ -15,13 +15,11 @@ import urllib.request
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
-from fontTools.varLib.instancer import instantiateVariableFont
 
 LAB_ROOT = Path(__file__).resolve().parent.parent
 FONT_DIR = LAB_ROOT / "src" / "static" / "fonts"
 PROVENANCE = FONT_DIR / "GolosText-PROVENANCE.md"
 OUTPUT = FONT_DIR / "GolosText-Regular.ttf"
-WEIGHT = 400
 SCAN_DIRS = [LAB_ROOT / "src", LAB_ROOT / "tests"]
 
 
@@ -80,20 +78,9 @@ def main() -> int:
             f"actual   {actual_source_hash}"
         )
 
-    font = TTFont(io.BytesIO(data), recalcTimestamp=False)
-    if "fvar" not in font:
-        raise SystemExit("prepare-golos-font: upstream font is not variable")
-    axes = {axis.axisTag: axis for axis in font["fvar"].axes}
-    weight_axis = axes.get("wght")
-    if weight_axis is None or not (
-        weight_axis.minValue <= WEIGHT <= weight_axis.maxValue
-    ):
-        raise SystemExit(f"prepare-golos-font: wght axis does not support {WEIGHT}")
-    instantiateVariableFont(font, {"wght": WEIGHT}, inplace=True)
-    buffer = io.BytesIO()
-    font.save(buffer)
-    output_bytes = buffer.getvalue()
-
+    font = TTFont(io.BytesIO(data))
+    if "fvar" in font:
+        raise SystemExit("prepare-golos-font: expected a static font, got variable")
     cmap = font.getBestCmap() or {}
     strings = text_coverage_strings()
     if not strings:
@@ -110,8 +97,8 @@ def main() -> int:
             "prepare-golos-font: coverage failed for " + " | ".join(missing)
         )
 
-    OUTPUT.write_bytes(output_bytes)
-    output_hash = hashlib.sha256(output_bytes).hexdigest()
+    OUTPUT.write_bytes(data)
+    output_hash = hashlib.sha256(data).hexdigest()
     expected_output_hash = field("Output SHA-256", required=False)
     if expected_output_hash and expected_output_hash != output_hash:
         raise SystemExit(

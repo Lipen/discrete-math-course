@@ -70,7 +70,7 @@ tests/           bun test и smoke
 - Сетевых запросов нет: всё считается в браузере.
 - Формулы рисует вендорный движок Mathwright через тег `<mathwright-formula>`, а `src/core/math.ts` превращает статические `[data-tex]` в формулы, пока страница загружается.
 - В `public/vendor/mathwright/` лежат WASM-движок, элемент и math-шрифт Latin Modern Math; текстовый шрифт `src/static/fonts/GolosText-Regular.ttf` подключается через `text-font-url`, покрывает кириллицу в `\text{...}` и не меняет математические глифы Latin Modern Math.
-- Статический `GolosText-Regular.ttf` подготовлен из закреплённого upstream-файла скриптом `scripts/prepare-golos-font.py`; скрипт запускается вручную при обновлении шрифта и не входит в `predev` или `prebuild`.
+- Статический `GolosText-Regular.ttf` скачан из закреплённого upstream-коммита и проверяется скриптом `scripts/prepare-golos-font.py`; скрипт запускается вручную при обновлении шрифта и не входит в `predev` или `prebuild`.
 
 ## Почему исходники лежат так
 

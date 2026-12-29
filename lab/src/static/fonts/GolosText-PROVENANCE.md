@@ -2,15 +2,14 @@
 
 - Font: Golos Text Regular
 - Version: 2.005
-- Source URL: https://raw.githubusercontent.com/google/fonts/2441095a0a400b0e55902565efb75344ffe8cfca/ofl/golostext/GolosText%5Bwght%5D.ttf
-- Source license: https://raw.githubusercontent.com/google/fonts/2441095a0a400b0e55902565efb75344ffe8cfca/ofl/golostext/OFL.txt
-- Source SHA-256: `7beaf350d662e9304e61f0781d90ff340ed013c04b2e56607a160db444be2a4c`
-- Instancing: `wght=400` with `fontTools.varLib.instancer`
+- Source URL: https://raw.githubusercontent.com/googlefonts/golos-text/4675bc94a323a730ffe6d26748e84d4daccca7a0/fonts/ttf/GolosText-Regular.ttf
+- Source license: https://raw.githubusercontent.com/googlefonts/golos-text/4675bc94a323a730ffe6d26748e84d4daccca7a0/OFL.txt
+- Source SHA-256: `8e4432515b22cba0d50ed8c4778d2ecd92f849679afc320e2750dd18f0522fbd`
 - Output: `GolosText-Regular.ttf`
-- Output SHA-256: `800e6257d8a31d1bd7dd108b6f07abb45f46c054a4460547c4b236f4bd761071`
+- Output SHA-256: `8e4432515b22cba0d50ed8c4778d2ecd92f849679afc320e2750dd18f0522fbd`
 - License: `Golos-Text-LICENSE.md` (SIL Open Font License 1.1)
 
-The font is instanced from the pinned upstream variable TTF by `scripts/prepare-golos-font.py`.
+The committed static Regular file is an unmodified upstream artifact downloaded and verified by `scripts/prepare-golos-font.py`.
 The script is maintenance-only and must not run in `predev` or `prebuild`.
-The committed static Regular file is the artifact consumed by `text-font-url`.
+The committed file is the artifact consumed by `text-font-url`.
 WOFF2 subsets remain CSS-only assets for the page interface.
