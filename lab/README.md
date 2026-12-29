@@ -27,7 +27,7 @@ bunx playwright install chromium   # только для smoke
 
 | Команда | Что делает |
 |---|---|
-| `bun run build` | собирает `dist`: плоские HTML-страницы, ESM-бандлы и CSS с хешами, шрифты, KaTeX |
+| `bun run build` | собирает `dist`: плоские HTML-страницы, ESM-бандлы и CSS с хешами, шрифты, Mathwright |
 | `bun run dev` | Vite dev-сервер с HMR на 8765 |
 | `bunx tsc --noEmit` | строгая проверка типов |
 | `bun run lint` | Biome: форматирование, линт и порядок импортов без записи |
@@ -52,8 +52,8 @@ HTML и CSS исключены: разметку держат гейты стр�
 
 ```
 vite.config.ts   сборка, dev-сервер, тема и плоский dist
-public/          вендорные ассеты, копируются в dist как есть (KaTeX)
-src/core/        DOM, биты, KaTeX, шапка сайта
+public/          вендорные ассеты, копируются в dist как есть (Mathwright)
+src/core/        DOM, биты, Mathwright, шапка сайта
 src/domain/      логика высказываний, логика первого порядка, множества, CNF-кодировки
 src/pages/       страница: <name>.html и <name>.ts
 src/static/      CSS и шрифты, обрабатываются Vite
@@ -63,11 +63,13 @@ tests/           bun test и smoke
 ```
 
 - Источник страницы лежит в `src/pages/<name>.html`; `<!-- @head -->` заменяется inline-скриптом темы, чтобы первый кадр не мигал светлым.
-- Стили подключаются ссылками `../static/<name>.css` и `/vendor/katex/katex.min.css`; Vite собирает их в хешированные файлы и копирует шрифты в `assets/`.
-- Внизу страницы классический `/vendor/katex/katex.min.js` и два module-скрипта: `../entries/site.ts` и `./<name>.ts`.
+- Стили подключаются ссылками `../static/<name>.css`; Vite собирает их в хешированные файлы и копирует шрифты в `assets/`.
+- Внизу страницы module-скрипт `/vendor/mathwright/element.js` и два module-скрипта: `../entries/site.ts` и `./<name>.ts`.
 - Dev-сервер отдаёт исходники по путям `/src/pages/<name>.html`; сборка переносит HTML в корень `dist/<name>.html` и переписывает относительные ссылки на `./assets/...`.
 - В `dist` нет развёрнутой копии исходников: только плоские HTML, `assets/` и `vendor/`.
 - Сетевых запросов нет: всё считается в браузере.
+- Формулы рисует вендорный движок Mathwright через тег `<mathwright-formula>`, а `src/core/math.ts` превращает статические `[data-tex]` в формулы, пока страница загружается.
+- В `public/vendor/mathwright/` лежат WASM-движок, элемент и шрифт STIX Two Math; шрифт покрывает кириллицу в `\text{...}`, поэтому русские подписи в формулах остаются текстом.
 
 ## Почему исходники лежат так
 
@@ -100,7 +102,7 @@ Vite сам собирает общие CSS/JS-чанки и scoped-стили S
 
 ## Добавить лабораторию
 
-1. `src/pages/<name>.html`: разметка, `<!-- @head -->`, общие CSS/KaTeX, module-скрипты `../entries/site.ts` и `./<name>.ts`.
+1. `src/pages/<name>.html`: разметка, `<!-- @head -->`, общие CSS, module-скрипты `/vendor/mathwright/element.js`, `../entries/site.ts` и `./<name>.ts`.
 2. `src/pages/<name>.ts`: поведение, импорты из `../core/*` и `../domain/*`.
 3. Запись в `src/catalog.ts`.
 4. `just lab-check`: гейты проверят каталог, разметку, скрипты, отсутствие глобальных пространств имён и существование всех `must("#id")`.

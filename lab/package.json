@@ -6,6 +6,9 @@
     "bun": ">=1.4.0"
   },
   "scripts": {
+    "stage-mathwright": "bun scripts/stage-mathwright.mjs",
+    "predev": "bun run stage-mathwright",
+    "prebuild": "bun run stage-mathwright",
     "build": "bunx --bun vite build",
     "dev": "bunx --bun vite",
     "check": "tsc --noEmit",

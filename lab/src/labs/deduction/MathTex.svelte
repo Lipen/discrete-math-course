@@ -1,8 +1,15 @@
 <script>
-  import { renderTex } from "../shared/katex";
+  import { toggleDisplay } from "../../core/display";
+  import { MATH_FONT_URL } from "../../core/math-font";
 
   let { tex, display = false } = $props();
-  let html = $derived(renderTex(tex, display));
 </script>
 
-<span class={display ? "math-display" : "math-inline"}>{@html html}</span>
+<span class={display ? "math-display" : "math-inline"}>
+  <mathwright-formula
+    source={tex}
+    font-url={MATH_FONT_URL}
+    aria-label={tex}
+    use:toggleDisplay={display}
+  ></mathwright-formula>
+</span>

@@ -12,7 +12,7 @@
 ```
 lab/
 ├── vite.config.ts                # Vite: все страницы, тема, строгий head, плоский dist
-├── public/vendor/                # вендорные KaTeX-ассеты, копируются в dist как есть
+├── public/vendor/                # вендорные Mathwright-ассеты (WASM, элемент, шрифт), копируются в dist как есть
 ├── src/core/                     # dom, bits, math, site, motion, gestures, ...
 ├── src/domain/                   # чистые модели и алгоритмы
 ├── src/catalog.ts                # каталог лабораторий и модулей
@@ -27,13 +27,14 @@ lab/
 - Обязательные DOM-узлы получаются через `must<T>("#id")`, необязательные — через `$<T>("#id")`.
 - Данные, которые считаются и проверяются, живут в `src/domain/`, а не в странице.
 - Общие интерактивные компоненты: `TimingDiagram`, `SequenceEditor`, `Help`, `Modal`, `Tabs` (`initialTab`/hash), `Panel` с пропом `help`, `motion`, `longPress`, `wire-router`.
-- Страница в `src/pages/<name>.html` содержит `<!-- @head -->`, ссылки на `../static/*.css` и `/vendor/katex/katex.min.css`, затем внизу `/vendor/katex/katex.min.js`, module-скрипт `../entries/site.ts` и `./<name>.ts`.
+- Страница в `src/pages/<name>.html` содержит `<!-- @head -->`, ссылки на `../static/*.css`, затем внизу module-скрипты `/vendor/mathwright/element.js`, `../entries/site.ts` и `./<name>.ts`.
+- Формулы рисует вендорный `<mathwright-formula>`: `src/core/math.ts` апгрейдит `[data-tex]`, а Svelte-компоненты `Formula` и `MathTex` ставят атрибут `source`. Шрифт STIX Two Math из `public/vendor/mathwright/fonts/` покрывает русский `\text{}`.
 - Dev-сервер открывает исходники по `/src/pages/<name>.html` (корень `/` ведёт на каталог); сборка emits плоские `dist/<name>.html` и переносит относительные ссылки на `./assets/...`.
 - Тяжёлые вычисления подключают воркер через `?worker` (см. `latches/checker.worker.ts`, `sat/solver.worker.ts`).
 
 ## Добавить лабораторию
 
-1. `src/pages/<name>.html` с `<!-- @head -->`, общими CSS/KaTeX и module-скриптами `../entries/site.ts` и `./<name>.ts`.
+1. `src/pages/<name>.html` с `<!-- @head -->`, общими CSS и module-скриптами `/vendor/mathwright/element.js`, `../entries/site.ts` и `./<name>.ts`.
 2. `src/pages/<name>.ts` с поведением.
 3. Запись в `src/catalog.ts`.
 4. `bun test`: гейты проверяют каталог, разметку, скрипты, отсутствие глобалов и существование `must("#id")`.

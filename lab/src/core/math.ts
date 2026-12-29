@@ -1,23 +1,19 @@
-/* KaTeX bridge: render formulas and upgrade [data-tex] nodes. */
+/* Mathwright bridge: render formulas and upgrade [data-tex] nodes. */
 
 import { el } from "./dom";
+import { MATH_FONT_URL } from "./math-font";
+
+function formula(tex: string, display: boolean): HTMLElement {
+  return el("mathwright-formula", {
+    source: tex,
+    "font-url": MATH_FONT_URL,
+    "aria-label": tex,
+    display: display ? "" : undefined,
+  });
+}
 
 export function renderMath(node: HTMLElement, tex: string, display = false): HTMLElement {
-  if (!window.katex) {
-    node.textContent = tex;
-    return node;
-  }
-  try {
-    window.katex.render(tex, node, {
-      displayMode: display,
-      throwOnError: false,
-      strict: false,
-      trust: false,
-      output: "html",
-    });
-  } catch {
-    node.textContent = tex;
-  }
+  node.replaceChildren(formula(tex, display));
   return node;
 }
 

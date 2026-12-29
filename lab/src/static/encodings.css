@@ -837,7 +837,7 @@ max-width: 100%;
   font-size: 13.5px;
   white-space: nowrap;
 }
-.lab-app .enc-clause .katex {
+.lab-app .enc-clause mathwright-formula {
 font-size: 1.05em;
 }
 .lab-app .enc-count {

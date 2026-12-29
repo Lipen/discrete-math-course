@@ -64,6 +64,15 @@ async function arrowGaps(tab: Page, root: string, node: string, edge: string): P
   );
 }
 
+async function waitForFormulas(tab: Page): Promise<void> {
+  await tab.waitForFunction(() => {
+    const formulas = Array.from(document.querySelectorAll<HTMLElement>("mathwright-formula"));
+    return formulas.every(
+      (formula) => formula.hasAttribute("data-error") || Boolean(formula.shadowRoot?.querySelector("svg")),
+    );
+  });
+}
+
 const browser = await launchBrowser();
 const pages = (await readdir(dist)).filter((name) => name.endsWith(".html")).sort();
 
@@ -97,21 +106,33 @@ for (const page of pages) {
     if (page === "reed-muller.html") await tab.waitForSelector(".rm-received");
     if (page === "reed-solomon.html") await tab.waitForSelector(".rs-slot");
     await tab.waitForTimeout(200);
+    await waitForFormulas(tab);
 
     const state = await tab.evaluate(() => {
       const count = (selector: string): number => document.querySelectorAll(selector).length;
       const text = (selector: string): string => (document.querySelector(selector)?.textContent || "").trim();
-      const katexNodes = count("[data-tex]");
+      const formulas = Array.from(document.querySelectorAll<HTMLElement>("mathwright-formula"));
+      const formulaErrors = formulas
+        .filter((node) => node.hasAttribute("data-error"))
+        .map((node) => `${node.getAttribute("source") ?? ""}: ${node.getAttribute("data-error") ?? ""}`);
+      const invalidDisplay = formulas
+        .filter((node) => {
+          const value = node.getAttribute("display");
+          return value !== null && value !== "";
+        })
+        .map((node) => `${node.getAttribute("source") ?? ""}: ${node.getAttribute("display") ?? ""}`);
+      const texNodes = count("[data-tex]");
       const unrenderedTex = Array.from(document.querySelectorAll<HTMLElement>("[data-tex]")).filter(
-        (node) => !node.querySelector(".katex"),
+        (node) => !node.querySelector("mathwright-formula")?.shadowRoot?.querySelector("svg"),
       ).length;
       return {
         title: document.title,
         sitebar: count(".sitebar"),
         pager: count(".lab-pager"),
         theme: document.documentElement.dataset.theme || null,
-        katex: count(".katex"),
-        katexNodes,
+        formulaErrors,
+        invalidDisplay,
+        texNodes,
         unrenderedTex,
         main: (document.querySelector("main")?.textContent || "").trim().length,
         cards: count(".lab-card"),
@@ -137,9 +158,12 @@ for (const page of pages) {
       return { font: document.fonts.check('14px "Golos Text"') && loaded };
     });
     if (!assetGate.font) failures.push(`${page}: шрифт Golos Text не загружен`);
-    if (state.katexNodes > 0 && state.katex === 0)
-      failures.push(`${page}: KaTeX не отрендерил ${state.katexNodes} узлов`);
-    if (state.unrenderedTex > 0) failures.push(`${page}: ${state.unrenderedTex} узлов data-tex остались без KaTeX`);
+    if (state.formulaErrors.length > 0)
+      failures.push(`${page}: ошибки Mathwright: ${state.formulaErrors.slice(0, 2).join(" | ")}`);
+    if (state.invalidDisplay.length > 0)
+      failures.push(`${page}: некорректный атрибут display: ${state.invalidDisplay.slice(0, 2).join(" | ")}`);
+    if (state.texNodes > 0 && state.unrenderedTex > 0)
+      failures.push(`${page}: ${state.unrenderedTex} узлов data-tex остались без Mathwright`);
     if (state.main < 200) failures.push(`${page}: пустое содержимое (${state.main})`);
     for (const group of state.segmented) {
       if (group.active !== 1) failures.push(`${page}: ${group.id} активных кнопок ${group.active}`);
@@ -147,7 +171,7 @@ for (const page of pages) {
     const challengeCount = await tab.locator(".lab-challenge").count();
     if (challengeCount > 1) failures.push(`${page}: карточек мини-вызова ${challengeCount}`);
     if (challengeCount === 1) {
-      const challengeFormulas = await tab.locator(".lab-challenge-formula .katex").count();
+      const challengeFormulas = await tab.locator(".lab-challenge-formula mathwright-formula").count();
       if (challengeFormulas < 2)
         failures.push(`${page}: в мини-вызове отрендерено ${challengeFormulas} формул, ожидалось 2`);
     }
@@ -325,7 +349,7 @@ for (const page of pages) {
       await rsChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await rsChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверный ответ RS-вызова не отмечен`);
-      if ((await rsChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+      if ((await rsChallenge.locator(".lab-challenge-feedback mathwright-formula").count()) < 1)
         failures.push(`${page}: подсказка RS-вызова не отрендерила математику`);
       await rsChallenge.locator("input").fill("7");
       await rsChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
@@ -395,7 +419,7 @@ for (const page of pages) {
       await rmChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await rmChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверный ответ RM-вызова не отмечен`);
-      if ((await rmChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+      if ((await rmChallenge.locator(".lab-challenge-feedback mathwright-formula").count()) < 1)
         failures.push(`${page}: подсказка RM-вызова не отрендерила математику`);
       await rmChallenge.locator("input").fill("11");
       await rmChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
@@ -435,7 +459,7 @@ for (const page of pages) {
       const badHint = (await hammingChallenge.locator(".lab-challenge-feedback").textContent()) ?? "";
       if (!badHint.includes("решение. Соберите"))
         failures.push(`${page}: в подсказке мини-вызова пропал пробел после точки`);
-      if ((await hammingChallenge.locator(".lab-challenge-feedback .katex").count()) < 2)
+      if ((await hammingChallenge.locator(".lab-challenge-feedback mathwright-formula").count()) < 2)
         failures.push(`${page}: формулы подсказки мини-вызова не отрендерены`);
       await hammingChallenge.locator("input").fill("6");
       await hammingChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
@@ -444,7 +468,7 @@ for (const page of pages) {
         failures.push(`${page}: верный ответ мини-вызова не принят`);
       if ((await hammingChallenge.locator(".lab-challenge-solution").count()) !== 1)
         failures.push(`${page}: решение мини-вызова не раскрыто`);
-      if ((await hammingChallenge.locator(".lab-challenge-solution .katex").count()) < 1)
+      if ((await hammingChallenge.locator(".lab-challenge-solution mathwright-formula").count()) < 1)
         failures.push(`${page}: математика решения мини-вызова не отрендерена`);
       await hammingChallenge.getByRole("button", { name: "Показать этот случай на стенде", exact: true }).click();
       await tab.waitForTimeout(100);
@@ -465,8 +489,11 @@ for (const page of pages) {
       await tab.waitForTimeout(80);
       if ((await tab.locator(".grp-coset").count()) !== 2)
         failures.push(`${page}: A3 должна давать два смежных класса в S3`);
-      const lagrange = (await tab.locator(".grp-lagrange-box").textContent()) ?? "";
-      if (!/6\s*=\s*2\s*[·⋅]\s*3/.test(lagrange)) failures.push(`${page}: равенство Лагранжа не показано`);
+      const lagrangeSources = await tab
+        .locator(".grp-lagrange-box mathwright-formula")
+        .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("source") ?? ""));
+      if (!lagrangeSources.some((source) => /6\s*=\s*2\s*\\cdot\s*3/.test(source)))
+        failures.push(`${page}: равенство Лагранжа не показано`);
       await tab.locator(".grp-subgroup-card").first().click();
       await tab.waitForTimeout(80);
       if ((await tab.locator(".grp-coset").count()) !== 6)
@@ -477,7 +504,7 @@ for (const page of pages) {
       await groupsChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await groupsChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверный ответ групп не отмечен`);
-      if ((await groupsChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+      if ((await groupsChallenge.locator(".lab-challenge-feedback mathwright-formula").count()) < 1)
         failures.push(`${page}: подсказка групп не отрендерила математику`);
       await groupsChallenge.locator("input").fill("4");
       await groupsChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
@@ -530,7 +557,7 @@ for (const page of pages) {
       await cycChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await cycChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверное слово циклического вызова не отмечено`);
-      if ((await cycChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+      if ((await cycChallenge.locator(".lab-challenge-feedback mathwright-formula").count()) < 1)
         failures.push(`${page}: подсказка циклического вызова не отрендерила математику`);
       await cycChallenge.locator("input").fill("1101001");
       await cycChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
@@ -1084,7 +1111,7 @@ for (const page of pages) {
       await flowChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await flowChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверный ответ flow-вызова не отмечен`);
-      if ((await flowChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+      if ((await flowChallenge.locator(".lab-challenge-feedback mathwright-formula").count()) < 1)
         failures.push(`${page}: подсказка flow-вызова не отрендерила математику`);
       await flowChallenge.locator("input").fill("5");
       await flowChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
@@ -1170,7 +1197,7 @@ for (const page of pages) {
       await rsaChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await rsaChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверный ответ RSA-вызова не отмечен`);
-      if ((await rsaChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+      if ((await rsaChallenge.locator(".lab-challenge-feedback mathwright-formula").count()) < 1)
         failures.push(`${page}: подсказка RSA-вызова не отрендерила математику`);
       await rsaChallenge.locator("input").fill("2753");
       await rsaChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
@@ -1249,7 +1276,7 @@ for (const page of pages) {
       await hufChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await hufChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверная сумма Крафта не отмечена`);
-      if ((await hufChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+      if ((await hufChallenge.locator(".lab-challenge-feedback mathwright-formula").count()) < 1)
         failures.push(`${page}: подсказка Хаффмана не отрендерила математику`);
       await hufChallenge.locator("input").fill("3/4");
       await hufChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
@@ -1264,8 +1291,8 @@ for (const page of pages) {
     }
 
     if (page === "hamming.html") {
-      if ((await tab.locator(".lab-header .katex, .card .katex").count()) < 10)
-        failures.push(`${page}: статическая математика не отрендерена KaTeX`);
+      if ((await tab.locator(".lab-header mathwright-formula, .card mathwright-formula").count()) < 10)
+        failures.push(`${page}: статическая математика не отрендерена Mathwright`);
       const badBit = await tab
         .locator(".bit-row button.bit")
         .first()
@@ -1383,7 +1410,7 @@ for (const page of pages) {
       await regexChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
       if ((await regexChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
         failures.push(`${page}: неверный ответ regex-вызова не отмечен`);
-      if ((await regexChallenge.locator(".lab-challenge-feedback .katex").count()) < 1)
+      if ((await regexChallenge.locator(".lab-challenge-feedback mathwright-formula").count()) < 1)
         failures.push(`${page}: подсказка regex-вызова не отрендерила математику`);
       await regexChallenge.locator("input").fill("8");
       await regexChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
@@ -1604,8 +1631,8 @@ for (const page of pages) {
       for (const mode of ["color", "hamilton", "automaton", "tree", "formula", "circuit", "graph", "miter"]) {
         await tab.click(`#modes button[data-mode="${mode}"]`);
         await tab.waitForTimeout(150);
-        const bad = await tab.locator(".katex-error").count();
-        if (bad) failures.push(`encodings: ${mode}: KaTeX errors ${bad}`);
+        const bad = await tab.locator("mathwright-formula[data-error]").count();
+        if (bad) failures.push(`encodings: ${mode}: Mathwright errors ${bad}`);
       }
       await tab.click('#modes button[data-mode="automaton"]');
       await tab.waitForTimeout(250);
@@ -1864,11 +1891,23 @@ for (const page of pages) {
     if (page !== "hamming.html" && (await solvedChallenge.count()) === 1) {
       if ((await solvedChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
         failures.push(`${page}: мини-вызов не решён к концу прохода`);
-      if ((await solvedChallenge.locator(".lab-challenge-solution .katex").count()) < 1)
+      if ((await solvedChallenge.locator(".lab-challenge-solution mathwright-formula").count()) < 1)
         failures.push(`${page}: математика решения мини-вызова не отрендерена`);
-      if ((await solvedChallenge.locator(".katex-error").count()) > 0)
-        failures.push(`${page}: в мини-вызове есть ошибка KaTeX`);
+      if ((await solvedChallenge.locator("mathwright-formula[data-error]").count()) > 0)
+        failures.push(`${page}: в мини-вызове есть ошибка Mathwright`);
     }
+
+    await waitForFormulas(tab);
+    const lateFormulaErrors = await tab.locator("mathwright-formula[data-error]").count();
+    if (lateFormulaErrors > 0) failures.push(`${page}: ошибки Mathwright после сценария: ${lateFormulaErrors}`);
+    const lateDisplayErrors = await tab.evaluate(
+      () =>
+        Array.from(document.querySelectorAll<HTMLElement>("mathwright-formula")).filter((node) => {
+          const value = node.getAttribute("display");
+          return value !== null && value !== "";
+        }).length,
+    );
+    if (lateDisplayErrors > 0) failures.push(`${page}: некорректный display после сценария: ${lateDisplayErrors}`);
 
     const beforeTheme = await tab.evaluate(() => document.documentElement.dataset.theme);
     await tab.click("#theme");
@@ -1891,6 +1930,7 @@ for (const page of pages) {
   try {
     await tab.goto(`${baseUrl}/${page}`);
     await tab.waitForTimeout(150);
+    await waitForFormulas(tab);
     const overflow = await tab.evaluate(() => {
       const root = document.documentElement;
       return root.scrollWidth - root.clientWidth;
@@ -1928,6 +1968,7 @@ for (const page of pages) {
     );
     if (tinyTargets.length) failures.push(`${page}: цели меньше 24px: ${tinyTargets.slice(0, 5).join(", ")}`);
     const checkStateOverflow = async (label: string): Promise<void> => {
+      await waitForFormulas(tab);
       const extra = await tab.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );

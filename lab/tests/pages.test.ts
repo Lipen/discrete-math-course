@@ -68,11 +68,14 @@ describe("page wiring", () => {
       expect(html).not.toContain('src="site.js"');
       const page = file.replace(".html", "");
       expect(html).not.toContain(`src="${page}.js"`);
-      expect(html).toContain('<script src="/vendor/katex/katex.min.js"></script>');
+      expect(html).not.toContain("katex");
+      const mathScript = '<script type="module" src="/vendor/mathwright/element.js"></script>';
       const siteScript = '<script type="module" src="../entries/site.ts"></script>';
       const pageScript = `<script type="module" src="./${page}.ts"></script>`;
+      expect(html).toContain(mathScript);
       expect(html).toContain(siteScript);
       expect(html).toContain(pageScript);
+      expect(html.indexOf(mathScript)).toBeLessThan(html.indexOf(siteScript));
       expect(html.indexOf(siteScript)).toBeLessThan(html.indexOf(pageScript));
     }
   });
@@ -84,7 +87,6 @@ describe("page wiring", () => {
       const html = await readFile(join(pagesDir, file), "utf8");
       const hrefs = Array.from(html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g), (match) => match[1]);
       for (const href of hrefs) {
-        if (href === "/vendor/katex/katex.min.css") continue;
         if (!href.startsWith("../static/")) {
           problems.push(`${file}: ${href}`);
           continue;

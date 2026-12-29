@@ -103,7 +103,7 @@
   font-size: 1.12em;
 }
 
-.lab-app .hamming-app .hamming-formula-box .katex-display {
+.lab-app .hamming-app .hamming-formula-box mathwright-formula[display] {
   margin: 0.25em 0;
 }
 

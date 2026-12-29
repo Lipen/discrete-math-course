@@ -417,7 +417,7 @@
   color: var(--red);
 }
 
-.lab-app .sets-model-inclusion .katex {
+.lab-app .sets-model-inclusion mathwright-formula {
   font-size: 1.05em;
 }
 
@@ -477,7 +477,7 @@
   font-size: 12.5px;
 }
 
-.lab-app .sets-ext-formula .katex {
+.lab-app .sets-ext-formula mathwright-formula {
   font-size: 1.05em;
 }
 
@@ -584,7 +584,7 @@
   line-height: 1.2;
 }
 
-.lab-app button.sets-subset .katex {
+.lab-app button.sets-subset mathwright-formula {
   font-size: 1em;
 }
 
@@ -652,7 +652,7 @@
   line-height: 1.1;
 }
 
-.lab-app .sets-product-corner .katex {
+.lab-app .sets-product-corner mathwright-formula {
   font-size: 1em;
 }
 

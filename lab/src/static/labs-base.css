@@ -10,12 +10,6 @@
 .lab-app * {
   box-sizing: border-box;
 }
-.lab-app .katex,
-.lab-app .formula .katex,
-.lab-app [data-tex] .katex {
-  text-transform: none;
-  letter-spacing: 0;
-}
 .lab-app button,
 .lab-app select {
   font: inherit;
@@ -216,7 +210,7 @@
   margin: 8px 0;
   font-size: 1.14em;
 }
-.lab-app .formula-display .katex-display {
+.lab-app .formula-display mathwright-formula[display] {
   margin: 0.35em 0;
 }
 .lab-app .tag {

@@ -467,11 +467,6 @@
   stroke: var(--accent);
   stroke-width: 2.5;
 }
-.lab-app .gt-table .katex,
-.lab-app .gt-shape .katex {
-  text-transform: none;
-  letter-spacing: 0;
-}
 @media (max-width: 900px) {
   .lab-app .gt-work {
     grid-template-columns: 1fr;
