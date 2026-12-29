@@ -94,12 +94,8 @@ for (const [source, target] of sourceFiles) {
 }
 
 cpSync(findFont("latinmodern-math.otf"), join(outDir, "fonts", "latinmodern-math.otf"));
-cpSync(findFont("STIXTwoMath-Regular.otf"), join(outDir, "fonts", "STIXTwoMath-Regular.otf"));
 
-const licenseFiles = [
-  ["GUST-FONT-LICENSE.txt", "LICENSE-GUST-FONT"],
-  ["OFL-STIX-Two-Math.txt", "LICENSE-OFL-STIX-TWO-MATH"],
-];
+const licenseFiles = [["GUST-FONT-LICENSE.txt", "LICENSE-GUST-FONT"]];
 for (const [source, target] of licenseFiles) {
   const file = join(fontCandidates.find((dir) => existsSync(join(dir, source))) ?? "", source);
   if (existsSync(file)) cpSync(file, join(outDir, "fonts", target));

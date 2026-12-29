@@ -1,4 +1,4 @@
-/* Resolve the vendored Mathwright math and text fonts next to its element module. */
+/* Resolve the vendored Mathwright math font and the app text font. */
 
 function vendorBase(): URL {
   if (typeof document === "undefined") return new URL("vendor/mathwright/", "http://localhost/");
@@ -10,4 +10,4 @@ function vendorBase(): URL {
 }
 
 export const MATH_FONT_URL = new URL("fonts/latinmodern-math.otf", vendorBase()).href;
-export const TEXT_FONT_URL = new URL("fonts/STIXTwoMath-Regular.otf", vendorBase()).href;
+export const TEXT_FONT_URL = new URL("../static/fonts/GolosText-Regular.ttf", import.meta.url).href;

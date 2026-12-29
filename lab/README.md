@@ -69,7 +69,8 @@ tests/           bun test и smoke
 - В `dist` нет развёрнутой копии исходников: только плоские HTML, `assets/` и `vendor/`.
 - Сетевых запросов нет: всё считается в браузере.
 - Формулы рисует вендорный движок Mathwright через тег `<mathwright-formula>`, а `src/core/math.ts` превращает статические `[data-tex]` в формулы, пока страница загружается.
-- В `public/vendor/mathwright/` лежат WASM-движок, элемент, math-шрифт Latin Modern Math и текстовый шрифт STIX Two Math; текстовый шрифт покрывает кириллицу в `\text{...}`, поэтому русские подписи в формулах остаются текстом, а математические глифы сохраняют рисунок Latin Modern Math.
+- В `public/vendor/mathwright/` лежат WASM-движок, элемент и math-шрифт Latin Modern Math; текстовый шрифт `src/static/fonts/GolosText-Regular.ttf` подключается через `text-font-url`, покрывает кириллицу в `\text{...}` и не меняет математические глифы Latin Modern Math.
+- Статический `GolosText-Regular.ttf` подготовлен из закреплённого upstream-файла скриптом `scripts/prepare-golos-font.py`; скрипт запускается вручную при обновлении шрифта и не входит в `predev` или `prebuild`.
 
 ## Почему исходники лежат так
 

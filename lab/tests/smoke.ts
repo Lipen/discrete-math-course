@@ -176,8 +176,8 @@ for (const page of pages) {
     if (state.missingTextFont > 0) failures.push(`${page}: ${state.missingTextFont} формул без text-font-url`);
     if (state.mathFontUrls.some((url) => !url.endsWith("/fonts/latinmodern-math.otf")))
       failures.push(`${page}: math-шрифт не Latin Modern Math`);
-    if (state.textFontUrls.some((url) => !url.endsWith("/fonts/STIXTwoMath-Regular.otf")))
-      failures.push(`${page}: текстовый шрифт не STIX Two Math`);
+    if (state.textFontUrls.some((url) => !url.includes("GolosText-Regular") || !url.endsWith(".ttf")))
+      failures.push(`${page}: текстовый шрифт не Golos Text`);
     if (state.texNodes > 0 && state.unrenderedTex > 0)
       failures.push(`${page}: ${state.unrenderedTex} узлов data-tex остались без Mathwright`);
     if (state.main < 200) failures.push(`${page}: пустое содержимое (${state.main})`);
