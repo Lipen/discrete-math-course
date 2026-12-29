@@ -125,6 +125,12 @@ for (const page of pages) {
       const unrenderedTex = Array.from(document.querySelectorAll<HTMLElement>("[data-tex]")).filter(
         (node) => !node.querySelector("mathwright-formula")?.shadowRoot?.querySelector("svg"),
       ).length;
+      const mathFontUrls = formulas.map((node) => node.getAttribute("font-url") ?? "").filter((url) => url.length > 0);
+      const textFontUrls = formulas
+        .map((node) => node.getAttribute("text-font-url") ?? "")
+        .filter((url) => url.length > 0);
+      const missingMathFont = formulas.filter((node) => !node.getAttribute("font-url")).length;
+      const missingTextFont = formulas.filter((node) => !node.getAttribute("text-font-url")).length;
       return {
         title: document.title,
         sitebar: count(".sitebar"),
@@ -132,6 +138,10 @@ for (const page of pages) {
         theme: document.documentElement.dataset.theme || null,
         formulaErrors,
         invalidDisplay,
+        mathFontUrls,
+        textFontUrls,
+        missingMathFont,
+        missingTextFont,
         texNodes,
         unrenderedTex,
         main: (document.querySelector("main")?.textContent || "").trim().length,
@@ -162,6 +172,12 @@ for (const page of pages) {
       failures.push(`${page}: ошибки Mathwright: ${state.formulaErrors.slice(0, 2).join(" | ")}`);
     if (state.invalidDisplay.length > 0)
       failures.push(`${page}: некорректный атрибут display: ${state.invalidDisplay.slice(0, 2).join(" | ")}`);
+    if (state.missingMathFont > 0) failures.push(`${page}: ${state.missingMathFont} формул без font-url`);
+    if (state.missingTextFont > 0) failures.push(`${page}: ${state.missingTextFont} формул без text-font-url`);
+    if (state.mathFontUrls.some((url) => !url.endsWith("/fonts/latinmodern-math.otf")))
+      failures.push(`${page}: math-шрифт не Latin Modern Math`);
+    if (state.textFontUrls.some((url) => !url.endsWith("/fonts/STIXTwoMath-Regular.otf")))
+      failures.push(`${page}: текстовый шрифт не STIX Two Math`);
     if (state.texNodes > 0 && state.unrenderedTex > 0)
       failures.push(`${page}: ${state.unrenderedTex} узлов data-tex остались без Mathwright`);
     if (state.main < 200) failures.push(`${page}: пустое содержимое (${state.main})`);
