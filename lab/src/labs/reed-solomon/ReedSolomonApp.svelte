@@ -564,7 +564,7 @@
     ]}
     inputLabel="Значение ошибки"
     placeholder="например, α^3"
-    accepted={["α^5", "α5", "7", "alpha^5"]}
+    accepted={["α^5", "α⁵", "α5", "7", "alpha^5", "\\alpha^5"]}
     hint={"Сравните принятое слово с ближайшим кодовым: ошибка — разность $e = r_i + c_i$ в GF(8)."}
     explanation={"Кодовое слово для $m(x)=1+\\alpha x+\\alpha^2x^2$ равно $(\\alpha^5, \\alpha^3, \\alpha^5, \\alpha^6, \\alpha^6, \\alpha^3, 1)$. В позиции $x=\\alpha^2$ значение $\\alpha^5$ заменено на 0, поэтому $e = 0 + \\alpha^5 = \\alpha^5$."}
     applyLabel="Показать ошибку на стенде"

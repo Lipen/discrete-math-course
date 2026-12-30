@@ -82,7 +82,7 @@
   function applyChallengeScenario() {
     setN("3");
     setK("2");
-    chooseCase("labeled-labeled-surjective");
+    chooseCase("labeled-unlabeled-surjective");
   }
 
   function orbitFor(config) {
@@ -271,15 +271,15 @@
   </Panel>
 
   <ChallengeCard
-    title="Сюръекции трёх шаров"
-    prompt={String.raw`Сколько сюръекций из трёх различимых шаров в два различимых ящика?`}
-    formulas={[String.raw`n = 3,\quad k = 2`, String.raw`\#\{\text{сюръекции}\} = k!\,S(n,k)`]}
-    inputLabel="Число сюръекций"
+    title="Разбиения трёх шаров"
+    prompt={String.raw`Сколько разбиений трёх различимых шаров на два неразличимых непустых ящика?`}
+    formulas={[String.raw`n = 3,\quad k = 2`, String.raw`\#\{\text{разбиения}\} = S(n,k)`]}
+    inputLabel="Число разбиений"
     placeholder="число"
-    accepted={["6", "шесть"]}
-    hint={String.raw`Всего $2^3$ функций; вычтите две постоянные функции или примените формулу $2! \cdot S(3,2)$.`}
-    explanation={String.raw`Всего функций $2^3 = 8$, из них две постоянные не сюръективны. Остаётся $8 - 2 = 6$; то же даёт $k!\,S(n,k) = 2! \cdot S(3,2) = 2 \cdot 3 = 6$.`}
-    applyLabel="Показать случай на стенде"
+    accepted={["3", "три"]}
+    hint={String.raw`Один блок содержит $2$ шара, а другой — $1$. Разбиение однозначно задаётся парой шаров, попавших в общий блок.`}
+    explanation={String.raw`Один блок содержит два шара, а другой — один. Выбор пары для блока из двух определяет разбиение однозначно, поэтому $S(3,2)=\binom{3}{2}=3$.`}
+    applyLabel="Показать разбиения на стенде"
     onApply={applyChallengeScenario}
   />
 </div>

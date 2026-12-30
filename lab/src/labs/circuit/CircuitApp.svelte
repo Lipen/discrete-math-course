@@ -568,7 +568,7 @@
     inputLabel="Число вентилей NAND"
     placeholder="число"
     accepted={["4", "четыре"]}
-    hint={String.raw`Сначала получите $\neg(x \land y)$ одним вентилем, затем сделайте из этого общий вход для двух оставшихся NAND и соедините их выходы четвёртым.`}
+    hint={String.raw`Соберите $x \uparrow y$ одним вентилем. Из него и исходных $x$, $y$ можно получить $x \uparrow (x \uparrow y)$ и $y \uparrow (x \uparrow y)$, а затем объединить результаты последним вентилем.`}
     explanation={String.raw`Формула $x \oplus y = (x \uparrow (x \uparrow y)) \uparrow (y \uparrow (x \uparrow y))$ использует четыре вентиля NAND: один общий $x \uparrow y$ и три вокруг него. Меньшим числом XOR не собрать.`}
     applyLabel="Открыть полусумматор с XOR"
     onApply={applyChallengeScenario}

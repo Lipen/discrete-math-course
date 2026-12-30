@@ -19,6 +19,7 @@ import { exercises } from "../src/labs/deduction/model";
 import { FLOW_PRESETS, maxFlow } from "../src/labs/flow/model";
 import { bfs, GRAPH_PRESETS, edgesFromPairs as traversalEdges } from "../src/labs/graph-traversal/model";
 import { closureOf, getGroup, leftCosets } from "../src/labs/groups/model";
+import { codeword, corrected, received as hammingReceived, syndrome } from "../src/labs/hamming/code";
 import { kraftForLengths, parseLengthList } from "../src/labs/huffman/model";
 import { inclusionExclusion } from "../src/labs/inclusion-exclusion/model";
 import { PRESETS as KARNAUGH_PRESETS, minimize } from "../src/labs/karnaugh/domain";
@@ -193,8 +194,18 @@ describe("lab mini-challenge answers", () => {
     expect([xor(0, 0), xor(0, 1), xor(1, 0), xor(1, 1)]).toEqual([0, 1, 1, 0]);
   });
 
-  test("surjections from 3 labeled balls into 2 labeled boxes count 6", () => {
-    expect(countCase("labeled", "labeled", "surjective", 3, 2)).toBe(6);
+  test("partitions of 3 labeled balls into 2 unlabeled nonempty boxes count 3", () => {
+    expect(countCase("labeled", "unlabeled", "surjective", 3, 2)).toBe(3);
+  });
+
+  test("Hamming word 0110001 has syndrome 6 and corrects to message 1011", () => {
+    const row = [0, 1, 1, 0, 0, 0, 1];
+    expect(syndrome(row)).toEqual({ s1: 0, s2: 1, s4: 1, value: 6 });
+    const fixed = corrected(row, 6);
+    expect(fixed.join("")).toBe("0110011");
+    expect([fixed[2], fixed[4], fixed[5], fixed[6]].join("")).toBe("1011");
+    expect(codeword([1, 0, 1, 1]).join("")).toBe("0110011");
+    expect(hammingReceived(codeword([1, 0, 1, 1]), 1 << 5).join("")).toBe("0110001");
   });
 
   test("minimal DFA for words ending in 01 has 3 states", () => {

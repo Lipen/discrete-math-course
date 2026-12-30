@@ -678,13 +678,13 @@
 
 <ChallengeCard
   title="Modus tollens"
-  prompt={String.raw`Из посылок $P \to Q$ и $\neg Q$ по правилу modus tollens выводится формула. Запишите её в поле.`}
-  formulas={[String.raw`P \to Q`, String.raw`\neg Q`]}
+  prompt={String.raw`Из посылок $A \to B$ и $\neg B$ по правилу modus tollens выводится формула. Запишите её в поле.`}
+  formulas={[String.raw`A \to B`, String.raw`\neg B`]}
   inputLabel="Вывод"
-  placeholder="например, ¬P"
-  accepted={["¬P", "¬p", "~P", "~p", "!P", "!p", "not P", "not p"]}
-  hint={String.raw`Modus tollens: из $P \to Q$ и $\neg Q$ следует $\neg P$.`}
-  explanation={String.raw`Если бы $P$ было истинно, то из $P \to Q$ следовало бы $Q$, что противоречит $\neg Q$. Значит, выводится $\neg P$.`}
+  placeholder="например, ¬A"
+  accepted={["¬A", "¬a", "¬ A", "~A", "~a", "!A", "!a", "not A", "not a", "\\neg A", "\\neg a", "\\lnot A", "\\lnot a"]}
+  hint={String.raw`Если бы $A$ было истинно, импликация $A \to B$ заставила бы $B$ быть истинным. Сравните это с посылкой $\neg B$.`}
+  explanation={String.raw`Если бы $A$ было истинно, то из $A \to B$ следовало бы $B$, что противоречит $\neg B$. Значит, выводится $\neg A$.`}
   applyLabel="Открыть упражнение на стенде"
   onApply={applyChallengeScenario}
 />
