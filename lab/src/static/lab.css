@@ -60,6 +60,7 @@ font-family: "JetBrains Mono";
   --display: "Golos Text", "Segoe UI", system-ui, sans-serif;
   --serif: var(--display);
   --radius-lg: 18px;
+  --sitebar-h: 55px;
   --shadow-soft: 0 18px 50px rgba(24, 34, 45, .07);
   --shadow-tight: 0 8px 24px rgba(24, 34, 45, .07);
 }
@@ -5402,11 +5403,34 @@ border-color: var(--green);
 html[data-theme="dark"] .sets-witness-value.is-false {
 border-color: var(--red);
 }
-.fun-grid {
-display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+.fun-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   gap: 22px;
   align-items: start;
+  margin-top: 18px;
+}
+
+.fun-pane-left {
+  position: sticky;
+  top: calc(var(--sitebar-h) + 12px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: calc(100vh - var(--sitebar-h) - 24px);
+  overflow-y: auto;
+}
+
+.fun-pane-right {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fun-stage.card {
+  margin: 0;
 }
 .fun-stage-head {
 display: flex;
@@ -5663,10 +5687,25 @@ margin: 0 2px 0 12px; color: var(--ink);
 .fun-legend .fun-mark:first-child {
 margin-left: 0;
 }
-@media (max-width: 900px) {
-  .fun-grid {
-grid-template-columns: 1fr;
+@media (max-width: 1050px) {
+  .fun-workbench {
+    grid-template-columns: 1fr;
   }
+
+  .fun-pane-left {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --sitebar-h: 51px;
+  }
+}
+
+@media (max-width: 900px) {
   .fun-inspector {
 display: grid; grid-template-columns: 1fr 1fr; align-items: start;
   }

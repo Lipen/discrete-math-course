@@ -109,31 +109,27 @@ html[data-theme="dark"] .lab-app .ip-selector {
 
 .lab-app .ip-dot {
   display: inline-block;
-  width: 10px;
-  height: 10px;
-  border: 2px solid currentColor;
+  width: 9px;
+  height: 9px;
+  border: 0;
   border-radius: 2px;
-  background: transparent;
+  background: currentColor;
 }
 
 .lab-app .ip-dot-x1 {
   color: var(--accent);
-  border-style: dashed;
 }
 
 .lab-app .ip-dot-x2 {
   color: var(--green);
-  border-style: dotted;
 }
 
 .lab-app .ip-dot-y1 {
   color: var(--amber);
-  border-style: dashed;
 }
 
 .lab-app .ip-dot-y2 {
   color: var(--violet);
-  border-style: dotted;
 }
 
 .lab-app .ip-outputs {
@@ -399,34 +395,27 @@ html[data-theme="dark"] .lab-app .ip-selector {
   font-size: 12.5px;
 }
 
-/* Subset rings and focused algebra highlight on the main diagram. */
+/* Subset marks and focused algebra highlight on the main diagram. */
 
-.lab-app .fun-node .ip-ring {
-  fill: none;
-  stroke-width: 1.8;
+.lab-app .fun-node .ip-mark {
+  stroke: none;
   pointer-events: none;
 }
 
-.lab-app .fun-node .ip-ring.ip-ring-x1 {
-  stroke: var(--accent);
-  stroke-dasharray: 4 3;
+.lab-app .fun-node .ip-mark.ip-mark-x1 {
+  fill: var(--accent);
 }
 
-.lab-app .fun-node .ip-ring.ip-ring-x2 {
-  stroke: var(--green);
-  stroke-dasharray: 1 3;
-  stroke-linecap: round;
+.lab-app .fun-node .ip-mark.ip-mark-x2 {
+  fill: var(--green);
 }
 
-.lab-app .fun-node .ip-ring.ip-ring-y1 {
-  stroke: var(--amber);
-  stroke-dasharray: 4 3;
+.lab-app .fun-node .ip-mark.ip-mark-y1 {
+  fill: var(--amber);
 }
 
-.lab-app .fun-node .ip-ring.ip-ring-y2 {
-  stroke: var(--violet);
-  stroke-dasharray: 1 3;
-  stroke-linecap: round;
+.lab-app .fun-node .ip-mark.ip-mark-y2 {
+  fill: var(--violet);
 }
 
 .lab-app .fun-node.is-ip-focus .fun-body {

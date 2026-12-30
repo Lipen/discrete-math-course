@@ -637,9 +637,11 @@
       <button id="reset" type="button" onclick={reset}>Сброс</button>
     </div>
   </div>
+</section>
 
-  <div class="fun-grid">
-    <section class="fun-stage" aria-label="Диаграмма отображения">
+<div class="fun-workbench">
+  <div class="fun-pane-left">
+    <section class="card fun-stage" aria-label="Диаграмма отображения">
       <div class="fun-stage-head">
         <h3>Стрелки</h3>
         <span class="fun-edit" id="edit-status" role="status" aria-live="polite"><MathText text={editText} /></span>
@@ -694,20 +696,10 @@
               onkeydown={(event) => activateKey(event, () => pickSource(x))}
             >
               {#if x1.includes(x)}
-                <circle
-                  class="ip-ring ip-ring-x1"
-                  cx={diagram.leftX}
-                  cy={cy}
-                  r={x2.includes(x) ? 24 : 25}
-                />
+                <rect class="ip-mark ip-mark-x1" x={diagram.leftX - 10} y={cy + 25} width="8" height="8" rx="1.5" />
               {/if}
               {#if x2.includes(x)}
-                <circle
-                  class="ip-ring ip-ring-x2"
-                  cx={diagram.leftX}
-                  cy={cy}
-                  r={x1.includes(x) ? 29 : 25}
-                />
+                <rect class="ip-mark ip-mark-x2" x={diagram.leftX + 2} y={cy + 25} width="8" height="8" rx="1.5" />
               {/if}
               <circle class="fun-body" cx={diagram.leftX} cy={cy} r="21" />
               <text x={diagram.leftX} y={cy + 4} class="fun-label">a{SUB[x]}</text>
@@ -727,20 +719,10 @@
               onkeydown={(event) => activateKey(event, () => pickTarget(fiber.value))}
             >
               {#if y1.includes(fiber.value)}
-                <circle
-                  class="ip-ring ip-ring-y1"
-                  cx={diagram.rightX}
-                  cy={cy}
-                  r={y2.includes(fiber.value) ? 24 : 25}
-                />
+                <rect class="ip-mark ip-mark-y1" x={diagram.rightX - 10} y={cy + 25} width="8" height="8" rx="1.5" />
               {/if}
               {#if y2.includes(fiber.value)}
-                <circle
-                  class="ip-ring ip-ring-y2"
-                  cx={diagram.rightX}
-                  cy={cy}
-                  r={y1.includes(fiber.value) ? 29 : 25}
-                />
+                <rect class="ip-mark ip-mark-y2" x={diagram.rightX + 2} y={cy + 25} width="8" height="8" rx="1.5" />
               {/if}
               <circle class="fun-body" cx={diagram.rightX} cy={cy} r="21" />
               <text x={diagram.rightX} y={cy + 4} class="fun-label">b{SUB[fiber.value]}</text>
@@ -754,8 +736,39 @@
           {/each}
         </svg>
       </div>
+
+      <div class="fun-fibers">
+        <h3>Прообразы значений</h3>
+        <div class="fun-fiber-list" id="fibers">
+          {#each facts.fibers as fiber (fiber.value)}
+            {@const count = fiber.preimage.length}
+            <div
+              class={`fun-fiber ${count === 0 ? "is-empty" : term(fiber.value)}${focused === fiber.value ? " is-active" : ""}`}
+              data-focus-key={`fiber-${fiber.value}`}
+              role="button"
+              tabindex="0"
+              aria-label={count === 0
+                ? `Значение b${fiber.value}: прообраз пуст`
+                : `Прообраз значения b${fiber.value}: ${fiber.preimage.join(", ")}`}
+              onclick={() => toggleFiber(fiber.value)}
+              onkeydown={(event) => activateKey(event, () => toggleFiber(fiber.value))}
+            >
+              <span class="fun-fiber-value"><Formula tex={`b_${fiber.value}`} /></span>
+              <span class="fun-fiber-count">{#if count === 0}0{:else}<Formula tex={`\\times ${count}`} />{/if}</span>
+              <span class="fun-fiber-set">{#if count === 0}пусто{:else}<Formula tex={fiber.preimage.map((x) => `a_${x}`).join(", ")} />{/if}</span>
+            </div>
+          {/each}
+        </div>
+        <p class="hint">Нажмите на значение, чтобы подсветить его слой на диаграмме.</p>
+      </div>
     </section>
 
+    <div class="formula-box fun-inverse" id="inverse-line" hidden={!facts.bijective}>
+      {#if facts.bijective}<Formula tex={inverseTex} />{/if}
+    </div>
+  </div>
+
+  <div class="fun-pane-right">
     <aside class="fun-inspector">
       <div class="fun-losses">
         <div class="fun-loss" class:is-bad={facts.collisions > 0} id="loss-collisions">
@@ -784,53 +797,22 @@
         onclick={toggleSqueeze}
       >{squeezeState.label}</button>
     </aside>
-  </div>
 
-  <div class="formula-box fun-inverse" id="inverse-line" hidden={!facts.bijective}>
-    {#if facts.bijective}<Formula tex={inverseTex} />{/if}
-  </div>
-
-  <div class="fun-fibers">
-    <h3>Прообразы значений</h3>
-    <div class="fun-fiber-list" id="fibers">
-      {#each facts.fibers as fiber (fiber.value)}
-        {@const count = fiber.preimage.length}
-        <div
-          class={`fun-fiber ${count === 0 ? "is-empty" : term(fiber.value)}${focused === fiber.value ? " is-active" : ""}`}
-          data-focus-key={`fiber-${fiber.value}`}
-          role="button"
-          tabindex="0"
-          aria-label={count === 0
-            ? `Значение b${fiber.value}: прообраз пуст`
-            : `Прообраз значения b${fiber.value}: ${fiber.preimage.join(", ")}`}
-          onclick={() => toggleFiber(fiber.value)}
-          onkeydown={(event) => activateKey(event, () => toggleFiber(fiber.value))}
-        >
-          <span class="fun-fiber-value"><Formula tex={`b_${fiber.value}`} /></span>
-          <span class="fun-fiber-count">{#if count === 0}0{:else}<Formula tex={`\\times ${count}`} />{/if}</span>
-          <span class="fun-fiber-set">{#if count === 0}пусто{:else}<Formula tex={fiber.preimage.map((x) => `a_${x}`).join(", ")} />{/if}</span>
-        </div>
-      {/each}
+    <div class="fun-subtabs">
+      <Tabs
+        options={FUNCTION_VIEWS}
+        value={functionView}
+        onChange={(id) => (functionView = id)}
+        label="Разделы отображения"
+        group="functions-view"
+      />
     </div>
-    <p class="hint">Нажмите на значение, чтобы подсветить его слой на диаграмме.</p>
-  </div>
-</section>
-
-<div class="fun-subtabs">
-  <Tabs
-    options={FUNCTION_VIEWS}
-    value={functionView}
-    onChange={(id) => (functionView = id)}
-    label="Разделы отображения"
-    group="functions-view"
-  />
-</div>
 
 {#if functionView === "image"}
 <div class="card ip-card" id="image-preimage" role="tabpanel" aria-labelledby="tab-functions-view-image">
   <h2>Образы и прообразы множеств</h2>
   <p class="hint">
-    <MathText text={`Выберите подмножества $X_1, X_2 \\subseteq A$ и $Y_1, Y_2 \\subseteq ${codomainTex}$. Образ $f(X)$ собирает значения элементов $X$, прообраз $f^{-1}(Y)$ — все входы, ведущие в $Y$. Кольца вокруг элементов на диаграмме показывают выбранные подмножества, а нажатие на набор, класс или свидетеля подсвечивает его элементы.`} />
+    <MathText text={`Выберите подмножества $X_1, X_2 \\subseteq A$ и $Y_1, Y_2 \\subseteq ${codomainTex}$. Образ $f(X)$ собирает значения элементов $X$, прообраз $f^{-1}(Y)$ — все входы, ведущие в $Y$. Цветные метки под элементами на диаграмме показывают выбранные подмножества, а нажатие на набор, класс или свидетеля подсвечивает его элементы. Диаграмма остаётся слева, пока вы листаете разделы.`} />
   </p>
 
   <div class="ip-selectors">
@@ -1495,3 +1477,5 @@
 </section>
 
 {/if}
+  </div>
+</div>
