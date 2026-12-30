@@ -230,3 +230,12 @@ export function patternDescription(pattern: Pattern): string {
   ];
   return memberships.join(", ");
 }
+
+export function patternTex(pattern: Pattern): string {
+  const memberships = [
+    pattern.value.a ? "x \\in A" : "x \\notin A",
+    pattern.value.b ? "x \\in B" : "x \\notin B",
+    pattern.value.c ? "x \\in C" : "x \\notin C",
+  ];
+  return memberships.join(",\\; ");
+}

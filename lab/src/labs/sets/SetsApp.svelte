@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { patternDescription } from "../../domain/setexpr";
+  import { patternDescription, patternTex } from "../../domain/setexpr";
   import Formula from "../shared/Formula.svelte";
   import {
     applyMaskOperation,
@@ -420,7 +420,7 @@
             {:else}
               <div class="sets-witness-title bad">Контрпример</div>
               <div class="sets-witness-bits">{selectedRow.pattern.bits}</div>
-              <p class="sets-witness-copy">{patternDescription(selectedRow.pattern)}</p>
+              <p class="sets-witness-copy"><Formula tex={patternTex(selectedRow.pattern)} /></p>
               <div class="sets-witness-values">
                 <span class={`sets-witness-value ${selectedRow.left ? "is-true" : "is-false"}`}>
                   <b>левая</b><Formula tex={selectedRow.left ? "1" : "0"} />
@@ -543,7 +543,7 @@
           {/if}
         </div>
         {#if selectedModelPattern}
-          <p class="sets-model-membership">{patternDescription(selectedModelPattern)}</p>
+          <p class="sets-model-membership"><Formula tex={patternTex(selectedModelPattern)} /></p>
         {/if}
         <div
           class="sets-model-toggles"

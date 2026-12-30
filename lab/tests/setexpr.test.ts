@@ -1,7 +1,7 @@
 /* Set expressions, exhaustive membership patterns and TeX. */
 
 import { describe, expect, test } from "bun:test";
-import { evaluate, PATTERNS, parse, patternDescription, toTex } from "../src/domain/setexpr";
+import { evaluate, PATTERNS, parse, patternDescription, patternTex, toTex } from "../src/domain/setexpr";
 
 describe("set expressions", () => {
   test("all eight membership patterns exist", () => {
@@ -34,6 +34,7 @@ describe("set expressions", () => {
 
   test("pattern descriptions name every membership", () => {
     expect(patternDescription(PATTERNS[5])).toBe("x ∈ A, x ∉ B, x ∈ C");
+    expect(patternTex(PATTERNS[5])).toBe("x \\in A,\\; x \\notin B,\\; x \\in C");
   });
 
   test("missing operands and unclosed parentheses are explained", () => {
