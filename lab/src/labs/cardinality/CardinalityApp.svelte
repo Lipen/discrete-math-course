@@ -598,7 +598,7 @@
   <div class="tab-panel" class:hidden={activeTab !== "pairs"} id="tab-pairs">
     <div class="split-wide-left">
       <div class="pair-main">
-        <h3>Пары N×N</h3>
+        <h3>Пары <Formula tex="N \times N" /></h3>
         <p class="hint">
           Автобус b и место n задают пару (b, n). Диагональ s = b + n − 1 собирает пары с одинаковой суммой:
           сначала s = 0, затем s = 1 и так далее. Та же формула нумерует комнаты в сетке автобусов.

@@ -1,6 +1,7 @@
 <script>
   import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
+  import MathText from "../shared/MathText.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import Segmented from "../shared/Segmented.svelte";
@@ -717,14 +718,14 @@
           <div class="rsa-key-card">
             <span class="rsa-key-label">Открытый ключ</span>
             <b>(<span class="rsa-key-n">{keys.n}</span>, {e})</b>
-            <span class="rsa-key-note">n = p·q = {p}·{q}; φ(n) = (p−1)(q−1) = {phi}</span>
+            <span class="rsa-key-note"><MathText text={`$n = p \\cdot q = ${p} \\cdot ${q}$; $\\varphi(n) = (p - 1)(q - 1) = ${phi}$`} /></span>
             <span class="rsa-prime-note rsa-p-status">p: {bitLength(p)} бит · {primalityLabel(keys.pPrime)}</span>
             <span class="rsa-prime-note rsa-q-status">q: {bitLength(q)} бит · {primalityLabel(keys.qPrime)}</span>
           </div>
           <div class="rsa-key-card">
             <span class="rsa-key-label">Закрытый ключ</span>
             <b>({keys.n}, <span class="rsa-key-d">{keys.d ?? "—"}</span>)</b>
-            <span class="rsa-key-note">e·d = 1 + k·φ, k = {keys.k ?? "—"}</span>
+            <span class="rsa-key-note"><MathText text={`$e \\cdot d = 1 + k \\cdot \\varphi(n)$, $k = ${keys.k ?? "—"}$`} /></span>
             <span class="rsa-key-note"><Formula tex={"d = e^{-1} \\bmod \\varphi(n)"} /></span>
           </div>
           <div class="rsa-key-card rsa-param-card">
@@ -910,7 +911,7 @@
               <div class="rsa-proof-formula">
                 <Formula tex={`e \\cdot d - 1 = ${e * keys.d - 1n} = ${keys.k ?? "?"}\\varphi(n)`} />
               </div>
-              <p>Так выбирается d: ed ≡ 1 mod φ(n).</p>
+              <p><MathText text={String.raw`Так выбирается $d$: $ed \equiv 1 \pmod{\varphi(n)}$.`} /></p>
             {:else}
               <p class="rsa-note">Ключи не построены.</p>
             {/if}
@@ -921,7 +922,7 @@
               <div class="rsa-proof-formula">
                 <Formula tex={`m^{ed} \\bmod n = ${messageEuler}`} />
               </div>
-              <p>Для обратимых m показатель ed возвращает m по модулю n.</p>
+              <p><MathText text="Для обратимых $m$ показатель $ed$ возвращает $m$ по модулю $n$." /></p>
             {:else}
               <p class="rsa-note">Нужны допустимые ключи и сообщение.</p>
             {/if}

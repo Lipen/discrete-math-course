@@ -1,4 +1,5 @@
 <script>
+  import Formula from "../shared/Formula.svelte";
   import {
     TWO_SAT_PRESETS,
     clauseImplicationsText,
@@ -392,7 +393,7 @@
       </div>
 
       <div>
-        <h3>Пары литералов x и ¬x</h3>
+        <h3>Пары литералов <Formula tex="x" /> и <Formula tex="\neg x" /></h3>
         {#if solution.statuses.length === 0}
           <p class="sat-empty">Переменных нет.</p>
         {:else}

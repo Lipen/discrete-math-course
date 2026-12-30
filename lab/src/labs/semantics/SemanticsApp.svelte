@@ -2,6 +2,7 @@
   import { pluralRu } from "../../domain/counting";
   import * as Logic from "../../domain/logic";
   import Formula from "../shared/Formula.svelte";
+  import MathText from "../shared/MathText.svelte";
   import {
     analyzeDual,
     analyzeEntailment,
@@ -510,12 +511,12 @@
 </section>
 
 <section class="card" id="dual-panel">
-  <h2>Двойственный взгляд: Γ ∪ &#123;¬φ&#125;</h2>
+  <h2><MathText text={String.raw`Двойственный взгляд: $\Gamma \cup \{\neg\varphi\}$`} /></h2>
   {#if !view.ok}
     <p class="hint">Двойственный набор появится после исправления формулы.</p>
   {:else}
     <p class="hint">
-      Γ ⊨ φ равносильно невыполнимости набора Γ ∪ &#123;¬φ&#125;: его модель — ровно контрпример. Каждая формула набора показана в КНФ.
+      <MathText text={String.raw`$\Gamma \models \varphi$ равносильно невыполнимости набора $\Gamma \cup \{\neg\varphi\}$: его модель — ровно контрпример. Каждая формула набора показана в КНФ.`} />
     </p>
     {#if view.dual.emptyPremises}
       <p class="hint" id="dual-empty">Посылок нет: проверяется общезначимость φ, то есть невыполнимость одного &#123;¬φ&#125;.</p>
@@ -630,8 +631,8 @@
               {#each view.premiseHeaders as label (label)}
                 <th>{label}</th>
               {/each}
-              <th>φ</th>
-              <th>¬φ</th>
+              <th><Formula tex="\varphi" /></th>
+              <th><Formula tex="\neg\varphi" /></th>
               <th>набор</th>
             </tr>
           </thead>

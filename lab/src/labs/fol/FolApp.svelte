@@ -60,6 +60,15 @@
     { name: "общий y", formula: "∃y ∀x R(x, y)" },
     { name: "де Морган", formula: "¬∀x P(x) ↔ ∃x ¬P(x)" },
   ];
+  const scenarioTex = (formula: string): string => FOL.toTex(FOL.parse(formula));
+  const SCENARIO_TEX: Record<ScenarioName, string> = {
+    witness: scenarioTex(SCENARIOS.witness.formula),
+    counter: scenarioTex(SCENARIOS.counter.formula),
+    order: scenarioTex(SCENARIOS.order.formula),
+  };
+  const EXAMPLE_TEX: Record<string, string> = Object.fromEntries(
+    EXAMPLES.map((example) => [example.formula, scenarioTex(example.formula)]),
+  );
   const SIZES = [2, 3, 4, 5];
   const PRED_NAMES: Array<"P" | "Q"> = ["P", "Q"];
   const LEFT_AST = FOL.parse("∀x ∃y R(x, y)");
@@ -527,7 +536,7 @@
       onclick={() => applyScenario("witness")}
     >
       <span class="fol-scenario-name">Свидетель</span>
-      <span class="fol-scenario-formula">∃x P(x)</span>
+      <span class="fol-scenario-formula"><Formula tex={SCENARIO_TEX.witness} /></span>
       <span class="fol-scenario-note">{"P = {2}, домен 3"}</span>
     </button>
     <button
@@ -537,7 +546,7 @@
       onclick={() => applyScenario("counter")}
     >
       <span class="fol-scenario-name">Контрпример</span>
-      <span class="fol-scenario-formula">∀x P(x)</span>
+      <span class="fol-scenario-formula"><Formula tex={SCENARIO_TEX.counter} /></span>
       <span class="fol-scenario-note">{"P = {1,2}, домен 3"}</span>
     </button>
     <button
@@ -547,7 +556,7 @@
       onclick={() => applyScenario("order")}
     >
       <span class="fol-scenario-name">Порядок</span>
-      <span class="fol-scenario-formula">∀x ∃y R(x,y)</span>
+      <span class="fol-scenario-formula"><Formula tex={SCENARIO_TEX.order} /></span>
       <span class="fol-scenario-note">слева истина, справа ложь</span>
     </button>
   </div>
@@ -735,7 +744,7 @@
             onclick={() => commitFormula(example.formula)}
           >
             <span class="fol-preset-name">{example.name}</span>
-            <span class="fol-preset-formula">{example.formula}</span>
+            <span class="fol-preset-formula"><Formula tex={EXAMPLE_TEX[example.formula] ?? example.formula} /></span>
           </button>
         {/each}
       </div>

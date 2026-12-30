@@ -517,12 +517,14 @@ export interface NnfStep {
   law: string;
   detail: string;
   formula: string;
+  tex: string;
 }
 
 export interface NnfDerivation {
   original: string;
   ast: Logic.PropAst;
   display: string;
+  tex: string;
   alreadyNnf: boolean;
   truncated: boolean;
   steps: NnfStep[];
@@ -695,17 +697,25 @@ export function nnfTrail(ast: Logic.PropAst): NnfDerivation {
         law: "Остальные замены",
         detail: "Оставшиеся подформулы приводятся теми же законами.",
         formula: formatGrouped(current),
+        tex: Logic.toTex(current),
       });
       break;
     }
     current = next.ast;
-    steps.push({ number: steps.length + 1, law: next.law, detail: next.detail, formula: formatGrouped(current) });
+    steps.push({
+      number: steps.length + 1,
+      law: next.law,
+      detail: next.detail,
+      formula: formatGrouped(current),
+      tex: Logic.toTex(current),
+    });
     next = rewriteNnfStep(current);
   }
   return {
     original,
     ast: current,
     display: formatGrouped(current),
+    tex: Logic.toTex(current),
     alreadyNnf: steps.length === 0,
     truncated,
     steps,
@@ -727,6 +737,7 @@ export interface CanonicalTerm {
   assignment: string;
   literals: CanonicalLiteral[];
   display: string;
+  tex: string;
   literalCount: number;
 }
 
@@ -736,6 +747,7 @@ export interface CanonicalForm {
   count: number;
   literalCount: number;
   display: string;
+  tex: string;
 }
 
 export interface CanonicalForms {
@@ -762,6 +774,12 @@ function makeCanonicalTerm(kind: "minterm" | "maxterm", row: number, vars: strin
   const joiner = kind === "minterm" ? " ∧ " : " ∨ ";
   const empty = kind === "minterm" ? "⊤" : "⊥";
   const display = literals.length ? literals.map((literal) => literal.display).join(joiner) : empty;
+  const texJoiner = kind === "minterm" ? " \\land " : " \\lor ";
+  const tex = literals.length
+    ? literals.map((literal) => (literal.negated ? "\\neg " + literal.variable : literal.variable)).join(texJoiner)
+    : kind === "minterm"
+      ? "\\top"
+      : "\\bot";
   return {
     kind,
     row,
@@ -771,6 +789,7 @@ function makeCanonicalTerm(kind: "minterm" | "maxterm", row: number, vars: strin
     assignment: formatAssignment(vars, bits),
     literals,
     display,
+    tex,
     literalCount: literals.length,
   };
 }
@@ -782,16 +801,21 @@ export function canonicalTermNote(kind: "minterm" | "maxterm"): string {
   return "Дизъюнкция равна 0 только на этом наборе; на нём f = 0. На остальных строках f может быть и 0, и 1: за это отвечают остальные макстермы СКНФ.";
 }
 
-function renderCanonicalForm(kind: "dnf" | "cnf", terms: CanonicalTerm[]): { display: string; literalCount: number } {
+function renderCanonicalForm(
+  kind: "dnf" | "cnf",
+  terms: CanonicalTerm[],
+): { display: string; tex: string; literalCount: number } {
   const literalCount = terms.reduce((sum, term) => sum + term.literalCount, 0);
   if (!terms.length) {
-    return { display: kind === "dnf" ? "⊥" : "⊤", literalCount };
+    return { display: kind === "dnf" ? "⊥" : "⊤", tex: kind === "dnf" ? "\\bot" : "\\top", literalCount };
   }
   const joiner = kind === "dnf" ? " ∨ " : " ∧ ";
+  const texJoiner = kind === "dnf" ? " \\lor " : " \\land ";
   const parts = terms.map((term) =>
     terms.length > 1 && term.literalCount > 1 ? "(" + term.display + ")" : term.display,
   );
-  return { display: parts.join(joiner), literalCount };
+  const texParts = terms.map((term) => (terms.length > 1 && term.literalCount > 1 ? "(" + term.tex + ")" : term.tex));
+  return { display: parts.join(joiner), tex: texParts.join(texJoiner), literalCount };
 }
 
 export function canonicalForms(ast: Logic.PropAst, providedTable?: Logic.TruthTable): CanonicalForms {
@@ -815,6 +839,7 @@ export function canonicalForms(ast: Logic.PropAst, providedTable?: Logic.TruthTa
       count: minterms.length,
       literalCount: dnf.literalCount,
       display: dnf.display,
+      tex: dnf.tex,
     },
     cnf: {
       kind: "cnf",
@@ -822,6 +847,7 @@ export function canonicalForms(ast: Logic.PropAst, providedTable?: Logic.TruthTa
       count: maxterms.length,
       literalCount: cnf.literalCount,
       display: cnf.display,
+      tex: cnf.tex,
     },
     minterms: minterms.map((term) => term.row),
     maxterms: maxterms.map((term) => term.row),

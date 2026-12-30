@@ -486,7 +486,7 @@
     </div>
     <h3>Отрицательная нормальная форма</h3>
     <div class="formula-box stmt-nnf-result" id="nnf-result">
-      <span>{nnf.display}</span>
+      <Formula tex={nnf.tex} />
     </div>
     {#if nnf.alreadyNnf}
       <p class="hint">Формула уже в NNF: отрицания стоят только перед атомами.</p>
@@ -503,7 +503,7 @@
               <strong class="stmt-step-law">{step.law}</strong>
               <span class="stmt-step-rule">{step.detail}</span>
             </div>
-            <div class="stmt-step-formula mono">{step.formula}</div>
+            <div class="stmt-step-formula"><Formula tex={step.tex} /></div>
           </li>
         {/each}
       </ol>
@@ -533,7 +533,7 @@
                 onclick={() => selectRow(term.row)}
               >
                 <span class="stmt-term-idx">{term.label}</span>
-                <span class="stmt-term-code">{term.display}</span>
+                <span class="stmt-term-code"><Formula tex={term.tex} /></span>
               </button>
             {/each}
           </div>
@@ -561,7 +561,7 @@
                 onclick={() => selectRow(term.row)}
               >
                 <span class="stmt-term-idx">{term.label}</span>
-                <span class="stmt-term-code">{term.display}</span>
+                <span class="stmt-term-code"><Formula tex={term.tex} /></span>
               </button>
             {/each}
           </div>
@@ -588,7 +588,7 @@
             строка {activeRow + 1} · набор {activeTerm.bits.length ? activeTerm.bits.join("") : "∅"} · {activeTerm.assignment}
           </span>
         </div>
-        <div class="stmt-witness-term">{activeTerm.display}</div>
+        <div class="stmt-witness-term"><Formula tex={activeTerm.tex} /></div>
         <p class="stmt-witness-text">
           {canonicalTermNote(activeTerm.kind)}
           Всего литер в терме: {activeTerm.literals.length}; переменных в формуле: {varCount}.

@@ -767,7 +767,7 @@
 <section class="card sets-product" aria-labelledby="product-title">
   <div class="sets-ext-head">
     <div>
-      <h2 id="product-title">Декартово произведение A×B</h2>
+      <h2 id="product-title">Декартово произведение <Formula tex="A \times B" /></h2>
       <p>
         Пары <Formula tex="(a, b)" /> с <Formula tex="a \in A" /> и <Formula tex="b \in B" />.
         Множества A и B берутся из конкретной модели:

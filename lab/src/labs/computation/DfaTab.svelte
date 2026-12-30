@@ -1,5 +1,6 @@
 <script>
   import { pluralRu } from "../../domain/counting";
+  import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
@@ -211,7 +212,7 @@
           <div class="eyebrow">Диаграмма</div>
           <h2>Переходы автомата</h2>
         </div>
-        <span class="theory-formula">δ: Q × {"{0,1}"} → Q</span>
+        <span class="theory-formula"><Formula tex={String.raw`\delta: Q \times \{0,1\} \to Q`} /></span>
       </div>
       <GraphEditor
         nodes={nodes}

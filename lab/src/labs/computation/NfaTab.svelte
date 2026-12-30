@@ -1,6 +1,7 @@
 <script>
   import { pluralRu } from "../../domain/counting";
   import Formula from "../shared/Formula.svelte";
+  import MathText from "../shared/MathText.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import StepButtons from "../shared/StepButtons.svelte";
@@ -369,9 +370,9 @@
         <div class="panel-head">
           <div>
             <div class="eyebrow">Диаграмма</div>
-            <h2>НКА и ε-переходы</h2>
+            <h2><MathText text="НКА и $\varepsilon$-переходы" /></h2>
           </div>
-          <span class="theory-formula">δ: Q × {"{0,1,ε}"} → 𝒫(Q)</span>
+          <span class="theory-formula"><Formula tex={String.raw`\delta: Q \times \{0,1,\varepsilon\} \to \mathcal{P}(Q)`} /></span>
         </div>
         <div class="nfa-diagram-wrap">
           <svg class="nfa-diagram" viewBox="0 0 620 320" role="img" aria-label={`Диаграмма НКА: ${nfa.states.join(", ")}`}>
@@ -493,7 +494,7 @@
             <div class="eyebrow">Прогон</div>
             <h2>Множества по шагам</h2>
           </div>
-          <span class="theory-formula">S′ = ε-closure(⋃ δ(q, a))</span>
+          <span class="theory-formula"><Formula tex={String.raw`S' = \varepsilon\text{-closure}\left(\bigcup \delta(q, a)\right)`} /></span>
         </div>
         <div class="nfa-sim-summary">
           <div><span class="theory-k">Прочитано:</span> <b>{run.normalized.slice(0, currentIndex) || "ε"}</b></div>
@@ -531,9 +532,9 @@
         <div class="panel-head">
           <div>
             <div class="eyebrow">Диагностика</div>
-            <h2>ε-замыкание</h2>
+            <h2><MathText text="$\varepsilon$-замыкание" /></h2>
           </div>
-          <span class="theory-formula">ε-closure({"{q}"})</span>
+          <span class="theory-formula"><Formula tex={String.raw`\varepsilon\text{-closure}(\{q\})`} /></span>
         </div>
         <div class="nfa-closures">
           {#each diagnostics.closures as closure, index (index)}
@@ -567,7 +568,7 @@
             <div class="eyebrow">Детерминизация</div>
             <h2>Конструкция подмножеств</h2>
           </div>
-          <span class="theory-formula">δ′(S, a) = ε-closure(⋃ δ(q, a))</span>
+          <span class="theory-formula"><Formula tex={String.raw`\delta'(S, a) = \varepsilon\text{-closure}\left(\bigcup \delta(q, a)\right)`} /></span>
         </div>
         <div class="nfa-explosion">
           <div class="nfa-explosion-row">

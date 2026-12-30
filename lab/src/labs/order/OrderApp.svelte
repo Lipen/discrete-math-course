@@ -1,5 +1,6 @@
 <script>
   import Formula from "../shared/Formula.svelte";
+  import MathText from "../shared/MathText.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import * as Order from "../../domain/order";
@@ -496,7 +497,7 @@
         <header class="ord-panel-head">
           <div>
             <span class="panel-kicker">02 / Матрица</span>
-            <h2>i ≤ j</h2>
+            <h2><MathText text="$i \le j$" /></h2>
           </div>
           <span class="ord-hint">рефлексивность, антисимметрия, транзитивность</span>
         </header>
@@ -863,8 +864,8 @@
               <thead>
                 <tr>
                   <th scope="col">пара</th>
-                  <th scope="col">нижние → a ∧ b</th>
-                  <th scope="col">верхние → a ∨ b</th>
+                  <th scope="col"><MathText text="нижние → $a \land b$" /></th>
+                  <th scope="col"><MathText text="верхние → $a \lor b$" /></th>
                 </tr>
               </thead>
               <tbody>
@@ -932,18 +933,18 @@
                   </span>
                 </div>
                 {#if lattice.distributive}
-                  <p class="hint">a ∧ (b ∨ c) = (a ∧ b) ∨ (a ∧ c) и двойственная форма — на всех тройках.</p>
+                  <p class="hint"><MathText text="$a \land (b \lor c) = (a \land b) \lor (a \land c)$ и двойственная форма — на всех тройках." /></p>
                 {:else if lattice.distributiveWitness}
                   {@const w = lattice.distributiveWitness}
                   <div class="formula-box" id="distributivity-witness">
                     <div>Тройка ({w.a}, {w.b}, {w.c}):</div>
                     {#if w.form === "meet-over-join"}
                       <div>
-                        {w.a} ∧ ({w.b} ∨ {w.c}) = {w.lhs} ≠ {w.rhs} = ({w.a} ∧ {w.b}) ∨ ({w.a} ∧ {w.c})
+                        <MathText text={`$${w.a} \land (${w.b} \lor ${w.c}) = ${w.lhs} \neq ${w.rhs} = (${w.a} \land ${w.b}) \lor (${w.a} \land ${w.c})$`} />
                       </div>
                     {:else}
                       <div>
-                        {w.a} ∨ ({w.b} ∧ {w.c}) = {w.lhs} ≠ {w.rhs} = ({w.a} ∨ {w.b}) ∧ ({w.a} ∨ {w.c})
+                        <MathText text={`$${w.a} \lor (${w.b} \land ${w.c}) = ${w.lhs} \neq ${w.rhs} = (${w.a} \lor ${w.b}) \land (${w.a} \lor ${w.c})$`} />
                       </div>
                     {/if}
                   </div>
@@ -957,12 +958,12 @@
                   </span>
                 </div>
                 {#if lattice.modular}
-                  <p class="hint">При a ≤ c верно a ∨ (b ∧ c) = (a ∨ b) ∧ c — на всех тройках.</p>
+                  <p class="hint"><MathText text="При $a \le c$ верно $a \lor (b \land c) = (a \lor b) \land c$ — на всех тройках." /></p>
                 {:else if lattice.modularWitness}
                   {@const w = lattice.modularWitness}
                   <div class="formula-box" id="modularity-witness">
                     <div>Тройка a = {w.a}, b = {w.b}, c = {w.c} при {w.a} ≤ {w.c}:</div>
-                    <div>{w.a} ∨ ({w.b} ∧ {w.c}) = {w.lhs} ≠ {w.rhs} = ({w.a} ∨ {w.b}) ∧ {w.c}</div>
+                    <div><MathText text={`$${w.a} \lor (${w.b} \land ${w.c}) = ${w.lhs} \neq ${w.rhs} = (${w.a} \lor ${w.b}) \land ${w.c}$`} /></div>
                   </div>
                 {/if}
               </div>
