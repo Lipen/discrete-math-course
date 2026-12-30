@@ -14,7 +14,7 @@
   import { pluralRu } from "../../domain/counting";
   import TwoSatGraph from "./TwoSatGraph.svelte";
 
-  let input = $state(TWO_SAT_PRESETS[0].input);
+  let { input = $bindable(TWO_SAT_PRESETS[0].input) } = $props();
   let selectedClause = $state(null);
   let selectedEdge = $state(null);
 

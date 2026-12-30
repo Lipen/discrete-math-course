@@ -1,5 +1,6 @@
 <script>
   import { onMount, tick } from "svelte";
+  import { TWO_SAT_PRESETS } from "../../domain/sat/twosat";
   import { buildCurrent, clamp, exampleCandidate } from "./model";
   import ControlsCard from "./ControlsCard.svelte";
   import CostPanel from "./CostPanel.svelte";
@@ -13,6 +14,7 @@
   import TwoSatPanel from "./TwoSatPanel.svelte";
 
   let mode = $state("sat");
+  let twoSatInput = $state(TWO_SAT_PRESETS[0].input);
   let state = $state({
     scenario: "constraint",
     constraint: { n: 5, kind: "at-most-k", k: 2 },
@@ -295,6 +297,7 @@
   }
 
   function applyChallengeScenario() {
+    twoSatInput = "(x ∨ y) ∧ (¬x ∨ ¬y)";
     selectMode("2sat");
   }
 
@@ -388,18 +391,18 @@
 
   <TraceSection {current} {dpll} {walksat} />
 {:else}
-  <TwoSatPanel />
+  <TwoSatPanel bind:input={twoSatInput} />
 {/if}
 
 <ChallengeCard
   title="Сколько моделей у 2-КНФ"
-  prompt={String.raw`Сколько наборов значений переменных удовлетворяют формуле $(x \lor y) \land (\neg x \lor z) \land (\neg y \lor z) \land (\neg z \lor x)$?`}
-  formulas={[String.raw`(x \lor y) \land (\neg x \lor z)`, String.raw`(\neg y \lor z) \land (\neg z \lor x)`]}
+  prompt={String.raw`Сколько наборов значений переменных удовлетворяют формуле $(x \lor y) \land (\neg x \lor \neg y)$?`}
+  formulas={[String.raw`(x \lor y) \land (\neg x \lor \neg y)`, String.raw`\#\{(x,y) \in \{0,1\}^2 : F(x,y)=1\} = ?`]}
   inputLabel="Число моделей"
   placeholder="число"
   accepted={["2", "две"]}
-  hint={String.raw`Переберите 8 наборов или постройте граф импликаций: удобно проверить, что $x$ и $z$ следуют друг из друга.`}
-  explanation={String.raw`Формула допускает ровно два набора: $(x,y,z)=(1,1,1)$ и $(1,0,1)$. В обоих $x=z=1$, а $y$ свободен; остальные наборы нарушают хотя бы один дизъюнкт.`}
-  applyLabel="Открыть 2-SAT на стенде"
+  hint={String.raw`Первый дизъюнкт требует хотя бы одну истинную переменную, второй запрещает обе истинными. Переберите четыре набора $(x,y)$.`}
+  explanation={String.raw`Формула означает «ровно одна переменная истинна»: подходят $(x,y)=(1,0)$ и $(0,1)$. Наборы $(0,0)$ и $(1,1)$ нарушают первый и второй дизъюнкт соответственно.`}
+  applyLabel="Открыть формулу на стенде"
   onApply={applyChallengeScenario}
 />

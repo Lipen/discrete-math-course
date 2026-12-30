@@ -6,7 +6,7 @@ import { analyzeRecurrenceText } from "../src/domain/generating-functions";
 import * as Logic from "../src/domain/logic";
 import * as Order from "../src/domain/order";
 import { analyzeRegex } from "../src/domain/regex";
-import { parseTwoSat, satisfiesTwoSat, TWO_SAT_PRESETS } from "../src/domain/sat/twosat";
+import { parseTwoSat, satisfiesTwoSat } from "../src/domain/sat/twosat";
 import * as Sets from "../src/domain/sets";
 import { PRESETS as BDD_PRESETS, buildBdd, naturalOrder, truthValues } from "../src/labs/bdd/model";
 import { BINARY_FUNCTIONS } from "../src/labs/boolean-functions/model";
@@ -158,8 +158,8 @@ describe("lab mini-challenge answers", () => {
     expect(buildBdd(preset.n, truthValues(preset), naturalOrder(preset.n)).nodes).toHaveLength(7);
   });
 
-  test("2-SAT sample formula has 2 models", () => {
-    const parsed = parseTwoSat(TWO_SAT_PRESETS[0].input);
+  test("2-SAT challenge formula has 2 models", () => {
+    const parsed = parseTwoSat("(x ∨ y) ∧ (¬x ∨ ¬y)");
     if (!parsed.ok) throw new Error(parsed.error);
     const formula = parsed.formula;
     const variables = formula.variables.length;

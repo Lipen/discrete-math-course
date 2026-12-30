@@ -36,7 +36,7 @@ lab/
 
 ## Добавить лабораторию
 
-1. `src/pages/<name>.html` с `<!-- @head -->`, общими CSS и module-скриптами `../entries/site.ts` и `./<name>.ts`.
+1. `src/pages/<name>.html` с `<!-- @head -->`, общими CSS, включая `../static/challenge.css`, и module-скриптами `../entries/site.ts` и `./<name>.ts`.
 2. `src/pages/<name>.ts` с поведением.
 3. Запись в `src/catalog.ts`.
 4. `ChallengeCard` с мини-задачей и тест её ответа в `tests/mini-challenges.test.ts`.
