@@ -3,6 +3,7 @@
   import { toggleDisplay } from "../../core/display";
   import { toggleSourceSync } from "../../core/formula-sync";
   import { formulaCopyText, type FormulaCopyMode } from "../../core/math";
+  import { MATH_FONT_URL } from "../../core/math-font";
   import { TEXT_FONT_URL } from "../../core/text-font";
 
   interface Props {
@@ -65,6 +66,7 @@
   <mathwright-formula
     bind:this={element}
     source={tex}
+    font-url={MATH_FONT_URL}
     text-font-url={TEXT_FONT_URL}
     selectable
     aria-label={tex}

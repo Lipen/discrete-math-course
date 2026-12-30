@@ -818,6 +818,9 @@ stroke-width: 3;
 table.data td.selected, table.data th.selected {
 background: var(--accent-soft); font-weight: 600;
 }
+mathwright-formula {
+  font-size: 1.18em;
+}
 .math-inline {
 white-space: nowrap;
 }
