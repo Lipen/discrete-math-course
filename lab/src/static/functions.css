@@ -182,6 +182,17 @@ html[data-theme="dark"] .lab-app .ip-selector {
   font-weight: 600;
 }
 
+.lab-app button.ip-set-chip.ip-set-equation {
+  grid-template-columns: auto auto auto;
+}
+
+.lab-app .ip-set-eq {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
 .lab-app .ip-set-value {
   font-family: var(--mono);
   font-size: 12.5px;
@@ -190,6 +201,7 @@ html[data-theme="dark"] .lab-app .ip-selector {
 }
 
 .lab-app button.ip-set-chip:hover .ip-set-expr,
+.lab-app button.ip-set-chip:hover .ip-set-eq,
 .lab-app button.ip-set-chip:hover .ip-set-value {
   color: #101216;
 }
@@ -202,8 +214,10 @@ html[data-theme="dark"] .lab-app .ip-selector {
 }
 
 .lab-app button.ip-set-chip.is-active .ip-set-expr,
+.lab-app button.ip-set-chip.is-active .ip-set-eq,
 .lab-app button.ip-set-chip.is-active .ip-set-value,
 .lab-app button.ip-set-chip[aria-pressed="true"] .ip-set-expr,
+.lab-app button.ip-set-chip[aria-pressed="true"] .ip-set-eq,
 .lab-app button.ip-set-chip[aria-pressed="true"] .ip-set-value {
   color: var(--paper);
 }

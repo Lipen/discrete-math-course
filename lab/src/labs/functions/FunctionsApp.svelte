@@ -918,35 +918,38 @@
       <div class="ip-set-list">
         <button
           type="button"
-          class={`ip-set-chip${isFocused("f-x1") ? " is-active" : ""}`}
+          class={`ip-set-chip ip-set-equation${isFocused("f-x1") ? " is-active" : ""}`}
           aria-pressed={isFocused("f-x1")}
           onclick={() => focusSet("f-x1", algebra.X1, algebra.image.fX1)}
         >
           <span class="ip-set-expr"><Formula tex="f(X_1)" /></span>
+          <span class="ip-set-eq">=</span>
           <span class="ip-set-value"><Formula tex={fmtCodomainTex(algebra.image.fX1)} /></span>
         </button>
         <button
           type="button"
-          class={`ip-set-chip${isFocused("f-x2") ? " is-active" : ""}`}
+          class={`ip-set-chip ip-set-equation${isFocused("f-x2") ? " is-active" : ""}`}
           aria-pressed={isFocused("f-x2")}
           onclick={() => focusSet("f-x2", algebra.X2, algebra.image.fX2)}
         >
           <span class="ip-set-expr"><Formula tex="f(X_2)" /></span>
+          <span class="ip-set-eq">=</span>
           <span class="ip-set-value"><Formula tex={fmtCodomainTex(algebra.image.fX2)} /></span>
         </button>
         <button
           type="button"
-          class={`ip-set-chip${isFocused("f-x-union") ? " is-active" : ""}`}
+          class={`ip-set-chip ip-set-equation${isFocused("f-x-union") ? " is-active" : ""}`}
           aria-pressed={isFocused("f-x-union")}
           onclick={() =>
             focusSet("f-x-union", algebra.image.unionSet, algebra.image.union.left)}
         >
           <span class="ip-set-expr"><Formula tex="f(X_1 \cup X_2)" /></span>
+          <span class="ip-set-eq">=</span>
           <span class="ip-set-value"><Formula tex={fmtCodomainTex(algebra.image.union.left)} /></span>
         </button>
         <button
           type="button"
-          class={`ip-set-chip${isFocused("f-x-inter") ? " is-active" : ""}`}
+          class={`ip-set-chip ip-set-equation${isFocused("f-x-inter") ? " is-active" : ""}`}
           aria-pressed={isFocused("f-x-inter")}
           onclick={() =>
             focusSet(
@@ -956,6 +959,7 @@
             )}
         >
           <span class="ip-set-expr"><Formula tex="f(X_1 \cap X_2)" /></span>
+          <span class="ip-set-eq">=</span>
           <span class="ip-set-value"><Formula tex={fmtCodomainTex(algebra.image.intersection.left)} /></span>
         </button>
       </div>
@@ -965,20 +969,22 @@
       <div class="ip-set-list">
         <button
           type="button"
-          class={`ip-set-chip${isFocused("pre-y1") ? " is-active" : ""}`}
+          class={`ip-set-chip ip-set-equation${isFocused("pre-y1") ? " is-active" : ""}`}
           aria-pressed={isFocused("pre-y1")}
           onclick={() => focusSet("pre-y1", algebra.preimage.preimage1, algebra.Y1)}
         >
           <span class="ip-set-expr"><Formula tex={"f^{-1}(Y_1)"} /></span>
+          <span class="ip-set-eq">=</span>
           <span class="ip-set-value"><Formula tex={fmtDomainTex(algebra.preimage.preimage1)} /></span>
         </button>
         <button
           type="button"
-          class={`ip-set-chip${isFocused("pre-y2") ? " is-active" : ""}`}
+          class={`ip-set-chip ip-set-equation${isFocused("pre-y2") ? " is-active" : ""}`}
           aria-pressed={isFocused("pre-y2")}
           onclick={() => focusSet("pre-y2", algebra.preimage.preimage2, algebra.Y2)}
         >
           <span class="ip-set-expr"><Formula tex={"f^{-1}(Y_2)"} /></span>
+          <span class="ip-set-eq">=</span>
           <span class="ip-set-value"><Formula tex={fmtDomainTex(algebra.preimage.preimage2)} /></span>
         </button>
       </div>
