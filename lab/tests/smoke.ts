@@ -223,6 +223,12 @@ for (const page of pages) {
     const challengeCount = await tab.locator(".lab-challenge").count();
     if (page !== "index.html" && challengeCount !== 1)
       failures.push(`${page}: карточек мини-вызова ${challengeCount}, ожидалась 1`);
+    if (page !== "index.html") {
+      if ((await tab.locator(".lab-header-mark").count()) !== 1)
+        failures.push(`${page}: в шапке нет фирменного знака лаборатории`);
+      if ((await tab.locator(".lab-meta .pill.module").count()) !== 1)
+        failures.push(`${page}: в шапке нет метки модуля`);
+    }
     if (challengeCount === 1) {
       const challengeFormulas = await tab.locator(".lab-challenge-formula mathwright-formula").count();
       if (challengeFormulas < 2)
@@ -236,6 +242,8 @@ for (const page of pages) {
 
     if (page === "index.html") {
       if (state.cards !== expectedLabs) failures.push(`${page}: карточек ${state.cards}, ожидалось ${expectedLabs}`);
+      if ((await tab.locator("#random-lab").count()) !== 1) failures.push(`${page}: нет кнопки случайной лаборатории`);
+      if ((await tab.locator("#hub-progress").count()) !== 1) failures.push(`${page}: нет прогресса мини-задач`);
       if (state.modules !== catalog.modules.length)
         failures.push(`${page}: модулей ${state.modules}, ожидалось ${catalog.modules.length}`);
       await tab.click(".filter[data-module='logic']");
@@ -2286,6 +2294,30 @@ try {
   if (collision) failures.push("index.html: заголовок заходит на постер на 1440px");
 } finally {
   await wide.close();
+}
+
+const progressTab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+try {
+  await progressTab.goto(`${baseUrl}/order.html`);
+  await progressTab.waitForSelector(".lab-challenge");
+  await progressTab.locator(".lab-challenge input").fill("3");
+  await progressTab.locator('.lab-challenge button[type="submit"]').click();
+  await progressTab.waitForTimeout(150);
+  await progressTab.goto(`${baseUrl}/index.html`);
+  await progressTab.waitForSelector("#hub-progress");
+  const count = (await progressTab.locator("#hub-progress-count").textContent())?.trim();
+  if (count !== `1 / ${expectedLabs}`)
+    failures.push(`index.html: прогресс мини-задач после решения ${count}, ожидалось 1 / ${expectedLabs}`);
+  if ((await progressTab.locator(".lab-card.is-solved").count()) !== 1)
+    failures.push(
+      `index.html: карточек с решённой мини-задачей ${await progressTab.locator(".lab-card.is-solved").count()}, ожидалась 1`,
+    );
+  await progressTab.goto(`${baseUrl}/order.html`);
+  await progressTab.waitForSelector(".lab-meta .pill.solved");
+} catch (error) {
+  failures.push(`progress: ${String(error)}`);
+} finally {
+  await progressTab.close();
 }
 
 await browser.close();

@@ -6339,3 +6339,198 @@ font-size: 12.5px; text-transform: none;
     padding-top: 12px;
   }
 }
+
+/* Lab identity and cross-lab progress. */
+.lab-header {
+  isolation: isolate;
+}
+
+.lab-header-mark {
+  position: absolute;
+  right: 26px;
+  top: 2px;
+  z-index: -1;
+  display: block;
+  color: var(--module-accent, var(--accent));
+  font-family: var(--display);
+  font-size: clamp(96px, 14vw, 180px);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.08em;
+  opacity: 0.08;
+  transform: rotate(-7deg);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.lab-meta .pill.module {
+  border-color: var(--module-accent, var(--accent));
+  background: var(--module-soft, var(--accent-soft));
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.lab-meta .pill.module .facet-glyph {
+  color: var(--module-accent, var(--accent));
+}
+
+.lab-meta .pill.solved {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green);
+  font-weight: 650;
+}
+
+html[data-theme="dark"] .lab-meta .pill.module {
+  background: color-mix(in srgb, var(--module-accent, var(--accent)) 22%, var(--surface-soft));
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .lab-meta .pill.solved {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.card > .hint {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--card));
+  color: var(--ink);
+  font-size: 13.5px;
+}
+
+html[data-theme="dark"] .card > .hint {
+  background: color-mix(in srgb, var(--accent-soft) 28%, var(--surface-soft));
+}
+
+.hub-progress {
+  max-width: 360px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+}
+
+.hub-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hub-progress-head b {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.hub-progress-track {
+  height: 6px;
+  margin-top: 7px;
+  border: 1px solid var(--line);
+  background: var(--paper-deep);
+}
+
+.hub-progress-track i {
+  display: block;
+  width: var(--progress, 0%);
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.hub-progress.is-complete .hub-progress-track i {
+  background: var(--green);
+}
+
+.btn-random {
+  border-style: dashed;
+  background: var(--card);
+}
+
+.btn-random span {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.btn-random:hover {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--acid);
+  color: #101216;
+}
+
+.btn-random:hover span {
+  color: #101216;
+}
+
+.lab-card .solved-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--green);
+  border-radius: 2px;
+  background: var(--green-soft);
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.lab-card.is-top.is-solved .top-star {
+  right: 44px;
+}
+
+.lab-card .go .solved-flag {
+  color: var(--green);
+  font-weight: 650;
+}
+
+@keyframes lab-feedback-pop {
+  from {
+    opacity: 0.35;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lab-app .lab-challenge-feedback.is-ok,
+.lab-app .lab-challenge-solved {
+  animation: lab-feedback-pop 0.22s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-app .lab-challenge-feedback.is-ok,
+  .lab-app .lab-challenge-solved {
+    animation: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .lab-header-mark {
+    right: 8px;
+    top: 4px;
+    font-size: 92px;
+    opacity: 0.06;
+  }
+
+  .hub-progress {
+    max-width: none;
+  }
+}

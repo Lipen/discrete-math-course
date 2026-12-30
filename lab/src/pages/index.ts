@@ -4,6 +4,7 @@ import type { ModuleEntry } from "../catalog";
 import { catalog } from "../catalog";
 import { el, must } from "../core/dom";
 import { getMotion } from "../core/motion";
+import { readLastLabId, readSolvedLabs, readVisitedLabs } from "../core/progress";
 import { FACETS } from "../core/tags";
 
 const listNode = must<HTMLElement>("#module-list");
@@ -14,26 +15,13 @@ const searchNode = must<HTMLInputElement>("#lab-search");
 const summaryNode = must<HTMLElement>("#catalog-summary");
 const emptyNode = must<HTMLElement>("#catalog-empty");
 const resetButton = must<HTMLButtonElement>("#catalog-reset");
+const randomButton = must<HTMLButtonElement>("#random-lab");
+const progressBox = must<HTMLElement>("#hub-progress");
+const progressCount = must<HTMLElement>("#hub-progress-count");
+const progressTrack = must<HTMLElement>("#hub-progress-track");
 
-function readIds(key: string): string[] {
-  try {
-    const raw = localStorage.getItem(key);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-function readLastLabId(): string {
-  try {
-    return localStorage.getItem("dm-lab-last") ?? "";
-  } catch {
-    return "";
-  }
-}
-
-const visitedIds = new Set(readIds("dm-lab-visited"));
+const visitedIds = readVisitedLabs();
+const solvedFiles = readSolvedLabs();
 const lastLab = catalog.byId.get(readLastLabId());
 
 if (lastLab) {
@@ -41,6 +29,20 @@ if (lastLab) {
   continueLink.innerHTML = `<span class="continue-kicker">Продолжить:</span> ${lastLab.title}`;
   heroActions.insertBefore(continueLink, heroActions.firstChild);
 }
+
+const solvedTotal = catalog.labs.filter((lab) => solvedFiles.has(lab.file)).length;
+progressCount.textContent = `${solvedTotal} / ${catalog.labs.length}`;
+progressBox.classList.toggle("is-complete", solvedTotal === catalog.labs.length);
+progressTrack.setAttribute("aria-valuemax", String(catalog.labs.length));
+progressTrack.setAttribute("aria-valuenow", String(solvedTotal));
+progressTrack.style.setProperty("--progress", `${(solvedTotal / catalog.labs.length) * 100}%`);
+
+randomButton.addEventListener("click", () => {
+  const pool = catalog.labs.filter((lab) => lab.id !== lastLab?.id);
+  const labs = pool.length ? pool : catalog.labs;
+  const pick = labs[Math.floor(Math.random() * labs.length)];
+  if (pick) location.href = pick.file;
+});
 
 function moduleVars(moduleInfo: ModuleEntry): string {
   return "--m:" + moduleInfo.accent + ";--m-soft:" + moduleInfo.soft;
@@ -75,7 +77,11 @@ catalog.modules.forEach((moduleInfo, moduleIndex) => {
   block.style.cssText = moduleVars(moduleInfo);
   const labs = catalog.labsOf(moduleInfo.id);
   const seen = labs.filter((lab) => visitedIds.has(lab.id)).length;
-  const progress = seen > 0 ? ' <span class="module-progress">· есть просмотренные</span>' : "";
+  const solved = labs.filter((lab) => solvedFiles.has(lab.file)).length;
+  const progressParts = [];
+  if (seen) progressParts.push(`просмотрено ${seen} из ${labs.length}`);
+  if (solved) progressParts.push(`решено ${solved} из ${labs.length}`);
+  const progress = progressParts.length ? ` <span class="module-progress">· ${progressParts.join(" · ")}</span>` : "";
   block.innerHTML = `
     <div class="module-head">
       <span class="module-index" aria-hidden="true">${String(moduleIndex + 1).padStart(2, "0")}</span>
@@ -90,12 +96,13 @@ catalog.modules.forEach((moduleInfo, moduleIndex) => {
   if (!grid) throw new Error("Нет сетки карточек для модуля " + moduleInfo.id);
   for (const lab of labs) {
     const visited = visitedIds.has(lab.id);
+    const solved = solvedFiles.has(lab.file);
     const tagMarkup = FACETS.map(
       (facet) =>
         `<span class="tag facet-${facet.key}" title="${facet.label}: ${facet.hint}"><span class="facet-glyph" aria-hidden="true">${facet.glyph}</span>${lab.tags[facet.key]}</span>`,
     ).join("");
     const card = el("a", {
-      class: "lab-card" + (lab.top ? " is-top" : "") + (visited ? " is-visited" : ""),
+      class: "lab-card" + (lab.top ? " is-top" : "") + (visited ? " is-visited" : "") + (solved ? " is-solved" : ""),
       href: lab.file,
     });
     card.dataset.top = lab.top ? "1" : "0";
@@ -105,14 +112,21 @@ catalog.modules.forEach((moduleInfo, moduleIndex) => {
       ),
     );
     card.style.cssText = moduleVars(moduleInfo);
+    const flags = [
+      visited ? '<span class="visited-flag">✓ просмотрено</span>' : "",
+      solved ? '<span class="solved-flag">✓ мини-задача</span>' : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
     card.innerHTML = `
       ${lab.top ? '<span class="top-star" title="Эталонная лаборатория"><span aria-hidden="true">★</span><span class="sr-only">эталонная лаборатория</span></span>' : ""}
+      ${solved ? '<span class="solved-badge" title="Мини-задача решена"><span aria-hidden="true">✓</span><span class="sr-only">мини-задача решена</span></span>' : ""}
       <div class="mark">${lab.mark}</div>
       <span class="topic">${lab.topic}</span>
       <h4>${lab.title}</h4>
       <p>${lab.blurb}</p>
       <div class="tags">${tagMarkup}</div>
-      <span class="go">${visited ? '<span class="visited-flag">✓ просмотрено</span> · ' : ""}Открыть →</span>
+      <span class="go">${flags ? `${flags} · ` : ""}Открыть →</span>
     `;
     grid.appendChild(card);
   }

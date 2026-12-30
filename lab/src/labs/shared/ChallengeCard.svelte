@@ -2,6 +2,7 @@
   import Formula from "./Formula.svelte";
   import MathText from "./MathText.svelte";
   import Panel from "./Panel.svelte";
+  import { markCurrentChallengeSolved } from "../../core/progress";
   import { isChallengeAnswer } from "./challenge";
 
   interface HelpContent {
@@ -60,6 +61,7 @@
     if (isChallengeAnswer(value, accepted)) {
       kind = "ok";
       revealed = true;
+      markCurrentChallengeSolved();
       return;
     }
     kind = "bad";

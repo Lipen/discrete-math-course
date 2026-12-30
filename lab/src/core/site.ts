@@ -3,6 +3,7 @@
 import type { Catalog, LabEntry } from "../catalog";
 import { $, $$, el } from "./dom";
 import { getMotion, initMotion, onMotion, setMotion } from "./motion";
+import { markLabVisited, readSolvedLabs } from "./progress";
 import { FACETS } from "./tags";
 
 const THEME_ICONS = `
@@ -12,21 +13,6 @@ const THEME_ICONS = `
 
 const THEME_NAMES = { light: "светлая", dark: "тёмная" } as const;
 const THEME_ORDER = ["light", "dark"] as const;
-
-function recordVisit(id: string): void {
-  try {
-    localStorage.setItem("dm-lab-last", id);
-    const raw = localStorage.getItem("dm-lab-visited");
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    const ids = Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
-    if (!ids.includes(id)) {
-      ids.push(id);
-      localStorage.setItem("dm-lab-visited", JSON.stringify(ids));
-    }
-  } catch {
-    // Storage can be unavailable; visiting a lab still works without progress memory.
-  }
-}
 
 export function mountSiteBar(catalog: Catalog): void {
   initMotion();
@@ -41,7 +27,7 @@ export function mountSiteBar(catalog: Catalog): void {
     document.body.style.setProperty("--module-soft", moduleInfo.soft);
     document.body.style.setProperty("--accent", moduleInfo.accent);
     document.body.style.setProperty("--accent-soft", moduleInfo.soft);
-    recordVisit(currentLab.id);
+    markLabVisited(currentLab.id);
   }
 
   if (!document.querySelector(".sitebar")) sitebar();
@@ -194,32 +180,46 @@ export function mountSiteBar(catalog: Catalog): void {
 
   function decorateHeader(current: LabEntry): void {
     const header = $(".lab-header");
-    if (header) {
-      let meta = header.querySelector<HTMLElement>(".lab-meta");
-      const hadMeta = Boolean(meta);
-      if (!meta) {
-        meta = el("div", { class: "lab-meta" });
-        const lead = header.querySelector(".lead");
-        const leadParent = lead?.parentNode;
-        if (lead && leadParent) leadParent.insertBefore(meta, lead.nextSibling);
-        else header.appendChild(meta);
+    if (!header) return;
+    if (!header.querySelector(".lab-header-mark")) {
+      const mark = el("span", { class: "lab-header-mark", "aria-hidden": "true", text: current.mark });
+      header.prepend(mark);
+    }
+    let meta = header.querySelector<HTMLElement>(".lab-meta");
+    const hadMeta = Boolean(meta);
+    if (!meta) {
+      meta = el("div", { class: "lab-meta" });
+      const lead = header.querySelector(".lead");
+      const leadParent = lead?.parentNode;
+      if (lead && leadParent) leadParent.insertBefore(meta, lead.nextSibling);
+      else header.appendChild(meta);
+    }
+    if (!meta.querySelector(".pill.module")) {
+      const moduleInfo = catalog.moduleOf(current.module);
+      const modulePill = el("span", { class: "pill module", title: moduleInfo.name });
+      modulePill.innerHTML = `<span class="facet-glyph" aria-hidden="true">■</span>${moduleInfo.short}`;
+      meta.prepend(modulePill);
+    }
+    if (!hadMeta) {
+      for (const facet of FACETS) {
+        const pill = el("span", {
+          class: `pill facet-${facet.key}`,
+          title: `${facet.label}: ${facet.hint}`,
+        });
+        pill.setAttribute("aria-label", `${facet.label}: ${current.tags[facet.key]}`);
+        pill.innerHTML = `<span class="facet-glyph" aria-hidden="true">${facet.glyph}</span>${current.tags[facet.key]}`;
+        meta.appendChild(pill);
       }
-      if (!hadMeta) {
-        for (const facet of FACETS) {
-          const pill = el("span", {
-            class: `pill facet-${facet.key}`,
-            title: `${facet.label}: ${facet.hint}`,
-          });
-          pill.setAttribute("aria-label", `${facet.label}: ${current.tags[facet.key]}`);
-          pill.innerHTML = `<span class="facet-glyph" aria-hidden="true">${facet.glyph}</span>${current.tags[facet.key]}`;
-          meta.appendChild(pill);
-        }
-      }
-      if (current.top && !meta.querySelector(".pill.top")) {
-        const star = el("span", { class: "pill top" });
-        star.innerHTML = '<span aria-hidden="true">★</span> эталон';
-        meta.prepend(star);
-      }
+    }
+    if (current.top && !meta.querySelector(".pill.top")) {
+      const star = el("span", { class: "pill top" });
+      star.innerHTML = '<span aria-hidden="true">★</span> эталон';
+      meta.prepend(star);
+    }
+    if (readSolvedLabs().has(current.file) && !meta.querySelector(".pill.solved")) {
+      const solved = el("span", { class: "pill solved" });
+      solved.innerHTML = '<span aria-hidden="true">✓</span> мини-задача';
+      meta.appendChild(solved);
     }
   }
 }
