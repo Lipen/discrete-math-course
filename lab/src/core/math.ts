@@ -69,6 +69,17 @@ export function scanMath(root: ParentNode = document): void {
   });
 }
 
+function wrapSelectableCopy(event: Event): void {
+  const target = event.target;
+  if (!(target instanceof HTMLElement) || target.tagName !== "MATHWRIGHT-FORMULA") return;
+  if (!target.hasAttribute("selectable") || target.getAttribute("copy") === "unicodemath") return;
+  const layer = target.shadowRoot?.querySelector<HTMLElement>(".mw-text-layer");
+  const raw = layer?.textContent ?? "";
+  if (!layer || !raw || raw.startsWith("$")) return;
+  const delimiter = target.hasAttribute("display") ? "$$" : "$";
+  layer.textContent = `${delimiter}${raw}${delimiter}`;
+}
+
 function scanWhenReady(): void {
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => scanMath(document));
@@ -77,4 +88,5 @@ function scanWhenReady(): void {
   }
 }
 
+document.addEventListener("mathwright-render", wrapSelectableCopy);
 scanWhenReady();

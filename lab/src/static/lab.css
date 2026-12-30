@@ -843,11 +843,11 @@ overflow-x: auto; overflow-y: hidden; padding: 2px 0;
 .lab-main > .card mathwright-formula {
   display: inline-block;
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
 }
 .lab-main > .card mathwright-formula[display] {
   display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 .status mathwright-formula[display] {
   margin: 0;
