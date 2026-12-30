@@ -1,10 +1,36 @@
 /* Mathwright bridge: render formulas and upgrade [data-tex] nodes. */
 
+import type { MathwrightEngine } from "@mathwright/wasm";
 import type { MathwrightFormulaElement } from "@mathwright/wasm/element";
 import { el } from "./dom";
 import { TEXT_FONT_URL } from "./text-font";
 
 export type FormulaCopyMode = "tex" | "unicodemath" | "mathml";
+
+let exportEngine: Promise<MathwrightEngine> | null = null;
+
+function unicodemathEngine(): Promise<MathwrightEngine> {
+  exportEngine ??= (async () => {
+    // Static import would load the WASM engine on every page; the UnicodeMath action is its only consumer.
+    const module = await import("@mathwright/wasm");
+    await module.default();
+    return new module.MathwrightEngine({ cacheEntries: 4 });
+  })().catch((error) => {
+    exportEngine = null;
+    throw error;
+  });
+  return exportEngine;
+}
+
+async function unicodemathFor(source: string): Promise<string | null> {
+  if (!source) return null;
+  try {
+    const engine = await unicodemathEngine();
+    return engine.exportText(source, "unicodemath", { format: "tex" }).text;
+  } catch {
+    return null;
+  }
+}
 
 export async function formulaCopyText(
   element: MathwrightFormulaElement | null,
@@ -15,40 +41,6 @@ export async function formulaCopyText(
   if (mode === "tex") return element.getTeX();
   if (mode === "mathml") return element.getMathML();
   return unicodemathFor(source);
-}
-
-async function unicodemathFor(source: string): Promise<string | null> {
-  if (typeof document === "undefined" || !source) return null;
-  const clone = document.createElement("mathwright-formula") as MathwrightFormulaElement;
-  clone.setAttribute("source", source);
-  clone.setAttribute("text-font-url", TEXT_FONT_URL);
-  clone.setAttribute("selectable", "");
-  clone.setAttribute("copy", "unicodemath");
-  clone.setAttribute("aria-hidden", "true");
-  clone.style.cssText =
-    "position:fixed;left:-9999px;top:0;width:0;height:0;overflow:hidden;pointer-events:none;visibility:hidden";
-  const { promise, resolve } = Promise.withResolvers<string | null>();
-  let settled = false;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const finish = (text: string | null) => {
-    if (settled) return;
-    settled = true;
-    clearTimeout(timer);
-    clone.remove();
-    resolve(text);
-  };
-  timer = setTimeout(() => finish(null), 4000);
-  clone.addEventListener(
-    "mathwright-render",
-    () => {
-      const layer = clone.shadowRoot?.querySelector(".mw-text-layer")?.textContent ?? null;
-      finish(layer);
-    },
-    { once: true },
-  );
-  clone.addEventListener("mathwright-error", () => finish(null), { once: true });
-  document.body.append(clone);
-  return promise;
 }
 
 function formula(tex: string, display: boolean): HTMLElement {
