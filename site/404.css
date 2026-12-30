@@ -1,7 +1,5 @@
 /* 404: Diogenes cave. Loaded only by 404.html. */
 
-:root { --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "URW Palladio L", Georgia, serif; }
-
 main.di { max-width: none; margin: 0; padding: 0; }
 .torch {
   position: fixed;
@@ -64,8 +62,8 @@ main.di { max-width: none; margin: 0; padding: 0; }
 .di .inner { width: min(100% - 2.5rem, 60rem); margin: 0 auto; }
 .di h1 {
   margin: 0 0 0.9rem;
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--sans);
+  font-weight: 650;
   font-size: clamp(2.5rem, 4.6vw, 3.6rem);
   line-height: 1.02;
   letter-spacing: -0.03em;
@@ -75,7 +73,7 @@ main.di { max-width: none; margin: 0; padding: 0; }
   display: block;
   margin-left: 1.2ch;
   font-style: italic;
-  font-weight: 400;
+  font-weight: 650;
   color: #a86f24;
 }
 :root[data-theme="dark"] .di h1 em { color: #e0b36a; }

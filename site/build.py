@@ -506,7 +506,7 @@ CAVE_SCENE = """<svg class="cave-scene" viewBox="0 0 600 600" aria-hidden="true"
     <circle class="mote" cx="482" cy="390" r="1.4" opacity=".3"/>
     <circle class="mote" cx="522" cy="342" r="1.8" opacity=".35"/>
   </g>
-  <text x="450" y="365" class="relic" text-anchor="middle" font-family="Iowan Old Style, Palatino Linotype, Book Antiqua, Georgia, serif" font-size="96" font-weight="400" letter-spacing="-1" fill="#f0b45a">404</text>
+  <text x="450" y="365" class="relic" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="96" font-weight="600" letter-spacing="-1" fill="#f0b45a">404</text>
   <line x1="402" y1="386" x2="498" y2="386" stroke="#f0b45a" stroke-opacity=".35" stroke-width="1.2"/>
   <text x="450" y="410" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="600" letter-spacing="2.6" fill="#f0b45a" opacity=".68">СТРАНИЦА НЕ НАЙДЕНА</text>
   <circle cx="150" cy="360" r="90" fill="url(#glow)" class="lamp-glow"/>
