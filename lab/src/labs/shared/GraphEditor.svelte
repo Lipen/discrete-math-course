@@ -13,6 +13,7 @@
     nodeClass = "",
     edgeClass = "",
     labelClass = "",
+    edgeLabelClass = "",
     subLabelClass = "",
     startArrowClass = "",
     startLabelClass = "",
@@ -35,6 +36,8 @@
     onNodesChange = null,
     onAddNode = () => {},
     onCreateEdge = () => {},
+    onNodeDelete = null,
+    onEdgeDelete = null,
     onNodeHover = null,
     onNodeClick = null,
     onEdgeHover = null,
@@ -83,7 +86,7 @@
     const id = edgeHoverPointer ?? edgeHoverFocus;
     return id !== null && edges.some((edge) => edge.id === id && edge.interactive !== false) ? id : null;
   });
-  const edgeHitInteractive = $derived(Boolean(onEdgeClick || onEdgeDoubleClick || onEdgeLabelChange));
+  const edgeHitInteractive = $derived(Boolean(onEdgeClick || onEdgeDoubleClick || onEdgeLabelChange || onEdgeDelete));
   const edgeDragEnabled = $derived(Boolean(edgeDraggable));
 
   $effect(() => {
@@ -514,6 +517,12 @@
   }
 
   function activateEdgeByKey(event, edge) {
+    if ((event.key === "Delete" || event.key === "Backspace") && onEdgeDelete) {
+      event.preventDefault();
+      event.stopPropagation();
+      onEdgeDelete(edge.id);
+      return;
+    }
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
     event.stopPropagation();
@@ -563,6 +572,12 @@
   function moveNodeByKey(event, node) {
     if (event.key === "Escape") {
       cancelConnect();
+      return;
+    }
+    if ((event.key === "Delete" || event.key === "Backspace") && onNodeDelete) {
+      event.preventDefault();
+      event.stopPropagation();
+      onNodeDelete(node.id);
       return;
     }
     if (connectMode) {
@@ -699,6 +714,7 @@
           {#if allowConnect}Ctrl-протяжка — ребро{/if}
           {#if allowConnect && canDrag} · {/if}
           {#if canDrag}перетаскивание / стрелки{/if}
+          {#if (canDrag || allowConnect) && (onNodeDelete || onEdgeDelete)} · Delete — удалить{/if}
         {/if}
       </span>
     </div>
@@ -760,7 +776,7 @@
           />
           {#if view.edge.label !== undefined && view.edge.label !== ""}
             <text
-              class={`graph-edge-label ${labelClass}${view.edge.labelClass ? " " + view.edge.labelClass : ""}${activeEdgeId === view.edge.id ? " is-active" : ""}`}
+              class={`graph-edge-label ${edgeLabelClass || labelClass}${view.edge.labelClass ? " " + view.edge.labelClass : ""}${activeEdgeId === view.edge.id ? " is-active" : ""}`}
               x={view.labelX}
               y={view.labelY}
               text-anchor="middle"

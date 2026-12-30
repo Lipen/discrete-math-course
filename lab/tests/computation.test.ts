@@ -22,6 +22,7 @@ import {
   parseNfaTargets,
   parseTmTransitionCell,
   removeNfaState,
+  removeNfaTransitionPair,
   removeTmState,
   runDfa,
   runNfa,
@@ -208,6 +209,10 @@ describe("nondeterministic automata", () => {
     expect(setNfaTransition(edited, 0, NFA_EPSILON_INDEX, [2]).transitions[0][2]).toEqual([2]);
     expect(setNfaAccepting(edited, 0, true).accepting[0]).toBe(true);
     expect(setNfaStart(edited, 2).start).toBe(2);
+    const withoutPair = removeNfaTransitionPair(base, 0, 1);
+    expect(withoutPair.transitions[0][0]).toEqual([0]);
+    expect(withoutPair.transitions[0][1]).toEqual([0]);
+    expect(base.transitions[0][0]).toEqual([0, 1]);
 
     const added = addNfaState(base, "q3");
     expect(added.error).toBeNull();

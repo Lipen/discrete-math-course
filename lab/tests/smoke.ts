@@ -1212,6 +1212,24 @@ for (const page of pages) {
       await tab.waitForTimeout(100);
       if ((await tab.locator(".graph-relayout").count()) !== 1)
         failures.push(`${page}: режим пружин не показал кнопку пересчёта`);
+      await tab.getByRole("button", { name: "НКА и ε", exact: true }).click();
+      await tab.waitForSelector(".theory-nfa .graph-editor-svg");
+      if ((await tab.locator(".theory-nfa .nfa-node").count()) !== 3) failures.push(`${page}: НКА не из 3 состояний`);
+      if ((await tab.locator(".theory-nfa .nfa-edge").count()) !== 3) failures.push(`${page}: НКА не из 3 рёбер`);
+      const nfaBefore = await tab.locator(".theory-nfa .nfa-node").count();
+      await tab.locator(".theory-nfa .graph-editor-svg").dblclick({ position: { x: 500, y: 260 } });
+      await tab.waitForTimeout(120);
+      if ((await tab.locator(".theory-nfa .nfa-node").count()) !== nfaBefore + 1)
+        failures.push(`${page}: двойной клик не добавил состояние НКА`);
+      if ((await tab.locator(".theory-nfa .nfa-edit-table tbody tr").count()) !== nfaBefore + 1)
+        failures.push(`${page}: новое состояние НКА не попало в таблицу`);
+      await tab.locator(".theory-nfa .nfa-node").last().focus();
+      await tab.keyboard.press("Delete");
+      await tab.waitForTimeout(120);
+      if ((await tab.locator(".theory-nfa .nfa-node").count()) !== nfaBefore)
+        failures.push(`${page}: Delete не удалил состояние НКА`);
+      if ((await tab.locator(".theory-nfa .nfa-edit-table tbody tr").count()) !== nfaBefore)
+        failures.push(`${page}: удалённое состояние НКА осталось в таблице`);
     }
 
     if (page === "flow.html") {

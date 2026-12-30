@@ -452,6 +452,15 @@ export function setNfaTransition(
   return next;
 }
 
+export function removeNfaTransitionPair(nfa: NfaDefinition, from: number, to: number): NfaDefinition {
+  if (from < 0 || from >= nfa.states.length || to < 0 || to >= nfa.states.length) {
+    return cloneNfa(nfa);
+  }
+  const next = cloneNfa(nfa);
+  next.transitions[from] = next.transitions[from].map((bucket) => bucket.filter((target) => target !== to));
+  return next;
+}
+
 export function setNfaStart(nfa: NfaDefinition, index: number): NfaDefinition {
   if (!Number.isInteger(index) || index < 0 || index >= nfa.states.length) return cloneNfa(nfa);
   return { ...cloneNfa(nfa), start: index };

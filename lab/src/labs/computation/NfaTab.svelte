@@ -1,6 +1,7 @@
 <script>
   import { pluralRu } from "../../domain/counting";
   import Formula from "../shared/Formula.svelte";
+  import GraphEditor from "../shared/GraphEditor.svelte";
   import MathText from "../shared/MathText.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
@@ -19,6 +20,7 @@
     nfaPresetById,
     parseNfaTargets,
     removeNfaState,
+    removeNfaTransitionPair,
     runNfa,
     runSubsetDfa,
     setNfaAccepting,
@@ -69,6 +71,7 @@
   let cellText = $state({});
   let cellErrors = $state({});
   let stateError = $state(null);
+  let positions = $state(positionsForPreset(initial));
 
   const wordError = $derived(binaryWordError(word));
   const run = $derived(runNfa(nfa, wordError ? "" : word));
@@ -114,64 +117,38 @@
     });
   }
 
-  function edgeGeometry(fromIndex, toIndex, positions, keys) {
-    const radius = 28;
-    const from = positions[fromIndex];
-    const to = positions[toIndex];
-    if (!from || !to) return { d: "", labelX: 0, labelY: 0 };
-    if (fromIndex === toIndex) {
-      const yBase = from.y - radius + 1;
-      const top = Math.max(6, from.y - radius - 54);
-      return {
-        d: `M ${from.x - 10} ${yBase} C ${from.x - 52} ${top} ${from.x + 52} ${top} ${from.x + 10} ${yBase}`,
-        labelX: from.x,
-        labelY: Math.max(12, top - 5),
-      };
-    }
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const ux = dx / length;
-    const uy = dy / length;
-    const sx = from.x + ux * radius;
-    const sy = from.y + uy * radius;
-    const ex = to.x - ux * radius;
-    const ey = to.y - uy * radius;
-    const reverseKey = `${toIndex}->${fromIndex}`;
-    const bend = keys.has(reverseKey) ? 1 : 0;
-    const nx = -uy;
-    const ny = ux;
-    const curveOffset = bend * 30;
-    const cx = (from.x + to.x) / 2 + nx * curveOffset;
-    const cy = (from.y + to.y) / 2 + ny * curveOffset;
-    const labelOffset = bend === 0 ? -11 : bend * 24;
-    return {
-      d: `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`,
-      labelX: (from.x + to.x) / 2 + nx * labelOffset,
-      labelY: (from.y + to.y) / 2 + ny * labelOffset,
-    };
+  function positionsForPreset(preset) {
+    const fixed = PRESET_POSITIONS[preset.id];
+    const fallback = positionsFor(preset.states);
+    return Object.fromEntries(
+      preset.states.map((name, index) => [name, fixed?.[index] ?? fallback[index] ?? { x: 310, y: 170 }]),
+    );
   }
 
-  const diagram = $derived.by(() => {
-    const positions = positionsFor(nfa.states);
+  function edgeKey(fromName, toName) {
+    return JSON.stringify([fromName, toName]);
+  }
+
+  const graphEdges = $derived.by(() => {
     const grouped = new Map();
     nfa.transitions.forEach((row, from) => {
       row.forEach((targets, symbol) => {
         targets.forEach((to) => {
           if (to < 0 || to >= nfa.states.length) return;
-          const key = `${from}->${to}`;
+          const fromName = nfa.states[from];
+          const toName = nfa.states[to];
+          const key = edgeKey(fromName, toName);
           let edge = grouped.get(key);
           if (!edge) {
-            edge = { key, from, to, symbols: new Set() };
+            edge = { id: key, from: fromName, to: toName, fromIndex: from, toIndex: to, symbols: new Set() };
             grouped.set(key, edge);
           }
           edge.symbols.add(symbol);
         });
       });
     });
-    const keys = new Set(grouped.keys());
     const active = activeStep;
-    const edges = [...grouped.values()].map((edge) => {
+    return [...grouped.values()].map((edge) => {
       const label = [...edge.symbols]
         .sort((a, b) => a - b)
         .map((symbol) => NFA_SYMBOLS[symbol])
@@ -179,20 +156,32 @@
       const isActive = Boolean(
         active &&
           edge.symbols.has(active.symbol) &&
-          active.before.includes(edge.from) &&
-          active.moved.includes(edge.to),
+          active.before.includes(edge.fromIndex) &&
+          active.moved.includes(edge.toIndex),
       );
+      const isEpsilon = edge.symbols.size === 1 && edge.symbols.has(NFA_EPSILON_INDEX);
       return {
-        ...edge,
-        ...edgeGeometry(edge.from, edge.to, positions, keys),
+        id: edge.id,
+        from: edge.from,
+        to: edge.to,
         label,
-        isEpsilon:
-          edge.symbols.size === 1 && edge.symbols.has(NFA_EPSILON_INDEX),
-        active: isActive,
+        className: [isEpsilon ? "is-eps" : "", isActive ? "is-active" : ""].filter(Boolean).join(" "),
+        labelClass: isActive ? "is-active" : "",
       };
     });
-    return { positions, edges };
   });
+
+  const graphNodes = $derived(
+    nfa.states.map((name, index) => ({
+      id: name,
+      label: name,
+      x: positions[name]?.x ?? 310,
+      y: positions[name]?.y ?? 170,
+      accepting: nfa.accepting[index] ?? false,
+      className: currentSet.includes(index) ? "is-current" : "",
+      ariaLabel: `Состояние ${name}${currentSet.includes(index) ? ", текущее" : ""}${nfa.accepting[index] ? ", принимающее" : ""}`,
+    })),
+  );
 
   function formatSet(indices, states) {
     if (!indices || indices.length === 0) return "∅";
@@ -210,6 +199,7 @@
     const preset = nfaPresetById(id);
     if (!preset) return;
     nfa = cloneNfa(preset);
+    positions = positionsForPreset(preset);
     word = "1001";
     step = 0;
     cellText = {};
@@ -217,7 +207,18 @@
     stateError = null;
   }
 
-  function addState() {
+  function clearTableDrafts() {
+    cellText = {};
+    cellErrors = {};
+  }
+
+  function markCustomEdit() {
+    presetId = "custom";
+    step = 0;
+    clearTableDrafts();
+  }
+
+  function addState(point = null) {
     if (nfa.states.length >= MAX_EDIT_STATES) {
       stateError = `Не больше ${MAX_EDIT_STATES} состояний: перебор подмножеств станет слишком большим.`;
       return;
@@ -229,23 +230,65 @@
       return;
     }
     nfa = result.nfa;
+    const fallback = positionsFor(result.nfa.states).at(-1) ?? { x: 310, y: 170 };
+    positions = { ...positions, [name]: point ?? fallback };
     stateError = null;
     presetId = "custom";
     step = 0;
   }
 
   function removeState(index) {
+    const removedName = nfa.states[index];
     const result = removeNfaState(nfa, index);
     if (result.error) {
       stateError = result.error;
       return;
     }
     nfa = result.nfa;
-    cellText = {};
-    cellErrors = {};
+    const nextPositions = { ...positions };
+    delete nextPositions[removedName];
+    positions = nextPositions;
+    clearTableDrafts();
     stateError = null;
     presetId = "custom";
     step = 0;
+  }
+
+  function setPositions(nextNodes) {
+    const next = { ...positions };
+    for (const node of nextNodes) next[node.id] = { x: node.x, y: node.y };
+    positions = next;
+  }
+
+  function removeNode(name) {
+    const index = nfa.states.indexOf(name);
+    if (index >= 0) removeState(index);
+  }
+
+  function createGraphEdge(fromName, toName, option) {
+    const from = nfa.states.indexOf(fromName);
+    const to = nfa.states.indexOf(toName);
+    if (from < 0 || to < 0) return;
+    const symbol = option === "ε" ? NFA_EPSILON_INDEX : Number(option);
+    if (!Number.isInteger(symbol) || symbol < 0 || symbol > NFA_EPSILON_INDEX) return;
+    const current = nfa.transitions[from]?.[symbol] ?? [];
+    nfa = setNfaTransition(nfa, from, symbol, [...current, to]);
+    markCustomEdit();
+  }
+
+  function deleteGraphEdge(id) {
+    let endpoints;
+    try {
+      endpoints = JSON.parse(id);
+    } catch {
+      return;
+    }
+    if (!Array.isArray(endpoints) || endpoints.length !== 2) return;
+    const from = nfa.states.indexOf(endpoints[0]);
+    const to = nfa.states.indexOf(endpoints[1]);
+    if (from < 0 || to < 0) return;
+    nfa = removeNfaTransitionPair(nfa, from, to);
+    markCustomEdit();
   }
 
   function setStart(index) {
@@ -312,7 +355,7 @@
       title: "НКА и подмножества",
       summary: "Недетерминированный автомат с ε-переходами; по шагам видно множество состояний и построенный ДКА.",
       details: [
-        "В таблице задаются переходы НКА, ε-переходы дают замыкание после каждого шага.",
+        "Диаграмма и таблица — один и тот же НКА: вершины и переходы можно тащить, добавлять и удалять, а таблица показывает точные цели по каждому символу.",
         "Режим «Результат» сразу показывает принято/отвергнуто и множество состояний после всего слова.",
         "Режим «По шагам» показывает текущее множество и соответствующий ДКА после каждого символа.",
         "Проверка эквивалентности строит подмножества НКА и сравнивает их с ДКА.",
@@ -351,7 +394,7 @@
         />
       {/if}
     </div>
-    <p class="theory-note">{presetId === "custom" ? "НКА изменён: правьте таблицу, старт и принимающие состояния." : nfaPresetById(presetId)?.description}</p>
+    <p class="theory-note">{presetId === "custom" ? "НКА изменён: правьте граф или таблицу, старт и принимающие состояния." : nfaPresetById(presetId)?.description}</p>
     <div class={`theory-status nfa-result ${wordError ? "is-bad" : atEnd ? (run.accepted ? "is-ok" : "is-bad") : ""}`} role="status">
       {#if wordError}
         <b>ошибка ввода</b>
@@ -374,51 +417,41 @@
           </div>
           <span class="theory-formula"><Formula tex={String.raw`\delta: Q \times \{0,1,\varepsilon\} \to \mathcal{P}(Q)`} /></span>
         </div>
-        <div class="nfa-diagram-wrap">
-          <svg class="nfa-diagram" viewBox="0 0 620 320" role="img" aria-label={`Диаграмма НКА: ${nfa.states.join(", ")}`}>
-            <defs>
-              <marker id="nfa-arrow" viewBox="0 0 9 7" refX="8" refY="3.5" markerWidth="7" markerHeight="6" orient="auto-start-reverse">
-                <path class="nfa-arrow-head" d="M0,0 L9,3.5 L0,7 z" />
-              </marker>
-              <marker id="nfa-arrow-active" viewBox="0 0 9 7" refX="8" refY="3.5" markerWidth="7" markerHeight="6" orient="auto-start-reverse">
-                <path class="nfa-arrow-head is-active" d="M0,0 L9,3.5 L0,7 z" />
-              </marker>
-            </defs>
-            {#if diagram.positions[nfa.start]}
-              {@const startPos = diagram.positions[nfa.start]}
-              <line class="nfa-start-arrow" x1={Math.max(4, startPos.x - 68)} y1={startPos.y} x2={startPos.x - 31} y2={startPos.y} marker-end="url(#nfa-arrow)" />
-              <text class="nfa-start-label" x={Math.max(4, startPos.x - 68)} y={startPos.y - 7}>старт</text>
-            {/if}
-            {#each diagram.edges as edge (edge.key)}
-              <path
-                class={`nfa-edge${edge.isEpsilon ? " is-eps" : ""}${edge.active ? " is-active" : ""}`}
-                d={edge.d}
-                marker-end={`url(#${edge.active ? "nfa-arrow-active" : "nfa-arrow"})`}
-              />
-              <text class={`nfa-edge-label${edge.active ? " is-active" : ""}`} x={edge.labelX} y={edge.labelY} text-anchor="middle">{edge.label}</text>
-            {/each}
-            {#each diagram.positions as position, index (index)}
-              {@const name = nfa.states[index] ?? ""}
-              <g
-                class={`nfa-node${currentSet.includes(index) ? " is-current" : ""}${nfa.accepting[index] ? " is-accepting" : ""}`}
-                transform={`translate(${position.x} ${position.y})`}
-              >
-                {#if nfa.accepting[index]}
-                  <circle class="nfa-accept-ring" r="33" />
-                {/if}
-                <circle class="nfa-node-circle" r="28" />
-                <text class="nfa-node-label" x="0" y="1" text-anchor="middle" dominant-baseline="middle">{name}</text>
-              </g>
-            {/each}
-          </svg>
-        </div>
+        <GraphEditor
+          nodes={graphNodes}
+          edges={graphEdges}
+          width={600}
+          height={320}
+          nodeRadius={28}
+          nodeClass="nfa-node"
+          labelClass="nfa-node-label"
+          edgeLabelClass="nfa-edge-label"
+          edgeClass="nfa-edge"
+          startNodeId={nfa.states[nfa.start] ?? null}
+          edgePadding={3}
+          singleEdgeCurve={0.55}
+          edgeOptions={[
+            { id: "ε", label: "ε" },
+            { id: "0", label: "0" },
+            { id: "1", label: "1" },
+          ]}
+          edgeModalTitle="Новый переход НКА"
+          edgeModalDescription="Выберите символ: ε — переход без чтения, 0 или 1 — чтение буквы."
+          svgClass="nfa-graph-svg"
+          svgAriaLabel={`Диаграмма НКА: ${nfa.states.join(", ")}`}
+          onNodesChange={setPositions}
+          onAddNode={addState}
+          onCreateEdge={createGraphEdge}
+          onNodeDelete={removeNode}
+          onEdgeDelete={deleteGraphEdge}
+        />
         <div class="theory-legend">
           <span><i class="theory-swatch theory-swatch-start"></i>стартовое состояние</span>
           <span><i class="theory-swatch theory-swatch-accept"></i>двойной круг — принимающее</span>
           <span><i class="theory-swatch theory-swatch-current"></i>текущее множество</span>
           <span><i class="nfa-legend-dash"></i>ε-ребро</span>
         </div>
-        <p class="theory-note">Стрелка помечена символом; «ε» — шаг без чтения. Текущее множество и пройденные переходы подсвечиваются по шагам слова.</p>
+        <p class="theory-note">Двойной клик по полю добавляет состояние, «соединить» или Ctrl-протяжка добавляет переход, Delete удаляет выбранную вершину или ребро. В таблице тот же автомат правится по клеткам.</p>
       </Panel>
 
       <Panel class="nfa-edit-panel">
@@ -427,7 +460,7 @@
             <div class="eyebrow">Редактор</div>
             <h2>Состояния и переходы</h2>
           </div>
-          <button type="button" class="nfa-add-state" onclick={addState} disabled={nfa.states.length >= MAX_EDIT_STATES}>Добавить состояние</button>
+          <button type="button" class="nfa-add-state" onclick={() => addState()} disabled={nfa.states.length >= MAX_EDIT_STATES}>Добавить состояние</button>
         </div>
         {#if stateError}
           <div class="theory-warning">{stateError}</div>

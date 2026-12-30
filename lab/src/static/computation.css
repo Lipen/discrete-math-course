@@ -614,24 +614,6 @@
   width: 190px;
   max-width: 100%;
 }
-.lab-app .nfa-diagram-wrap {
-  margin: 4px 0 10px;
-  padding: 4px;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  background: var(--surface);
-}
-.lab-app .nfa-diagram {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.lab-app .nfa-edge {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 1.8;
-}
 .lab-app .nfa-edge.is-eps {
   stroke-dasharray: 5 4;
 }
@@ -639,55 +621,19 @@
   stroke: var(--accent);
   stroke-width: 3;
 }
-.lab-app .nfa-arrow-head {
-  fill: var(--line);
-}
-.lab-app .nfa-arrow-head.is-active {
-  fill: var(--accent);
-}
-.lab-app .nfa-start-arrow {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-}
-.lab-app .nfa-start-label {
-  fill: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-}
-.lab-app .nfa-edge-label {
-  fill: var(--ink);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 700;
-  paint-order: stroke;
-  stroke: var(--surface);
-  stroke-width: 4px;
-  stroke-linejoin: round;
-}
 .lab-app .nfa-edge-label.is-active {
   fill: var(--accent);
 }
-.lab-app .nfa-node-circle {
-  fill: var(--surface);
-  stroke: var(--line);
-  stroke-width: 1.8;
-}
-.lab-app .nfa-node.is-current .nfa-node-circle {
-  stroke: var(--accent);
-  stroke-width: 3;
-  fill: var(--accent-soft);
-}
-.lab-app .nfa-accept-ring {
-  fill: none;
-  stroke: var(--green);
-  stroke-width: 1.5;
-}
 .lab-app .nfa-node-label {
-  fill: var(--ink);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 13px;
+}
+@media (max-width: 620px) {
+  .lab-app .nfa-node-label {
+    font-size: 28px;
+  }
+  .lab-app .nfa-edge-label {
+    font-size: 24px;
+  }
 }
 .lab-app .nfa-legend-dash {
   display: inline-block;
