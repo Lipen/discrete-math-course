@@ -1593,6 +1593,28 @@ for (const page of pages) {
       await tab.waitForTimeout(80);
       if (!((await tab.locator("#regex-word-status").textContent()) ?? "").includes("принято"))
         failures.push(`${page}: слово aabb не принято после исправления regex`);
+      const traceFull = (await tab.locator("#regex-trace-position").textContent()) ?? "";
+      if (!traceFull.includes("прочитано 4 из 4"))
+        failures.push(`${page}: полная трасса слова не показана (${traceFull})`);
+      if ((await tab.locator(".regex-trace-chip.is-current").count()) !== 1)
+        failures.push(`${page}: в трассе не подсвечена текущая вершина`);
+      await tab.click("#regex-trace-prev");
+      await tab.waitForTimeout(60);
+      const traceBack = (await tab.locator("#regex-trace-position").textContent()) ?? "";
+      if (!traceBack.includes("прочитано 3 из 4"))
+        failures.push(`${page}: шаг назад не перевёл трассу на 3 из 4 (${traceBack})`);
+      if ((await tab.locator(".regex-graph-svg .graph-node.is-current").count()) !== 1)
+        failures.push(`${page}: диаграмма не подсветила вершину выбранного шага`);
+      await tab.locator(".regex-trace-chip").first().click();
+      await tab.waitForTimeout(60);
+      const traceStart = (await tab.locator("#regex-trace-position").textContent()) ?? "";
+      if (!traceStart.includes("прочитано 0 из 4"))
+        failures.push(`${page}: клик по начальному состоянию трассы не сработал`);
+      await tab.click("#regex-trace-next");
+      await tab.waitForTimeout(60);
+      const traceForward = (await tab.locator("#regex-trace-position").textContent()) ?? "";
+      if (!traceForward.includes("прочитано 1 из 4")) failures.push(`${page}: шаг вперёд не перевёл трассу на 1 из 4`);
+      await tab.fill("#regex-word", "ab");
       await tab.getByRole("button", { name: "Минимальный ДКА", exact: true }).click();
       await tab.waitForTimeout(80);
       await tab.getByRole("button", { name: "ab", exact: true }).click();

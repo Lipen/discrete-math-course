@@ -67,6 +67,21 @@ describe("Hilbert hotel diagram", () => {
     expect(svg).toContain("hotel-token");
   });
 
+  test("diagram reports occupied rooms and tight viewBox", () => {
+    const waiting = stateFor("one", 1, 2);
+    expect(waiting.rooms.filter((room) => room.kind === "free").length).toBe(1);
+    const svg = hotelSvg(waiting, true);
+    expect(svg).toContain('viewBox="0 0 920 222"');
+    expect(svg).toContain('aria-label="Схема переезда: занято 9 из 10 комнат, свободно 1"');
+    expect(svg).toContain("занято 9 / 10 · свободно 1");
+
+    const done = stateFor("one", 2, 2);
+    expect(hotelSvg(done, true)).toContain('aria-label="Схема переезда: занято 10 из 10 комнат, свободно 0"');
+
+    const bus = stateFor("bus", 0, 2);
+    expect(hotelSvg(bus, true)).toContain('viewBox="0 0 920 266"');
+  });
+
   test("group texts use correct Russian numeral agreement", () => {
     expect(stateFor("group", 0, 2).note).toBe("Все комнаты заняты. Снаружи ждут 2 новых гостя.");
     expect(stateFor("group", 1, 2).note).toContain("Первые 2 комнаты свободны");

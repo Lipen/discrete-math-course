@@ -40,11 +40,12 @@
 
   const wordHelp = {
     title: "Слово и трасса",
-    summary: "Слово читается по выбранному ДКА слева направо; строка трассы показывает все пройденные состояния.",
+    summary: "Слово читается по выбранному ДКА слева направо; трасса показывает все пройденные состояния, а кнопки «Назад» и «Вперёд» листают путь по шагам.",
     details: [
       "Пустое слово записывается как ε.",
       "Если в слове есть символ вне алфавита, появляется ошибка ввода.",
       "Принятое слово заканчивается в принимающем состоянии, отвергнутое — в непринимающем.",
+      "Клик по состоянию в трассе сразу переводит подсветку схемы на этот шаг.",
     ],
   };
 
@@ -72,6 +73,7 @@
   let presetId = $state(initialPreset?.id ?? DEFAULT_REGEX_PRESET);
   let word = $state(initialPreset?.sampleWords[0] ?? "abb");
   let diagramView = $state("min");
+  let traceStep = $state<number | null>(null);
 
   const parsed = $derived.by((): { analysis: RegexAnalysis | null; error: string } => {
     try {
@@ -118,18 +120,24 @@
     }
     return edges;
   });
-  const currentNodeId = $derived(run && run.states.length > 0 ? String(run.states[run.states.length - 1]) : null);
-  const activeEdgeId = $derived.by(() => {
-    if (!run || run.steps.length === 0) return null;
-    const last = run.steps[run.steps.length - 1];
-    return last ? `${last.from}:${last.symbol}` : null;
+  const tracePosition = $derived.by(() => {
+    if (!run) return 0;
+    const max = run.steps.length;
+    return Math.max(0, Math.min(traceStep ?? max, max));
   });
-  const trace = $derived(run ? run.states.map((state) => `q${state}`).join(" → ") : "");
+  const traceStateId = $derived(run && run.states.length > 0 ? (run.states[tracePosition] ?? run.states[0]) : null);
+  const currentNodeId = $derived(traceStateId === null || traceStateId === undefined ? null : String(traceStateId));
+  const activeEdgeId = $derived.by(() => {
+    if (!run || tracePosition === 0) return null;
+    const step = run.steps[tracePosition - 1];
+    return step ? `${step.from}:${step.symbol}` : null;
+  });
   const finalState = $derived(run && run.states.length > 0 ? `q${run.states[run.states.length - 1]}` : "q0");
 
   function updateSource(value: string): void {
     source = value;
     presetId = REGEX_PRESETS.find((preset) => preset.source === value)?.id ?? "custom";
+    traceStep = null;
   }
 
   function choosePreset(id: string): void {
@@ -139,6 +147,12 @@
     presetId = preset.id;
     word = preset.sampleWords[0] ?? "";
     diagramView = "min";
+    traceStep = null;
+  }
+
+  function setDiagramView(value: string): void {
+    diagramView = value;
+    traceStep = null;
   }
 
   function applyChallengeScenario(): void {
@@ -148,6 +162,24 @@
 
   function updateWord(value: string): void {
     word = value;
+    traceStep = null;
+  }
+
+  function setWord(value: string): void {
+    word = value;
+    traceStep = null;
+  }
+
+  function stepTrace(delta: number): void {
+    if (!run) return;
+    const max = run.steps.length;
+    const next = Math.max(0, Math.min(tracePosition + delta, max));
+    traceStep = next === max ? null : next;
+  }
+
+  function jumpTrace(index: number): void {
+    if (!run) return;
+    traceStep = index === run.steps.length ? null : index;
   }
 </script>
 
@@ -257,7 +289,7 @@
           <Segmented
             options={diagramOptions}
             value={diagramView}
-            onChange={(value) => (diagramView = value)}
+            onChange={setDiagramView}
             label="Какой автомат показать"
           />
         {/if}
@@ -285,7 +317,7 @@
         {/if}
         <p class="hint regex-diagram-note">
           Двойной круг отмечает принимающее состояние, стрелка «старт» — начальное. Активное ребро и вершина
-          подсвечивают последний шаг проверенного слова; переключите вид, чтобы сравнить ДКА до и после минимизации.
+          подсвечивают выбранный шаг трассы слова; переключайте вид, чтобы сравнить ДКА до и после минимизации.
         </p>
       {:else}
         <p class="empty">Исправьте выражение, чтобы построить диаграмму.</p>
@@ -320,7 +352,7 @@
               type="button"
               class:active={normalizeInputWord(word) === sample && word.trim() === (sample || "ε")}
               aria-pressed={normalizeInputWord(word) === sample}
-              onclick={() => (word = sample)}
+              onclick={() => setWord(sample)}
             >{sample || "ε"}</button>
           {/each}
         </div>
@@ -344,8 +376,40 @@
         </div>
         {#if run}
           <div class="regex-trace">
-            <span class="control-label">Трасса</span>
-            <b>{trace || "q0"}</b>
+            <div class="regex-trace-head">
+              <span class="control-label">Трасса по шагам</span>
+              <span class="regex-trace-counter" id="regex-trace-position" aria-live="polite">
+                прочитано {tracePosition} из {run.steps.length} · q{traceStateId}
+              </span>
+            </div>
+            <div class="regex-trace-track" role="group" aria-label="Состояния трассы">
+              {#each run.states as stateId, index (index)}
+                {#if index > 0}
+                  <span class="regex-trace-arrow" aria-hidden="true">&nbsp;{run.steps[index - 1]?.symbol}→&nbsp;</span>
+                {/if}
+                <button
+                  type="button"
+                  class={`regex-trace-chip${index === tracePosition ? " is-current" : ""}${index < tracePosition ? " is-past" : ""}`}
+                  aria-label={`Позиция ${index}: состояние q${stateId}`}
+                  aria-pressed={index === tracePosition}
+                  onclick={() => jumpTrace(index)}
+                >q{stateId}</button>
+              {/each}
+            </div>
+            <div class="btn-row regex-trace-controls" role="group" aria-label="Шаги трассы">
+              <button
+                type="button"
+                id="regex-trace-prev"
+                disabled={tracePosition === 0}
+                onclick={() => stepTrace(-1)}
+              >Назад</button>
+              <button
+                type="button"
+                id="regex-trace-next"
+                disabled={tracePosition === run.steps.length}
+                onclick={() => stepTrace(1)}
+              >Вперёд</button>
+            </div>
           </div>
         {/if}
       </Panel>
@@ -574,18 +638,65 @@
     margin-top: 10px;
   }
   .regex-trace {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 10px;
+    display: grid;
+    gap: 8px;
     margin-top: 10px;
     padding-top: 10px;
     border-top: 1px solid var(--line-soft);
   }
-  .regex-trace b {
+  .regex-trace-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 10px;
+  }
+  .regex-trace-counter {
+    color: var(--muted);
     font-family: var(--mono);
-    font-size: 13px;
-    overflow-wrap: anywhere;
+    font-size: 12px;
+  }
+  .regex-trace-track {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 2px;
+    min-width: 0;
+  }
+  .regex-trace-arrow {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .regex-trace-chip {
+    min-height: 26px;
+    padding: 2px 7px;
+    border: 1px solid var(--line-soft);
+    border-radius: 2px;
+    background: var(--card);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.1;
+  }
+  .regex-trace-chip.is-past {
+    border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  .regex-trace-chip.is-current {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 0 -2px 0 var(--accent);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .regex-trace-chip:hover {
+    border-color: var(--accent);
+  }
+  .regex-trace-controls {
+    margin-top: 0;
   }
   .regex-min-check {
     display: grid;
