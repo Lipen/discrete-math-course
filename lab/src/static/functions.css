@@ -257,7 +257,7 @@ html[data-theme="dark"] .lab-app .ip-selector {
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .lab-app .ip-check-head .pill {
@@ -483,10 +483,6 @@ html[data-theme="dark"] .lab-app .fun-node.is-ip-focus .fun-body {
   .lab-app button.ip-set-chip {
     width: 100%;
     grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .lab-app .ip-check-head .formula {
-    font-size: 12.5px;
   }
 }
 
