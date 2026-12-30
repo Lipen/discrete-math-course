@@ -458,6 +458,10 @@
           <h2>Переходы автоматов</h2>
         </div>
       </div>
+      <p class="regex-tables-note">
+        Строка — состояние, столбец — входной символ; клетка показывает, куда ведёт переход.
+        Под номером ДКА мелко записано множество состояний ε-NFA.
+      </p>
       <div class="regex-tables">
         <div class="regex-table-block">
           <h3>
@@ -465,7 +469,7 @@
             <span class="regex-count">{analysis.nfa.states.length} состояний</span>
           </h3>
           <div class="regex-table-wrap">
-            <table class="data regex-table">
+            <table class="data regex-table regex-table-nfa">
               <thead>
                 <tr>
                   <th scope="col">состояние</th>
@@ -479,9 +483,11 @@
                 {#each analysis.nfa.states as state (state.id)}
                   <tr class:is-accept={state.accepting}>
                     <th scope="row">
-                      s{state.id}
-                      {#if state.id === analysis.nfa.start}<span class="regex-mark">старт</span>{/if}
-                      {#if state.accepting}<span class="regex-mark">финал</span>{/if}
+                      <span class="regex-state-line">
+                        <span class="regex-state-name">s{state.id}</span>
+                        {#if state.id === analysis.nfa.start}<span class="regex-mark">старт</span>{/if}
+                        {#if state.accepting}<span class="regex-mark is-accept">финал</span>{/if}
+                      </span>
                     </th>
                     {#each analysis.alphabet as symbol (symbol)}
                       <td class="mono">
@@ -504,7 +510,7 @@
             <span class="regex-count">{analysis.dfa.states.length} состояний</span>
           </h3>
           <div class="regex-table-wrap">
-            <table class="data regex-table">
+            <table class="data regex-table regex-table-dfa">
               <thead>
                 <tr>
                   <th scope="col">состояние</th>
@@ -517,10 +523,12 @@
                 {#each analysis.dfa.states as state (state.id)}
                   <tr class:is-accept={state.accepting}>
                     <th scope="row">
-                      q{state.id}
+                      <span class="regex-state-line">
+                        <span class="regex-state-name">q{state.id}</span>
+                        {#if state.id === analysis.dfa.start}<span class="regex-mark">старт</span>{/if}
+                        {#if state.accepting}<span class="regex-mark is-accept">финал</span>{/if}
+                      </span>
                       <span class="regex-subset">{subsetLabel(state.members)}</span>
-                      {#if state.id === analysis.dfa.start}<span class="regex-mark">старт</span>{/if}
-                      {#if state.accepting}<span class="regex-mark">финал</span>{/if}
                     </th>
                     {#each analysis.alphabet as symbol (symbol)}
                       <td class="mono">q{state.transitions[symbol]}</td>
@@ -745,9 +753,18 @@
     font-style: normal;
     font-weight: 600;
   }
+  .regex-tables-note {
+    margin: 0 0 14px;
+    max-width: 760px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
   .regex-tables {
     display: grid;
-    gap: 18px;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 16px 18px;
+    align-items: start;
     min-width: 0;
   }
   .regex-table-block {
@@ -757,13 +774,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px 10px;
-    margin-bottom: 8px;
+    gap: 4px 10px;
+    margin: 0 0 6px;
+    font-size: 15px;
   }
   .regex-count {
     color: var(--muted);
     font-family: var(--mono);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 500;
   }
   .regex-table-wrap {
@@ -771,41 +789,89 @@
     max-width: 100%;
   }
   .regex-table {
-    min-width: 420px;
     width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 12.5px;
+  }
+  .regex-table thead th {
+    padding: 5px 8px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: 0.03em;
+  }
+  .regex-table th[scope="col"]:first-child {
+    text-align: left;
+    text-transform: uppercase;
+  }
+  .regex-table thead th:not(:first-child),
+  .regex-table td {
+    text-align: center;
+  }
+  .regex-table-nfa th[scope="col"]:first-child {
+    width: 26%;
+  }
+  .regex-table-dfa th[scope="col"]:first-child {
+    width: 50%;
+  }
+  .regex-table th,
+  .regex-table td {
+    padding: 4px 8px;
+    line-height: 1.2;
+    vertical-align: middle;
   }
   .regex-table th[scope="row"] {
-    min-width: 130px;
     text-align: left;
+    border-right: 1px solid var(--line-soft);
     font-family: var(--mono);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
   }
-  .regex-table td {
+  .regex-state-line {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .regex-state-name {
     font-family: var(--mono);
-    font-size: 13px;
+    font-weight: 700;
+  }
+  .regex-table td {
+    overflow-wrap: anywhere;
+    font-family: var(--mono);
+    font-size: 12.5px;
   }
   .regex-table tr.is-accept th[scope="row"] {
     background: var(--green-soft);
   }
   .regex-subset {
+    display: block;
+    margin-top: 2px;
     color: var(--muted);
     font-weight: 500;
-    font-size: 12px;
+    font-size: 11.5px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
   }
   .regex-mark {
     display: inline-block;
-    margin-left: 4px;
-    padding: 1px 5px;
+    padding: 0 4px;
     border: 1px solid var(--line);
     border-radius: 2px;
     color: var(--muted);
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 500;
+    line-height: 1.5;
   }
   @media (max-width: 900px) {
     .regex-work {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .regex-tables {
       grid-template-columns: minmax(0, 1fr);
     }
   }
@@ -819,6 +885,20 @@
     }
     .regex-diagram-panel :global(.regex-graph-svg) {
       min-height: 210px;
+    }
+    .regex-table {
+      font-size: 12px;
+    }
+    .regex-table th,
+    .regex-table td {
+      padding: 4px 5px;
+    }
+    .regex-table-dfa th[scope="col"]:first-child {
+      width: 42%;
+    }
+    .regex-table thead th {
+      font-size: 10.5px;
+      padding: 4px 5px;
     }
   }
 </style>
