@@ -1,7 +1,7 @@
 /* Sets lab: concrete finite model, Venn regions and inclusion checks. */
 
 import { describe, expect, test } from "bun:test";
-import { parse } from "../src/domain/setexpr";
+import { parse, patternTex } from "../src/domain/setexpr";
 import {
   applyMaskOperation,
   binomial,
@@ -13,6 +13,7 @@ import {
   decodeSetMask,
   encodeMask,
   encodeSetMask,
+  explainMembership,
   formatSetTex,
   fullMask,
   INITIAL_LEFT,
@@ -313,5 +314,31 @@ describe("sets lab power set, product and bitmasks", () => {
     const complement = applyMaskOperation("complement", a, b, universe);
     expect(complement.bits).toBe("11110000");
     expect(complement.elements).toEqual([1, 2, 3, 4]);
+  });
+});
+
+describe("sets lab membership inspector", () => {
+  const element = buildModelPreset("all")[1];
+  const source = patternTex(patternOf(element.membership));
+  const spanOf = (fragment: string) => {
+    const start = source.indexOf(fragment);
+    return { start, end: start + fragment.length };
+  };
+
+  test("explains variables, relations and set names for the selected element", () => {
+    expect(explainMembership({ span: spanOf("x") }, element)).toContain("элемент 2 типа 001");
+    expect(explainMembership({ span: spanOf("\\notin") }, element)).toContain("не входит в множество A");
+    expect(explainMembership({ span: spanOf("x \\notin A") }, element)).toContain("x ∉ A");
+    expect(explainMembership({ span: spanOf("A") }, element)).toContain("бит a = 0");
+    expect(explainMembership({ span: spanOf("C") }, element)).toContain("входит в C");
+    expect(explainMembership({ span: spanOf("C") }, element)).toContain("бит c = 1");
+  });
+
+  test("returns null without a fragment, element or valid span", () => {
+    expect(explainMembership(null, element)).toBeNull();
+    expect(explainMembership({ span: spanOf("A") }, null)).toBeNull();
+    expect(explainMembership({ span: spanOf(",") }, element)).toBeNull();
+    expect(explainMembership({ span: { start: 0, end: source.length + 1 } }, element)).toBeNull();
+    expect(explainMembership({ span: { start: 2, end: 2 } }, element)).toBeNull();
   });
 });

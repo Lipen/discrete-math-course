@@ -1,6 +1,9 @@
 <script lang="ts">
+  import type { MathwrightFormulaSpan, MathwrightSourceRegion } from "../../core/formula-sync";
+  import type { FormulaCopyMode } from "../../core/math";
   import { patternDescription, patternTex } from "../../domain/setexpr";
   import Formula from "../shared/Formula.svelte";
+  import FormulaInspector from "../shared/FormulaInspector.svelte";
   import {
     applyMaskOperation,
     buildModelPreset,
@@ -9,6 +12,7 @@
     checkExpressions,
     comparePairs,
     encodeSetMask,
+    explainMembership,
     formatSetTex,
     INITIAL_LEFT,
     INITIAL_RIGHT,
@@ -94,6 +98,13 @@
   });
   let model = $state<ConcreteModel>(buildModelPreset("all"));
   let selectedElement = $state(2);
+  let inspectedRegion = $state<MathwrightSourceRegion | null>(null);
+  let highlightedSpan = $state<MathwrightFormulaSpan | null>(null);
+  let membershipKey = "";
+  let membershipFormula = $state<{
+    highlightSource(span: MathwrightFormulaSpan | null): void;
+    copyText(mode: FormulaCopyMode): Promise<string | null>;
+  } | null>(null);
   let chosenLayer = $state(2);
   let selectedSubsetKey = $state("");
   let selectedPair = $state<OrderedPair | null>(null);
@@ -118,6 +129,17 @@
   const selectedModelPattern = $derived(
     selectedModelElement ? patternOf(selectedModelElement.membership) : null,
   );
+  const membershipTex = $derived(selectedModelPattern ? patternTex(selectedModelPattern) : "");
+  const membershipExplanation = $derived(
+    inspectedRegion && selectedModelElement ? explainMembership(inspectedRegion, selectedModelElement) : null,
+  );
+  $effect(() => {
+    const key = `${selectedElement}:${membershipTex}`;
+    if (key === membershipKey) return;
+    membershipKey = key;
+    inspectedRegion = null;
+    highlightedSpan = null;
+  });
   const modelRegions = $derived(modelReport ? modelReport.regions : partitionModel(model));
   const selectedRegion = $derived(modelRegions[selectedPattern] ?? null);
 
@@ -251,6 +273,26 @@
     if (element) selectPattern(patternOf(element.membership).index);
   }
 
+  function handleMembershipPick(region: MathwrightSourceRegion): void {
+    inspectedRegion = region;
+    highlightedSpan = region.span;
+  }
+
+  function handleMembershipKey(event: KeyboardEvent): void {
+    if (event.key !== "Escape" || !inspectedRegion) return;
+    inspectedRegion = null;
+    highlightedSpan = null;
+  }
+
+  function highlightMembershipSpan(span: MathwrightFormulaSpan): void {
+    highlightedSpan = { start: span.start, end: span.end };
+    membershipFormula?.highlightSource(span);
+  }
+
+  function copyMembershipFormula(mode: FormulaCopyMode): Promise<string | null> {
+    return membershipFormula ? membershipFormula.copyText(mode) : Promise.resolve(null);
+  }
+
   function subsetKey(elements: number[]): string {
     return elements.join(",");
   }
@@ -296,6 +338,8 @@
     return `Область ${region.pattern.bits}: элементов ${region.elements.length}${list}`;
   }
 </script>
+
+<svelte:window onkeydown={handleMembershipKey} />
 
 <section class="card sets-workbench" aria-labelledby="identity-title">
   <div class="sets-head">
@@ -543,7 +587,25 @@
           {/if}
         </div>
         {#if selectedModelPattern}
-          <p class="sets-model-membership"><Formula tex={patternTex(selectedModelPattern)} /></p>
+          <div class="sets-membership-block" id="model-membership">
+            <p class="sets-model-membership">
+              <Formula
+                tex={membershipTex}
+                display
+                sync
+                bind:this={membershipFormula}
+                highlightSpan={highlightedSpan}
+                onSourcePick={handleMembershipPick}
+              />
+            </p>
+            <FormulaInspector
+              source={membershipTex}
+              region={inspectedRegion}
+              explanation={membershipExplanation}
+              getCopyText={copyMembershipFormula}
+              onHighlight={highlightMembershipSpan}
+            />
+          </div>
         {/if}
         <div
           class="sets-model-toggles"

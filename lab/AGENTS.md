@@ -26,9 +26,10 @@ lab/
 - В `src/catalog.ts` у лаборатории есть `id`, `file`, `module`, `mark`, `topic`, `title`, `blurb`, `tags`.
 - Обязательные DOM-узлы получаются через `must<T>("#id")`, необязательные — через `$<T>("#id")`.
 - Данные, которые считаются и проверяются, живут в `src/domain/`, а не в странице.
-- Общие интерактивные компоненты: `TimingDiagram`, `SequenceEditor`, `Help`, `Modal`, `Tabs` (`initialTab`/hash), `Panel` с пропом `help`, `motion`, `longPress`, `wire-router`.
+- Общие интерактивные компоненты: `TimingDiagram`, `SequenceEditor`, `Help`, `Modal`, `Tabs` (`initialTab`/hash), `Panel` с пропом `help`, `motion`, `longPress`, `wire-router`, `FormulaInspector`.
 - Страница в `src/pages/<name>.html` содержит `<!-- @head -->`, ссылки на `../static/*.css`, затем внизу module-скрипты `../entries/site.ts` и `./<name>.ts`.
 - Формулы рисует `<mathwright-formula>` из `@mathwright/wasm/element`: импорт находится в `src/entries/site.ts`, `src/core/math.ts` апгрейдит `[data-tex]`, а Svelte-компоненты `Formula` и `MathTex` ставят атрибут `source`. Math-шрифт остаётся Latin Modern Math из пакета, а `GolosText-Regular.ttf` из `src/static/fonts/` подключается через `text-font-url` и покрывает русский `\text{}`.
+- `Formula` по пропу `sync` включает `source-sync`, слушает `mathwright-source-hover` и `mathwright-source-pick`, отдаёт `highlightSpan` и умеет копировать TeX, UnicodeMath и MathML. `FormulaInspector` показывает выбранный фрагмент, роль, глубину, доменное пояснение и кнопки копирования с подтверждением. `core/formula-sync.ts` держит типы, подписи ролей и Svelte-действие, `core/clipboard.ts` — запись в буфер с fallback; без `sync` поведение формул прежнее. Пилот — формула принадлежности в `sets`, пояснение живёт в `labs/sets/model.ts` как чистая функция `explainMembership`.
 - Dev-сервер открывает исходники по `/src/pages/<name>.html` (корень `/` ведёт на каталог); сборка emits плоские `dist/<name>.html` и переносит относительные ссылки на `./assets/...`.
 - Тяжёлые вычисления подключают воркер через `?worker` (см. `latches/checker.worker.ts`, `sat/solver.worker.ts`).
 

@@ -213,6 +213,109 @@
 .lab-app .formula-display mathwright-formula[display] {
   margin: 0.35em 0;
 }
+.lab-app .formula-sync {
+  color: var(--ink);
+}
+.lab-app .formula-inspector {
+  min-width: 0;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper-deep);
+}
+.lab-app .formula-inspector .fi-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.lab-app .formula-inspector .fi-kicker {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.lab-app .formula-inspector .fi-fragment {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lab-app .formula-inspector .fi-fragment code {
+  font: inherit;
+}
+.lab-app .formula-inspector .fi-fragment:hover,
+.lab-app .formula-inspector .fi-fragment:focus-visible {
+  border-color: var(--ink);
+  background: var(--acid);
+  color: #101216;
+}
+.lab-app .formula-inspector .fi-explain {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.lab-app .formula-inspector .fi-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.lab-app .formula-inspector .fi-meta div {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+.lab-app .formula-inspector .fi-meta dt {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lab-app .formula-inspector .fi-meta dd {
+  margin: 0;
+  color: var(--ink);
+}
+.lab-app .formula-inspector .fi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.lab-app .formula-inspector .fi-copy {
+  min-height: 28px;
+  padding: 5px 9px;
+  font-size: 12.5px;
+}
+.lab-app .formula-inspector .fi-status {
+  min-height: 1.3em;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.lab-app .formula-inspector-hint {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
 .lab-app .tag {
   display: inline-block;
   border-radius: 2px;

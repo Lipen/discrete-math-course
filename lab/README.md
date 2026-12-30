@@ -70,6 +70,8 @@ tests/           bun test и smoke
 - Сетевых запросов нет: всё считается в браузере.
 - Элемент `<mathwright-formula>` подключается импортом `@mathwright/wasm/element` в `src/entries/site.ts`, а Vite собирает WASM и шрифт Latin Modern Math в `dist/assets`.
 - `src/core/math.ts` превращает статические `[data-tex]` в формулы, пока страница загружается.
+- `src/core/formula-sync.ts` держит типы `source-sync`, подписи ролей и Svelte-действие, а `Formula` с пропом `sync` подключает интерактивный разбор формулы и `FormulaInspector`. Инспектор показывает выбранный фрагмент TeX, роль и глубину узла, доменное пояснение и кнопки копирования TeX, UnicodeMath и MathML; `src/core/clipboard.ts` пишет в буфер обмена с запасным путём через скрытое поле.
+- Пилот инспектора — формула принадлежности в `sets`: щелчок или `Enter` по фрагменту выбирает его, стрелки переходят между фрагментами, `Escape` снимает выбор, а `explainMembership` в `src/labs/sets/model.ts` объясняет фрагмент через выбранный элемент модели.
 - Текстовый шрифт `src/static/fonts/GolosText-Regular.ttf` подключается через `text-font-url`, покрывает кириллицу в `\text{...}` и не меняет математические глифы Latin Modern Math.
 - Статический `GolosText-Regular.ttf` скачан из закреплённого upstream-коммита и проверяется скриптом `scripts/prepare-golos-font.py`; скрипт запускается вручную через `uv run` при обновлении шрифта.
 

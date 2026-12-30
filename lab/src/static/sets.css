@@ -302,10 +302,23 @@
   font-size: 12.5px;
 }
 
-.lab-app .sets-model-membership {
-  margin: 4px 0 8px;
-  color: var(--muted);
-  font-size: 12.5px;
+.lab-app .sets-membership-block {
+  margin: 4px 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.lab-app .sets-membership-block .sets-model-membership {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+
+.lab-app .sets-membership-block .formula-display {
+  margin: 0;
+  padding: 4px 0;
+  font-size: 1.2em;
 }
 
 .lab-app .sets-model-toggles {

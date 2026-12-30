@@ -277,6 +277,127 @@ for (const page of pages) {
       await tab.press("#right-input", "Enter");
       const error = await tab.locator("#identity-status").textContent();
       if (!error?.includes("Ошибка")) failures.push(`${page}: битое выражение не объяснено`);
+
+      await tab.locator(".sets-model-preset").first().click();
+      await tab.waitForTimeout(80);
+      const synced = await tab
+        .locator("#model-membership mathwright-formula")
+        .evaluate(
+          (node) =>
+            node.hasAttribute("source-sync") &&
+            node.hasAttribute("selectable") &&
+            (node as HTMLElement & { getSourceRegions(): unknown[] }).getSourceRegions().length > 0,
+        )
+        .catch(() => false);
+      if (!synced) failures.push(`${page}: формула принадлежности не в режиме source-sync`);
+      await tab.evaluate(() =>
+        document.querySelector("#model-membership")?.scrollIntoView({ block: "center", behavior: "instant" }),
+      );
+      await tab.waitForTimeout(80);
+      const target = await tab.evaluate(() => {
+        const formula = document.querySelector("#model-membership mathwright-formula") as
+          | (HTMLElement & {
+              getSourceRegions(): Array<{
+                span: { start: number; end: number };
+                bounds: { left: number; right: number; top: number; bottom: number };
+              }>;
+            })
+          | null;
+        if (!formula) return null;
+        const source = formula.getAttribute("source") ?? "";
+        const regions = formula.getSourceRegions();
+        const region = regions.find((item) => source.slice(item.span.start, item.span.end).trim() === "A");
+        const svg = formula.shadowRoot?.querySelector("svg");
+        const ctm = svg?.getScreenCTM();
+        const viewBox = svg?.getAttribute("viewBox")?.split(" ").map(Number) ?? [];
+        const maxRight = Math.max(...regions.map((item) => item.bounds.right));
+        const pxPerEm = viewBox[2] / maxRight;
+        const ascent = Math.max(...regions.map((item) => item.bounds.top));
+        if (!region || !svg || !ctm || !Number.isFinite(pxPerEm)) return null;
+        const point = svg.createSVGPoint();
+        point.x = ((region.bounds.left + region.bounds.right) / 2) * pxPerEm;
+        point.y = (ascent - (region.bounds.top + region.bounds.bottom) / 2) * pxPerEm;
+        const screen = point.matrixTransform(ctm);
+        return { x: screen.x, y: screen.y };
+      });
+      if (!target) failures.push(`${page}: не найдена область A на формуле принадлежности`);
+      else {
+        await tab.mouse.click(Math.round(target.x), Math.round(target.y));
+        await tab.waitForTimeout(100);
+      }
+      const inspector = tab.locator(".formula-inspector");
+      if ((await inspector.count()) !== 1) failures.push(`${page}: клик по формуле не открыл инспектор`);
+      else {
+        const fragment = (await inspector.locator(".fi-fragment code").textContent())?.trim();
+        if (fragment !== "A") failures.push(`${page}: инспектор показал фрагмент ${fragment}`);
+        const explain = (await inspector.locator(".fi-explain").textContent()) ?? "";
+        if (!explain.includes("элемент 2") || !explain.includes("множество A"))
+          failures.push(`${page}: пояснение фрагмента A не относится к элементу модели`);
+        const meta = (await inspector.locator(".fi-meta").textContent()) ?? "";
+        if (!meta.includes("атом") || !meta.includes("Глубина"))
+          failures.push(`${page}: метаданные роли и глубины не показаны`);
+        const highlight = async (): Promise<string> =>
+          tab.evaluate(
+            () =>
+              document
+                .querySelector("#model-membership mathwright-formula")
+                ?.shadowRoot?.querySelector(".mw-source-highlight")
+                ?.getAttribute("d") ?? "",
+          );
+        if (!(await highlight())) failures.push(`${page}: выбранный фрагмент не подсвечен на формуле`);
+        await tab.evaluate(() => {
+          const formula = document.querySelector("#model-membership mathwright-formula") as
+            | (HTMLElement & { highlightSource(span: null): void })
+            | null;
+          formula?.highlightSource(null);
+        });
+        if (await highlight()) failures.push(`${page}: подсветка не снялась перед обратной проверкой`);
+        await inspector.locator(".fi-fragment").click();
+        await tab.waitForTimeout(60);
+        if (!(await highlight())) failures.push(`${page}: кнопка фрагмента не вернула подсветку на формуле`);
+
+        await tab.evaluate(() => {
+          const formula = document.querySelector("#model-membership mathwright-formula");
+          formula?.shadowRoot?.querySelector("svg")?.focus();
+        });
+        await tab.keyboard.press("ArrowRight");
+        await tab.keyboard.press("Enter");
+        await tab.waitForTimeout(80);
+        const keyFragment = (await inspector.locator(".fi-fragment code").textContent())?.trim();
+        if (keyFragment !== "x") failures.push(`${page}: клавиатурный выбор дал фрагмент ${keyFragment}`);
+
+        await tab.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseUrl });
+        await inspector.locator('[data-copy="tex"]').click();
+        await tab.waitForTimeout(120);
+        const texStatus = await inspector.locator(".fi-status").textContent();
+        if (!texStatus?.includes("TeX")) failures.push(`${page}: нет подтверждения копирования TeX`);
+        const clipTex = await tab.evaluate(() => navigator.clipboard.readText());
+        if (!clipTex.includes("\\notin")) failures.push(`${page}: буфер обмена не получил TeX: ${clipTex}`);
+        await inspector.locator('[data-copy="unicodemath"]').click();
+        await tab.waitForTimeout(250);
+        const clipUni = await tab.evaluate(() => navigator.clipboard.readText());
+        if (!clipUni.includes("∉")) failures.push(`${page}: буфер обмена не получил UnicodeMath: ${clipUni}`);
+        await inspector.locator('[data-copy="mathml"]').click();
+        await tab.waitForTimeout(120);
+        const clipMathml = await tab.evaluate(() => navigator.clipboard.readText());
+        if (!clipMathml.includes("<math")) failures.push(`${page}: буфер обмена не получил MathML`);
+
+        await tab.keyboard.press("Escape");
+        await tab.waitForTimeout(80);
+        if ((await inspector.count()) !== 0) failures.push(`${page}: Escape не снял выбор фрагмента`);
+        if (await highlight()) failures.push(`${page}: Escape оставил подсветку на формуле`);
+
+        await tab.evaluate(() => {
+          const formula = document.querySelector("#model-membership mathwright-formula");
+          formula?.shadowRoot?.querySelector("svg")?.focus();
+        });
+        await tab.keyboard.press("ArrowRight");
+        await tab.keyboard.press("Enter");
+        await tab.waitForSelector(".formula-inspector");
+        await tab.locator('.sets-chip[data-element="3"]').click();
+        await tab.waitForTimeout(80);
+        if ((await inspector.count()) !== 0) failures.push(`${page}: смена элемента не сбросила инспектор`);
+      }
     }
 
     if (page === "functions.html") {

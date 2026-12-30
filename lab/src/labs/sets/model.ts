@@ -165,6 +165,55 @@ export function patternOf(membership: SetExpr.Membership): SetExpr.Pattern {
   return SetExpr.PATTERNS[index];
 }
 
+export interface MembershipRegion {
+  span: { start: number; end: number };
+}
+
+/** Explain a fragment of the membership formula for one concrete model element. */
+export function explainMembership(region: MembershipRegion | null, model: ModelElement | null): string | null {
+  if (!region || !model) return null;
+  const pattern = patternOf(model.membership);
+  const source = SetExpr.patternTex(pattern);
+  const { start, end } = region.span;
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end <= start || end > source.length) {
+    return null;
+  }
+  const fragment = source.slice(start, end).trim();
+  if (!fragment) return null;
+
+  interface Clause {
+    set: "A" | "B" | "C";
+    bit: ModelBit;
+    inSet: boolean;
+    start: number;
+    end: number;
+    tex: string;
+  }
+  const clauses: Clause[] = [];
+  for (const bit of ["a", "b", "c"] as const) {
+    const set = bit.toUpperCase() as "A" | "B" | "C";
+    const inSet = model.membership[bit];
+    const tex = `${inSet ? "x \\in " : "x \\notin "}${set}`;
+    const offset = source.indexOf(tex);
+    if (offset < 0) return null;
+    clauses.push({ set, bit, inSet, start: offset, end: offset + tex.length, tex });
+  }
+  const clause = clauses.find((item) => start < item.end && end > item.start) ?? null;
+  if (!clause) return null;
+
+  const op = clause.inSet ? "∈" : "∉";
+  if (fragment === "x") {
+    return `Фрагмент x обозначает выбранный элемент ${model.label} типа ${pattern.bits}: ${SetExpr.patternDescription(pattern)}.`;
+  }
+  if (fragment === "\\in" || fragment === "\\notin" || fragment === clause.tex) {
+    return `Фрагмент проверяет принадлежность x множеству ${clause.set}: элемент ${model.label} ${clause.inSet ? "входит" : "не входит"} в множество ${clause.set}; сейчас x ${op} ${clause.set}.`;
+  }
+  if (fragment === clause.set) {
+    return `Фрагмент ${fragment} обозначает множество ${clause.set}: элемент ${model.label} ${clause.inSet ? "входит" : "не входит"} в ${clause.set} (бит ${clause.bit} = ${clause.inSet ? 1 : 0}); сейчас x ${op} ${clause.set}.`;
+  }
+  return null;
+}
+
 export function toggleModelBit(model: ConcreteModel, label: number, bit: ModelBit): ConcreteModel {
   return model.map((element) => {
     if (element.label !== label) return element;
