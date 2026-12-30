@@ -45,11 +45,11 @@ font-family: "JetBrains Mono";
   --accent: #2447ff;
   --accent-soft: #dfe5ff;
   --acid: #d8ff3e;
-  --green: #1f7a56;
+  --green: #19624a;
   --green-soft: #e2f4ea;
-  --amber: #a96b15;
+  --amber: #7a4a08;
   --amber-soft: #fbf0d8;
-  --red: #d63c2f;
+  --red: #b3261e;
   --red-soft: #fbe6e2;
   --violet: #6f4bd8;
   --violet-soft: #ece7ff;
@@ -4278,12 +4278,6 @@ flex: 1 1 auto;
 fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-:root {
---muted: #4f4a42;
-  --green: #19624a;
-  --amber: #7a4a08;
-  --red: #b3261e;
 }
 .term-2 {
 --term-color: #9a620f;
