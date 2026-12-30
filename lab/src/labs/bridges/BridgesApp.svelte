@@ -2,6 +2,7 @@
   import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
+  import { removeIndexedVertex } from "../../core/graph";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import StepButtons from "../shared/StepButtons.svelte";
@@ -54,7 +55,7 @@
   const preset = $derived(presetId === "custom" ? null : (presetById(presetId) ?? null));
   const presetDesc = $derived(
     presetId === "custom"
-      ? "Свой граф: тяните вершины, двойной клик по фону добавит вершину, «соединить» или Ctrl-протяжка добавит ребро; клик по ребру выбирает его."
+      ? "Свой граф: тяните вершины, двойной клик по фону добавит вершину, Delete удалит её вместе с рёбрами, «соединить» или Ctrl-протяжка добавит ребро; клик по ребру выбирает его."
       : (preset?.description ?? ""),
   );
 
@@ -218,6 +219,17 @@
   function removeSelectedEdge() {
     if (!selectedEdgeId) return;
     edges = edges.filter((edge) => edge.id !== selectedEdgeId);
+    resetAfterEdit();
+  }
+
+  function removeNode(id) {
+    const next = removeIndexedVertex(positions, edges, Number(id));
+    if (!next) {
+      addNotice = "В графе должна остаться хотя бы одна вершина.";
+      return;
+    }
+    positions = next.positions;
+    edges = next.edges;
     resetAfterEdit();
   }
 
@@ -487,6 +499,7 @@
           onNodesChange={updatePositions}
           onAddNode={addNodeAt}
           onCreateEdge={(from, to) => addEdgeBetween(Number(from), Number(to))}
+          onNodeDelete={removeNode}
           onEdgeClick={selectEdge}
           onBackgroundClick={clearEdgeSelection}
         />
@@ -500,7 +513,7 @@
         <span><i class="br-swatch br-swatch-done"></i>завершена</span>
       </div>
       <p class="br-note">
-        Клик по ребру выбирает его для удаления. Двойной клик по фону добавляет вершину; «соединить» или Ctrl-протяжка добавляет ребро.
+        Клик по ребру выбирает его для удаления. Двойной клик по фону добавляет вершину; Delete удаляет выбранную вершину с её рёбрами; «соединить» или Ctrl-протяжка добавляет ребро.
       </p>
     </Panel>
 

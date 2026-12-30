@@ -2,6 +2,7 @@
   import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
+  import { removeIndexedVertex } from "../../core/graph";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import Segmented from "../shared/Segmented.svelte";
@@ -72,7 +73,7 @@
   const preset = $derived(presetId === "custom" ? null : (presetById(presetId) ?? null));
   const presetDesc = $derived(
     presetId === "custom"
-      ? "Свой граф: тяните вершины, двойной клик по фону добавит вершину, «соединить» или Ctrl-протяжка добавит ребро; клик по ребру выбирает его."
+      ? "Свой граф: тяните вершины, двойной клик по фону добавит вершину, Delete удалит её вместе с рёбрами, «соединить» или Ctrl-протяжка добавит ребро; клик по ребру выбирает его."
       : (preset?.description ?? ""),
   );
 
@@ -221,6 +222,23 @@
     presetId = "custom";
     step = 0;
     addNotice = "";
+  }
+
+  function removeNode(id) {
+    const index = Number(id);
+    const next = removeIndexedVertex(positions, edges, index);
+    if (!next) {
+      addNotice = "В графе должна остаться хотя бы одна вершина.";
+      return;
+    }
+    positions = next.positions;
+    edges = next.edges;
+    source = source === index ? 0 : source > index ? source - 1 : source;
+    presetId = "custom";
+    step = 0;
+    selectedEdgeId = null;
+    addNotice = "";
+    bendEpoch += 1;
   }
 
   function selectEdge(id) {
@@ -550,6 +568,7 @@
           onNodesChange={updatePositions}
           onAddNode={addNodeAt}
           onCreateEdge={(from, to) => addEdgeBetween(Number(from), Number(to))}
+          onNodeDelete={removeNode}
           onEdgeClick={selectEdge}
           onBackgroundClick={clearEdgeSelection}
         />
@@ -572,7 +591,7 @@
         {/if}
       </div>
       <p class="gt-note">
-        Клик по ребру выбирает его для удаления. Двойной клик по фону добавляет вершину; «соединить» или Ctrl-протяжка добавляет ребро.
+        Клик по ребру выбирает его для удаления. Двойной клик по фону добавляет вершину; Delete удаляет выбранную вершину с её рёбрами; «соединить» или Ctrl-протяжка добавляет ребро.
       </p>
     </Panel>
 

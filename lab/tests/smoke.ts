@@ -884,6 +884,15 @@ for (const page of pages) {
       await tab.waitForTimeout(60);
       if ((await tab.locator(".gt-step-buttons").count()) !== 0)
         failures.push(`${page}: смена ориентации включила пошаговый режим`);
+      const gtBeforeDelete = await tab.locator(".graph-node").count();
+      const gtEdgesBeforeDelete = await tab.locator(".gt-edge").count();
+      await tab.locator(".graph-node").last().focus();
+      await tab.keyboard.press("Delete");
+      await tab.waitForTimeout(120);
+      if ((await tab.locator(".graph-node").count()) !== gtBeforeDelete - 1)
+        failures.push(`${page}: Delete не удалил вершину графа`);
+      if ((await tab.locator(".gt-edge").count()) >= gtEdgesBeforeDelete)
+        failures.push(`${page}: удаление вершины не убрало её рёбра`);
     }
 
     if (page === "bridges.html") {
@@ -917,6 +926,15 @@ for (const page of pages) {
       if (!wheelBridges.includes("0")) failures.push(`${page}: у колеса нашёлся мост`);
       if (!wheelVerdict.includes("Мостов и точек сочленения нет"))
         failures.push(`${page}: вердикт колеса не сообщает об отсутствии разрезов`);
+      const brBeforeDelete = await tab.locator(".graph-node").count();
+      const brEdgesBeforeDelete = await tab.locator(".br-edge").count();
+      await tab.locator(".graph-node").last().focus();
+      await tab.keyboard.press("Delete");
+      await tab.waitForTimeout(120);
+      if ((await tab.locator(".graph-node").count()) !== brBeforeDelete - 1)
+        failures.push(`${page}: Delete не удалил вершину графа мостов`);
+      if ((await tab.locator(".br-edge").count()) >= brEdgesBeforeDelete)
+        failures.push(`${page}: удаление вершины не убрало её рёбра в мостах`);
     }
 
     if (page === "latches.html") {
