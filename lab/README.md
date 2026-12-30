@@ -72,9 +72,9 @@ tests/           bun test и smoke
 - `src/core/math.ts` превращает статические `[data-tex]` в формулы, пока страница загружается.
 - `src/core/formula-sync.ts` держит типы `source-sync`, подписи ролей и Svelte-действие, а `Formula` с пропом `sync` подключает интерактивный разбор формулы и `FormulaInspector`. Инспектор показывает выбранный фрагмент TeX, роль и глубину узла, доменное пояснение и кнопки копирования TeX, UnicodeMath и MathML; `src/core/clipboard.ts` пишет в буфер обмена с запасным путём через скрытое поле.
 - Пилот инспектора — формула принадлежности в `sets`: щелчок или `Enter` по фрагменту выбирает его, стрелки переходят между фрагментами, `Escape` снимает выбор, а `explainMembership` в `src/labs/sets/model.ts` объясняет фрагмент через выбранный элемент модели.
-- Математический шрифт приложения `src/static/fonts/LeteSansMath.otf` подключается через `font-url`. Это готовый sans-serif OpenType MATH-шрифт под сайт и мобильный экран: он меньше STIX Two Math, покрывает все формулы lab и сочетается с Golos Text.
+- Математический шрифт — встроенный Latin Modern Math из `@mathwright/wasm/element`; собственный `font-url` не задаётся. Базовый размер формул `1.23em` выравнивает x-height Latin Modern Math по Golos Text.
 - Текстовый шрифт `src/static/fonts/GolosText-Regular.ttf` подключается через `text-font-url`, покрывает кириллицу в `\text{...}` и не меняет математические глифы.
-- Оба шрифта лежат в `src/static/fonts/` вместе с лицензиями и provenance-файлами; `src/core/math-font.ts` и `src/core/text-font.ts` отдают их URL через Vite.
+- Текстовый шрифт лежит в `src/static/fonts/` вместе с лицензией и provenance; `src/core/text-font.ts` отдаёт его URL через Vite.
 - Статический `GolosText-Regular.ttf` скачан из закреплённого upstream-коммита и проверяется скриптом `scripts/prepare-golos-font.py`; скрипт запускается вручную через `uv run` при обновлении шрифта.
 
 ## Почему исходники лежат так

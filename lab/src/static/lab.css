@@ -819,7 +819,7 @@ table.data td.selected, table.data th.selected {
 background: var(--accent-soft); font-weight: 600;
 }
 mathwright-formula {
-  font-size: 1.18em;
+  font-size: 1.23em;
 }
 .math-inline {
 white-space: nowrap;

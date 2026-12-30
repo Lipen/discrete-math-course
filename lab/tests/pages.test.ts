@@ -12,6 +12,31 @@ async function pageFiles(): Promise<string[]> {
   return (await readdir(pagesDir)).sort();
 }
 
+async function svelteSources(dir: string): Promise<string[]> {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const files: string[] = [];
+  for (const entry of entries) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...(await svelteSources(path)));
+    else if (entry.name.endsWith(".svelte")) files.push(path);
+  }
+  return files;
+}
+
+describe("svelte TeX attributes", () => {
+  test("quoted tex attributes do not contain mustache braces", async () => {
+    const files = await svelteSources(join(import.meta.dir, "..", "src"));
+    expect(files.length).toBeGreaterThan(0);
+    const offenders: string[] = [];
+    for (const file of files) {
+      const source = await readFile(file, "utf8");
+      const match = /(?:tex|text|leftTex|rightTex|hint|explanation)=["'][^"']*\{/.exec(source);
+      if (match) offenders.push(`${file}: ${match[0].slice(0, 80)}`);
+    }
+    expect(offenders).toEqual([]);
+  });
+});
+
 describe("catalog", () => {
   test("ids, modules and files are consistent", async () => {
     const ids = new Set<string>();

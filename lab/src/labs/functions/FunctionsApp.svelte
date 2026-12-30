@@ -969,7 +969,7 @@
           aria-pressed={isFocused("pre-y1")}
           onclick={() => focusSet("pre-y1", algebra.preimage.preimage1, algebra.Y1)}
         >
-          <span class="ip-set-expr"><Formula tex="f^{-1}(Y_1)" /></span>
+          <span class="ip-set-expr"><Formula tex={"f^{-1}(Y_1)"} /></span>
           <span class="ip-set-value"><Formula tex={fmtDomainTex(algebra.preimage.preimage1)} /></span>
         </button>
         <button
@@ -978,7 +978,7 @@
           aria-pressed={isFocused("pre-y2")}
           onclick={() => focusSet("pre-y2", algebra.preimage.preimage2, algebra.Y2)}
         >
-          <span class="ip-set-expr"><Formula tex="f^{-1}(Y_2)" /></span>
+          <span class="ip-set-expr"><Formula tex={"f^{-1}(Y_2)"} /></span>
           <span class="ip-set-value"><Formula tex={fmtDomainTex(algebra.preimage.preimage2)} /></span>
         </button>
       </div>

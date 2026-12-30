@@ -128,8 +128,10 @@ for (const page of pages) {
       const textFontUrls = formulas
         .map((node) => node.getAttribute("text-font-url") ?? "")
         .filter((url) => url.length > 0);
-      const mathFontUrls = formulas.map((node) => node.getAttribute("font-url") ?? "").filter((url) => url.length > 0);
-      const missingMathFont = formulas.filter((node) => !node.getAttribute("font-url")).length;
+      const customMathFonts = formulas.filter((node) => node.hasAttribute("font-url")).length;
+      const unbracedSuperscripts = formulas
+        .map((node) => node.getAttribute("source") ?? "")
+        .filter((source) => /\^[-+]\w/.test(source));
       const missingTextFont = formulas.filter((node) => !node.getAttribute("text-font-url")).length;
       const missingSelectable = formulas.filter((node) => !node.hasAttribute("selectable")).length;
       const missingSelectableLayer = formulas.filter(
@@ -143,8 +145,8 @@ for (const page of pages) {
         formulaErrors,
         invalidDisplay,
         textFontUrls,
-        mathFontUrls,
-        missingMathFont,
+        customMathFonts,
+        unbracedSuperscripts,
         missingTextFont,
         missingSelectable,
         missingSelectableLayer,
@@ -178,9 +180,10 @@ for (const page of pages) {
       failures.push(`${page}: ошибки Mathwright: ${state.formulaErrors.slice(0, 2).join(" | ")}`);
     if (state.invalidDisplay.length > 0)
       failures.push(`${page}: некорректный атрибут display: ${state.invalidDisplay.slice(0, 2).join(" | ")}`);
-    if (state.missingMathFont > 0) failures.push(`${page}: ${state.missingMathFont} формул без font-url`);
-    if (state.mathFontUrls.some((url) => !url.includes("LeteSansMath") || !url.endsWith(".otf")))
-      failures.push(`${page}: математический шрифт не Lete Sans Math`);
+    if (state.customMathFonts > 0)
+      failures.push(`${page}: ${state.customMathFonts} формул задают font-url вместо встроенного Latin Modern Math`);
+    if (state.unbracedSuperscripts.length > 0)
+      failures.push(`${page}: superscript без скобок: ${state.unbracedSuperscripts.slice(0, 2).join(" | ")}`);
     if (state.missingTextFont > 0) failures.push(`${page}: ${state.missingTextFont} формул без text-font-url`);
     if (state.textFontUrls.some((url) => !url.includes("GolosText-Regular") || !url.endsWith(".ttf")))
       failures.push(`${page}: текстовый шрифт не Golos Text`);
