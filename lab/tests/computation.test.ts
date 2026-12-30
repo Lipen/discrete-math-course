@@ -117,6 +117,10 @@ describe("automata", () => {
     ]);
     expect(lastRemoved.accepting).toEqual([false, false]);
 
+    const startRemoved = removeDfaState(dfa, 0);
+    expect(startRemoved.transitions).toEqual(dfa.transitions);
+    expect(startRemoved.accepting).toEqual(dfa.accepting);
+
     const single = { ...dfa, transitions: [[0, 0]], accepting: [true] };
     expect(removeDfaState(single, 0).transitions).toEqual([[0, 0]]);
   });

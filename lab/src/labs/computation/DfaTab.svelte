@@ -95,7 +95,7 @@
   }
 
   function removeState(index) {
-    if (transitions.length <= 1 || !Number.isInteger(index) || index < 0 || index >= transitions.length) return;
+    if (transitions.length <= 1 || !Number.isInteger(index) || index <= 0 || index >= transitions.length) return;
     const next = removeDfaState(definition, index);
     transitions = next.transitions;
     accepting = next.accepting;
@@ -171,7 +171,7 @@
         "Режим «Результат» сразу показывает принято/отвергнуто и конечное состояние после всего слова.",
         "Режим «По шагам» сбрасывает курсор в начало и открывает кнопки Назад/Шаг/В конец для разбора перехода за переходом.",
         "Клик по ребру или таблице меняет переход; после изменения слова или автомата результат пересчитывается сразу.",
-        "Двойной клик по полю добавляет состояние, Delete или крестик в таблице удаляет выбранное состояние; переходы в него перенаправляются в q0.",
+        "Двойной клик по полю добавляет состояние, Delete или крестик в таблице удаляет выбранное состояние; стартовое q0 защищено, а переходы в удалённое состояние перенаправляются в q0.",
       ],
     }}
   >
@@ -277,7 +277,7 @@
                 <th scope="row">
                   <span class="dfa-state-cell">
                     <span>q{state}{state === 0 ? " · старт" : ""}</span>
-                    {#if transitions.length > 1}
+                    {#if state > 0 && transitions.length > 1}
                       <button type="button" class="dfa-remove-state" aria-label={`Удалить q${state}`} onclick={() => removeState(state)}>×</button>
                     {/if}
                   </span>
@@ -298,7 +298,7 @@
             {/each}
           </tbody>
         </table>
-        <p class="theory-note">Тащите вершины мышкой, двойной клик по полю добавляет состояние, Delete или × удаляет вершину, Ctrl-протяжка задаёт переход. Переходы в удалённое состояние перенаправляются в q0.</p>
+        <p class="theory-note">Тащите вершины мышкой, двойной клик по полю добавляет состояние, Delete или × удаляет вершину, Ctrl-протяжка задаёт переход. Стартовое q0 не удаляется; переходы в удалённое состояние перенаправляются в q0.</p>
       </Panel>
     </div>
   </div>

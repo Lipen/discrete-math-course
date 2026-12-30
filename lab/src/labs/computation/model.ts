@@ -61,7 +61,7 @@ export function removeDfaState(definition: DfaDefinition, index: number): DfaDef
     transitions: definition.transitions.map((row) => row.slice()),
     accepting: definition.accepting.slice(),
   };
-  if (!Number.isInteger(index) || index < 0 || index >= size || size <= 1) return clone;
+  if (!Number.isInteger(index) || index <= 0 || index >= size || size <= 1) return clone;
   const remap = (target: number) => (target === index ? 0 : target > index ? target - 1 : target);
   return {
     ...clone,
