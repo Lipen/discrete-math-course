@@ -6268,3 +6268,76 @@ font-size: 12.5px; text-transform: none;
     width: 100%;
   }
 }
+
+/* Compact lab header: keep the model visible in the first screen. */
+.lab-header {
+  padding: 26px 24px 10px;
+  margin-bottom: 8px;
+}
+
+.lab-nav {
+  margin-bottom: 16px;
+}
+
+.lab-header h1 {
+  max-width: 900px;
+  margin-bottom: 10px;
+  font-size: clamp(30px, 3.4vw, 42px);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+
+.lab-header .lead {
+  max-width: 72ch;
+  margin-bottom: 0;
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.5;
+}
+
+.lab-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.lab-main {
+  padding-top: 16px;
+}
+
+@media (max-width: 620px) {
+  .lab-header {
+    padding: 14px 14px 10px;
+  }
+
+  .lab-nav {
+    margin-bottom: 10px;
+  }
+
+  .lab-header h1 {
+    margin-bottom: 8px;
+    font-size: clamp(27px, 8vw, 34px);
+  }
+
+  .lab-header .lead {
+    font-size: 14.5px;
+    line-height: 1.45;
+  }
+
+  .lab-meta {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+
+  .lab-meta .pill {
+    flex: 0 0 auto;
+  }
+
+  .lab-main {
+    padding-top: 12px;
+  }
+}
