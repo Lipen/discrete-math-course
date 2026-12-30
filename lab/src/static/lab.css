@@ -86,6 +86,19 @@ color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px
 a:hover {
 color: #1d3b66;
 }
+button,
+.btn,
+summary,
+[role="button"] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+button mathwright-formula,
+.btn mathwright-formula,
+summary mathwright-formula,
+[role="button"] mathwright-formula {
+  pointer-events: none;
+}
 .lab-header {
 max-width: 1180px;
   margin: 0 auto;
