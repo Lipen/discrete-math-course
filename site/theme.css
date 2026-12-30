@@ -24,6 +24,7 @@
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Libertinus Serif", serif;
   --radius: 10px;
+  --top-h: 3.75rem;
 }
 
 :root[data-theme="dark"] {
@@ -84,6 +85,7 @@ a:hover { color: var(--accent); }
   display: flex;
   align-items: center;
   gap: 1rem;
+  height: var(--top-h);
   padding: 0.75rem max(1.25rem, calc((100vw - 60rem) / 2));
   background: color-mix(in oklab, var(--bg) 88%, transparent);
   backdrop-filter: saturate(180%) blur(12px);
@@ -190,7 +192,7 @@ a.cube:hover .cube-fmt { color: var(--accent); border-color: currentColor; }
 /* ── Вкладки семестров ── */
 .tabs {
   position: sticky;
-  top: 3.75rem;
+  top: var(--top-h);
   z-index: 4;
   display: flex;
   gap: 0.35rem;
@@ -200,18 +202,25 @@ a.cube:hover .cube-fmt { color: var(--accent); border-color: currentColor; }
   backdrop-filter: saturate(180%) blur(10px);
   border-bottom: 1px solid var(--line);
 }
+.tabs-scroll {
+  display: flex;
+  gap: 0.35rem;
+  min-width: 0;
+}
 .tabs a {
+  flex: none;
   padding: 0.35rem 0.7rem;
   border-radius: 7px;
   font-size: 0.875rem;
   font-weight: 500;
+  white-space: nowrap;
   color: var(--fg-soft);
 }
 .tabs a:hover { background: var(--bg-soft); color: var(--fg); }
 .tabs a.is-on { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 7px 7px 0 0; }
 
-/* Кнопка «наверх» вне потока: на широком экране в левом поле рядом с шапкой,
-   на узком плавающий круг в углу. Места в раскладке не занимает вовсе. */
+/* Кнопка «наверх» вне потока: на широком экране в левом поле рядом с полосой
+   вкладок, на узком встаёт в конец полосы. Места в раскладке не занимает. */
 .up {
   position: absolute;
   left: -2.55rem;
@@ -242,9 +251,15 @@ a.cube:hover .cube-fmt { color: var(--accent); border-color: currentColor; }
 body.scrolled .up { opacity: 1; visibility: visible; pointer-events: auto; }
 .up:hover { border-color: var(--accent); color: var(--accent); }
 
-/* На узком экране слева от полосы места нет: стрелка встаёт в конец полосы
-   обычным элементом, поэтому сами разделы остаются на своих местах. */
+/* На узком экране слева от полосы места нет: вкладки скроллятся в одну строку,
+   а стрелка встаёт в конец полосы и появляется после прокрутки. */
 @media (max-width: 64.99rem) {
+  .tabs-scroll {
+    flex: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-scroll::-webkit-scrollbar { display: none; }
   .up {
     position: static;
     order: 1;
@@ -253,6 +268,7 @@ body.scrolled .up { opacity: 1; visibility: visible; pointer-events: auto; }
     width: 2.1rem;
     height: 2.1rem;
   }
+  body:not(.scrolled) .up { display: none; }
 }
 
 /* ── Карточки списков: домашки и шпаргалки ── */
@@ -330,6 +346,11 @@ body.scrolled .up { opacity: 1; visibility: visible; pointer-events: auto; }
 .sheet-t { min-width: 0; font-size: 1rem; }
 .sheet:hover .sheet-t { text-decoration: underline; text-underline-offset: 0.18em; }
 
+/* ── Архив материалов прошлых лет ── */
+.archive { padding-top: 1.25rem; }
+.archive .sheets { margin-top: 0; }
+.archive-empty { margin: 0; color: var(--fg-soft); }
+
 /* ── Семестр ── */
 .sem { padding-top: 2rem; scroll-margin-top: 7.6rem; }
 .sem h2 {
@@ -338,6 +359,19 @@ body.scrolled .up { opacity: 1; visibility: visible; pointer-events: auto; }
   font-weight: 650;
   letter-spacing: -0.02em;
 }
+.sect-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.sect-head h2 { margin: 0; }
+.sect-all {
+  flex: none;
+  font-size: 0.85rem;
+  color: var(--fg-soft);
+}
+.sect-all:hover { color: var(--accent); }
 
 .weeks { list-style: none; margin: 0; padding: 0; }
 
@@ -429,7 +463,9 @@ a.chip:hover { border-color: var(--accent); color: var(--accent); }
   .when { display: flex; align-items: baseline; gap: 0.6rem; }
   .num { font-size: 1.15rem; }
   .dates { margin-top: 0; }
-  .tabs { overflow-x: auto; }
+  .tabs { gap: 0.25rem; padding: 0.4rem 0; }
+  .tabs-scroll { gap: 0.2rem; }
+  .tabs a { padding: 0.32rem 0.55rem; font-size: 0.84rem; }
   .mini-grid { grid-template-columns: 1fr; }
   .mini { flex-direction: column; align-items: flex-start; gap: 0.15rem; min-width: 0; }
 }

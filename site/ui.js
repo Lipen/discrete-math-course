@@ -69,11 +69,23 @@ if (tabLinks.length) {
         if (target.getBoundingClientRect().top <= line) current = target;
       }
     }
+    let active = null;
     for (const link of tabLinks) {
       const on = current !== null && link.getAttribute("href") === `#${current.id}`;
       link.classList.toggle("is-on", on);
-      if (on) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
+      if (on) {
+        link.setAttribute("aria-current", "location");
+        active = link;
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    }
+    const scroller = active?.parentElement;
+    if (active && scroller && scroller.scrollWidth > scroller.clientWidth) {
+      const box = scroller.getBoundingClientRect();
+      const item = active.getBoundingClientRect();
+      if (item.left < box.left) scroller.scrollLeft += item.left - box.left - 8;
+      else if (item.right > box.right) scroller.scrollLeft += item.right - box.right + 8;
     }
   };
   let frame = 0;

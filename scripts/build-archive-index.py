@@ -1,54 +1,63 @@
 #!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml"]
+# ///
 """Build an archive index page listing exactly the PDFs in a directory.
 
 Usage:
-    uv run scripts/build-archive-index.py <dir> <title>
+    uv run scripts/build-archive-index.py <dir> <kind>
 
+`kind` is `tex` or `typst` and selects the archive title from `site/build.py`.
 The deploy copies built PDFs first and then calls this script, so the page
-cannot advertise a file that the build did not produce.
+cannot advertise a file that the build did not produce. The page reuses the
+course site chrome, theme and file list from `site/build.py`.
 """
 
 from __future__ import annotations
 
-import html
+import importlib.util
 import sys
 from pathlib import Path
 
-PAGE = """<!doctype html>
-<meta charset="utf-8">
-<title>Archive: {title}</title>
-<body style="font-family:system-ui,sans-serif;max-width:46em;margin:2.5em auto;padding:0 1.2em;color:#1a1a2e">
-<h1 style="font-size:1.5em">📁 Archive: {title}</h1>
-<p style="color:#777">{count} legacy PDF {word}.</p>
-<ul style="columns:2;column-gap:2.5em;list-style:none;padding:0;line-height:1.9">
-{items}
-</ul>
-<p style="margin-top:2em;color:#777"><a href="../" style="color:#4f46e5">← На главную курса</a></p>
-"""
+import yaml
+
+REPO = Path(__file__).resolve().parent.parent
+SITE = REPO / "site"
+
+
+def site_build():
+    spec = importlib.util.spec_from_file_location(
+        "course_site_build", SITE / "build.py"
+    )
+    if spec is None or spec.loader is None:
+        raise SystemExit("site/build.py не найден")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def titles(kind: str, content: dict) -> dict[str, str]:
+    key = "cheatsheets" if kind == "tex" else "legacy"
+    return {entry["file"]: entry["title"] for entry in content.get(key) or []}
 
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
-    if len(args) != 2:
-        print("usage: build-archive-index.py <dir> <title>", file=sys.stderr)
+    build = site_build()
+    if len(args) != 2 or args[1] not in build.ARCHIVES:
+        kinds = "|".join(build.ARCHIVES)
+        print(f"usage: build-archive-index.py <dir> <{kinds}>", file=sys.stderr)
         return 2
 
-    directory, title = Path(args[0]), args[1]
+    directory, kind = Path(args[0]), args[1]
     if not directory.is_dir():
         print(f"{directory}: not a directory", file=sys.stderr)
         return 2
 
+    content = yaml.safe_load((SITE / "course.yml").read_text(encoding="utf-8"))
     names = sorted(path.name for path in directory.glob("*.pdf"))
-    items = "\n".join(
-        f'<li><a href="{html.escape(name, quote=True)}">{html.escape(name)}</a></li>'
-        for name in names
-    )
-    page = PAGE.format(
-        title=html.escape(title),
-        count=len(names),
-        word="file" if len(names) == 1 else "files",
-        items=items,
-    )
+    page = build.archive_page(kind, names, titles(kind, content), content["title"])
     (directory / "index.html").write_text(page, encoding="utf-8")
     print(f"archive {directory}: {len(names)} files")
     return 0

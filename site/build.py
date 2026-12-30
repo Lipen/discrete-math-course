@@ -37,7 +37,17 @@ BLOCKS = (
     ("m18", "m22", "b3"),
     ("m23", "m36", "b4"),
 )
-ARCHIVE_INDEXES = ("typst/", "tex/")
+ARCHIVES = {
+    "typst": {
+        "title": "Старые лекции и материалы в Typst",
+        "lede": "Лекции, домашние задания и силлабусы прошлых лет, собранные Typst.",
+    },
+    "tex": {
+        "title": "Шпаргалки и материалы в LaTeX",
+        "lede": "Шпаргалки и старые материалы курса, собранные LaTeX.",
+    },
+}
+ARCHIVE_INDEXES = tuple(f"{kind}/" for kind in ARCHIVES)
 MONTHS = {
     "января": 1,
     "февраля": 2,
@@ -208,10 +218,27 @@ def validate(content: dict, weeks: dict[tuple[int, int], dict]) -> None:
             for chapter in topic.get("chapters") or []:
                 if not any(chapters_dir.glob(f"{chapter}-*.typ")):
                     problems.append(f"{where}: нет главы {chapter} в book/chapters")
+    pdf_dirs = (
+        ROOT / "book",
+        ROOT / "course",
+        ROOT / "lectures",
+        ROOT / "homework",
+        ROOT / "typst",
+        ROOT / "tex",
+    )
+    for item in content.get("materials") or []:
+        href = item["href"]
+        if href == "lab/":
+            continue
+        if not any((folder / Path(href).name).is_file() for folder in pdf_dirs):
+            problems.append(f"материал «{item['title']}»: нет {href} в репозитории")
+    semesters = {index for index, _ in enumerate(content["semesters"], start=1)}
     for work in content["homework"]:
         source = ROOT / "homework" / f"hw{work['number']}.typ"
         if not source.is_file():
             problems.append(f"ДЗ {work['number']}: нет homework/hw{work['number']}.typ")
+        if work["semester"] not in semesters:
+            problems.append(f"ДЗ {work['number']}: нет семестра {work['semester']}")
     for sheet in content.get("cheatsheets") or []:
         source = ROOT / "tex" / f"{Path(sheet['file']).stem}.tex"
         if not source.is_file():
@@ -340,6 +367,13 @@ def homework_section(content: dict) -> str:
     )
 
 
+def section_head(title: str, archive: str) -> str:
+    return (
+        f'<div class="sect-head"><h2>{escape(title)}</h2>'
+        f'<a class="sect-all" href="{archive}/">все файлы</a></div>'
+    )
+
+
 def cheatsheets_section(content: dict) -> str:
     rows = "".join(
         '<li><a class="sheet" href="tex/{file}" target="_blank" rel="noopener">'
@@ -354,7 +388,8 @@ def cheatsheets_section(content: dict) -> str:
         for index, sheet in enumerate(content.get("cheatsheets") or [], start=1)
     )
     return (
-        '<section class="sem" id="cheatsheets">\n  <h2>Шпаргалки</h2>\n  '
+        '<section class="sem" id="cheatsheets">\n'
+        f"  {section_head('Шпаргалки', 'tex')}\n  "
         f'<ol class="sheets">{rows}</ol>\n</section>'
     )
 
@@ -370,8 +405,69 @@ def legacy_section(content: dict) -> str:
     if not rows:
         return ""
     return (
-        '<section class="sem" id="legacy">\n  <h2>Старые лекции</h2>\n  '
+        '<section class="sem" id="legacy">\n'
+        f"  {section_head('Старые лекции', 'typst')}\n  "
         f'<ol class="sheets">{rows}</ol>\n</section>'
+    )
+
+
+def archive_page(
+    kind: str,
+    files: list[str],
+    titles: dict[str, str],
+    brand: str,
+) -> str:
+    """List one archive directory with the same chrome as the hub."""
+    spec = ARCHIVES[kind]
+    rows = "".join(
+        f'<li><a class="sheet" href="{html.escape(name, quote=True)}"'
+        f' target="_blank" rel="noopener">'
+        f'<span class="sheet-t">{escape(titles.get(name, name))}</span>'
+        f'<span class="pill-fmt">PDF</span>'
+        f"</a></li>"
+        for name in files
+    )
+    listing = (
+        f'<ol class="sheets">{rows}</ol>'
+        if rows
+        else '<p class="archive-empty">В архиве пока нет файлов.</p>'
+    )
+    body = f"""<main id="main">
+<header class="hero">
+  <p class="kicker">Архив</p>
+  <h1>{escape(spec["title"])}</h1>
+  <p class="lede">{escape(spec["lede"])}</p>
+</header>
+<section class="archive">
+{listing}
+</section>
+</main>"""
+    return page(
+        f"{spec['title']} · {brand}",
+        body,
+        brand=brand,
+        description=spec["lede"],
+        prefix="../",
+        canonical=f"{SITE_URL}/{kind}/",
+    )
+
+
+def course_jsonld(content: dict) -> str:
+    """Schema.org Course card for the hub page."""
+    return json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "Course",
+            "name": content["title"],
+            "description": content["tagline"],
+            "inLanguage": "ru",
+            "url": f"{SITE_URL}/",
+            "provider": {
+                "@type": "CollegeOrUniversity",
+                "name": content["university"],
+            },
+        },
+        ensure_ascii=False,
     )
 
 
@@ -509,12 +605,23 @@ def page(
     base: str | None = None,
     head: str = "",
     description: str | None = None,
+    prefix: str = "",
+    canonical: str | None = None,
+    jsonld: str | None = None,
 ) -> str:
     brand = brand or title
     base_tag = f'<base href="{html.escape(base)}">\n' if base else ""
     description_tag = (
         f'<meta name="description" content="{html.escape(description)}">\n'
         if description
+        else ""
+    )
+    canonical_tag = (
+        f'<link rel="canonical" href="{html.escape(canonical)}">\n' if canonical else ""
+    )
+    jsonld_tag = (
+        f'<script type="application/ld+json">{jsonld.replace("</", "<\\/")}</script>\n'
+        if jsonld
         else ""
     )
     return f"""<!doctype html>
@@ -525,16 +632,16 @@ def page(
 {base_tag}<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
-{description_tag}<title>{escape(title)}</title>
-<script>{THEME_INIT}</script>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="theme.css">
+{description_tag}{canonical_tag}<title>{escape(title)}</title>
+{jsonld_tag}<script>{THEME_INIT}</script>
+<link rel="icon" href="{prefix}icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{prefix}theme.css">
 {head}
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
 <header class="top">
-  <a class="brand" href="index.html">
+  <a class="brand" href="{prefix}index.html">
     <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true" fill="none"><path d="M50 7 L93 29.5 V70.5 L68 87 H32 L7 70.5 V29.5 Z" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/><path d="M23 71 L36.5 31 L50 71 Z M31.9 62 L36.5 50.6 L41.1 62 Z" fill="currentColor" fill-rule="evenodd"/><path d="M52 71 V31 L63.5 49 L75 31 V71 H68.5 V53 L63.5 60.5 L58.5 53 V71 Z" fill="currentColor"/></svg>
     {escape(brand)}
   </a>
@@ -553,7 +660,7 @@ def page(
   <p>Университет ИТМО · 2026/27</p>
   <p><a href="https://github.com/Lipen/discrete-math-course">Исходники курса</a></p>
 </footer>
-<script src="ui.js"></script>
+<script src="{prefix}ui.js"></script>
 </body>
 </html>
 """
@@ -606,6 +713,21 @@ def main() -> int:
     shutil.rmtree(lab_dist, ignore_errors=True)
     shutil.copytree(lab_build, lab_dist)
 
+    titles = {
+        "tex": {
+            sheet["file"]: sheet["title"] for sheet in content.get("cheatsheets") or []
+        },
+        "typst": {doc["file"]: doc["title"] for doc in content.get("legacy") or []},
+    }
+    if preview:
+        for kind in ARCHIVES:
+            folder = DIST / kind
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "index.html").write_text(
+                archive_page(kind, list(titles[kind]), titles[kind], content["title"]),
+                encoding="utf-8",
+            )
+
     tabs, sections = [], []
     for number, semester in enumerate(content["semesters"], start=1):
         year = int(semester["year"])
@@ -644,7 +766,7 @@ def main() -> int:
   <button class="up" id="up" type="button" aria-label="Наверх" title="Наверх">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
-  {" ".join(tabs)}
+  <div class="tabs-scroll">{" ".join(tabs)}</div>
 </nav>
 {chr(10).join(sections)}
 {homework_section(content)}
@@ -655,7 +777,14 @@ def main() -> int:
         p.name for p in lab_dist.glob("*.html") if p.name != "index.html"
     )
     (DIST / "index.html").write_text(
-        page(content["title"], body, description=content["tagline"]), encoding="utf-8"
+        page(
+            content["title"],
+            body,
+            description=content["tagline"],
+            canonical=f"{SITE_URL}/",
+            jsonld=course_jsonld(content),
+        ),
+        encoding="utf-8",
     )
     (DIST / "404.html").write_text(not_found(), encoding="utf-8")
     (DIST / "sitemap.xml").write_text(sitemap(lab_pages), encoding="utf-8")

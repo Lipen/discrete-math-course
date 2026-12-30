@@ -1,13 +1,14 @@
 #!/usr/bin/env -S uv run --script
-"""Check that relative href targets in published HTML pages exist.
+"""Check that relative href and src targets in published HTML pages exist.
 
 Point it at the pages about to be published, after artefacts are copied:
 
     uv run scripts/check-site-links.py public/index.html public/tex/index.html
 
-Every relative href is resolved against the page and reported when the target
-does not exist. Pass a directory to check each index.html inside it.
-External URLs, fragment-only links and mailto/tel/data/javascript links are ignored.
+Every relative target is resolved against the page and reported when the file
+is missing. Fragments on HTML pages must match an `id` in the target page.
+Pass a directory to check each index.html inside it.
+External URLs and mailto/tel/data/javascript links are ignored.
 """
 
 from __future__ import annotations
@@ -17,47 +18,77 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+LINK_ATTRS = ("href", "src")
+IGNORED_SCHEMES = {"mailto", "tel", "data", "javascript"}
 
-class LinkParser(HTMLParser):
+
+class PageParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.links: list[str] = []
+        self.ids: set[str] = set()
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         # <base> sets how relative URLs resolve on the page; its href is not a file target.
         if tag.lower() == "base":
             return
         for name, value in attrs:
-            if name.lower() == "href" and value is not None:
+            if value is None:
+                continue
+            key = name.lower()
+            if key in LINK_ATTRS:
                 self.links.append(value)
+            elif key == "id":
+                self.ids.add(value)
 
 
-def links(html: str) -> list[str]:
-    parser = LinkParser()
-    parser.feed(html)
-    parser.close()
-    return parser.links
+class PageInfo:
+    __slots__ = ("ids", "links")
+
+    def __init__(self, markup: str) -> None:
+        parser = PageParser()
+        parser.feed(markup)
+        parser.close()
+        self.links = parser.links
+        self.ids = parser.ids
 
 
-def is_external(target: str) -> bool:
-    if target.startswith(("#", "mailto:", "tel:", "data:", "javascript:")):
-        return True
-    parts = urlsplit(target)
-    return bool(parts.scheme or parts.netloc)
+def parse_page(page: Path, cache: dict[Path, PageInfo]) -> PageInfo:
+    info = cache.get(page)
+    if info is None:
+        info = PageInfo(page.read_text(encoding="utf-8"))
+        cache[page] = info
+    return info
 
 
-def check_page(page: Path) -> list[str]:
+def check_page(page: Path, cache: dict[Path, PageInfo]) -> list[str]:
     problems: list[str] = []
-    for target in links(page.read_text(encoding="utf-8")):
+    info = parse_page(page, cache)
+    for target in info.links:
         target = target.strip()
-        if not target or is_external(target):
+        if not target:
             continue
-        path = unquote(urlsplit(target).path)
+        parts = urlsplit(target)
+        if parts.scheme.lower() in IGNORED_SCHEMES or parts.scheme or parts.netloc:
+            continue
+        path = unquote(parts.path)
+        fragment = unquote(parts.fragment)
         if not path:
+            if fragment and fragment not in info.ids:
+                problems.append(f"{page}: missing anchor {target}")
             continue
         resolved = page.parent / path.lstrip("/")
-        if not resolved.exists():
+        if resolved.is_dir():
+            resolved = resolved / "index.html"
+        if not resolved.is_file():
             problems.append(f"{page}: missing {target}")
+            continue
+        if (
+            fragment
+            and resolved.suffix == ".html"
+            and fragment not in parse_page(resolved, cache).ids
+        ):
+            problems.append(f"{page}: missing anchor {target}")
     return problems
 
 
@@ -80,8 +111,12 @@ def main(argv: list[str] | None = None) -> int:
 
     targets = collect_pages(args)
     missing_pages = [str(page) for page in targets if not page.is_file()]
+    cache: dict[Path, PageInfo] = {}
     problems = [
-        problem for page in targets if page.is_file() for problem in check_page(page)
+        problem
+        for page in targets
+        if page.is_file()
+        for problem in check_page(page, cache)
     ]
 
     for page in missing_pages:
