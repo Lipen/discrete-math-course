@@ -3,6 +3,7 @@
   import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
+  import MathText from "../shared/MathText.svelte";
   import Modal from "../shared/Modal.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
@@ -446,6 +447,13 @@
     if (indices.length === 0) return "∅";
     const names = side === "left" ? matchNames.left : matchNames.right;
     return `{${indices.map((index) => names[index] ?? String(index)).join(", ")}}`;
+  }
+
+  function setTex(indices, side) {
+    if (indices.length === 0) return String.raw`\varnothing`;
+    const names = side === "left" ? matchNames.left : matchNames.right;
+    const items = indices.map((index) => names[index] ?? String(index));
+    return `\\{${items.join(", ")}\\}`;
   }
 
   function sidePositions(count) {
@@ -1222,7 +1230,7 @@
             </div>
           {/if}
           <div class="flow-cut-total">
-            c(A, B) = <b class="flow-cut-value">{certificate.capacity}</b> = |f| = <b class="flow-max-value">{certificate.flowOnCut}</b>
+            <Formula tex={String.raw`c(A, B) = `} />{" "}<b class="flow-cut-value">{certificate.capacity}</b><Formula tex={String.raw` = |f| = `} />{" "}<b class="flow-max-value">{certificate.flowOnCut}</b>
           </div>
           <p class="flow-cert-line">
             {certificate.tight
@@ -1290,9 +1298,9 @@
           {#if hoverPair}
             {matchHoverCaption}
           {:else if matchResult.ok && activeWitness}
-            Свидетель Холла: <b>S = {setNames(activeWitness.left, "left")}</b>, <b>N(S) = {setNames(activeWitness.neighbors, "right")}</b>; дефицит <b>{activeWitness.deficiency}</b>.
+            <MathText text={`Свидетель Холла: $S = ${setTex(activeWitness.left, "left")}$, $N(S) = ${setTex(activeWitness.neighbors, "right")}$; дефицит $\\delta = ${activeWitness.deficiency}$.`} />
           {:else if matchResult.ok}
-            Для всех S ⊆ X выполнено |N(S)| ≥ |S|: паросочетание покрывает долю X.
+            <MathText text={String.raw`Для всех $S \subseteq X$ выполнено $|N(S)| \ge |S|$: паросочетание покрывает долю $X$.`} />
           {:else}
             {matchResult.error}
           {/if}
@@ -1304,13 +1312,13 @@
           <div class="panel-head">
             <div>
               <div class="eyebrow">Редактор</div>
-              <h2>Рёбра X × Y</h2>
+              <h2>Рёбра <Formula tex={String.raw`X \times Y`} /></h2>
             </div>
             <span class="flow-algo-tag">|E| = {matchEdges.length}</span>
           </div>
           <div class="match-matrix-wrap">
             <div class="match-matrix" style={`grid-template-columns: 30px repeat(${matchRight}, minmax(34px, 1fr));`}>
-              <span class="match-matrix-corner">X ∖ Y</span>
+              <span class="match-matrix-corner"><Formula tex={String.raw`X \setminus Y`} /></span>
               {#each matchNames.right as name (name)}
                 <span class="match-matrix-head">{name}</span>
               {/each}
@@ -1383,9 +1391,9 @@
           {#if !matchResult.ok}
             <p class="flow-muted">Сначала исправьте граф.</p>
           {:else}
-            <p class="match-set-line"><b>C = (X ∖ Zₓ) ∪ Zᵧ</b></p>
-            <p class="match-set-line"><b>X ∖ Zₓ</b> = {setNames(matchResult.cover.left, "left")}</p>
-            <p class="match-set-line"><b>Zᵧ</b> = {setNames(matchResult.cover.right, "right")}</p>
+            <p class="match-set-line"><MathText text={String.raw`$C = (X \setminus Z_x) \cup Z_y$`} /></p>
+            <p class="match-set-line"><MathText text={`$X \\setminus Z_x = ${setTex(matchResult.cover.left, "left")}$`} /></p>
+            <p class="match-set-line"><MathText text={`$Z_y = ${setTex(matchResult.cover.right, "right")}$`} /></p>
             <div class="match-pairs">
               {#each matchResult.cover.left as index (index)}
                 <span class="match-chip is-cover">X: {matchNames.left[index]}</span>
@@ -1398,10 +1406,10 @@
               {/if}
             </div>
             <p class="flow-cut-sub">Чередующийся обход из непокрытых вершин X:</p>
-            <p class="match-set-line"><b>Zₓ</b> = {setNames(matchResult.reachableLeft, "left")}</p>
-            <p class="match-set-line"><b>Zᵧ</b> = {setNames(matchResult.reachableRight, "right")}</p>
-            <p class="flow-cert-line">Покрытие проверено: {matchResult.cover.coversAllEdges ? "каждое ребро имеет конец в C" : "есть непокрытое ребро"}. Размер минимален: |C| = ν(G).</p>
-            <div class="flow-cut-total">|C| = τ(G) = <b class="flow-cut-value">{matchResult.cover.size}</b> = ν(G) = <b class="flow-max-value">{matchResult.size}</b></div>
+            <p class="match-set-line"><MathText text={`$Z_x = ${setTex(matchResult.reachableLeft, "left")}$`} /></p>
+            <p class="match-set-line"><MathText text={`$Z_y = ${setTex(matchResult.reachableRight, "right")}$`} /></p>
+            <p class="flow-cert-line">Покрытие проверено: {matchResult.cover.coversAllEdges ? "каждое ребро имеет конец в C" : "есть непокрытое ребро"}. Размер минимален: <MathText text={String.raw`$|C| = \nu(G)$`} />.</p>
+            <div class="flow-cut-total"><Formula tex={String.raw`|C| = \tau(G) = `} />{" "}<b class="flow-cut-value">{matchResult.cover.size}</b><Formula tex={String.raw` = \nu(G) = `} />{" "}<b class="flow-max-value">{matchResult.size}</b></div>
           {/if}
         </Panel>
 
@@ -1416,9 +1424,9 @@
           {#if !matchResult.ok}
             <p class="flow-muted">Сначала исправьте граф.</p>
           {:else if matchResult.hallWitness && activeWitness}
-            <p class="match-set-line"><b>S</b> = {setNames(activeWitness.left, "left")}; <b>N(S)</b> = {setNames(activeWitness.neighbors, "right")}</p>
-            <p class="match-hall-ineq">|N(S)| = <b>{activeWitness.neighbors.length}</b> &lt; <b>{activeWitness.left.length}</b> = |S|; дефицит δ = <b>{activeWitness.deficiency}</b>.</p>
-            <p class="flow-cut-sub">Все дефицитные множества S ⊆ X:</p>
+            <p class="match-set-line"><MathText text={`$S = ${setTex(activeWitness.left, "left")}$; $N(S) = ${setTex(activeWitness.neighbors, "right")}$`} /></p>
+            <p class="match-hall-ineq"><Formula tex={String.raw`|N(S)|`} /> = <b>{activeWitness.neighbors.length}</b> &lt; <b>{activeWitness.left.length}</b> = <Formula tex={String.raw`|S|`} />; <MathText text={String.raw`дефицит $\delta$ = `} /><b>{activeWitness.deficiency}</b>.</p>
+            <p class="flow-cut-sub"><MathText text={String.raw`Все дефицитные множества $S \subseteq X$:`} /></p>
             <div class="match-hall-list">
               {#each matchDeficiencies as witness (witnessKey(witness))}
                 <button
@@ -1427,26 +1435,26 @@
                   aria-pressed={activeWitnessKey === witnessKey(witness)}
                   onclick={() => selectMatchWitness(witness)}
                 >
-                  <span>S = {setNames(witness.left, "left")}</span>
+                  <span><MathText text={`$S = ${setTex(witness.left, "left")}$`} /></span>
                   <span class="match-hall-meta">
                     {#if witnessKey(witness) === canonicalWitnessKey}
-                      <span class="match-hall-tag">Zₓ</span>
+                      <span class="match-hall-tag"><Formula tex={String.raw`Z_x`} /></span>
                     {/if}
-                    |N| = {witness.neighbors.length} &lt; {witness.left.length}
+                    <MathText text={`$|N| = ${witness.neighbors.length} < ${witness.left.length}$`} />
                   </span>
                 </button>
               {/each}
             </div>
             <p class="flow-cert-line">
               {#if activeWitnessKey === canonicalWitnessKey}
-                S = Zₓ из чередующегося обхода; дефицит |X| - ν(G) = {matchLeft - matchResult.size} максимален.
+                <MathText text={`$S = Z_x$ из чередующегося обхода; дефицит $|X| - \\nu(G) = ${matchLeft - matchResult.size}$ максимален.`} />
               {:else}
-                Zₓ из обхода равно {setNames(matchResult.hallWitness.left, "left")}; сейчас выбрано другое дефицитное множество.
+                <MathText text={`$Z_x$ из обхода равно $${setTex(matchResult.hallWitness.left, "left")}$; сейчас выбрано другое дефицитное множество.`} />
               {/if}
             </p>
             <p class="flow-cert-line">Условие Холла нарушено: паросочетания, покрывающего X, не существует.</p>
           {:else}
-            <p class="match-set-line">Условие Холла выполнено: для всех S ⊆ X выполнено |N(S)| ≥ |S|.</p>
+            <p class="match-set-line"><MathText text={String.raw`Условие Холла выполнено: для всех $S \subseteq X$ выполнено $|N(S)| \ge |S|$.`} /></p>
             <p class="flow-cert-line">По теореме Холла паросочетание покрывает всю долю X — это подтверждает поток величины {matchResult.size}.</p>
           {/if}
         </Panel>
@@ -1455,17 +1463,17 @@
           <div class="panel-head">
             <div>
               <div class="eyebrow">Связь с потоком</div>
-              <h2>Сведение к сети s → X → Y → t</h2>
+              <h2><MathText text={String.raw`Сведение к сети $s \to X \to Y \to t$`} /></h2>
             </div>
             <span class="flow-algo-tag">Эдмондс - Карп</span>
           </div>
           {#if !matchResult.ok}
             <p class="flow-muted">Сначала исправьте граф.</p>
           {:else}
-            <p class="match-set-line">Все пропускные способности 1; насыщенные рёбра X→Y — рёбра паросочетания.</p>
+            <p class="match-set-line"><MathText text={String.raw`Все пропускные способности 1; насыщенные рёбра $X \to Y$ — рёбра паросочетания.`} /></p>
             <div class="match-flow-grid">
-              <span class="match-flow-stat">|f| = <b>{matchResult.flow.maxFlow}</b></span>
-              <span class="match-flow-stat">c(A,B) = <b>{matchResult.flow.cut.capacity}</b></span>
+              <span class="match-flow-stat"><Formula tex={String.raw`|f|`} /> = <b>{matchResult.flow.maxFlow}</b></span>
+              <span class="match-flow-stat"><Formula tex={String.raw`c(A, B)`} /> = <b>{matchResult.flow.cut.capacity}</b></span>
               <span class="match-flow-stat">путей: <b>{matchResult.flow.steps.length}</b></span>
             </div>
             <p class="flow-cut-sub">Рёбра минимального разреза сведения:</p>
@@ -1474,10 +1482,10 @@
                 <span class="match-chip">{label}</span>
               {/each}
               {#if matchCutLabels.length === 0}
-                <span class="flow-muted">∅</span>
+                <span class="flow-muted"><Formula tex={String.raw`\varnothing`} /></span>
               {/if}
             </div>
-            <p class="flow-cert-line">Остаточно достижимы: s, Zₓ = {setNames(matchResult.reachableLeft, "left")}, Zᵧ = {setNames(matchResult.reachableRight, "right")}. Ёмкость разреза равна покрытию Кёнига: {matchResult.flow.cut.capacity} = |C|.</p>
+            <p class="flow-cert-line">Остаточно достижимы: <MathText text={`$s$, $Z_x = ${setTex(matchResult.reachableLeft, "left")}$, $Z_y = ${setTex(matchResult.reachableRight, "right")}$. Ёмкость разреза равна покрытию Кёнига: $${matchResult.flow.cut.capacity} = |C|$.`} /></p>
           {/if}
         </Panel>
       </div>
