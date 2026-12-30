@@ -5832,6 +5832,23 @@ min-width: 80px;
 .ord-rook-table tbody th.is-antichain-row {
 box-shadow: inset 3px 0 0 var(--anti-stroke);
 }
+.ord-rook-table thead th[tabindex]:focus-visible,
+.ord-rook-table tbody th[tabindex]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+  box-shadow: 0 0 0 2px var(--acid);
+}
+.ord-rook-table thead th.is-hover {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.ord-rook-table tbody th.is-hover {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+.ord-rook-table tr.is-hover > td {
+  background: color-mix(in srgb, var(--accent-soft) 48%, var(--card));
+}
 .ord-chain-dot {
 display: inline-block;
   width: 8px;

@@ -788,6 +788,10 @@ for (const page of pages) {
 
     if (page === "inclusion-exclusion.html") {
       if ((await tab.locator(".ie-metric").count()) !== 4) failures.push(`${page}: метрик не 4`);
+      if ((await tab.locator(".ie-balance-bar > span").count()) !== 2)
+        failures.push(`${page}: полоса хороших и плохих объектов не построена`);
+      if (!(await tab.locator(".ie-balance").getAttribute("aria-label"))?.includes("хороших"))
+        failures.push(`${page}: у полосы хороших и плохих объектов нет подписи`);
       const hero = (await tab.locator(".ie-hero-count").textContent()) ?? "";
       if (!hero.includes("9")) failures.push(`${page}: стартовое число беспорядков не 9`);
       if ((await tab.locator(".ie-terms-table tbody tr").count()) === 0)
@@ -2061,6 +2065,23 @@ for (const page of pages) {
       if (selected < 1) failures.push(`${page}: подмножество не подсветилось на диаграмме`);
       await tab.click("#divisors");
       await tab.waitForTimeout(60);
+      await tab.locator("#duality-grid thead th").nth(1).hover();
+      await tab.waitForTimeout(80);
+      const dimmedByLevel = await tab
+        .locator("#hasse .graph-node-circle")
+        .evaluateAll((nodes) => nodes.filter((node) => Number(node.style.opacity || "1") < 0.5).length);
+      if (dimmedByLevel === 0) failures.push(`${page}: наведение на заголовок уровня не подсветило Хассе`);
+      await tab.mouse.move(0, 0);
+      await tab.locator("#duality-grid tbody th").first().focus();
+      await tab.waitForTimeout(80);
+      const dimmedByChain = await tab
+        .locator("#hasse .graph-node-circle")
+        .evaluateAll((nodes) => nodes.filter((node) => Number(node.style.opacity || "1") < 0.5).length);
+      if (dimmedByChain === 0) failures.push(`${page}: фокус на строке цепи не подсветил Хассе`);
+      await tab
+        .locator("#duality-grid tbody th")
+        .first()
+        .evaluate((element) => element.blur());
       const setSubset = async (wanted: number[]) => {
         for (const value of [1, 2, 3, 4]) {
           const button = tab.locator(`#subset button[data-focus-key="ord-sub-${value}"]`);

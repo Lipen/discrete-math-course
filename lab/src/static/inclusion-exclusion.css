@@ -197,6 +197,65 @@
 .lab-app .ie-metric.is-good b {
   color: var(--accent);
 }
+.lab-app .ie-balance {
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+}
+.lab-app .ie-balance-bar {
+  display: flex;
+  height: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--paper-deep);
+}
+.lab-app .ie-balance-bar span {
+  display: block;
+  height: 100%;
+  transition: width 0.25s ease;
+}
+.lab-app .ie-balance-bar .is-good {
+  background: var(--green);
+}
+.lab-app .ie-balance-bar .is-bad {
+  background: var(--amber);
+}
+.lab-app .ie-balance-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.lab-app .ie-balance-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lab-app .ie-balance-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+}
+.lab-app .ie-balance-legend i.is-good {
+  background: var(--green);
+}
+.lab-app .ie-balance-legend i.is-bad {
+  background: var(--amber);
+}
+.lab-app .ie-balance-legend b {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-weight: 650;
+}
+.lab-app .ie-balance-total {
+  margin-left: auto;
+}
 .lab-app .ie-terms-table {
   min-width: 620px;
 }

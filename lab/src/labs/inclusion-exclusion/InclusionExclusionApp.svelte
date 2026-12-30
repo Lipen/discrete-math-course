@@ -92,6 +92,11 @@
   function formatSubset(values) {
     return values.length === 0 ? "—" : `{${values.join(" · ")}}`;
   }
+
+  function sharePercent(value, total) {
+    if (total === 0n) return 0;
+    return Math.max(0, Math.min(100, (Number(value) * 100) / Number(total)));
+  }
 </script>
 
 <div class="ie-app">
@@ -193,6 +198,25 @@
     {:else}
       <p class="tw-note">В этой конфигурации наивная сумма уже совпадает с объединением: переучёта нет.</p>
     {/if}
+    <div
+      class="ie-balance"
+      role="img"
+      aria-label={`Из ${formatCount(ie.universe)} объектов ${formatCount(ie.good)} хороших и ${formatCount(ie.union)} плохих`}
+    >
+      <div class="ie-balance-bar" aria-hidden="true">
+        {#if ie.good > 0n}
+          <span class="is-good" style={`width:${sharePercent(ie.good, ie.universe)}%`}></span>
+        {/if}
+        {#if ie.union > 0n}
+          <span class="is-bad" style={`width:${sharePercent(ie.union, ie.universe)}%`}></span>
+        {/if}
+      </div>
+      <div class="ie-balance-legend">
+        <span><i class="is-good" aria-hidden="true"></i>хорошие <b>{formatCount(ie.good)}</b></span>
+        <span><i class="is-bad" aria-hidden="true"></i>плохие <b>{formatCount(ie.union)}</b></span>
+        <span class="ie-balance-total">всего <b>{formatCount(ie.universe)}</b></span>
+      </div>
+    </div>
     <div class="tw-configs-head">
       <div>
         <h3>Слагаемые по размеру пересечения</h3>

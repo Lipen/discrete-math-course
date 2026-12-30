@@ -87,6 +87,8 @@
   let focus = $state(null);
   let selected = $state([2, 3]);
   let witness = $state("both");
+  let hoverChain = $state(null);
+  let hoverLevel = $state(null);
 
   const properties = $derived(Sets.relationProperties(R));
   const isPoset = $derived(properties.reflexive && properties.antisymmetric && properties.transitive);
@@ -105,6 +107,17 @@
   const chainSet = $derived(new Set(dec ? dec.longestChain : []));
   const antiSet = $derived(new Set(dec ? dec.widestAntichain : []));
   const witnessActive = $derived(showChain || showAnti);
+  const hoverSet = $derived.by(() => {
+    if (!dec) return null;
+    const values = new Set();
+    if (hoverChain !== null) {
+      for (const value of dec.chains[hoverChain] ?? []) values.add(value);
+    }
+    if (hoverLevel !== null) {
+      for (const value of dec.levels[hoverLevel] ?? []) values.add(value);
+    }
+    return values.size ? values : null;
+  });
 
   const idleStroke = "color-mix(in srgb, var(--ink) 30%, var(--card))";
   const relatedFill = "color-mix(in srgb, var(--accent) 28%, var(--card))";
@@ -127,11 +140,23 @@
       const isSelected = selectedSet.has(i + 1);
       const isChainNode = showChain && chainSet.has(i + 1);
       const isAntiNode = showAnti && antiSet.has(i + 1);
+      const isHovered = hoverSet?.has(i + 1) ?? false;
       const kept = isChainNode || isAntiNode || isSelected;
-      const opacity = isFocus ? 1 : witnessActive && !kept ? 0.3 : focus !== null && !comparable ? 0.4 : 1;
+      const opacity = hoverSet
+        ? isHovered
+          ? 1
+          : 0.18
+        : isFocus
+          ? 1
+          : witnessActive && !kept
+            ? 0.3
+            : focus !== null && !comparable
+              ? 0.4
+              : 1;
       const rings = [];
       if (isChainNode) rings.push({ className: "ord-witness-ring chain", radius: 23.5 });
       if (isAntiNode) rings.push({ className: "ord-witness-ring anti", radius: isChainNode ? 26.5 : 23.5 });
+      const highlighted = isHovered || isFocus || comparable;
       return {
         id: String(i),
         x: point.x,
@@ -140,8 +165,8 @@
         focusKey: `hasse-${i + 1}`,
         ariaLabel: hasseAriaLabel(i),
         ariaPressed: isSelected,
-        circleStyle: `cursor:pointer;fill:${isFocus ? "var(--ink)" : comparable ? relatedFill : palette.fill};stroke:${isFocus || comparable ? "var(--accent)" : palette.stroke};stroke-width:${isFocus ? 3 : comparable ? 2.4 : 1.6};opacity:${opacity}`,
-        labelStyle: `fill:${isFocus ? "var(--card)" : "var(--ink)"};opacity:${opacity};font-weight:${isFocus || comparable ? 800 : 700};font-size:13px`,
+        circleStyle: `cursor:pointer;fill:${isFocus ? "var(--ink)" : isHovered ? "color-mix(in srgb, var(--accent) 34%, var(--card))" : comparable ? relatedFill : palette.fill};stroke:${highlighted ? "var(--accent)" : palette.stroke};stroke-width:${isFocus || isHovered ? 3 : comparable ? 2.4 : 1.6};opacity:${opacity}`,
+        labelStyle: `fill:${isFocus ? "var(--card)" : "var(--ink)"};opacity:${opacity};font-weight:${highlighted ? 800 : 700};font-size:13px`,
         rings,
         underline: isSelected,
         underlineClass: "selected ord-s-underline",
@@ -154,7 +179,18 @@
     return layout.edges.map((edge) => {
       const touches = focus !== null && (edge.from === focus || edge.to === focus);
       const edgeInWitness = inWitness(edge.from) || inWitness(edge.to);
-      const edgeOpacity = witnessActive && !edgeInWitness ? 0.22 : focus !== null && !touches ? 0.32 : 1;
+      const edgeInHover =
+        hoverSet !== null && hoverSet.has(edge.from + 1) && hoverSet.has(edge.to + 1);
+      const edgeOpacity = hoverSet
+        ? edgeInHover
+          ? 1
+          : 0.12
+        : witnessActive && !edgeInWitness
+          ? 0.22
+          : focus !== null && !touches
+            ? 0.32
+            : 1;
+      const edgeActive = touches || edgeInHover;
       return {
         id: `${edge.from}:${edge.to}`,
         from: String(edge.from),
@@ -166,7 +202,7 @@
           "data-to": edge.to + 1,
           "data-route": edge.points.length,
         },
-        style: `stroke:${touches ? "var(--accent)" : idleStroke};stroke-width:${touches ? 2.6 : 1.6};opacity:${edgeOpacity}`,
+        style: `stroke:${edgeActive ? "var(--accent)" : idleStroke};stroke-width:${edgeInHover ? 3 : touches ? 2.6 : 1.6};opacity:${edgeOpacity}`,
       };
     });
   });
@@ -573,7 +609,8 @@
       </header>
       <p class="hint">
         Строки — цепи Дилуорса (из максимального паросочетания), столбцы — уровни Мирского. Цепь берёт не больше одной
-        клетки из столбца, антицепь — не больше одной из строки.
+        клетки из столбца, антицепь — не больше одной из строки. Наведите курсор или сфокусируйте строку цепи или
+        заголовок столбца, чтобы подсветить её элементы на диаграмме Хассе.
       </p>
       <div class="ord-duality-body">
         <div class="ord-grid-wrap">
@@ -588,7 +625,16 @@
                   <th scope="col" class="ord-corner">C \ L</th>
                   {#each dec.levels as level, index (index)}
                     {@const marked = showChain && level.some((value) => chainSet.has(value))}
-                    <th scope="col" class={marked ? "ord-level-head is-chain-col" : "ord-level-head"}>
+                    <th
+                      scope="col"
+                      class={marked ? "ord-level-head is-chain-col" : "ord-level-head"}
+                      class:is-hover={hoverLevel === index}
+                      tabindex="0"
+                      onmouseenter={() => (hoverLevel = index)}
+                      onmouseleave={() => (hoverLevel = null)}
+                      onfocus={() => (hoverLevel = index)}
+                      onblur={() => (hoverLevel = null)}
+                    >
                       <span class="ord-level-name">L{index + 1}</span>
                       <span class="ord-level-size">{level.length}</span>
                     </th>
@@ -598,8 +644,21 @@
               <tbody>
                 {#each dec.chains as chain, row (row)}
                   {@const marked = showAnti && chain.some((value) => antiSet.has(value))}
-                  <tr class="ord-chain-row" style={`--chain:${chainStyle(row).stroke}`}>
-                    <th scope="row" class={marked ? "ord-chain-head is-antichain-row" : "ord-chain-head"}>
+                  <tr
+                    class="ord-chain-row"
+                    class:is-hover={hoverChain === row}
+                    style={`--chain:${chainStyle(row).stroke}`}
+                    onmouseenter={() => (hoverChain = row)}
+                    onmouseleave={() => (hoverChain = null)}
+                  >
+                    <th
+                      scope="row"
+                      class={marked ? "ord-chain-head is-antichain-row" : "ord-chain-head"}
+                      class:is-hover={hoverChain === row}
+                      tabindex="0"
+                      onfocus={() => (hoverChain = row)}
+                      onblur={() => (hoverChain = null)}
+                    >
                       <span class="ord-chain-dot" aria-hidden="true"></span>
                       <span class="ord-chain-name">C{row + 1}</span>
                       <span class="ord-chain-len">|C|={chain.length}</span>
