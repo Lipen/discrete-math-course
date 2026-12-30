@@ -7,6 +7,112 @@
   align-items: start;
 }
 
+.lab-app .sem-map-wrap {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.lab-app .sem-map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+.lab-app .sem-map-head h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.lab-app .sem-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.lab-app .sem-map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.lab-app .sem-map-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--line);
+  border-radius: 1px;
+}
+.lab-app .sem-map-legend i.is-model {
+  border-color: var(--green);
+  background: var(--green);
+}
+.lab-app .sem-map-legend i.is-counter {
+  border-color: var(--red);
+  background: var(--red);
+}
+.lab-app .sem-map-legend i.is-idle {
+  background: var(--paper-deep);
+}
+.lab-app .sem-map {
+  display: grid;
+  grid-template-columns: repeat(var(--sem-cols, 4), minmax(0, 1fr));
+  gap: 5px;
+  max-height: 320px;
+  margin-top: 8px;
+  overflow: auto;
+}
+.lab-app .sem-map button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 5px 3px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.2;
+}
+.lab-app .sem-map button:hover {
+  border-color: var(--ink);
+  background: var(--acid);
+  color: #101216;
+}
+.lab-app .sem-map button.is-model {
+  border-color: color-mix(in srgb, var(--green) 42%, var(--line-soft));
+  background: var(--green-soft);
+  color: var(--green);
+}
+.lab-app .sem-map button.is-counter {
+  border-color: color-mix(in srgb, var(--red) 48%, var(--line-soft));
+  background: var(--red-soft);
+  color: var(--red);
+}
+.lab-app .sem-map button.is-minimal {
+  box-shadow: inset 0 0 0 2px var(--amber);
+}
+.lab-app .sem-map button.is-probe {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.lab-app .sem-map-bits {
+  font-weight: 650;
+}
+.lab-app .sem-map-mark {
+  font-size: 13px;
+  line-height: 1;
+}
+
+@media (max-width: 620px) {
+  .lab-app .sem-map {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .lab-app .sem-certificate {
   min-width: 0;
 }

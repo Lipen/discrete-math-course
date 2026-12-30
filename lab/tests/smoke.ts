@@ -1763,6 +1763,11 @@ for (const page of pages) {
       if ((await tab.locator("#comparator").count()) !== 1) failures.push(`${page}: компаратор наборов не показан`);
       if ((await tab.locator("#comparator .sem-toggle").count()) < 1)
         failures.push(`${page}: в компараторе нет переключателей переменных`);
+      if ((await tab.locator(".sem-map button").count()) < 2) failures.push(`${page}: карта наборов не построена`);
+      await tab.locator(".sem-map button").last().click();
+      await tab.waitForTimeout(50);
+      if ((await tab.locator(".sem-map button.is-probe").count()) !== 1)
+        failures.push(`${page}: клик по клетке карты не выбрал набор`);
     }
 
     if (page === "cardinality.html") {

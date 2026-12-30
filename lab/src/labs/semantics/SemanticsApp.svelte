@@ -364,6 +364,44 @@
       {#if view.modelsCount === 0}
         <p class="hint">Посылки несовместны: моделей нет, поэтому следствие выполняется.</p>
       {/if}
+      <div class="sem-map-wrap">
+        <div class="sem-map-head">
+          <h3>Карта наборов</h3>
+          <div class="sem-map-legend">
+            <span><i class="is-model"></i>модель</span>
+            <span><i class="is-counter"></i>контрпример</span>
+            <span><i class="is-idle"></i>посылки ложны</span>
+          </div>
+        </div>
+        <p class="hint">Клетка — набор значений переменных; нажмите, чтобы подставить его в компаратор.</p>
+        <div
+          class="sem-map"
+          role="group"
+          aria-label="Все наборы значений переменных"
+          style={`--sem-cols:${view.vars.length <= 3 ? 1 << view.vars.length : 8}`}
+        >
+          {#each view.analysis.rows as row (row.bits.join(""))}
+            {@const model = row.premises.every(Boolean)}
+            {@const counter = model && !row.conclusion}
+            {@const minimal = Boolean(view.analysis.minimal && bitsEqual(row.bits, view.analysis.minimal.bits) && counter)}
+            {@const active = bitsEqual(row.bits, probeBits)}
+            <button
+              type="button"
+              class:is-model={model && !counter}
+              class:is-counter={counter}
+              class:is-minimal={minimal}
+              class:is-probe={active}
+              aria-pressed={active}
+              title={assignmentText(view.vars, row.bits)}
+              aria-label={`${assignmentText(view.vars, row.bits)}: ${counter ? "контрпример" : model ? "модель посылок" : "посылки ложны"}`}
+              onclick={() => selectProbe(row.bits)}
+            >
+              <span class="sem-map-bits">{row.bits.join("") || "∅"}</span>
+              <span class="sem-map-mark" aria-hidden="true">{counter ? "×" : model ? "✓" : "·"}</span>
+            </button>
+          {/each}
+        </div>
+      </div>
     {/if}
   </div>
 </section>
