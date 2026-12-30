@@ -6,7 +6,7 @@
   import GraphEditor from "../shared/GraphEditor.svelte";
   import StepButtons from "../shared/StepButtons.svelte";
   import StepModeSwitch from "../shared/StepModeSwitch.svelte";
-  import { binaryWordError, DFA_PRESETS, dfaPresetById, runDfa } from "./model";
+  import { binaryWordError, DFA_PRESETS, dfaPresetById, removeDfaState, runDfa } from "./model";
 
   const initial = dfaPresetById("ends01") ?? DFA_PRESETS[0];
 
@@ -94,6 +94,20 @@
     presetId = "custom";
   }
 
+  function removeState(index) {
+    if (transitions.length <= 1 || !Number.isInteger(index) || index < 0 || index >= transitions.length) return;
+    const next = removeDfaState(definition, index);
+    transitions = next.transitions;
+    accepting = next.accepting;
+    positions = positions.filter((_, position) => position !== index);
+    step = 0;
+    presetId = "custom";
+  }
+
+  function removeNode(id) {
+    removeState(Number(id));
+  }
+
   function createEdge(from, to, label) {
     const state = Number(from);
     const symbol = Number(label);
@@ -157,6 +171,7 @@
         "Режим «Результат» сразу показывает принято/отвергнуто и конечное состояние после всего слова.",
         "Режим «По шагам» сбрасывает курсор в начало и открывает кнопки Назад/Шаг/В конец для разбора перехода за переходом.",
         "Клик по ребру или таблице меняет переход; после изменения слова или автомата результат пересчитывается сразу.",
+        "Двойной клик по полю добавляет состояние, Delete или крестик в таблице удаляет выбранное состояние; переходы в него перенаправляются в q0.",
       ],
     }}
   >
@@ -231,6 +246,7 @@
         onNodesChange={setPositions}
         onAddNode={addNode}
         onCreateEdge={createEdge}
+        onNodeDelete={removeNode}
       />
       <div class="theory-legend">
         <span><i class="theory-swatch theory-swatch-start"></i>стартовое q0</span>
@@ -258,7 +274,14 @@
           <tbody>
             {#each transitions as row, state (state)}
               <tr class:is-current={currentState === state}>
-                <th scope="row">q{state}{state === 0 ? " · старт" : ""}</th>
+                <th scope="row">
+                  <span class="dfa-state-cell">
+                    <span>q{state}{state === 0 ? " · старт" : ""}</span>
+                    {#if transitions.length > 1}
+                      <button type="button" class="dfa-remove-state" aria-label={`Удалить q${state}`} onclick={() => removeState(state)}>×</button>
+                    {/if}
+                  </span>
+                </th>
                 {#each row as target, symbol (symbol)}
                   <td>
                     <select class="dfa-transition" aria-label={`q${state} по ${symbol}`} value={target.toString()} onchange={(event) => setTransition(state, symbol, event.currentTarget.value)}>
@@ -275,7 +298,7 @@
             {/each}
           </tbody>
         </table>
-        <p class="theory-note">Тащите вершины мышкой, двойной клик по полю добавляет состояние, Ctrl-протяжка между вершинами задаёт переход. Таблица и трасса пересчитываются сразу.</p>
+        <p class="theory-note">Тащите вершины мышкой, двойной клик по полю добавляет состояние, Delete или × удаляет вершину, Ctrl-протяжка задаёт переход. Переходы в удалённое состояние перенаправляются в q0.</p>
       </Panel>
     </div>
   </div>

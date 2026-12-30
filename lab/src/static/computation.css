@@ -211,6 +211,29 @@
   height: 24px;
   accent-color: var(--accent);
 }
+.lab-app .dfa-state-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.lab-app .dfa-remove-state {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+}
+.lab-app .dfa-remove-state:hover,
+.lab-app .dfa-remove-state:focus-visible {
+  border-color: var(--red);
+  color: var(--red);
+}
 .lab-app .tm-tape {
   display: flex;
   gap: 4px;

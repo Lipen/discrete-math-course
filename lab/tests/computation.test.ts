@@ -21,6 +21,7 @@ import {
   nfaPresetById,
   parseNfaTargets,
   parseTmTransitionCell,
+  removeDfaState,
   removeNfaState,
   removeNfaTransitionPair,
   removeTmState,
@@ -97,6 +98,27 @@ describe("automata", () => {
     expect(binaryWordError("0101")).toBe("");
     expect(binaryWordError("10x1")).toContain("0 и 1");
     expect(binaryWordError("101 ")).toContain("0 и 1");
+  });
+
+  test("removing a DFA state retargets incoming transitions and keeps the automaton complete", () => {
+    const dfa = required(dfaPresetById("ends01"));
+    const removed = removeDfaState(dfa, 1);
+    expect(removed.transitions).toEqual([
+      [0, 0],
+      [0, 0],
+    ]);
+    expect(removed.accepting).toEqual([false, true]);
+    expect(dfa.transitions[0]).toEqual([1, 0]);
+
+    const lastRemoved = removeDfaState(dfa, 2);
+    expect(lastRemoved.transitions).toEqual([
+      [1, 0],
+      [1, 0],
+    ]);
+    expect(lastRemoved.accepting).toEqual([false, false]);
+
+    const single = { ...dfa, transitions: [[0, 0]], accepting: [true] };
+    expect(removeDfaState(single, 0).transitions).toEqual([[0, 0]]);
   });
 });
 

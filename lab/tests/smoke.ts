@@ -1212,6 +1212,14 @@ for (const page of pages) {
       await tab.waitForTimeout(100);
       if ((await tab.locator(".graph-relayout").count()) !== 1)
         failures.push(`${page}: режим пружин не показал кнопку пересчёта`);
+      const dfaBeforeDelete = await tab.locator(".dfa-node").count();
+      await tab.locator(".dfa-node").last().focus();
+      await tab.keyboard.press("Delete");
+      await tab.waitForTimeout(120);
+      if ((await tab.locator(".dfa-node").count()) !== dfaBeforeDelete - 1)
+        failures.push(`${page}: Delete не удалил состояние ДКА`);
+      if ((await tab.locator(".dfa-table tbody tr").count()) !== dfaBeforeDelete - 1)
+        failures.push(`${page}: удалённое состояние ДКА осталось в таблице`);
       await tab.getByRole("button", { name: "НКА и ε", exact: true }).click();
       await tab.waitForSelector(".theory-nfa .graph-editor-svg");
       if ((await tab.locator(".theory-nfa .nfa-node").count()) !== 3) failures.push(`${page}: НКА не из 3 состояний`);

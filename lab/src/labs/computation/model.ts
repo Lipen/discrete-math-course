@@ -54,6 +54,22 @@ export function dfaPresetById(id: string): DfaDefinition | undefined {
   return DFA_PRESETS.find((preset) => preset.id === id);
 }
 
+export function removeDfaState(definition: DfaDefinition, index: number): DfaDefinition {
+  const size = definition.transitions.length;
+  const clone = {
+    ...definition,
+    transitions: definition.transitions.map((row) => row.slice()),
+    accepting: definition.accepting.slice(),
+  };
+  if (!Number.isInteger(index) || index < 0 || index >= size || size <= 1) return clone;
+  const remap = (target: number) => (target === index ? 0 : target > index ? target - 1 : target);
+  return {
+    ...clone,
+    transitions: definition.transitions.filter((_, rowIndex) => rowIndex !== index).map((row) => row.map(remap)),
+    accepting: definition.accepting.filter((_, rowIndex) => rowIndex !== index),
+  };
+}
+
 export function normalizeWord(word: string): string {
   return word.replace(/[^01]/g, "");
 }
