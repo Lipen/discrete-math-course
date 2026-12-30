@@ -322,6 +322,7 @@
 
 .lab-app .ord-hasse .graph-editor {
   gap: 0;
+  width: 100%;
 }
 .lab-app .ord-hasse .graph-canvas {
   padding: 0;

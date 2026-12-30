@@ -251,11 +251,13 @@ export function layoutHasse(cover: Matrix): HasseLayout {
 
   const maxLayer = Math.max(...layers.map((layer) => layer.length));
   const width = Math.max(520, (maxLayer - 1) * MIN_GAP + 2 * MARGIN);
-  const height = Math.max(260, (maxRank + 1) * 86 + 60);
+  const verticalSpan = maxRank * RANK_GAP;
+  const height = Math.max(260, verticalSpan + 2 * TOP);
+  const top = Math.max(TOP, (height - verticalSpan) / 2);
   for (const layer of layers) {
     layer.forEach((vertex, index) => {
       vertex.x = MARGIN + ((width - 2 * MARGIN) * (index + 1)) / (layer.length + 1);
-      vertex.y = height - TOP - vertex.rank * RANK_GAP;
+      vertex.y = top + (maxRank - vertex.rank) * RANK_GAP;
     });
   }
 

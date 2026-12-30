@@ -60,6 +60,22 @@ describe("Hasse layout", () => {
     expect(long?.points[1].y).toBeGreaterThan(long?.points[2].y ?? 0);
   });
 
+  test("centers ranks between equal top and bottom margins", () => {
+    const diamond = relationMatrix(4, [
+      [1, 2],
+      [1, 3],
+      [1, 4],
+      [2, 4],
+      [3, 4],
+    ]);
+    const layout = layoutHasse(diamond);
+    const ys = layout.nodes.map((node) => node.y);
+    const topGap = Math.min(...ys);
+    const bottomGap = layout.height - Math.max(...ys);
+    expect(topGap).toBeCloseTo(bottomGap, 6);
+    expect(topGap).toBeLessThan(layout.height * 0.3);
+  });
+
   test("keeps nodes inside the viewbox and separated", () => {
     const cover = relationMatrix(6, [
       [1, 4],
