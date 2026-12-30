@@ -7,6 +7,7 @@ function formula(tex: string, display: boolean): HTMLElement {
   return el("mathwright-formula", {
     source: tex,
     "text-font-url": TEXT_FONT_URL,
+    selectable: "",
     "aria-label": tex,
     display: display ? "" : undefined,
   });

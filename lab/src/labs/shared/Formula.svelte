@@ -9,6 +9,7 @@
   <mathwright-formula
     source={tex}
     text-font-url={TEXT_FONT_URL}
+    selectable
     aria-label={tex}
     use:toggleDisplay={display}
   ></mathwright-formula>

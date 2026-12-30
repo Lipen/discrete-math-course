@@ -129,6 +129,10 @@ for (const page of pages) {
         .map((node) => node.getAttribute("text-font-url") ?? "")
         .filter((url) => url.length > 0);
       const missingTextFont = formulas.filter((node) => !node.getAttribute("text-font-url")).length;
+      const missingSelectable = formulas.filter((node) => !node.hasAttribute("selectable")).length;
+      const missingSelectableLayer = formulas.filter(
+        (node) => !node.hasAttribute("data-error") && !node.shadowRoot?.querySelector(".mw-text-layer"),
+      ).length;
       return {
         title: document.title,
         sitebar: count(".sitebar"),
@@ -138,6 +142,8 @@ for (const page of pages) {
         invalidDisplay,
         textFontUrls,
         missingTextFont,
+        missingSelectable,
+        missingSelectableLayer,
         texNodes,
         unrenderedTex,
         main: (document.querySelector("main")?.textContent || "").trim().length,
@@ -171,6 +177,9 @@ for (const page of pages) {
     if (state.missingTextFont > 0) failures.push(`${page}: ${state.missingTextFont} формул без text-font-url`);
     if (state.textFontUrls.some((url) => !url.includes("GolosText-Regular") || !url.endsWith(".ttf")))
       failures.push(`${page}: текстовый шрифт не Golos Text`);
+    if (state.missingSelectable > 0) failures.push(`${page}: ${state.missingSelectable} формул без selectable`);
+    if (state.missingSelectableLayer > 0)
+      failures.push(`${page}: ${state.missingSelectableLayer} формул без текстового слоя выделения`);
     if (state.texNodes > 0 && state.unrenderedTex > 0)
       failures.push(`${page}: ${state.unrenderedTex} узлов data-tex остались без Mathwright`);
     if (state.main < 200) failures.push(`${page}: пустое содержимое (${state.main})`);
