@@ -6364,6 +6364,15 @@ font-size: 12.5px; text-transform: none;
   white-space: nowrap;
 }
 
+.lab-header-mark.is-long {
+  font-size: clamp(82px, 11vw, 138px);
+}
+
+.lab-header-mark.is-wide {
+  font-size: clamp(62px, 8vw, 102px);
+  letter-spacing: -0.04em;
+}
+
 .lab-meta .pill.module {
   border-color: var(--module-accent, var(--accent));
   background: var(--module-soft, var(--accent-soft));
@@ -6392,7 +6401,8 @@ html[data-theme="dark"] .lab-meta .pill.solved {
   color: var(--green);
 }
 
-.card > .hint {
+.card > .hint,
+.card .lab-formula-card > .hint {
   margin-top: 14px;
   padding: 10px 12px;
   border-left: 3px solid var(--accent);
@@ -6402,11 +6412,13 @@ html[data-theme="dark"] .lab-meta .pill.solved {
   font-size: 13.5px;
 }
 
-html[data-theme="dark"] .card > .hint {
+html[data-theme="dark"] .card > .hint,
+html[data-theme="dark"] .card .lab-formula-card > .hint {
   background: color-mix(in srgb, var(--accent-soft) 28%, var(--surface-soft));
 }
 
 .hub-progress {
+  width: 100%;
   max-width: 360px;
   margin-top: 16px;
   padding: 10px 12px;
@@ -6528,6 +6540,14 @@ html[data-theme="dark"] .card > .hint {
     top: 4px;
     font-size: 92px;
     opacity: 0.06;
+  }
+
+  .lab-header-mark.is-long {
+    font-size: 78px;
+  }
+
+  .lab-header-mark.is-wide {
+    font-size: 58px;
   }
 
   .hub-progress {

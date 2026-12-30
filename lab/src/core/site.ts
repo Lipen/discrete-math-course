@@ -182,7 +182,9 @@ export function mountSiteBar(catalog: Catalog): void {
     const header = $(".lab-header");
     if (!header) return;
     if (!header.querySelector(".lab-header-mark")) {
-      const mark = el("span", { class: "lab-header-mark", "aria-hidden": "true", text: current.mark });
+      const length = [...current.mark].length;
+      const markClass = "lab-header-mark" + (length >= 2 ? " is-long" : "") + (length >= 3 ? " is-wide" : "");
+      const mark = el("span", { class: markClass, "aria-hidden": "true", text: current.mark });
       header.prepend(mark);
     }
     let meta = header.querySelector<HTMLElement>(".lab-meta");
