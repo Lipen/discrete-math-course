@@ -747,7 +747,6 @@ export interface CanonicalForm {
   count: number;
   literalCount: number;
   display: string;
-  tex: string;
 }
 
 export interface CanonicalForms {
@@ -801,21 +800,16 @@ export function canonicalTermNote(kind: "minterm" | "maxterm"): string {
   return "Дизъюнкция равна 0 только на этом наборе; на нём f = 0. На остальных строках f может быть и 0, и 1: за это отвечают остальные макстермы СКНФ.";
 }
 
-function renderCanonicalForm(
-  kind: "dnf" | "cnf",
-  terms: CanonicalTerm[],
-): { display: string; tex: string; literalCount: number } {
+function renderCanonicalForm(kind: "dnf" | "cnf", terms: CanonicalTerm[]): { display: string; literalCount: number } {
   const literalCount = terms.reduce((sum, term) => sum + term.literalCount, 0);
   if (!terms.length) {
-    return { display: kind === "dnf" ? "⊥" : "⊤", tex: kind === "dnf" ? "\\bot" : "\\top", literalCount };
+    return { display: kind === "dnf" ? "⊥" : "⊤", literalCount };
   }
   const joiner = kind === "dnf" ? " ∨ " : " ∧ ";
-  const texJoiner = kind === "dnf" ? " \\lor " : " \\land ";
   const parts = terms.map((term) =>
     terms.length > 1 && term.literalCount > 1 ? "(" + term.display + ")" : term.display,
   );
-  const texParts = terms.map((term) => (terms.length > 1 && term.literalCount > 1 ? "(" + term.tex + ")" : term.tex));
-  return { display: parts.join(joiner), tex: texParts.join(texJoiner), literalCount };
+  return { display: parts.join(joiner), literalCount };
 }
 
 export function canonicalForms(ast: Logic.PropAst, providedTable?: Logic.TruthTable): CanonicalForms {
@@ -839,7 +833,6 @@ export function canonicalForms(ast: Logic.PropAst, providedTable?: Logic.TruthTa
       count: minterms.length,
       literalCount: dnf.literalCount,
       display: dnf.display,
-      tex: dnf.tex,
     },
     cnf: {
       kind: "cnf",
@@ -847,7 +840,6 @@ export function canonicalForms(ast: Logic.PropAst, providedTable?: Logic.TruthTa
       count: maxterms.length,
       literalCount: cnf.literalCount,
       display: cnf.display,
-      tex: cnf.tex,
     },
     minterms: minterms.map((term) => term.row),
     maxterms: maxterms.map((term) => term.row),

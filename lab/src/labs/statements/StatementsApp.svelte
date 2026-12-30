@@ -533,7 +533,7 @@
                 onclick={() => selectRow(term.row)}
               >
                 <span class="stmt-term-idx">{term.label}</span>
-                <span class="stmt-term-code"><Formula tex={term.tex} /></span>
+                <span class="stmt-term-code">{term.display}</span>
               </button>
             {/each}
           </div>
@@ -561,7 +561,7 @@
                 onclick={() => selectRow(term.row)}
               >
                 <span class="stmt-term-idx">{term.label}</span>
-                <span class="stmt-term-code"><Formula tex={term.tex} /></span>
+                <span class="stmt-term-code">{term.display}</span>
               </button>
             {/each}
           </div>

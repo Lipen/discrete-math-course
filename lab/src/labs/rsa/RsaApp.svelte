@@ -725,7 +725,11 @@
           <div class="rsa-key-card">
             <span class="rsa-key-label">Закрытый ключ</span>
             <b>({keys.n}, <span class="rsa-key-d">{keys.d ?? "—"}</span>)</b>
-            <span class="rsa-key-note"><MathText text={`$e \\cdot d = 1 + k \\cdot \\varphi(n)$, $k = ${keys.k ?? "—"}$`} /></span>
+            <span class="rsa-key-note">
+              <MathText text="$e \cdot d = 1 + k \cdot \varphi(n)$" />{keys.k !== null
+                ? `; k = ${keys.k}`
+                : "; k = —"}
+            </span>
             <span class="rsa-key-note"><Formula tex={"d = e^{-1} \\bmod \\varphi(n)"} /></span>
           </div>
           <div class="rsa-key-card rsa-param-card">
