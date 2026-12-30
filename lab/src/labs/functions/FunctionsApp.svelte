@@ -362,7 +362,7 @@
     if (squeezed) return "Кодомен сужен до образа. Верните его, чтобы менять стрелки.";
     if (selected !== null) return `Выберите значение для $a_{${selected}}$.`;
     if (focused !== null) return `Подсвечен прообраз $b_{${focused}}$.`;
-    return "Клик по $a$ выбирает аргумент, клик по $b$ задаёт значение.";
+    return "Клик по $a$ выбирает аргумент, по $b$ — значение.";
   });
 
   const squeezeState = $derived.by(() => {
@@ -371,14 +371,37 @@
     return { label: "Сузить кодомен до образа", disabled: false };
   });
 
+  const collisionNote = $derived(
+    facts.collisions === 0
+      ? "лишних элементов нет"
+      : pluralRu(
+          facts.collisions,
+          "лишний элемент домена",
+          "лишних элемента домена",
+          "лишних элементов домена",
+        ),
+  );
+  const gapNote = $derived(
+    squeezed
+      ? "кодомен сужен"
+      : facts.gaps === 0
+        ? "пропусков нет"
+        : pluralRu(
+            facts.gaps,
+            "значение без прообраза",
+            "значения без прообраза",
+            "значений без прообраза",
+          ),
+  );
+
   const diagram = $derived.by(() => {
     const W = 480;
     const rows = Math.max(m, facts.fibers.length, 2);
-    const H = Math.max(300, rows * 64 + 56);
-    const leftX = 88;
-    const rightX = 390;
-    const top = 46;
-    const bottom = H - 42;
+    const H = Math.max(300, rows * 58 + 56);
+    const leftX = 86;
+    const rightX = 388;
+    const top = 58;
+    const bottom = H - 38;
     const yAt = (index: number, count: number): number =>
       count <= 1 ? (top + bottom) / 2 : top + (index * (bottom - top)) / (count - 1);
     return { W, H, leftX, rightX, yAt };
@@ -586,7 +609,7 @@
   const EQ_TEX = $derived(`|A| = |${codomainTex}|`);
 </script>
 
-<section class="card">
+<section class="card fun-controls" aria-label="Размеры отображения и примеры">
   <div class="toolbar">
     <div class="field">
       <span class="field-label"><MathText text="Домен $|A|$" /></span>
@@ -630,11 +653,11 @@
         {/each}
       </div>
     </div>
-    <div class="btn-row">
+    <div class="btn-row fun-presets">
       <button id="preset-order" type="button" onclick={() => preset(F.sample(m, k))}>По порядку</button>
       <button id="preset-constant" type="button" onclick={() => preset(F.constant(m))}><MathText text="Всё в $b_1$" /></button>
       <button id="preset-random" type="button" onclick={() => preset(F.randomMapping(m, k))}>Случайно</button>
-      <button id="reset" type="button" onclick={reset}>Сброс</button>
+      <button id="reset" type="button" class="fun-reset" onclick={reset}>Сброс</button>
     </div>
   </div>
 </section>
@@ -665,17 +688,19 @@
             {/each}
           </defs>
 
-          <text x={diagram.leftX} y="22" class="fun-axis" aria-hidden="true">A</text>
-          <text x={diagram.rightX} y="22" class="fun-axis" aria-hidden="true">B</text>
+          <text x={diagram.leftX} y="17" class="fun-axis" aria-hidden="true">A</text>
+          <text x={diagram.leftX} y="32" class="fun-axis-sub" aria-hidden="true">домен · {m}</text>
+          <text x={diagram.rightX} y="17" class="fun-axis" aria-hidden="true">B</text>
+          <text x={diagram.rightX} y="32" class="fun-axis-sub" aria-hidden="true">кодомен · {facts.fibers.length}</text>
 
           {#each F.range(m) as x (x)}
             {@const y = mapping[x]}
             {@const index = facts.fibers.findIndex((fiber) => fiber.value === y)}
             {#if index >= 0}
               <line
-                x1={diagram.leftX + 21}
+                x1={diagram.leftX + 22}
                 y1={diagram.yAt(x - 1, m)}
-                x2={diagram.rightX - 23}
+                x2={diagram.rightX - 24}
                 y2={diagram.yAt(index, facts.fibers.length)}
                 class={`fun-arrow ${term(y)}${focused !== null ? (focused === y ? " is-hot" : " is-dim") : ""}${arrowState(x, y)}`}
                 marker-end={`url(#fun-head-${y})`}
@@ -686,6 +711,8 @@
           {#each F.range(m) as x (x)}
             {@const y = mapping[x]}
             {@const cy = diagram.yAt(x - 1, m)}
+            {@const hasX1 = x1.includes(x)}
+            {@const hasX2 = x2.includes(x)}
             <g
               class={`fun-node has-term ${term(y)}${selected === x ? " is-selected" : ""}${markerClasses(x)}`}
               data-focus-key={`a-${x}`}
@@ -695,20 +722,22 @@
               onclick={() => pickSource(x)}
               onkeydown={(event) => activateKey(event, () => pickSource(x))}
             >
-              {#if x1.includes(x)}
-                <rect class="ip-mark ip-mark-x1" x={diagram.leftX - 10} y={cy + 25} width="8" height="8" rx="1.5" />
+              {#if hasX1}
+                <rect class="ip-mark ip-mark-x1" x={hasX2 ? diagram.leftX - 14 : diagram.leftX - 6} y={cy + 27} width="12" height="4" rx="2" />
               {/if}
-              {#if x2.includes(x)}
-                <rect class="ip-mark ip-mark-x2" x={diagram.leftX + 2} y={cy + 25} width="8" height="8" rx="1.5" />
+              {#if hasX2}
+                <rect class="ip-mark ip-mark-x2" x={hasX1 ? diagram.leftX + 2 : diagram.leftX - 6} y={cy + 27} width="12" height="4" rx="2" />
               {/if}
-              <circle class="fun-body" cx={diagram.leftX} cy={cy} r="21" />
-              <text x={diagram.leftX} y={cy + 4} class="fun-label">a{SUB[x]}</text>
+              <circle class="fun-body" cx={diagram.leftX} cy={cy} r="22" />
+              <text x={diagram.leftX} y={cy + 4.5} class="fun-label">a{SUB[x]}</text>
             </g>
           {/each}
 
           {#each facts.fibers as fiber, index (fiber.value)}
             {@const count = fiber.preimage.length}
             {@const cy = diagram.yAt(index, facts.fibers.length)}
+            {@const hasY1 = y1.includes(fiber.value)}
+            {@const hasY2 = y2.includes(fiber.value)}
             <g
               class={`fun-node${count > 0 ? " has-term " + term(fiber.value) : " is-empty"}${focused === fiber.value ? " is-hot" : ""}${targetClasses(fiber.value)}`}
               data-focus-key={`b-${fiber.value}`}
@@ -718,18 +747,18 @@
               onclick={() => pickTarget(fiber.value)}
               onkeydown={(event) => activateKey(event, () => pickTarget(fiber.value))}
             >
-              {#if y1.includes(fiber.value)}
-                <rect class="ip-mark ip-mark-y1" x={diagram.rightX - 10} y={cy + 25} width="8" height="8" rx="1.5" />
+              {#if hasY1}
+                <rect class="ip-mark ip-mark-y1" x={hasY2 ? diagram.rightX - 14 : diagram.rightX - 6} y={cy + 27} width="12" height="4" rx="2" />
               {/if}
-              {#if y2.includes(fiber.value)}
-                <rect class="ip-mark ip-mark-y2" x={diagram.rightX + 2} y={cy + 25} width="8" height="8" rx="1.5" />
+              {#if hasY2}
+                <rect class="ip-mark ip-mark-y2" x={hasY1 ? diagram.rightX + 2 : diagram.rightX - 6} y={cy + 27} width="12" height="4" rx="2" />
               {/if}
-              <circle class="fun-body" cx={diagram.rightX} cy={cy} r="21" />
-              <text x={diagram.rightX} y={cy + 4} class="fun-label">b{SUB[fiber.value]}</text>
+              <circle class="fun-body" cx={diagram.rightX} cy={cy} r="22" />
+              <text x={diagram.rightX} y={cy + 4.5} class="fun-label">b{SUB[fiber.value]}</text>
             </g>
             <text
-              x={diagram.rightX + 29}
-              y={cy + 4}
+              x={diagram.rightX + 30}
+              y={cy + 4.5}
               class={`fun-badge ${count > 0 ? term(fiber.value) : "is-empty"}`}
               aria-hidden="true"
             >{count > 0 ? `×${count}` : "0"}</text>
@@ -737,8 +766,19 @@
         </svg>
       </div>
 
+      <div class="ip-legend fun-legend-row" aria-hidden="true">
+        <span class="fun-legend-label">Метки подмножеств</span>
+        <span><i class="ip-dot ip-dot-x1"></i><Formula tex="X_1" /></span>
+        <span><i class="ip-dot ip-dot-x2"></i><Formula tex="X_2" /></span>
+        <span><i class="ip-dot ip-dot-y1"></i><Formula tex="Y_1" /></span>
+        <span><i class="ip-dot ip-dot-y2"></i><Formula tex="Y_2" /></span>
+      </div>
+
       <div class="fun-fibers">
-        <h3>Прообразы значений</h3>
+        <div class="fun-fibers-head">
+          <h3>Прообразы значений</h3>
+          <span class="fun-fibers-hint">клик по слою подсвечивает его на диаграмме</span>
+        </div>
         <div class="fun-fiber-list" id="fibers">
           {#each facts.fibers as fiber (fiber.value)}
             {@const count = fiber.preimage.length}
@@ -759,7 +799,6 @@
             </div>
           {/each}
         </div>
-        <p class="hint">Нажмите на значение, чтобы подсветить его слой на диаграмме.</p>
       </div>
     </section>
 
@@ -769,30 +808,32 @@
   </div>
 
   <div class="fun-pane-right">
-    <aside class="fun-inspector">
+    <aside class="card fun-inspector" aria-label="Диагностика отображения">
       <div class="fun-losses">
-        <div class="fun-loss" class:is-bad={facts.collisions > 0} id="loss-collisions">
+        <div class={`fun-loss${facts.collisions > 0 ? " is-bad" : " is-clear"}`} id="loss-collisions">
           <span class="k">склейки</span>
           <b class="v">{facts.collisions}</b>
-          <small>лишние элементы домена</small>
+          <small>{collisionNote}</small>
         </div>
-        <div class="fun-loss" class:is-bad={facts.gaps > 0} id="loss-gaps">
+        <div class={`fun-loss${facts.gaps > 0 ? " is-bad" : " is-clear"}`} id="loss-gaps">
           <span class="k">пропуски</span>
           <b class="v">{facts.gaps}</b>
-          <small>{squeezed ? "кодомен сужен" : "значения без прообраза"}</small>
+          <small>{gapNote}</small>
         </div>
       </div>
       <div
-        class={`status ${verdict.kind}`}
+        class={`status fun-verdict ${verdict.kind}`}
         id="verdict"
         role="status"
         aria-live="polite"
         aria-atomic="true"
       ><MathText text={verdict.text} /></div>
-      <div class="formula-box" id="image-line"><Formula tex={imageTex} /></div>
+      <div class="formula-box fun-image-formula" id="image-line"><Formula tex={imageTex} /></div>
       <button
         id="squeeze"
+        class="fun-squeeze"
         type="button"
+        aria-pressed={squeezed}
         disabled={squeezeState.disabled}
         onclick={toggleSqueeze}
       >{squeezeState.label}</button>
@@ -812,7 +853,7 @@
 <div class="card ip-card" id="image-preimage" role="tabpanel" aria-labelledby="tab-functions-view-image">
   <h2>Образы и прообразы множеств</h2>
   <p class="hint">
-    <MathText text={`Выберите подмножества $X_1, X_2 \\subseteq A$ и $Y_1, Y_2 \\subseteq ${codomainTex}$. Образ $f(X)$ собирает значения элементов $X$, прообраз $f^{-1}(Y)$ — все входы, ведущие в $Y$. Цветные метки под элементами на диаграмме показывают выбранные подмножества, а нажатие на набор, класс или свидетеля подсвечивает его элементы. Диаграмма остаётся слева, пока вы листаете разделы.`} />
+    <MathText text={`Выберите подмножества $X_1, X_2 \\subseteq A$ и $Y_1, Y_2 \\subseteq ${codomainTex}$. Образ $f(X)$ собирает значения элементов $X$, прообраз $f^{-1}(Y)$ — все входы, ведущие в $Y$. Нажатие на набор или свидетеля подсвечивает его элементы на диаграмме.`} />
   </p>
 
   <div class="ip-selectors">
@@ -821,7 +862,7 @@
         <h3>Домен <Formula tex="A" /></h3>
         <span class="ip-selector-note"><MathText text={"$X_1, X_2 \\subseteq A$"} /></span>
       </div>
-      <div class="ip-subset-row" id="ip-x1" role="group" aria-label="Подмножество X₁ домена">
+      <div class="ip-subset-row ip-subset-x1" id="ip-x1" role="group" aria-label="Подмножество X₁ домена">
         <span class="ip-subset-label"><Formula tex="X_1" /></span>
         <div class="ip-toggles">
           {#each domain as x (x)}
@@ -835,7 +876,7 @@
           {/each}
         </div>
       </div>
-      <div class="ip-subset-row" id="ip-x2" role="group" aria-label="Подмножество X₂ домена">
+      <div class="ip-subset-row ip-subset-x2" id="ip-x2" role="group" aria-label="Подмножество X₂ домена">
         <span class="ip-subset-label"><Formula tex="X_2" /></span>
         <div class="ip-toggles">
           {#each domain as x (x)}
@@ -856,7 +897,7 @@
         <h3>Кодомен <Formula tex={codomainTex} /></h3>
         <span class="ip-selector-note"><MathText text={`$Y_1, Y_2 \\subseteq ${codomainTex}$`} /></span>
       </div>
-      <div class="ip-subset-row" id="ip-y1" role="group" aria-label="Подмножество Y₁ кодомена">
+      <div class="ip-subset-row ip-subset-y1" id="ip-y1" role="group" aria-label="Подмножество Y₁ кодомена">
         <span class="ip-subset-label"><Formula tex="Y_1" /></span>
         <div class="ip-toggles">
           {#each codomain as y (y)}
@@ -870,7 +911,7 @@
           {/each}
         </div>
       </div>
-      <div class="ip-subset-row" id="ip-y2" role="group" aria-label="Подмножество Y₂ кодомена">
+      <div class="ip-subset-row ip-subset-y2" id="ip-y2" role="group" aria-label="Подмножество Y₂ кодомена">
         <span class="ip-subset-label"><Formula tex="Y_2" /></span>
         <div class="ip-toggles">
           {#each codomain as y (y)}
@@ -885,13 +926,6 @@
         </div>
       </div>
     </div>
-  </div>
-
-  <div class="ip-legend" aria-hidden="true">
-    <span><i class="ip-dot ip-dot-x1"></i><Formula tex="X_1" /></span>
-    <span><i class="ip-dot ip-dot-x2"></i><Formula tex="X_2" /></span>
-    <span><i class="ip-dot ip-dot-y1"></i><Formula tex="Y_1" /></span>
-    <span><i class="ip-dot ip-dot-y2"></i><Formula tex="Y_2" /></span>
   </div>
 
   <div class="ip-outputs">
@@ -1089,7 +1123,7 @@
 <div class="card ip-kernel-card" id="kernel" role="tabpanel" aria-labelledby="tab-functions-view-kernel">
   <h2>Ядро функции</h2>
   <p class="hint">
-    <MathText text={"$\\ker f = \\{(a_1, a_2) \\mid f(a_1) = f(a_2)\\}$ — отношение эквивалентности на $A$. Его классы — слои отображения, и $\\ker f = \\operatorname{id}_A$ тогда и только тогда, когда $f$ инъективно."} />
+    <MathText text={"$\\ker f = \\{(a_1, a_2) \\mid f(a_1) = f(a_2)\\}$ — отношение эквивалентности на множестве $A$, а его классы — слои отображения. Условие $\\ker f = \\operatorname{id}_A$ выполняется тогда и только тогда, когда $f$ инъективно."} />
   </p>
   <div class="ip-kernel-grid">
     <div class="ip-kernel-block">
@@ -1111,21 +1145,24 @@
           </button>
         {/each}
       </div>
-      <p class="hint">Каждому классу отвечает ровно одно значение; нажмите на класс, чтобы подсветить его слой.</p>
+      <p class="hint fun-flat-hint">Нажмите на класс, чтобы подсветить его слой на диаграмме.</p>
     </div>
     <div class="ip-kernel-block">
       <h3>Пары ядра</h3>
       <div class="formula-box ip-pairs" id="kernel-pairs"><Formula tex={kernelPairsTex} /></div>
-      <div class="ip-kernel-pills">
-        <span class={`pill ${kernel.isIdentity ? "ok" : "no"}`}>
-          <MathText text={`$\\ker f = \\operatorname{id}_A$: ${kernel.isIdentity ? "да" : "нет"}`} />
-        </span>
-        <span class={`pill ${kernel.injective ? "ok" : "no"}`}>
-          <MathText text={`$f$ инъективно: ${kernel.injective ? "да" : "нет"}`} />
-        </span>
-        <span class={`pill ${kernel.isIdentity === kernel.injective ? "ok" : "no"}`}>
-          <MathText text={`$\\ker f = \\operatorname{id}_A \\iff f$ инъективно: ${kernel.isIdentity === kernel.injective ? "✓" : "✗"}`} />
-        </span>
+      <div class="fun-kernel-facts">
+        <div class="fun-kernel-fact">
+          <MathText text={String.raw`$\ker f = \operatorname{id}_A$`} />
+          <span class={`pill ${kernel.isIdentity ? "ok" : "no"}`}>{kernel.isIdentity ? "да" : "нет"}</span>
+        </div>
+        <div class="fun-kernel-fact">
+          <MathText text="$f$ инъективно" />
+          <span class={`pill ${kernel.injective ? "ok" : "no"}`}>{kernel.injective ? "да" : "нет"}</span>
+        </div>
+        <div class="fun-kernel-fact">
+          <MathText text={String.raw`$\ker f = \operatorname{id}_A \iff f$ инъективно`} />
+          <span class={`pill ${kernel.isIdentity === kernel.injective ? "ok" : "no"}`}>{kernel.isIdentity === kernel.injective ? "✓" : "✗"}</span>
+        </div>
       </div>
       <div class={`status ${kernelVerdict.kind}`} id="kernel-status" role="status" aria-live="polite">
         <MathText text={kernelVerdict.text} />
@@ -1155,19 +1192,15 @@
   <p class="hint">
     <MathText text={"Обратная функция $f^{-1}$ существует только у биекции: она возвращает единственный прообраз каждого значения. Композиция $g \\circ f$ применяет сначала $f$, потом второе отображение $g$ на кодомене."} />
   </p>
-  <div class="split">
-    <div style="min-width:0; display:flex; flex-direction:column; gap:10px">
-      <h3 style="margin:0">Обратная функция</h3>
+  <div class="split fun-split">
+    <div class="fun-column">
+      <h3>Обратная функция</h3>
       <div class={`status ${inverseStatus.kind}`} id="inverse-status" role="status" aria-live="polite">
         <MathText text={inverseStatus.text} />
       </div>
 
       {#if inverse.bijective}
-        <div
-          class="graph-wrap fun-diagram"
-          id="inverse-diagram"
-          style="min-height:0; width:100%; max-width:340px; margin-left:auto; margin-right:auto"
-        >
+        <div class="graph-wrap fun-diagram fun-inverse-diagram" id="inverse-diagram">
           <svg
             viewBox={`0 0 ${inverseDiagram.W} ${inverseDiagram.H}`}
             role="img"
@@ -1230,15 +1263,9 @@
           </svg>
         </div>
 
-        <div
-          class="formula-box"
-          id="inverse-identities"
-          style="display:flex; flex-direction:column; gap:6px"
-        >
+        <div class="formula-box fun-identity-list" id="inverse-identities">
           {#each identityRows as row (row.tex)}
-            <div
-              style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 10px"
-            >
+            <div class="fun-identity-row">
               <Formula tex={row.tex} />
               <span class={`pill ${row.ok ? "ok" : "no"}`}>
                 {row.ok
@@ -1266,26 +1293,25 @@
             </div>
           {/each}
         </div>
-        <p class="hint" style="margin:0">
+        <p class="hint fun-flat-hint">
           Нажмите на пару, чтобы подсветить её на основной диаграмме.
           {#if squeezed}Кодомен сужен до образа, поэтому <Formula tex="id_B" /> действует на <Formula tex={"\\operatorname{im} f"} />.{/if}
         </p>
       {:else}
-        <div id="inverse-witnesses" style="display:flex; flex-direction:column; gap:8px">
+        <div id="inverse-witnesses" class="fun-witness-list">
           {#if inverse.collision}
             {@const witness = inverse.collision}
             <div
-              class={`fun-fiber ${term(witness.value)}${focused === witness.value ? " is-active" : ""}`}
+              class={`fun-fiber fun-witness-card ${term(witness.value)}${focused === witness.value ? " is-active" : ""}`}
               data-focus-key={`witness-collision-${witness.value}`}
               role="button"
               tabindex="0"
               aria-label={`Склейка: a${witness.first} и a${witness.second} переходят в b${witness.value}`}
               onclick={() => toggleFiber(witness.value)}
               onkeydown={(event) => activateKey(event, () => toggleFiber(witness.value))}
-              style="width:100%; min-width:0; grid-template-columns:minmax(0, 1fr)"
             >
               <span class="fun-fiber-value">Склейка: <Formula tex={`b_${witness.value}`} /></span>
-              <div class="formula-box" style="margin-top:4px">
+              <div class="formula-box fun-witness-formula">
                 <Formula
                   tex={`f(a_{${witness.first}}) = f(a_{${witness.second}}) = b_{${witness.value}},\\quad a_{${witness.first}} \\ne a_{${witness.second}}`}
                 />
@@ -1297,17 +1323,16 @@
           {/if}
           {#each inverse.gaps as gap (gap)}
             <div
-              class={`fun-fiber is-empty ${term(gap)}${focused === gap ? " is-active" : ""}`}
+              class={`fun-fiber is-empty fun-witness-card ${term(gap)}${focused === gap ? " is-active" : ""}`}
               data-focus-key={`witness-gap-${gap}`}
               role="button"
               tabindex="0"
               aria-label={`Пропуск: значение b${gap} без прообраза`}
               onclick={() => toggleFiber(gap)}
               onkeydown={(event) => activateKey(event, () => toggleFiber(gap))}
-              style="width:100%; min-width:0; grid-template-columns:minmax(0, 1fr)"
             >
               <span class="fun-fiber-value">Пропуск: <Formula tex={`b_${gap}`} /></span>
-              <div class="formula-box" style="margin-top:4px">
+              <div class="formula-box fun-witness-formula">
                 <Formula tex={`f^{-1}(b_{${gap}}) = \\varnothing`} />
               </div>
               <span class="fun-fiber-set">
@@ -1316,15 +1341,15 @@
             </div>
           {/each}
         </div>
-        <p class="hint" id="inverse-obstruction" style="margin:0"><MathText text={obstructionNote} /></p>
-        <p class="hint" style="margin:0">
+        <p class="hint fun-flat-hint" id="inverse-obstruction"><MathText text={obstructionNote} /></p>
+        <p class="hint fun-flat-hint">
           Нажмите на свидетельство, чтобы подсветить его слой на диаграмме.
         </p>
       {/if}
     </div>
 
-    <div style="min-width:0; display:flex; flex-direction:column; gap:10px">
-      <h3 style="margin:0"><MathText text={"Композиция $g \\circ f$"} /></h3>
+    <div class="fun-column">
+      <h3><MathText text={"Композиция $g \\circ f$"} /></h3>
       <div class="field">
         <span class="field-label">Второе отображение <MathText text={`$g: ${codomainTex} \\to ${codomainTex}$`} /></span>
         <div
@@ -1347,7 +1372,7 @@
       <div class="formula-box" id="compose-g">
         <Formula tex={gTex} />
       </div>
-      <p class="hint" id="compose-g-type" style="margin:0"><MathText text={`$g$ — ${gType}.`} /></p>
+      <p class="hint fun-flat-hint" id="compose-g-type"><MathText text={`$g$ — ${gType}.`} /></p>
       <div class="formula-box" id="compose-formula">
         <Formula tex={composedTex} />
       </div>
@@ -1379,8 +1404,8 @@
       >
         <MathText text={composedVerdict.text} />
       </div>
-      <p class="hint" id="composition-note" style="margin:0"><MathText text={compositionNote} /></p>
-      <p class="hint" style="margin:0">
+      <p class="hint fun-flat-hint" id="composition-note"><MathText text={compositionNote} /></p>
+      <p class="hint fun-flat-hint">
         <MathText text="Композиция не может убрать склейки $f$: если $f(a_1) = f(a_2)$, то и $g(f(a_1)) = g(f(a_2))$." />
       </p>
     </div>

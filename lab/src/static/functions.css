@@ -1,123 +1,401 @@
-/* Functions lab: subset image/preimage algebra, kernel classes and diagram highlights. */
+/* Functions lab: workbench, subset algebra, kernel classes and diagram highlights. */
 
-.lab-app .ip-card > .hint,
-.lab-app .ip-kernel-card > .hint {
-  max-width: 80ch;
+.functions-page .lab-header {
+  padding: 26px 24px 8px;
 }
 
-.lab-app .ip-selectors {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
-  margin-top: 14px;
+.functions-page .lab-nav {
+  margin-bottom: 16px;
 }
 
-.lab-app .ip-selector {
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--surface-2);
+.functions-page .lab-header h1 {
+  margin-bottom: 10px;
+  font-size: clamp(30px, 3.4vw, 42px);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
 }
 
-html[data-theme="dark"] .lab-app .ip-selector {
-  border-color: var(--line-soft);
-  background: var(--surface-soft);
+.functions-page .lab-header .lead {
+  max-width: 850px;
+  font-size: 15.5px;
+  line-height: 1.5;
 }
 
-.lab-app .ip-selector-head,
-.lab-app .ip-kernel-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 10px;
-  margin-bottom: 8px;
+.functions-page .lab-meta {
+  margin-top: 10px;
 }
 
-.lab-app .ip-selector-head h3,
-.lab-app .ip-kernel-head h3 {
+.lab-app .fun-controls {
   margin: 0;
-  font-size: 15px;
+  padding: 12px 16px;
+  border-top: 3px solid var(--accent);
 }
 
-.lab-app .ip-selector-note {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  letter-spacing: 0.04em;
-}
-
-.lab-app .ip-subset-row {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.lab-app .ip-subset-label {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.lab-app .ip-toggles {
+.lab-app .fun-controls .toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: flex-end;
+  gap: 10px 18px;
+  margin: 0;
+}
+
+.lab-app .fun-controls .field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
   min-width: 0;
 }
 
-.lab-app button.ip-toggle {
-  min-width: 34px;
-  min-height: 34px;
-  padding: 5px 8px;
+.lab-app .fun-controls .field-label,
+.lab-app .fun-controls .field > span {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.lab-app .fun-controls .segmented {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 3px;
   border: 1px solid var(--line);
   border-radius: 2px;
-  background: var(--card);
-  color: var(--ink);
+  background: var(--paper-deep);
+}
+
+.lab-app .fun-controls .segmented button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 1px;
+  background: transparent;
+  color: var(--muted);
   font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   line-height: 1;
 }
 
-.lab-app button.ip-toggle.is-in {
+.lab-app .fun-controls .segmented button.active {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--paper);
 }
 
-.lab-app .ip-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  letter-spacing: 0.03em;
+.lab-app .fun-presets {
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
 }
 
-.lab-app .ip-legend span {
+.lab-app .fun-presets button {
+  min-height: 36px;
+  padding: 7px 11px;
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.lab-app .fun-presets .fun-reset {
+  border-style: dashed;
+  background: transparent;
+  color: var(--muted);
+}
+
+.lab-app .fun-presets .fun-reset:hover {
+  border-style: solid;
+  color: #101216;
+}
+
+/* Workbench layout: sticky diagram on the left, diagnostics and tabs on the right. */
+
+.lab-app .fun-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 14px;
+}
+
+.lab-app .fun-pane-left {
+  position: sticky;
+  top: calc(var(--sitebar-h) + 14px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: calc(100vh - var(--sitebar-h) - 28px);
+  overflow-y: auto;
+}
+
+.lab-app .fun-pane-right {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lab-app .fun-pane-right > .card {
+  margin: 0;
+  padding: clamp(16px, 1.8vw, 22px);
+  scroll-margin-top: calc(var(--sitebar-h) + 14px);
+}
+
+.lab-app .fun-pane-right .card > h2 {
+  margin-bottom: 10px;
+  padding-bottom: 9px;
+  font-size: clamp(20px, 1.9vw, 24px);
+  letter-spacing: -0.035em;
+}
+
+.lab-app .fun-pane-right .card > .hint {
+  max-width: 74ch;
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.lab-app .fun-stage.card {
+  padding: 13px 15px 14px;
+}
+
+.lab-app .fun-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 10px;
+  min-height: 0;
+  margin-bottom: 8px;
+}
+
+.lab-app .fun-stage-head h3 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+
+.lab-app .fun-edit {
+  flex: 1 1 220px;
+  max-width: 100%;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.lab-app .fun-diagram {
+  margin: 0;
+  padding: 6px 4px 2px;
+  border: 1px solid var(--line-soft);
+  background-color: color-mix(in srgb, var(--paper) 55%, var(--card));
+  background-image: radial-gradient(color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.lab-app .fun-diagram svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.lab-app .fun-axis {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-anchor: middle;
+}
+
+.lab-app .fun-axis-sub {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-anchor: middle;
+}
+
+.lab-app .fun-node {
+  cursor: pointer;
+}
+
+.lab-app .fun-node circle {
+  fill: var(--card);
+  stroke: var(--line);
+  stroke-width: 1.6;
+}
+
+.lab-app .fun-node.has-term circle {
+  stroke: var(--term-color);
+}
+
+.lab-app .fun-node.is-empty circle {
+  fill: transparent;
+  stroke-dasharray: 4 4;
+}
+
+.lab-app .fun-node.is-hot circle {
+  stroke-width: 3;
+}
+
+.lab-app .fun-node.is-selected circle {
+  fill: color-mix(in srgb, var(--term-color) 12%, var(--card));
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.lab-app .fun-node .fun-body {
+  transition: stroke-width 0.15s, fill 0.15s;
+}
+
+.lab-app .fun-node:hover .fun-body {
+  stroke-width: 2.8;
+}
+
+.lab-app .fun-node:focus {
+  outline: none;
+}
+
+.lab-app .fun-node:focus-visible circle {
+  stroke: var(--accent);
+  stroke-width: 3.4;
+}
+
+.lab-app .fun-label {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.lab-app .fun-node.is-empty .fun-label {
+  fill: var(--muted);
+}
+
+.lab-app .fun-arrow {
+  stroke: var(--term-color);
+  stroke-width: 1.8;
+}
+
+.lab-app .fun-arrow.is-dim {
+  opacity: 0.17;
+}
+
+.lab-app .fun-arrow.is-hot {
+  stroke-width: 2.6;
+}
+
+.lab-app .fun-arrow.is-ip-focus {
+  opacity: 1;
+  stroke-width: 2.8;
+}
+
+.lab-app .fun-arrow.is-ip-dim {
+  opacity: 0.18;
+}
+
+.lab-app .fun-head {
+  fill: var(--term-color);
+}
+
+.lab-app .fun-badge {
+  fill: var(--term-color);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lab-app .fun-badge.is-empty {
+  fill: var(--amber);
+}
+
+/* Subset markers under the nodes. */
+
+.lab-app .fun-node .ip-mark {
+  stroke: none;
+  pointer-events: none;
+}
+
+.lab-app .fun-node .ip-mark-x1 {
+  fill: var(--blue);
+}
+
+.lab-app .fun-node .ip-mark-x2 {
+  fill: var(--green);
+}
+
+.lab-app .fun-node .ip-mark-y1 {
+  fill: var(--amber);
+}
+
+.lab-app .fun-node .ip-mark-y2 {
+  fill: var(--violet);
+}
+
+.lab-app .fun-node.is-ip-focus .fun-body {
+  stroke-width: 3.2;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 65%, transparent));
+}
+
+.lab-app .fun-node.is-ip-focus .fun-label {
+  font-weight: 800;
+}
+
+html[data-theme="dark"] .lab-app .fun-node.is-ip-focus .fun-body {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 75%, transparent));
+}
+
+.lab-app .fun-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px dashed var(--line-soft);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+}
+
+.lab-app .fun-legend-row span {
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
 
+.lab-app .fun-legend-label {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lab-app .fun-legend-row .formula {
+  font-size: 12px;
+}
+
 .lab-app .ip-dot {
   display: inline-block;
-  width: 9px;
-  height: 9px;
+  flex: none;
+  width: 12px;
+  height: 4px;
   border: 0;
   border-radius: 2px;
   background: currentColor;
 }
 
 .lab-app .ip-dot-x1 {
-  color: var(--accent);
+  color: var(--blue);
 }
 
 .lab-app .ip-dot-x2 {
@@ -132,10 +410,395 @@ html[data-theme="dark"] .lab-app .ip-selector {
   color: var(--violet);
 }
 
+/* Fibers of the selected mapping. */
+
+.lab-app .fun-fibers {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lab-app .fun-fibers-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  margin-bottom: 8px;
+}
+
+.lab-app .fun-fibers-head h3 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.lab-app .fun-fibers-hint {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+
+.lab-app .fun-fiber-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+}
+
+.lab-app .fun-fiber {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 8px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 8px 9px 7px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: inset 0 3px 0 var(--term-color, transparent);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.lab-app .fun-fiber.is-empty {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.lab-app .fun-fiber:hover,
+.lab-app .fun-fiber:focus-visible {
+  border-color: var(--ink);
+  background: var(--acid);
+  color: #101216;
+  outline: none;
+}
+
+.lab-app .fun-fiber:hover .fun-fiber-value,
+.lab-app .fun-fiber:hover .fun-fiber-count,
+.lab-app .fun-fiber:hover .fun-fiber-set,
+.lab-app .fun-fiber:focus-visible .fun-fiber-value,
+.lab-app .fun-fiber:focus-visible .fun-fiber-count,
+.lab-app .fun-fiber:focus-visible .fun-fiber-set {
+  color: #101216;
+}
+
+.lab-app .fun-fiber.is-active {
+  border-color: var(--term-color, var(--ink));
+  background: color-mix(in srgb, var(--term-color, var(--accent)) 12%, var(--card));
+}
+
+.lab-app .fun-fiber-value {
+  color: var(--term-color);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.lab-app .fun-fiber.is-empty .fun-fiber-value {
+  color: var(--muted);
+}
+
+.lab-app .fun-fiber-count {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  text-align: right;
+}
+
+.lab-app .fun-fiber-set {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lab-app .fun-inverse {
+  margin-top: 0;
+}
+
+/* Diagnostics deck. */
+
+.lab-app .fun-inspector.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px 13px;
+  border-top: 3px solid var(--accent);
+}
+
+.lab-app .fun-losses {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.lab-app .fun-loss {
+  position: relative;
+  padding: 10px 12px 9px;
+  border: 1px solid var(--line);
+  background: var(--paper-deep);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.lab-app .fun-loss .k {
+  display: block;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lab-app .fun-loss .v {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.lab-app .fun-loss.is-bad {
+  border-color: color-mix(in srgb, var(--amber) 55%, var(--line));
+  background: color-mix(in srgb, var(--amber-soft) 75%, var(--card));
+}
+
+.lab-app .fun-loss.is-bad .v {
+  color: var(--amber);
+}
+
+.lab-app .fun-loss.is-clear .v {
+  color: var(--green);
+}
+
+.lab-app .fun-loss small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.lab-app .fun-inspector .fun-verdict {
+  margin: 0;
+  padding: 9px 12px;
+  border-left-width: 3px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.lab-app .fun-inspector .fun-verdict.ok {
+  border-left-color: var(--green);
+}
+
+.lab-app .fun-inspector .fun-verdict.warn {
+  border-left-color: var(--amber);
+}
+
+.lab-app .fun-inspector .fun-verdict.bad {
+  border-left-color: var(--red);
+}
+
+.lab-app .fun-inspector .fun-image-formula {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  border-color: var(--line);
+  background: var(--paper-deep);
+}
+
+.lab-app .fun-inspector .fun-image-formula .formula {
+  font-size: 13.5px;
+}
+
+.lab-app .fun-inspector .fun-squeeze {
+  width: 100%;
+  min-height: 38px;
+  margin: 0;
+  border-radius: 2px;
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.lab-app .fun-inspector .fun-squeeze[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.lab-app .fun-squeeze:disabled:hover {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+
+/* Sub-tabs of the function workbench. */
+
+.lab-app .fun-subtabs {
+  margin: 0;
+}
+
+.lab-app .fun-subtabs .tabs-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper-deep);
+  overflow: visible;
+}
+
+.lab-app .fun-subtabs .tabs-nav button {
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 1px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.lab-app .fun-subtabs .tabs-nav button:hover:not(.active) {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--acid) 35%, transparent);
+}
+
+.lab-app .fun-subtabs .tabs-nav button.active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: inset 0 -2px 0 var(--acid);
+}
+
+html[data-theme="dark"] .lab-app .fun-subtabs .tabs-nav button.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Image and preimage tab. */
+
+.lab-app .ip-selectors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.lab-app .ip-selector {
+  min-width: 0;
+  padding: 10px 12px 11px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper-deep);
+}
+
+html[data-theme="dark"] .lab-app .ip-selector {
+  border-color: var(--line);
+  background: var(--surface-soft);
+}
+
+.lab-app .ip-selector-head,
+.lab-app .ip-kernel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 6px;
+}
+
+.lab-app .ip-selector-head h3,
+.lab-app .ip-kernel-head h3 {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+
+.lab-app .ip-selector-note {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.lab-app .ip-subset-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  --set: var(--accent);
+}
+
+.lab-app .ip-subset-x1 {
+  --set: var(--blue);
+}
+
+.lab-app .ip-subset-x2 {
+  --set: var(--green);
+}
+
+.lab-app .ip-subset-y1 {
+  --set: var(--amber);
+}
+
+.lab-app .ip-subset-y2 {
+  --set: var(--violet);
+}
+
+.lab-app .ip-subset-label {
+  color: var(--set);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lab-app .ip-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lab-app button.ip-toggle {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lab-app button.ip-toggle.is-in {
+  border-color: var(--set);
+  background: var(--set);
+  color: #fff;
+}
+
 .lab-app .ip-outputs {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
+  gap: 16px;
   margin-top: 14px;
 }
 
@@ -144,13 +807,15 @@ html[data-theme="dark"] .lab-app .ip-selector {
 }
 
 .lab-app .ip-output-group h3 {
-  margin: 0 0 6px;
-  font-size: 14px;
+  margin: 0 0 7px;
+  font-size: 13px;
+  letter-spacing: -0.01em;
 }
 
 .lab-app .ip-set-list {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
   gap: 6px;
 }
 
@@ -159,9 +824,11 @@ html[data-theme="dark"] .lab-app .ip-selector {
   grid-template-columns: auto auto;
   align-items: center;
   gap: 2px 10px;
+  width: 100%;
   min-width: 0;
   min-height: 38px;
   padding: 7px 10px;
+  justify-content: start;
   border: 1px solid var(--line);
   border-radius: 2px;
   background: var(--card);
@@ -171,17 +838,11 @@ html[data-theme="dark"] .lab-app .ip-selector {
   line-height: 1.3;
 }
 
-.lab-app .ip-set-expr {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
 .lab-app button.ip-set-chip.ip-set-equation {
-  grid-template-columns: auto auto auto;
+  grid-template-columns: auto auto minmax(0, 1fr);
 }
 
+.lab-app .ip-set-expr,
 .lab-app .ip-set-eq {
   color: var(--muted);
   font-family: var(--mono);
@@ -221,8 +882,8 @@ html[data-theme="dark"] .lab-app .ip-selector {
 .lab-app .ip-checks {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
-  margin-top: 18px;
+  gap: 18px;
+  margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid var(--line-soft);
 }
@@ -232,13 +893,25 @@ html[data-theme="dark"] .lab-app .ip-selector {
 }
 
 .lab-app .ip-check-column > h3 {
-  margin: 0 0 4px;
-  font-size: 15px;
+  margin: 0 0 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
 }
 
 .lab-app .ip-check {
-  padding: 10px 0;
+  padding: 11px 0;
   border-top: 1px solid var(--line-soft);
+}
+
+.lab-app .ip-check-column > h3 + .ip-check {
+  border-top: 0;
+  padding-top: 4px;
 }
 
 .lab-app .ip-check-head {
@@ -253,17 +926,18 @@ html[data-theme="dark"] .lab-app .ip-selector {
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 .lab-app .ip-check-head .pill {
   flex-shrink: 0;
 }
 
-.lab-app .ip-check-detail {
+.lab-app .ip-check-detail,
+.lab-app .ip-check-note {
   margin: 6px 0 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -273,18 +947,11 @@ html[data-theme="dark"] .lab-app .ip-selector {
   font-weight: 700;
 }
 
-.lab-app .ip-check-note {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.45;
-}
-
 .lab-app button.ip-witness {
   display: block;
   width: 100%;
   min-width: 0;
-  min-height: 44px;
+  min-height: 42px;
   margin-top: 8px;
   padding: 8px 10px;
   border: 1px solid var(--line);
@@ -293,12 +960,15 @@ html[data-theme="dark"] .lab-app .ip-selector {
   background: var(--card);
   color: var(--ink);
   text-align: left;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
 .lab-app button.ip-witness b {
+  font-family: var(--mono);
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.03em;
 }
 
 .lab-app button.ip-witness:hover:not(:disabled):not([aria-pressed="true"]) {
@@ -335,30 +1005,36 @@ html[data-theme="dark"] .lab-app .ip-selector {
   color: var(--paper);
 }
 
+/* Kernel tab. */
+
 .lab-app .ip-kernel-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
-  margin-top: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 12px;
 }
 
 .lab-app .ip-kernel-block {
   min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  background: var(--paper);
 }
 
 .lab-app .ip-kernel-block > h3 {
-  margin: 0 0 8px;
-  font-size: 15px;
+  margin: 0 0 6px;
+  font-size: 14px;
+  letter-spacing: -0.02em;
 }
 
 .lab-app .ip-kernel-classes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 6px;
 }
 
 .lab-app .ip-kernel-classes .ip-kernel-class {
-  grid-template-columns: auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .lab-app .ip-kernel-class .ip-set-value {
@@ -371,111 +1047,401 @@ html[data-theme="dark"] .lab-app .ip-selector {
 
 .lab-app .ip-pairs {
   margin: 0;
+  padding: 9px 10px;
+  background: var(--card);
   font-family: var(--mono);
   font-size: 12.5px;
   line-height: 1.55;
   overflow-wrap: anywhere;
-  white-space: normal;
 }
 
-.lab-app .ip-kernel-pills {
+.lab-app .fun-kernel-facts {
+  margin-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lab-app .fun-kernel-fact {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .lab-app .ip-kernel-block .status {
+  margin-top: 9px;
+  font-size: 12px;
+}
+
+/* Inverse function and composition tab. */
+
+.lab-app .fun-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.lab-app .fun-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lab-app .fun-column > h3 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+.lab-app .fun-column + .fun-column {
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lab-app .fun-column > .field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lab-app .fun-column > .field > .field-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lab-app .fun-column > .field .segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  background: var(--paper-deep);
+}
+
+.lab-app .fun-column > .field .segmented button {
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  text-transform: none;
+}
+
+.lab-app .fun-column > .field .segmented button.active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.lab-app .fun-inverse-diagram {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.lab-app .fun-identity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.lab-app .fun-identity-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.lab-app .fun-witness-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab-app .fun-witness-card {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lab-app .fun-witness-card .fun-witness-formula {
+  margin: 4px 0 0;
+}
+
+.lab-app .fun-witness-card .fun-fiber-value {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.lab-app .fun-flat-hint {
+  margin: 0;
+}
+
+.lab-app .fun-column .formula-box {
+  margin: 0;
+}
+
+.lab-app .fun-table-wrap {
+  overflow-x: auto;
+}
+
+.lab-app .fun-column table.data {
+  font-size: 13px;
+}
+
+/* Counts and size map. */
+
+.lab-app .fun-counts {
+  width: 100%;
+  font-size: 13.5px;
+}
+
+.lab-app .fun-counts td,
+.lab-app .fun-counts th {
+  padding: 8px 9px;
+}
+
+.lab-app .fun-counts td.num {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lab-app .fun-counts td.when {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.lab-app .fun-counts tr.is-current td {
+  background: var(--accent-soft);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.lab-app .fun-counts tr.is-current td:first-child {
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--accent), inset 0 1px 0 color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.lab-app .fun-map {
+  width: 100%;
+  max-width: 620px;
+  border-collapse: collapse;
+}
+
+.lab-app .fun-map th,
+.lab-app .fun-map td {
+  padding: 3px;
+  border: 0;
+}
+
+.lab-app .fun-map th {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.lab-app .fun-map th.corner {
+  padding-left: 6px;
+  text-align: left;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.lab-app .fun-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-height: 42px;
+  padding: 4px;
+  border-color: var(--line);
+  background: var(--card);
+  font-family: var(--mono);
+}
+
+.lab-app .fun-cell.is-current {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: inset 0 -2px 0 var(--acid);
+}
+
+.lab-app .fun-mark {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.lab-app .fun-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
   margin-top: 10px;
+  color: var(--muted);
   font-size: 12.5px;
 }
 
-.lab-app .ip-kernel-block > .hint {
-  margin: 8px 0 0;
-  font-size: 12.5px;
+.lab-app .fun-legend .fun-mark {
+  margin: 0 2px 0 12px;
+  color: var(--ink);
 }
 
-/* Subset marks and focused algebra highlight on the main diagram. */
-
-.lab-app .fun-node .ip-mark {
-  stroke: none;
-  pointer-events: none;
+.lab-app .fun-legend .fun-mark:first-child {
+  margin-left: 0;
 }
 
-.lab-app .fun-node .ip-mark.ip-mark-x1 {
-  fill: var(--accent);
+/* Narrow layout. */
+
+@media (max-width: 1050px) {
+  .lab-app .fun-workbench {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-app .fun-pane-left {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
 }
 
-.lab-app .fun-node .ip-mark.ip-mark-x2 {
-  fill: var(--green);
-}
+@media (max-width: 760px) {
+  .functions-page .lab-header {
+    padding: 16px 14px 4px;
+  }
 
-.lab-app .fun-node .ip-mark.ip-mark-y1 {
-  fill: var(--amber);
-}
+  .functions-page .lab-nav {
+    margin-bottom: 12px;
+  }
 
-.lab-app .fun-node .ip-mark.ip-mark-y2 {
-  fill: var(--violet);
-}
+  .functions-page .lab-header h1 {
+    margin-bottom: 8px;
+    font-size: clamp(27px, 8vw, 34px);
+  }
 
-.lab-app .fun-node.is-ip-focus .fun-body {
-  stroke-width: 3.2;
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 65%, transparent));
-}
+  .functions-page .lab-header .lead {
+    font-size: 14.5px;
+    line-height: 1.45;
+  }
 
-.lab-app .fun-node.is-ip-focus .fun-label {
-  font-weight: 800;
-}
+  .functions-page .lab-meta {
+    margin-top: 8px;
+  }
 
-.lab-app .fun-arrow.is-ip-focus {
-  opacity: 1;
-  stroke-width: 2.8;
-}
+  .lab-app .fun-controls {
+    padding: 10px 12px;
+  }
 
-.lab-app .fun-arrow.is-ip-dim {
-  opacity: 0.18;
-}
+  .lab-app .fun-controls .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 10px;
+    align-items: end;
+  }
 
-html[data-theme="dark"] .lab-app .fun-node.is-ip-focus .fun-body {
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 75%, transparent));
-}
+  .lab-app .fun-controls .segmented {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 
-@media (max-width: 900px) {
+  .lab-app .fun-controls .segmented button {
+    min-width: 0;
+    padding: 4px;
+  }
+
+  .lab-app .fun-presets {
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
+
+  .lab-app .fun-edit {
+    flex-basis: 100%;
+    text-align: left;
+  }
+
+  .lab-app .fun-pane-right > .card {
+    padding: 14px 12px;
+  }
+
+  .lab-app .fun-stage.card {
+    padding: 12px;
+  }
+
+  .lab-app .fun-inspector.card {
+    padding: 10px 12px 11px;
+  }
+
+  .lab-app .fun-subtabs .tabs-nav button {
+    min-height: 44px;
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+
+  .lab-app .fun-fiber-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lab-app .ip-checks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .lab-app .ip-selectors,
-  .lab-app .ip-outputs,
-  .lab-app .ip-checks,
-  .lab-app .ip-kernel-grid {
+  .lab-app .ip-outputs {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 520px) {
-  .lab-app .ip-selector {
-    padding: 10px;
+  .lab-app .fun-presets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .lab-app .fun-presets button {
+    width: 100%;
+    padding: 7px 6px;
+  }
+
+  .lab-app .fun-loss .v {
+    font-size: 26px;
   }
 
   .lab-app .ip-subset-row {
     grid-template-columns: 24px minmax(0, 1fr);
-    gap: 6px;
-  }
-
-  .lab-app .ip-toggles {
-    gap: 5px;
   }
 
   .lab-app button.ip-toggle {
-    min-width: 32px;
-    min-height: 36px;
-    padding: 5px 7px;
+    min-width: 30px;
+    min-height: 34px;
+    padding: 4px 5px;
   }
 
   .lab-app button.ip-set-chip {
-    width: 100%;
     grid-template-columns: minmax(0, 1fr) auto;
   }
-}
 
-/* Sub-lab navigation for the function workbench sections. */
-.lab-app .fun-subtabs {
-  margin: 12px 0 2px;
+  .lab-app button.ip-set-chip.ip-set-equation {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
 }
