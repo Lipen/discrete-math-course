@@ -1230,6 +1230,17 @@ for (const page of pages) {
         failures.push(`${page}: Delete не удалил состояние НКА`);
       if ((await tab.locator(".theory-nfa .nfa-edit-table tbody tr").count()) !== nfaBefore)
         failures.push(`${page}: удалённое состояние НКА осталось в таблице`);
+      const nfaEdgesBefore = await tab.locator(".theory-nfa .nfa-edge").count();
+      const nfaEdgeHit = tab.locator(".theory-nfa .graph-edge-hit").first();
+      if ((await nfaEdgeHit.count()) !== 1) {
+        failures.push(`${page}: у рёбер НКА нет клавиатурной хит-области`);
+      } else {
+        await nfaEdgeHit.focus();
+        await tab.keyboard.press("Delete");
+        await tab.waitForTimeout(120);
+        if ((await tab.locator(".theory-nfa .nfa-edge").count()) !== nfaEdgesBefore - 1)
+          failures.push(`${page}: Delete не удалил ребро НКА`);
+      }
     }
 
     if (page === "flow.html") {
@@ -2264,6 +2275,7 @@ for (const page of pages) {
       await activateState(tab.locator("[role='tab']").filter({ hasText: "Диффи" }), "Диффи — Хеллман");
     }
     if (page === "computation.html") {
+      await activateState(tab.getByRole("button", { name: "НКА и ε", exact: true }), "НКА и ε");
       await activateState(tab.getByRole("button", { name: "Неразрешимость", exact: true }), "Неразрешимость");
     }
     if (page === "hamming.html") {
