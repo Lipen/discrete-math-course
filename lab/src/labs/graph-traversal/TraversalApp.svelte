@@ -2,7 +2,7 @@
   import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
-  import { removeIndexedVertex } from "../../core/graph";
+  import { remapIndexAfterRemoval, removeIndexedVertex } from "../../core/graph";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import Segmented from "../shared/Segmented.svelte";
@@ -233,7 +233,7 @@
     }
     positions = next.positions;
     edges = next.edges;
-    source = source === index ? 0 : source > index ? source - 1 : source;
+    source = remapIndexAfterRemoval(source, index);
     presetId = "custom";
     step = 0;
     selectedEdgeId = null;

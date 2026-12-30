@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { removeIndexedVertex } from "../src/core/graph";
+import { remapIndexAfterRemoval, removeIndexedVertex } from "../src/core/graph";
 
 describe("indexed graph vertex removal", () => {
   test("drops incident edges and renumbers the remaining vertices", () => {
@@ -52,5 +52,12 @@ describe("indexed graph vertex removal", () => {
         2,
       ),
     ).toBeNull();
+  });
+
+  test("remaps a referenced vertex after removal", () => {
+    expect(remapIndexAfterRemoval(0, 0)).toBe(0);
+    expect(remapIndexAfterRemoval(2, 1)).toBe(1);
+    expect(remapIndexAfterRemoval(1, 2)).toBe(1);
+    expect(remapIndexAfterRemoval(3, 1)).toBe(2);
   });
 });

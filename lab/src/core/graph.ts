@@ -19,6 +19,12 @@ export function pointToward(from: GraphPoint, to: GraphPoint, distance: number):
   return { x: from.x + (dx / length) * distance, y: from.y + (dy / length) * distance };
 }
 
+/** Keeps a referenced vertex valid after another vertex is removed. */
+export function remapIndexAfterRemoval(index: number, removedIndex: number): number {
+  if (index === removedIndex) return 0;
+  return index > removedIndex ? index - 1 : index;
+}
+
 /** Removes a vertex and its incident edges, then renumbers the remaining vertices. */
 export function removeIndexedVertex<T extends GraphPoint>(
   positions: readonly T[],
