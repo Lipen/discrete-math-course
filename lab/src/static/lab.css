@@ -6325,16 +6325,14 @@ font-size: 12.5px; text-transform: none;
   }
 
   .lab-meta {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-bottom: 2px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--line) transparent;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 0;
   }
 
   .lab-meta .pill {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    max-width: 100%;
   }
 
   .lab-main {
