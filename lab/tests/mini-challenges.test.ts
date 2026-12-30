@@ -1,13 +1,35 @@
 import { describe, expect, test } from "bun:test";
+import { colorPresets, encodeColoring } from "../src/domain/encoding/color";
+import * as FOL from "../src/domain/fol";
+import { surjectionsOnto } from "../src/domain/functions";
+import { analyzeRecurrenceText } from "../src/domain/generating-functions";
+import * as Logic from "../src/domain/logic";
+import * as Order from "../src/domain/order";
 import { analyzeRegex } from "../src/domain/regex";
+import { parseTwoSat, satisfiesTwoSat, TWO_SAT_PRESETS } from "../src/domain/sat/twosat";
+import * as Sets from "../src/domain/sets";
+import { PRESETS as BDD_PRESETS, buildBdd, naturalOrder, truthValues } from "../src/labs/bdd/model";
+import { BINARY_FUNCTIONS } from "../src/labs/boolean-functions/model";
+import { analyzeCuts, BRIDGE_PRESETS, edgesFromPairs as bridgeEdges } from "../src/labs/bridges/model";
+import { pairFromRoom } from "../src/labs/cardinality/model";
+import { countCase } from "../src/labs/combinatorics/model";
+import { DFA_PRESETS } from "../src/labs/computation/model";
 import { buildCode, CYCLIC_PRESETS, encode, polyBits } from "../src/labs/cyclic-codes/model";
+import { exercises } from "../src/labs/deduction/model";
 import { FLOW_PRESETS, maxFlow } from "../src/labs/flow/model";
+import { bfs, GRAPH_PRESETS, edgesFromPairs as traversalEdges } from "../src/labs/graph-traversal/model";
 import { closureOf, getGroup, leftCosets } from "../src/labs/groups/model";
 import { kraftForLengths, parseLengthList } from "../src/labs/huffman/model";
+import { inclusionExclusion } from "../src/labs/inclusion-exclusion/model";
+import { PRESETS as KARNAUGH_PRESETS, minimize } from "../src/labs/karnaugh/domain";
+import { simulateSequence } from "../src/labs/latches/model";
 import { rmParameters } from "../src/labs/reed-muller/model";
 import { fieldTex, receivedFor, encode as rsEncode } from "../src/labs/reed-solomon/model";
 import { presetById as regexPresetById } from "../src/labs/regex/model";
+import { defaultMatrix } from "../src/labs/relations/model";
 import { rsaKeys } from "../src/labs/rsa/model";
+import { analyzeEntailment } from "../src/labs/semantics/model";
+import { checkExpressions } from "../src/labs/sets/model";
 import { isChallengeAnswer } from "../src/labs/shared/challenge";
 
 describe("lab mini-challenge answers", () => {
@@ -66,5 +88,138 @@ describe("lab mini-challenge answers", () => {
     expect(analysis.stats.dfaStates).toBe(9);
     expect(analysis.stats.minStates).toBe(8);
     expect(analysis.minDfa.states.length).toBe(8);
+  });
+
+  test("transitive closure of the chain 1-2-3 has 3 pairs", () => {
+    const closure = Sets.transitiveClosure(defaultMatrix(3));
+    expect(Sets.relationPairs(closure)).toHaveLength(3);
+  });
+
+  test("divisibility order on 1..6 has width 3 with antichain {2,3,5}", () => {
+    const matrix = Array.from({ length: 6 }, (_, i) => Array.from({ length: 6 }, (_, j) => (j + 1) % (i + 1) === 0));
+    const decomposed = Order.decompose(matrix);
+    expect(decomposed.width).toBe(3);
+    expect(decomposed.widestAntichain).toEqual([2, 3, 5]);
+  });
+
+  test("surjections from 3 elements onto 2 elements count 6", () => {
+    expect(surjectionsOnto(3, 2)).toBe(6);
+  });
+
+  test("negated union and union of negations differ on 4 of 8 types", () => {
+    const result = checkExpressions("¬(A ∪ B)", "¬A ∪ ¬B");
+    if (!result.ok) throw new Error(result.statusText);
+    expect(result.rows.filter((row) => !row.match)).toHaveLength(4);
+  });
+
+  test("pair (2,1) occupies room 6 in diagonal numbering", () => {
+    expect(pairFromRoom(6)).toEqual({ bus: 2, seat: 1, room: 6, sum: 2 });
+  });
+
+  test("(A ∨ B) → (A ∧ B) has two false rows", () => {
+    const table = Logic.truthTable(Logic.parse("(A ∨ B) → (A ∧ B)"));
+    expect(table.rows.filter((row) => !row.value)).toHaveLength(2);
+  });
+
+  test("FOL quantifier order separates minimally on domain size 2", () => {
+    const model = {
+      domain: [1, 2],
+      preds: { P: new Set<number>(), Q: new Set<number>(), R: new Set(["1,2", "2,1"]) },
+    };
+    expect(FOL.evalFormula(FOL.parse("∀x ∃y R(x, y)"), {}, model)).toBe(true);
+    expect(FOL.evalFormula(FOL.parse("∃y ∀x R(x, y)"), {}, model)).toBe(false);
+  });
+
+  test("deduction modus tollens exercise has goal ¬A", () => {
+    const exercise = exercises.find((item) => item.title === "modus tollens");
+    expect(exercise?.goal).toBe("¬A");
+    expect(exercise?.premises).toEqual(["A → B", "¬B"]);
+  });
+
+  test("backward implication entails conclusion with minimal counterexample weight 1", () => {
+    const analysis = analyzeEntailment([Logic.parse("A → B"), Logic.parse("B")], Logic.parse("A"));
+    expect(analysis.holds).toBe(false);
+    expect(analysis.minimal?.weight).toBe(1);
+  });
+
+  test("there are 16 boolean functions of two variables", () => {
+    expect(BINARY_FUNCTIONS).toHaveLength(16);
+  });
+
+  test("majority minimal DNF has 6 literals", () => {
+    const preset = KARNAUGH_PRESETS.find((item) => item.id === "maj3");
+    if (!preset) throw new Error("preset maj3 not found");
+    expect(minimize(preset.n, preset.cells, "dnf").literals).toBe(6);
+  });
+
+  test("xor4 ROBDD has 7 internal nodes in natural order", () => {
+    const preset = BDD_PRESETS.xor4;
+    if (!preset) throw new Error("preset xor4 not found");
+    expect(buildBdd(preset.n, truthValues(preset), naturalOrder(preset.n)).nodes).toHaveLength(7);
+  });
+
+  test("2-SAT sample formula has 2 models", () => {
+    const parsed = parseTwoSat(TWO_SAT_PRESETS[0].input);
+    if (!parsed.ok) throw new Error(parsed.error);
+    const formula = parsed.formula;
+    const variables = formula.variables.length;
+    let count = 0;
+    for (let mask = 0; mask < 1 << variables; mask++) {
+      const assignment = Array.from({ length: variables }, (_, index) => Boolean(mask & (1 << index)));
+      if (satisfiesTwoSat(formula, assignment)) count++;
+    }
+    expect(count).toBe(2);
+  });
+
+  test("C5 3-coloring CNF has 15 variables", () => {
+    const encoded = encodeColoring(colorPresets[0].input);
+    expect(encoded.formula.vars).toHaveLength(15);
+  });
+
+  test("SR latch holds Q=1 after set and hold inputs", () => {
+    const sequence = [
+      { s: true, r: false, d: false, c: false },
+      { s: false, r: false, d: false, c: false },
+    ];
+    expect(simulateSequence("sr", sequence).history.at(-1)?.q).toBe(1);
+  });
+
+  test("XOR from four NAND gates matches the truth table", () => {
+    const nand = (a: number, b: number) => Number(!(a && b));
+    const xor = (a: number, b: number) => {
+      const middle = nand(a, b);
+      return nand(nand(a, middle), nand(b, middle));
+    };
+    expect([xor(0, 0), xor(0, 1), xor(1, 0), xor(1, 1)]).toEqual([0, 1, 1, 0]);
+  });
+
+  test("surjections from 3 labeled balls into 2 labeled boxes count 6", () => {
+    expect(countCase("labeled", "labeled", "surjective", 3, 2)).toBe(6);
+  });
+
+  test("minimal DFA for words ending in 01 has 3 states", () => {
+    expect(DFA_PRESETS.find((preset) => preset.id === "ends01")?.transitions).toHaveLength(3);
+  });
+
+  test("coefficient of x^5 in 1/(1-x)^3 is 21", () => {
+    const result = analyzeRecurrenceText(["3", "-3", "1"], ["1", "3", "6"]);
+    if (!result.ok) throw new Error(result.error);
+    expect(result.analysis.terms[5]).toBe(21n);
+  });
+
+  test("BFS on the hexagon with chord leaves 2 edges outside the tree", () => {
+    const preset = GRAPH_PRESETS.find((item) => item.id === "hex");
+    if (!preset) throw new Error("preset hex not found");
+    expect(bfs(6, traversalEdges(preset.edges), preset.directed, preset.source).nonTreeEdges).toHaveLength(2);
+  });
+
+  test("network graph has 2 bridges", () => {
+    const preset = BRIDGE_PRESETS.find((item) => item.id === "network");
+    if (!preset) throw new Error("preset network not found");
+    expect(analyzeCuts(7, bridgeEdges(preset.edges)).bridgeEdges).toHaveLength(2);
+  });
+
+  test("derangements of four elements count 9", () => {
+    expect(inclusionExclusion("derangements", 4).good).toBe(9n);
   });
 });

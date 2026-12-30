@@ -9,6 +9,7 @@
   import SolverPanel from "./SolverPanel.svelte";
   import SolverWorker from "./solver.worker?worker";
   import TraceSection from "./TraceSection.svelte";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import TwoSatPanel from "./TwoSatPanel.svelte";
 
   let mode = $state("sat");
@@ -293,6 +294,10 @@
     });
   }
 
+  function applyChallengeScenario() {
+    selectMode("2sat");
+  }
+
   onMount(() => {
     startSolve();
     const onKeyDown = (event) => {
@@ -385,3 +390,16 @@
 {:else}
   <TwoSatPanel />
 {/if}
+
+<ChallengeCard
+  title="Сколько моделей у 2-КНФ"
+  prompt={String.raw`Сколько наборов значений переменных удовлетворяют формуле $(x \lor y) \land (\neg x \lor z) \land (\neg y \lor z) \land (\neg z \lor x)$?`}
+  formulas={[String.raw`(x \lor y) \land (\neg x \lor z)`, String.raw`(\neg y \lor z) \land (\neg z \lor x)`]}
+  inputLabel="Число моделей"
+  placeholder="число"
+  accepted={["2", "две"]}
+  hint={String.raw`Переберите 8 наборов или постройте граф импликаций: удобно проверить, что $x$ и $z$ следуют друг из друга.`}
+  explanation={String.raw`Формула допускает ровно два набора: $(x,y,z)=(1,1,1)$ и $(1,0,1)$. В обоих $x=z=1$, а $y$ свободен; остальные наборы нарушают хотя бы один дизъюнкт.`}
+  applyLabel="Открыть 2-SAT на стенде"
+  onApply={applyChallengeScenario}
+/>

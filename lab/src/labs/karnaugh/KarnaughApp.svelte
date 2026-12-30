@@ -1,5 +1,6 @@
 <script>
   import { createInitialState, defaultPreset, minimize, PRESETS, quineMcCluskey, selectSolution } from "./domain";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Workbench from "./Workbench.svelte";
 
   const initialState = createInitialState();
@@ -99,8 +100,25 @@
       state.activePrime = -1;
     },
   };
+
+  function applyChallengeScenario() {
+    actions.setPreset("maj3");
+  }
 </script>
 
 <div class="karnaugh-app">
   <Workbench {state} {result} {qm} {actions} />
+
+  <ChallengeCard
+    title="Литералы минимальной ДНФ"
+    prompt={String.raw`Для мажоритарной функции трёх переменных $f(x_1,x_2,x_3) = x_1x_2 \lor x_1x_3 \lor x_2x_3$ найдите минимальную ДНФ. Сколько литералов она содержит?`}
+    formulas={[String.raw`f = x_1x_2 \lor x_1x_3 \lor x_2x_3`, String.raw`f_{\min} = ?`]}
+    inputLabel="Число литералов"
+    placeholder="число"
+    accepted={["6", "шесть"]}
+    hint={String.raw`Минимальная ДНФ состоит из простых импликант; каждая импликанта мажоритарности трёх переменных содержит два литерала, например $x_1 x_2$.`}
+    explanation={String.raw`Минимальная ДНФ: $x_1x_2 \lor x_1x_3 \lor x_2x_3$. Три простые импликанты содержат по два литерала, всего $3 \cdot 2 = 6$ литералов.`}
+    applyLabel="Показать карту на стенде"
+    onApply={applyChallengeScenario}
+  />
 </div>

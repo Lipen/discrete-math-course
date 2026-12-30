@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import { pluralRu } from "../../domain/counting";
   import { initialTab, setTabHash } from "../shared/tabs";
@@ -306,6 +307,12 @@
 
   function selectPairRoom(room: number): void {
     pairRoom = Math.min(PAIR_WINDOW_COUNT, Math.max(1, room));
+  }
+
+  function applyChallengeScenario(): void {
+    showTab("pairs");
+    selectPairRoom(6);
+    linkedPairRoom = 6;
   }
 
   function stepPair(delta: number): void {
@@ -1216,3 +1223,16 @@
     </div>
   </div>
 </section>
+
+<ChallengeCard
+  title="Номер комнаты для пары"
+  prompt={String.raw`Автобусы и места нумеруются с нуля по диагоналям: для пары $(b, m)$ берут $s = b + m - 1$, а номер комнаты равен $\frac{s(s+1)}{2} + b + 1$. Какую комнату получит пара $(2, 1)$?`}
+  formulas={[String.raw`s = b + m - 1`, String.raw`\text{комната} = \frac{s(s+1)}{2} + b + 1`]}
+  inputLabel="Номер комнаты"
+  placeholder="число"
+  accepted={["6", "шесть"]}
+  hint={String.raw`Сначала найдите номер диагонали $s$, затем номер первого места на этой диагонали $\frac{s(s+1)}{2} + 1$.`}
+  explanation={String.raw`Для $b=2$, $m=1$ получаем $s = 2 + 1 - 1 = 2$. Диагональ $s=2$ начинается после $\frac{2\cdot 3}{2} = 3$ комнат, а пара $(2,1)$ стоит в ней третьей: $3 + 2 + 1 = 6$.`}
+  applyLabel="Показать пару на стенде"
+  onApply={applyChallengeScenario}
+/>

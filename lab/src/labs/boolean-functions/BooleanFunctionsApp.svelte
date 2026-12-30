@@ -20,6 +20,7 @@
     type PostClassId,
     vertexCoords,
   } from "./model";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import Tabs from "../shared/Tabs.svelte";
@@ -262,6 +263,11 @@
     values = preset.vals.slice();
     presetId = name;
     selected = null;
+  }
+
+  function applyChallengeScenario(): void {
+    mode = "single";
+    applyPreset("and2");
   }
 
   function choosePresetById(id: string): void {
@@ -1059,3 +1065,16 @@
     {/if}
   </section>
 {/if}
+
+<ChallengeCard
+  title="Сколько функций от двух переменных"
+  prompt={String.raw`Сколько существует булевых функций от двух переменных?`}
+  formulas={[String.raw`f: \{0,1\}^2 \to \{0,1\}`, String.raw`2^{2^2} = ?`]}
+  inputLabel="Число функций"
+  placeholder="число"
+  accepted={["16", "шестнадцать"]}
+  hint={String.raw`У функции две переменные, то есть $2^2 = 4$ возможных входа. На каждом входе значение выбирается независимо.`}
+  explanation={String.raw`На четырёх наборах переменных функция независимо выбирает 0 или 1, поэтому всего $2^4 = 16$ функций.`}
+  applyLabel="Показать таблицу на 2 переменных"
+  onApply={applyChallengeScenario}
+/>

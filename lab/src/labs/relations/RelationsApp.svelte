@@ -1,4 +1,5 @@
 <script>
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
   import * as Sets from "../../domain/sets";
@@ -351,6 +352,17 @@
     recent = keysOf(added);
     setClosureStatus(messages[kindName] ?? "Замыкание применено.", "ok");
     showDelta(added, "уже замкнуто", "Новых пар не появилось.");
+  }
+
+  function applyChallengeScenario() {
+    stopStepper();
+    resetDelta();
+    compositionCell = null;
+    composeStatus = "";
+    n = 3;
+    R = defaultMatrix(3);
+    S = defaultSecondMatrix(3);
+    applyClosure("transitive");
   }
 
   function startStepper() {
@@ -1010,3 +1022,16 @@
     <p class="hint">R² это один шаг композиции R∘R. Обратное отношение получается транспонированием.</p>
   </article>
 </section>
+
+<ChallengeCard
+  title="Транзитивное замыкание цепи"
+  prompt={String.raw`На множестве $A = \{1, 2, 3\}$ задано отношение $R = \{(1, 2), (2, 3)\}$. Сколько пар содержит его транзитивное замыкание $R^+$?`}
+  formulas={[String.raw`A = \{1, 2, 3\}`, String.raw`R = \{(1, 2), (2, 3)\}`]}
+  inputLabel="Число пар в $R^+$"
+  placeholder="число"
+  accepted={["3", "три"]}
+  hint={String.raw`Если $(a,b) \in R$ и $(b,c) \in R$, транзитивность требует добавить $(a,c)$.`}
+  explanation={String.raw`Из $(1,2)$ и $(2,3)$ транзитивность добавляет $(1,3)$. Получаем $R^+ = \{(1,2),(2,3),(1,3)\}$, всего 3 пары.`}
+  applyLabel="Показать замыкание на стенде"
+  onApply={applyChallengeScenario}
+/>

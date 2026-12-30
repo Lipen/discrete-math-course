@@ -1,4 +1,5 @@
 <script>
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import MathText from "../shared/MathText.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
@@ -257,6 +258,14 @@
   function applyDivisors() {
     focus = null;
     R = divisibility(n);
+  }
+
+  function applyChallengeScenario() {
+    n = 6;
+    focus = null;
+    R = divisibility(6);
+    selected = [2, 3, 5];
+    witness = "antichain";
   }
 
   function applyIdentity() {
@@ -1026,4 +1035,17 @@
       </article>
     </div>
   </section>
+
+  <ChallengeCard
+    title="Ширина порядка делимости"
+    prompt={String.raw`На множестве $\{1, 2, 3, 4, 5, 6\}$ задан порядок делимости: $a \le b$ тогда и только тогда, когда $a \mid b$. Какова ширина этого порядка?`}
+    formulas={[String.raw`A = \{1, 2, 3, 4, 5, 6\}`, String.raw`a \le b \iff a \mid b`]}
+    inputLabel="Ширина $w(P)$"
+    placeholder="число"
+    accepted={["3", "три"]}
+    hint={String.raw`Ширина $w(P)$ — размер наибольшей антицепи. Найдите средний уровень порядка и проверьте, что его элементы попарно несравнимы.`}
+    explanation={String.raw`Уровни делимости на $\{1,\dots,6\}$: $\{1\}$, затем $\{2,3,5\}$, затем $\{4,6\}$. Множество $\{2,3,5\}$ — антицепь размера 3. Разложение на цепи $\{1,2,4\}$, $\{3,6\}$, $\{5\}$ показывает, что трёх цепей достаточно, поэтому ширина равна 3.`}
+    applyLabel="Показать антицепь на стенде"
+    onApply={applyChallengeScenario}
+  />
 </div>

@@ -1,4 +1,5 @@
 <script>
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
   import Panel from "../shared/Panel.svelte";
@@ -154,6 +155,10 @@
     removal = null;
     addNotice = "";
     bendEpoch += 1;
+  }
+
+  function applyChallengeScenario() {
+    choosePreset("network");
   }
 
   function resetExample() {
@@ -624,4 +629,17 @@
       </Panel>
     </div>
   </div>
+
+  <ChallengeCard
+    title="Сколько мостов в сети"
+    prompt={String.raw`Сколько мостов в графе с вершинами $A, B, C, D, E, F, G$ и рёбрами $AB, BC, CA, CD, DE, EF, FD, EG$?`}
+    formulas={[String.raw`V = \{A, B, C, D, E, F, G\}`, String.raw`E = \{AB, BC, CA, CD, DE, EF, FD, EG\}`]}
+    inputLabel="Число мостов"
+    placeholder="число"
+    accepted={["2", "два"]}
+    hint={String.raw`Ребро $e$ — мост, если после удаления $e$ граф распадается на две части. Внутри треугольников мостов нет.`}
+    explanation={String.raw`Треугольники $ABC$ и $DEF$ связны циклами, поэтому их внутренние рёбра не мосты. Мосты — ребро $CD$, соединяющее два треугольника, и ребро $EG$, единственный путь к вершине $G$. Всего 2 моста.`}
+    applyLabel="Показать сеть на стенде"
+    onApply={applyChallengeScenario}
+  />
 </div>

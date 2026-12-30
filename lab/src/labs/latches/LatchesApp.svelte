@@ -1,4 +1,5 @@
 <script>
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import Segmented from "../shared/Segmented.svelte";
@@ -147,6 +148,14 @@
   function applyCheckerSequence(inputs) {
     sequence = inputs.map((step) => ({ s: step.s, r: step.r, d: step.d, c: step.c }));
     activeStep = sequence.length - 1;
+  }
+
+  function applyChallengeScenario() {
+    changeMode("sr");
+    applyCheckerSequence([
+      { s: true, r: false, d: false, c: false },
+      { s: false, r: false, d: false, c: false },
+    ]);
   }
 
   function bitText(value) {
@@ -386,4 +395,17 @@
       При C=1 D-защёлка прозрачна и сразу меняет Q, а Master-Slave D-триггер держит Q до фронта. Переключите схему на «D-защёлка»: на её примере видно, как Q следует за D при C=1, а здесь ждёт фронт.
     </div>
   {/if}
+
+  <ChallengeCard
+    title="Память SR-защёлки"
+    prompt={String.raw`SR-защёлка начинает с $Q=0$. На первом шаге подают $S=1, R=0$, на втором — $S=0, R=0$. Чему равно $Q$ после второго шага?`}
+    formulas={[String.raw`Q_{t+1} = S \lor (\bar R \land Q_t)`, String.raw`(S, R): (1,0) \to (0,0)`]}
+    inputLabel="Значение $Q$"
+    placeholder="0 или 1"
+    accepted={["1", "единица"]}
+    hint={String.raw`Первый шаг устанавливает бит. Что делает схема при $S=0$, $R=0$?`}
+    explanation={String.raw`При $S=1, R=0$ защёлка устанавливается: $Q=1$. Затем при $S=0, R=0$ она хранит прежнее значение: $Q_{t+1} = 0 \lor (1 \land 1) = 1$.`}
+    applyLabel="Показать последовательность на стенде"
+    onApply={applyChallengeScenario}
+  />
 </div>

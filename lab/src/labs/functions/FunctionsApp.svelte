@@ -1,6 +1,7 @@
 <script lang="ts">
   import { pluralRu } from "../../domain/counting";
   import * as F from "../../domain/functions";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import MathText from "../shared/MathText.svelte";
   import Tabs from "../shared/Tabs.svelte";
@@ -515,6 +516,12 @@
     algebraFocus = null;
     selected = null;
     focused = null;
+  }
+
+  function applyChallengeScenario(): void {
+    setSizes(3, 2);
+    preset(F.sample(3, 2));
+    functionView = "counts";
   }
 
   function pickSource(x: number): void {
@@ -1504,3 +1511,16 @@
 {/if}
   </div>
 </div>
+
+<ChallengeCard
+  title="Сколько сюръекций из трёх в два"
+  prompt={String.raw`Сколько существует сюръективных отображений из множества $A$ из трёх элементов в множество $B$ из двух элементов?`}
+  formulas={[String.raw`|A| = 3,\quad |B| = 2`, String.raw`f: A \twoheadrightarrow B`]}
+  inputLabel="Число сюръекций"
+  placeholder="число"
+  accepted={["6", "шесть"]}
+  hint={String.raw`Всего функций $2^3 = 8$. Вычтите две постоянные функции, которые не используют оба значения.`}
+  explanation={String.raw`Всего $2^3 = 8$ функций. Две постоянные функции не сюръективны, поэтому сюръекций $8 - 2 = 6$.`}
+  applyLabel="Показать сюръекцию на стенде"
+  onApply={applyChallengeScenario}
+/>

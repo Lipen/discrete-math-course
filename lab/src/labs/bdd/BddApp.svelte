@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import BddDiagram from "./BddDiagram.svelte";
@@ -184,6 +185,10 @@
       order = naturalOrder(PRESETS[name].n);
       focusId = null;
     });
+  }
+
+  function applyChallengeScenario(): void {
+    loadPreset("xor4");
   }
 
   function swapOrder(index: number, delta: number): void {
@@ -481,3 +486,16 @@
     </div>
   </div>
 </section>
+
+<ChallengeCard
+  title="Размер ROBDD для чётности"
+  prompt={String.raw`Для функции $f(x_1,x_2,x_3,x_4) = x_1 \oplus x_2 \oplus x_3 \oplus x_4$ постройте ROBDD при порядке $x_1, x_2, x_3, x_4$. Сколько внутренних вершин в диаграмме?`}
+  formulas={[String.raw`f = x_1 \oplus x_2 \oplus x_3 \oplus x_4`, String.raw`x_1 < x_2 < x_3 < x_4`]}
+  inputLabel="Число внутренних вершин"
+  placeholder="число"
+  accepted={["7", "семь"]}
+  hint={String.raw`На каждом уровне остаточные функции — либо $x_i \oplus \cdots \oplus x_4$, либо её отрицание. Посчитайте вершины по уровням.`}
+  explanation={String.raw`На уровне $x_1$ одна вершина, на каждом из трёх следующих уровней по две: остаточные функции и их отрицания различны и не сливаются. Итого $1 + 2 + 2 + 2 = 7$ внутренних вершин.`}
+  applyLabel="Показать диаграмму на стенде"
+  onApply={applyChallengeScenario}
+/>

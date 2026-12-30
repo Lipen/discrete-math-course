@@ -2,6 +2,7 @@
   import type { MathwrightFormulaSpan, MathwrightSourceRegion } from "../../core/formula-sync";
   import type { FormulaCopyMode } from "../../core/math";
   import { patternDescription, patternTex } from "../../domain/setexpr";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import FormulaInspector from "../shared/FormulaInspector.svelte";
   import {
@@ -242,6 +243,12 @@
   function applyCase(item: SetCase): void {
     left = item.left;
     right = item.right;
+    check();
+  }
+
+  function applyChallengeScenario(): void {
+    left = "¬(A ∪ B)";
+    right = "¬A ∪ ¬B";
     check();
   }
 
@@ -981,3 +988,16 @@
     {/if}
   </div>
 </section>
+
+<ChallengeCard
+  title="Где ломается де Морган"
+  prompt={String.raw`Сравнивают выражения $\neg(A \cup B)$ и $\neg A \cup \neg B$. На скольких из восьми типов элементов (по $A$, $B$ и $C$) их истинностные значения различаются?`}
+  formulas={[String.raw`\neg(A \cup B)`, String.raw`\neg A \cup \neg B`]}
+  inputLabel="Число различающих типов"
+  placeholder="число"
+  accepted={["4", "четыре"]}
+  hint={String.raw`Посчитайте, когда левое выражение истинно, а когда правое, и вычтите пересечение. Третий элемент $C$ удваивает каждый случай.`}
+  explanation={String.raw`Левое выражение истинно только при $A=0$, $B=0$ — это 2 типа с учётом $C$. Правое истинно всегда, кроме $A=1$, $B=1$, то есть на 6 типах. Слева и справа совпадают на 2 типах, значит различаются на $6 - 2 = 4$ типах: $(A,B)=(0,1)$ и $(1,0)$ при обоих значениях $C$.`}
+  applyLabel="Проверить на стенде"
+  onApply={applyChallengeScenario}
+/>

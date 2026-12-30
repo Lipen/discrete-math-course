@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import Panel from "../shared/Panel.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
@@ -197,6 +198,11 @@
     order = preset.coeffs.length;
     coeffTexts = [...state.coeffTexts];
     initialTexts = [...state.initialTexts];
+  }
+
+  function applyChallengeScenario(): void {
+    activeTab = "rational";
+    choosePreset("binomial");
   }
 
   function setOrder(id: string): void {
@@ -522,6 +528,19 @@
     </div>
   {/if}
 </div>
+
+<ChallengeCard
+  title="Коэффициент производящей функции"
+  prompt={String.raw`Разложите функцию $\dfrac{1}{(1-x)^3}$ в степенной ряд. Чему равен коэффициент при $x^5$?`}
+  formulas={[String.raw`A(x) = \dfrac{1}{(1-x)^3}`, String.raw`[x^5]\,A(x) = ?`]}
+  inputLabel="Коэффициент при $x^5$"
+  placeholder="число"
+  accepted={["21", "двадцать один"]}
+  hint={String.raw`$\frac{1}{(1-x)^3} = \sum_{n\ge 0} \binom{n+2}{2} x^n$. Подставьте $n = 5$.`}
+  explanation={String.raw`Из разложения $(1-x)^{-3} = \sum_{n\ge 0} \binom{n+2}{2} x^n$ при $n=5$ получаем $\binom{7}{2} = 21$.`}
+  applyLabel="Показать разложение на стенде"
+  onApply={applyChallengeScenario}
+/>
 
 <style>
   .gf-app {

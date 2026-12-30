@@ -1,4 +1,5 @@
 <script>
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import MathText from "../shared/MathText.svelte";
   import Panel from "../shared/Panel.svelte";
@@ -67,6 +68,11 @@
 
   function setIeK(value) {
     ieK = Number(value);
+  }
+
+  function applyChallengeScenario() {
+    setIePreset("derangements");
+    setIeN(4);
   }
 
   function ieGoodWord(count, preset) {
@@ -342,4 +348,17 @@
       </p>
     {/if}
   </Panel>
+
+  <ChallengeCard
+    title="Беспорядки четырёх элементов"
+    prompt={String.raw`Сколько перестановок четырёх элементов не оставляют на месте ни одного элемента?`}
+    formulas={[String.raw`D_n = n! \sum_{k=0}^{n} \frac{(-1)^k}{k!}`, String.raw`D_4 = ?`]}
+    inputLabel="Число беспорядков $D_4$"
+    placeholder="число"
+    accepted={["9", "девять"]}
+    hint={String.raw`Вычитайте перестановки с неподвижными элементами по включениям-исключениям: $4! - C_4^1 3! + C_4^2 2! - C_4^3 1! + C_4^4 0!$.`}
+    explanation={String.raw`$D_4 = 24 - 4\cdot 6 + 6\cdot 2 - 4\cdot 1 + 1 = 24 - 24 + 12 - 4 + 1 = 9$.`}
+    applyLabel="Показать беспорядки на стенде"
+    onApply={applyChallengeScenario}
+  />
 </div>

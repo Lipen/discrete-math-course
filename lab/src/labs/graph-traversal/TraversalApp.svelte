@@ -1,4 +1,5 @@
 <script>
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import GraphEditor from "../shared/GraphEditor.svelte";
   import Panel from "../shared/Panel.svelte";
@@ -157,6 +158,12 @@
     selectedEdgeId = null;
     addNotice = "";
     bendEpoch += 1;
+  }
+
+  function applyChallengeScenario() {
+    choosePreset("hex");
+    setAlgorithm("bfs");
+    setSource(0);
   }
 
   function resetExample() {
@@ -700,4 +707,17 @@
       </Panel>
     </div>
   </div>
+
+  <ChallengeCard
+    title="Рёбра вне дерева BFS"
+    prompt={String.raw`В графе-шестиугольнике с хордой выполнен поиск в ширину из вершины $A$. Сколько рёбер не войдут в дерево BFS?`}
+    formulas={[String.raw`V = \{A, B, C, D, E, F\}`, String.raw`E = \{AB, BC, CD, DE, EF, FA, BE\}`]}
+    inputLabel="Число рёбер вне дерева"
+    placeholder="число"
+    accepted={["2", "две"]}
+    hint={String.raw`Связный граф из шести вершин даёт дерево из $6 - 1 = 5$ рёбер. Посчитайте, сколько всего рёбер в графе.`}
+    explanation={String.raw`В графе семь рёбер. Дерево BFS связного графа из шести вершин содержит пять рёбер, поэтому вне дерева остаются $7 - 5 = 2$ ребра: $DE$ и $EF$.`}
+    applyLabel="Показать BFS на стенде"
+    onApply={applyChallengeScenario}
+  />
 </div>

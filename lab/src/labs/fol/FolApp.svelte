@@ -1,6 +1,7 @@
 <script lang="ts">
   import { pointToward } from "../../core/graph";
   import * as FOL from "../../domain/fol";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
 
   type ScenarioName = "witness" | "counter" | "order";
@@ -449,6 +450,14 @@
     rSet = new Set(next.r.map(([x, y]) => x + "," + y));
     commitFormula(next.formula);
     scenario = name;
+  }
+
+  function applyChallengeScenario(): void {
+    n = 2;
+    pSet = new Set();
+    qSet = new Set();
+    rSet = new Set(["1,2", "2,1"]);
+    commitFormula(INITIAL_FORMULA);
   }
 
   function setSize(size: number): void {
@@ -1062,3 +1071,16 @@
     aria-atomic="true"
   >{order.verdict.text}</div>
 </section>
+
+<ChallengeCard
+  title="Порядок кванторов"
+  prompt={String.raw`Каков минимальный размер домена, на котором формула $\forall x\,\exists y\,R(x,y)$ истинна, а $\exists y\,\forall x\,R(x,y)$ ложна?`}
+  formulas={[String.raw`\forall x\,\exists y\,R(x,y)`, String.raw`\exists y\,\forall x\,R(x,y)`]}
+  inputLabel="Минимальный размер домена"
+  placeholder="число"
+  accepted={["2", "два"]}
+  hint={String.raw`На домене из одного элемента ($|D| = 1$) оба утверждения совпадают. Попробуйте $|D| = 2$ и направьте стрелки в обе стороны.`}
+  explanation={String.raw`На $\{1,2\}$ с $R=\{(1,2),(2,1)\}$ для каждого $x$ есть свой $y$, но нет одного $y$, общего для обоих $x$. При $|D|=1$ оба утверждения эквивалентны, поэтому минимальный размер равен 2.`}
+  applyLabel="Показать различие на стенде"
+  onApply={applyChallengeScenario}
+/>

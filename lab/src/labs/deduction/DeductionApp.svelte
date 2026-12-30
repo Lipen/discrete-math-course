@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { pluralRu } from "../../domain/counting";
   import { parse, toTex } from "../../domain/logic";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import MathTex from "./MathTex.svelte";
   import ProofComposer from "./ProofComposer.svelte";
@@ -176,6 +177,11 @@
     directStatus = null;
     selectedIndex = null;
     witnessCursor = 0;
+  }
+
+  function applyChallengeScenario() {
+    const index = exercises.findIndex((exercise) => exercise.title === "modus tollens");
+    if (index >= 0) loadExercise(index);
   }
 
   function openComposer(mode, options) {
@@ -669,3 +675,16 @@
     <button id="reset" type="button" onclick={resetClick}>Сброс</button>
   </div>
 </section>
+
+<ChallengeCard
+  title="Modus tollens"
+  prompt={String.raw`Из посылок $P \to Q$ и $\neg Q$ по правилу modus tollens выводится формула. Запишите её в поле.`}
+  formulas={[String.raw`P \to Q`, String.raw`\neg Q`]}
+  inputLabel="Вывод"
+  placeholder="например, ¬P"
+  accepted={["¬P", "¬p", "~P", "~p", "!P", "!p", "not P", "not p"]}
+  hint={String.raw`Modus tollens: из $P \to Q$ и $\neg Q$ следует $\neg P$.`}
+  explanation={String.raw`Если бы $P$ было истинно, то из $P \to Q$ следовало бы $Q$, что противоречит $\neg Q$. Значит, выводится $\neg P$.`}
+  applyLabel="Открыть упражнение на стенде"
+  onApply={applyChallengeScenario}
+/>

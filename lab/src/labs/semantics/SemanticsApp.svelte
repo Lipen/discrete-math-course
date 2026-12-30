@@ -1,6 +1,7 @@
 <script lang="ts">
   import { pluralRu } from "../../domain/counting";
   import * as Logic from "../../domain/logic";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import MathText from "../shared/MathText.svelte";
   import {
@@ -266,6 +267,11 @@
     premises = preset.premises.join("\n");
     conclusion = preset.conclusion;
     probeOverride = null;
+  }
+
+  function applyChallengeScenario(): void {
+    const preset = PRESETS.find((item) => item.name === "обратная импликация");
+    if (preset) applyPreset(preset);
   }
 
 </script>
@@ -667,3 +673,16 @@
     </div>
   </details>
 </section>
+
+<ChallengeCard
+  title="Минимальный контрпример обратной импликации"
+  prompt={String.raw`Рассмотрите посылки $A \to B$ и $B$ и заключение $A$. Каков вес минимального контрпримера, то есть число истинных переменных в минимальном наборе, опровергающем следование?`}
+  formulas={[String.raw`\text{посылки: } A \to B,\ B`, String.raw`\text{заключение: } A`]}
+  inputLabel="Вес контрпримера"
+  placeholder="число"
+  accepted={["1", "один"]}
+  hint={String.raw`Переберите наборы по весу: сначала вес $0$, затем вес $1$. Контрпример должен делать все посылки истинными, а заключение ложным.`}
+  explanation={String.raw`Набор $A=0$, $B=1$ делает обе посылки истинными, а заключение ложным; его вес равен 1. Набор веса 0 ($A=0$, $B=0$) не подходит, потому что посылка $B$ ложна.`}
+  applyLabel="Показать пример на стенде"
+  onApply={applyChallengeScenario}
+/>

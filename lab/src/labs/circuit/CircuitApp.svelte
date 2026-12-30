@@ -7,6 +7,7 @@
     simulateCircuitSequence,
     validateWire,
   } from "../../domain/circuit/netlist";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import CircuitEditor from "../shared/circuit/CircuitEditor.svelte";
   import CircuitPreview from "../shared/circuit/CircuitPreview.svelte";
   import Panel from "../shared/Panel.svelte";
@@ -228,6 +229,10 @@
     selected = null;
     circuit = cloneCircuit(preset.circuit);
     resetSequenceFor(circuit, preset.id);
+  }
+
+  function applyChallengeScenario() {
+    choosePreset("half-adder");
   }
 
   function resetPreset() {
@@ -555,4 +560,17 @@
       <p class="circ-muted">Добавьте вход (клемму «Вход») из палитры, чтобы задать последовательность.</p>
     {/if}
   </Panel>
+
+  <ChallengeCard
+    title="XOR из вентилей NAND"
+    prompt={String.raw`Сколько двухвходовых вентилей NAND нужно, чтобы собрать функцию $x \oplus y$?`}
+    formulas={[String.raw`x \uparrow y = \neg(x \land y)`, String.raw`x \oplus y = (x \uparrow (x \uparrow y)) \uparrow (y \uparrow (x \uparrow y))`]}
+    inputLabel="Число вентилей NAND"
+    placeholder="число"
+    accepted={["4", "четыре"]}
+    hint={String.raw`Сначала получите $\neg(x \land y)$ одним вентилем, затем сделайте из этого общий вход для двух оставшихся NAND и соедините их выходы четвёртым.`}
+    explanation={String.raw`Формула $x \oplus y = (x \uparrow (x \uparrow y)) \uparrow (y \uparrow (x \uparrow y))$ использует четыре вентиля NAND: один общий $x \uparrow y$ и три вокруг него. Меньшим числом XOR не собрать.`}
+    applyLabel="Открыть полусумматор с XOR"
+    onApply={applyChallengeScenario}
+  />
 </div>

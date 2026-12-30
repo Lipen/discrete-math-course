@@ -1,4 +1,5 @@
 <script>
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Segmented from "../shared/Segmented.svelte";
   import { initialTab, setTabHash } from "../shared/tabs";
   import DfaTab from "./DfaTab.svelte";
@@ -33,4 +34,17 @@
   {:else}
     <DecidableTab />
   {/if}
+
+  <ChallengeCard
+    title="Минимальный ДКА для суффикса"
+    prompt={String.raw`Сколько состояний в минимальном ДКА, распознающем слова над $\{0,1\}$, которые заканчиваются на $01$?`}
+    formulas={[String.raw`L = \{w \in \{0,1\}^* : w \text{ заканчивается на } 01\}`, String.raw`\#\text{состояний} = ?`]}
+    inputLabel="Число состояний"
+    placeholder="число"
+    accepted={["3", "три"]}
+    hint={String.raw`Автомату нужно помнить только последние символы, которые могут стать префиксом суффикса $01$: «нет ничего», «последний 0», «уже 01».`}
+    explanation={String.raw`Нужны три состояния: нет подходящего суффикса, последний символ $0$, последние два символа $01$. Слова $\varepsilon$, $0$ и $01$ различают эти состояния, поэтому меньше трёх не обойтись.`}
+    applyLabel="Открыть автомат на стенде"
+    onApply={() => changeTab("dfa")}
+  />
 </div>

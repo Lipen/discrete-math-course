@@ -1,4 +1,5 @@
 <script>
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import * as Logic from "../../domain/logic";
   import { analyzeFormula, canonicalTermNote, defaultEvaluationRow, evaluateAnnotatedRow } from "./model";
@@ -240,6 +241,10 @@
   function applyPreset(formula) {
     formulaText = formula;
     selectedRow = null;
+  }
+
+  function applyChallengeScenario() {
+    applyPreset("(A ∨ B) → (A ∧ B)");
   }
 
   function applyLawPreset(left, right) {
@@ -665,3 +670,16 @@
     {/if}
   </div>
 </section>
+
+<ChallengeCard
+  title="Ложные строки импликации"
+  prompt={String.raw`Сколько строк таблицы истинности делают формулу $(A \lor B) \to (A \land B)$ ложной?`}
+  formulas={[String.raw`(A \lor B) \to (A \land B)`, String.raw`\#\{(A,B) : (A \lor B) \to (A \land B) = 0\}`]}
+  inputLabel="Число ложных строк"
+  placeholder="число"
+  accepted={["2", "две"]}
+  hint={String.raw`Импликация ложна, когда левая часть истинна, а правая ложна. Проверьте четыре набора $(A,B)$.`}
+  explanation={String.raw`На $(1,0)$ и $(0,1)$ дизъюнкция истинна, а конъюнкция ложна — ровно две ложные строки. На $(0,0)$ левая часть ложна, на $(1,1)$ обе истинны.`}
+  applyLabel="Показать таблицу на стенде"
+  onApply={applyChallengeScenario}
+/>

@@ -17,6 +17,7 @@
   import EdgeList from "./EdgeList.svelte";
   import FormulaSection from "./FormulaSection.svelte";
   import FormulaWitness from "./FormulaWitness.svelte";
+  import ChallengeCard from "../shared/ChallengeCard.svelte";
   import Formula from "../shared/Formula.svelte";
   import PresetPicker from "../shared/PresetPicker.svelte";
   import GraphPreview from "./GraphPreview.svelte";
@@ -599,6 +600,11 @@
     resetSolution("Пример загружен вместе с его ориентировочным бюджетом.");
     clearWordUi();
     solveCurrent();
+  }
+
+  function applyChallengeScenario() {
+    selectMode("color");
+    applyPreset("c5");
   }
 
   function randomize() {
@@ -1766,3 +1772,16 @@
   />
 {/if}
 <TheorySection cells={theoryCells} />
+
+<ChallengeCard
+  title="Переменные кодировки раскраски"
+  prompt={String.raw`Сколько булевых переменных используется в CNF-кодировке задачи 3-раскраски графа $C_5$ из пяти вершин?`}
+  formulas={[String.raw`x_{v,c} \iff \text{вершина } v \text{ имеет цвет } c`, String.raw`5 \cdot 3 = ?`]}
+  inputLabel="Число переменных"
+  placeholder="число"
+  accepted={["15", "пятнадцать"]}
+  hint={String.raw`Для каждой пары «вершина-цвет» вводится своя переменная $x_{v,c}$.`}
+  explanation={String.raw`Кодировка вводит по переменной $x_{v,c}$ на каждую пару из вершины и цвета: $5 \cdot 3 = 15$ переменных. Дизъюнкты затем запрещают пустую вершину, два цвета у вершины и одинаковые цвета на концах ребра.`}
+  applyLabel="Открыть раскраску C5 на стенде"
+  onApply={applyChallengeScenario}
+/>

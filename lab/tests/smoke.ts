@@ -26,6 +26,30 @@ const failures: string[] = [];
 const rows: string[] = [];
 const expectedLabs = catalog.labs.length;
 const expectedLogic = catalog.labsOf("logic").length;
+const challengeAnswers: Record<string, string> = {
+  "bdd.html": "7",
+  "boolean-functions.html": "16",
+  "bridges.html": "2",
+  "cardinality.html": "6",
+  "circuit.html": "4",
+  "combinatorics.html": "6",
+  "computation.html": "3",
+  "deduction.html": "¬P",
+  "encodings.html": "15",
+  "fol.html": "2",
+  "functions.html": "6",
+  "generating-functions.html": "21",
+  "graph-traversal.html": "2",
+  "inclusion-exclusion.html": "9",
+  "latches.html": "1",
+  "minimization.html": "6",
+  "order.html": "3",
+  "relations.html": "3",
+  "sat.html": "2",
+  "semantics.html": "1",
+  "sets.html": "4",
+  "statements.html": "2",
+};
 const assetsDir = join(dist, "assets");
 const cssFiles = (await readdir(assetsDir)).filter((name) => name.endsWith(".css"));
 const labCss = (await Promise.all(cssFiles.map((name) => readFile(join(assetsDir, name), "utf8")))).join("\n");
@@ -197,11 +221,17 @@ for (const page of pages) {
       if (group.active !== 1) failures.push(`${page}: ${group.id} активных кнопок ${group.active}`);
     }
     const challengeCount = await tab.locator(".lab-challenge").count();
-    if (challengeCount > 1) failures.push(`${page}: карточек мини-вызова ${challengeCount}`);
+    if (page !== "index.html" && challengeCount !== 1)
+      failures.push(`${page}: карточек мини-вызова ${challengeCount}, ожидалась 1`);
     if (challengeCount === 1) {
       const challengeFormulas = await tab.locator(".lab-challenge-formula mathwright-formula").count();
       if (challengeFormulas < 2)
         failures.push(`${page}: в мини-вызове отрендерено ${challengeFormulas} формул, ожидалось 2`);
+      const challengeBorder = await tab.evaluate(() => {
+        const formula = document.querySelector<HTMLElement>(".lab-challenge-formula");
+        return formula ? getComputedStyle(formula).borderTopStyle : "";
+      });
+      if (challengeBorder !== "solid") failures.push(`${page}: challenge.css не подключён к странице`);
     }
 
     if (page === "index.html") {
@@ -2042,6 +2072,22 @@ for (const page of pages) {
 
     const solvedChallenge = tab.locator(".lab-challenge");
     if (page !== "hamming.html" && (await solvedChallenge.count()) === 1) {
+      if ((await solvedChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1) {
+        const answer = challengeAnswers[page];
+        if (answer) {
+          const input = solvedChallenge.locator("input");
+          await input.fill("неверный ответ");
+          await solvedChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+          await waitForFormulas(tab);
+          if ((await solvedChallenge.locator(".lab-challenge-feedback.is-bad").count()) !== 1)
+            failures.push(`${page}: неверный ответ мини-вызова не отмечен`);
+          if ((await solvedChallenge.locator(".lab-challenge-feedback mathwright-formula").count()) < 1)
+            failures.push(`${page}: подсказка мини-вызова не отрендерила математику`);
+          await input.fill(answer);
+          await solvedChallenge.getByRole("button", { name: "Проверить", exact: true }).click();
+          await waitForFormulas(tab);
+        }
+      }
       if ((await solvedChallenge.locator(".lab-challenge-feedback.is-ok").count()) !== 1)
         failures.push(`${page}: мини-вызов не решён к концу прохода`);
       if ((await solvedChallenge.locator(".lab-challenge-solution mathwright-formula").count()) < 1)
