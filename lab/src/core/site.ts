@@ -24,7 +24,6 @@ export function mountSiteBar(catalog: Catalog): void {
     document.body.dataset.module = currentLab.module;
     const moduleInfo = catalog.moduleOf(currentLab.module);
     document.body.style.setProperty("--module-accent", moduleInfo.accent);
-    document.body.style.setProperty("--module-soft", moduleInfo.soft);
     document.body.style.setProperty("--accent", moduleInfo.accent);
     document.body.style.setProperty("--accent-soft", moduleInfo.soft);
     markLabVisited(currentLab.id);

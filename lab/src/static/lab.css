@@ -6368,7 +6368,7 @@ font-size: 12.5px; text-transform: none;
   top: 2px;
   z-index: -1;
   display: block;
-  color: var(--module-accent, var(--accent));
+  color: var(--accent);
   font-family: var(--display);
   font-size: clamp(96px, 14vw, 180px);
   font-weight: 700;
@@ -6391,14 +6391,14 @@ font-size: 12.5px; text-transform: none;
 }
 
 .lab-meta .pill.module {
-  border-color: var(--module-accent, var(--accent));
-  background: var(--module-soft, var(--accent-soft));
+  border-color: var(--accent);
+  background: var(--accent-soft);
   color: var(--ink);
   font-weight: 650;
 }
 
 .lab-meta .pill.module .facet-glyph {
-  color: var(--module-accent, var(--accent));
+  color: var(--accent);
 }
 
 .lab-meta .pill.solved {
@@ -6409,7 +6409,7 @@ font-size: 12.5px; text-transform: none;
 }
 
 html[data-theme="dark"] .lab-meta .pill.module {
-  background: color-mix(in srgb, var(--module-accent, var(--accent)) 22%, var(--surface-soft));
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface-soft));
   color: var(--ink);
 }
 
