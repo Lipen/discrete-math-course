@@ -6,9 +6,6 @@
     "bun": ">=1.4.0"
   },
   "scripts": {
-    "stage-mathwright": "bun scripts/stage-mathwright.mjs",
-    "predev": "bun run stage-mathwright",
-    "prebuild": "bun run stage-mathwright",
     "build": "bunx --bun vite build",
     "dev": "bunx --bun vite",
     "check": "tsc --noEmit",
@@ -21,6 +18,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
+    "@mathwright/wasm": "^0.11.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@types/bun": "^1.4.5",
     "playwright": "^1.65.1",

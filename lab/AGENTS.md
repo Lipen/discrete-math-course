@@ -12,8 +12,8 @@
 ```
 lab/
 ├── vite.config.ts                # Vite: все страницы, тема, строгий head, плоский dist
-├── public/vendor/                # вендорные Mathwright-ассеты (WASM, элемент, шрифт), копируются в dist как есть
-├── src/core/                     # dom, bits, math, site, motion, gestures, ...
+├── public/                       # статические ассеты Vite, копируются в dist как есть
+├── src/core/                     # dom, bits, math, text-font, site, motion, gestures, ...
 ├── src/domain/                   # чистые модели и алгоритмы
 ├── src/catalog.ts                # каталог лабораторий и модулей
 ├── src/pages/<name>.html|ts      # разметка и поведение страницы
@@ -27,14 +27,14 @@ lab/
 - Обязательные DOM-узлы получаются через `must<T>("#id")`, необязательные — через `$<T>("#id")`.
 - Данные, которые считаются и проверяются, живут в `src/domain/`, а не в странице.
 - Общие интерактивные компоненты: `TimingDiagram`, `SequenceEditor`, `Help`, `Modal`, `Tabs` (`initialTab`/hash), `Panel` с пропом `help`, `motion`, `longPress`, `wire-router`.
-- Страница в `src/pages/<name>.html` содержит `<!-- @head -->`, ссылки на `../static/*.css`, затем внизу module-скрипты `/vendor/mathwright/element.js`, `../entries/site.ts` и `./<name>.ts`.
-- Формулы рисует вендорный `<mathwright-formula>`: `src/core/math.ts` апгрейдит `[data-tex]`, а Svelte-компоненты `Formula` и `MathTex` ставят атрибут `source`. Math-шрифт остаётся Latin Modern Math, а `GolosText-Regular.ttf` из `src/static/fonts/` подключается через `text-font-url` и покрывает русский `\text{}`.
+- Страница в `src/pages/<name>.html` содержит `<!-- @head -->`, ссылки на `../static/*.css`, затем внизу module-скрипты `../entries/site.ts` и `./<name>.ts`.
+- Формулы рисует `<mathwright-formula>` из `@mathwright/wasm/element`: импорт находится в `src/entries/site.ts`, `src/core/math.ts` апгрейдит `[data-tex]`, а Svelte-компоненты `Formula` и `MathTex` ставят атрибут `source`. Math-шрифт остаётся Latin Modern Math из пакета, а `GolosText-Regular.ttf` из `src/static/fonts/` подключается через `text-font-url` и покрывает русский `\text{}`.
 - Dev-сервер открывает исходники по `/src/pages/<name>.html` (корень `/` ведёт на каталог); сборка emits плоские `dist/<name>.html` и переносит относительные ссылки на `./assets/...`.
 - Тяжёлые вычисления подключают воркер через `?worker` (см. `latches/checker.worker.ts`, `sat/solver.worker.ts`).
 
 ## Добавить лабораторию
 
-1. `src/pages/<name>.html` с `<!-- @head -->`, общими CSS и module-скриптами `/vendor/mathwright/element.js`, `../entries/site.ts` и `./<name>.ts`.
+1. `src/pages/<name>.html` с `<!-- @head -->`, общими CSS и module-скриптами `../entries/site.ts` и `./<name>.ts`.
 2. `src/pages/<name>.ts` с поведением.
 3. Запись в `src/catalog.ts`.
 4. `bun test`: гейты проверяют каталог, разметку, скрипты, отсутствие глобалов и существование `must("#id")`.

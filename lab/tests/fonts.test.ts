@@ -12,11 +12,11 @@ describe("formula text font", () => {
     const provenance = await readFile(join(fontDir, "GolosText-PROVENANCE.md"), "utf8");
     const bytes = await readFile(join(fontDir, "GolosText-Regular.ttf"));
     const hash = createHash("sha256").update(bytes).digest("hex");
-    const expected = provenance.match(/^- Output SHA-256: `([0-9a-f]{64})`$/m)?.[1];
+    const expected = provenance.match(/^- Source SHA-256: `([0-9a-f]{64})`$/m)?.[1];
     expect(expected).toBe(hash);
     expect(bytes.subarray(0, 4).toString("hex")).toBe("00010000");
     expect(provenance).toContain("Version: 2.005");
-    expect(provenance).toContain("Source SHA-256:");
+    expect(provenance).toContain("4675bc94a323a730ffe6d26748e84d4daccca7a0");
   });
 
   test("Golos license ships next to the static font", async () => {

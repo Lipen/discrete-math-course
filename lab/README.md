@@ -52,7 +52,7 @@ HTML и CSS исключены: разметку держат гейты стр�
 
 ```
 vite.config.ts   сборка, dev-сервер, тема и плоский dist
-public/          вендорные ассеты, копируются в dist как есть (Mathwright)
+public/          статические ассеты Vite, копируются в dist как есть
 src/core/        DOM, биты, Mathwright, шапка сайта
 src/domain/      логика высказываний, логика первого порядка, множества, CNF-кодировки
 src/pages/       страница: <name>.html и <name>.ts
@@ -64,13 +64,14 @@ tests/           bun test и smoke
 
 - Источник страницы лежит в `src/pages/<name>.html`; `<!-- @head -->` заменяется inline-скриптом темы, чтобы первый кадр не мигал светлым.
 - Стили подключаются ссылками `../static/<name>.css`; Vite собирает их в хешированные файлы и копирует шрифты в `assets/`.
-- Внизу страницы module-скрипт `/vendor/mathwright/element.js` и два module-скрипта: `../entries/site.ts` и `./<name>.ts`.
+- Внизу страницы два module-скрипта: `../entries/site.ts` и `./<name>.ts`.
 - Dev-сервер отдаёт исходники по путям `/src/pages/<name>.html`; сборка переносит HTML в корень `dist/<name>.html` и переписывает относительные ссылки на `./assets/...`.
-- В `dist` нет развёрнутой копии исходников: только плоские HTML, `assets/` и `vendor/`.
+- В `dist` нет развёрнутой копии исходников: только плоские HTML, `assets/` и статические файлы `public/`.
 - Сетевых запросов нет: всё считается в браузере.
-- Формулы рисует вендорный движок Mathwright через тег `<mathwright-formula>`, а `src/core/math.ts` превращает статические `[data-tex]` в формулы, пока страница загружается.
-- В `public/vendor/mathwright/` лежат WASM-движок, элемент и math-шрифт Latin Modern Math; текстовый шрифт `src/static/fonts/GolosText-Regular.ttf` подключается через `text-font-url`, покрывает кириллицу в `\text{...}` и не меняет математические глифы Latin Modern Math.
-- Статический `GolosText-Regular.ttf` скачан из закреплённого upstream-коммита и проверяется скриптом `scripts/prepare-golos-font.py`; скрипт запускается вручную при обновлении шрифта и не входит в `predev` или `prebuild`.
+- Элемент `<mathwright-formula>` подключается импортом `@mathwright/wasm/element` в `src/entries/site.ts`, а Vite собирает WASM и шрифт Latin Modern Math в `dist/assets`.
+- `src/core/math.ts` превращает статические `[data-tex]` в формулы, пока страница загружается.
+- Текстовый шрифт `src/static/fonts/GolosText-Regular.ttf` подключается через `text-font-url`, покрывает кириллицу в `\text{...}` и не меняет математические глифы Latin Modern Math.
+- Статический `GolosText-Regular.ttf` скачан из закреплённого upstream-коммита и проверяется скриптом `scripts/prepare-golos-font.py`; скрипт запускается вручную через `uv run` при обновлении шрифта.
 
 ## Почему исходники лежат так
 
@@ -103,7 +104,7 @@ Vite сам собирает общие CSS/JS-чанки и scoped-стили S
 
 ## Добавить лабораторию
 
-1. `src/pages/<name>.html`: разметка, `<!-- @head -->`, общие CSS, module-скрипты `/vendor/mathwright/element.js`, `../entries/site.ts` и `./<name>.ts`.
+1. `src/pages/<name>.html`: разметка, `<!-- @head -->`, общие CSS и module-скрипты `../entries/site.ts` и `./<name>.ts`.
 2. `src/pages/<name>.ts`: поведение, импорты из `../core/*` и `../domain/*`.
 3. Запись в `src/catalog.ts`.
 4. `just lab-check`: гейты проверят каталог, разметку, скрипты, отсутствие глобальных пространств имён и существование всех `must("#id")`.

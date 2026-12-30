@@ -1,8 +1,12 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["fonttools"]
+# ///
 """Download the pinned upstream Golos Text Regular and verify its provenance.
 
-This is a maintenance script and is intentionally not part of predev or prebuild.
-Run it manually when updating the vendored text font.
+This is a manual maintenance script.
+Run it with `uv run scripts/prepare-golos-font.py` when updating the font.
 """
 
 from __future__ import annotations
@@ -23,13 +27,11 @@ OUTPUT = FONT_DIR / "GolosText-Regular.ttf"
 SCAN_DIRS = [LAB_ROOT / "src", LAB_ROOT / "tests"]
 
 
-def field(name: str, required: bool = True) -> str | None:
+def field(name: str) -> str:
     text = PROVENANCE.read_text(encoding="utf-8")
     match = re.search(rf"^- {re.escape(name)}:\s*(.+)$", text, re.MULTILINE)
     if not match:
-        if required:
-            raise SystemExit(f"prepare-golos-font: missing '{name}' in {PROVENANCE}")
-        return None
+        raise SystemExit(f"prepare-golos-font: missing '{name}' in {PROVENANCE}")
     value = match.group(1).strip()
     if value.startswith("`") and value.endswith("`"):
         value = value[1:-1]
@@ -68,14 +70,14 @@ def download(url: str) -> bytes:
 
 def main() -> int:
     source_url = field("Source URL")
-    expected_source_hash = field("Source SHA-256")
+    expected_hash = field("Source SHA-256")
     data = download(source_url)
-    actual_source_hash = hashlib.sha256(data).hexdigest()
-    if actual_source_hash != expected_source_hash:
+    actual_hash = hashlib.sha256(data).hexdigest()
+    if actual_hash != expected_hash:
         raise SystemExit(
             "prepare-golos-font: source SHA-256 mismatch\n"
-            f"expected {expected_source_hash}\n"
-            f"actual   {actual_source_hash}"
+            f"expected {expected_hash}\n"
+            f"actual   {actual_hash}"
         )
 
     font = TTFont(io.BytesIO(data))
@@ -98,17 +100,9 @@ def main() -> int:
         )
 
     OUTPUT.write_bytes(data)
-    output_hash = hashlib.sha256(data).hexdigest()
-    expected_output_hash = field("Output SHA-256", required=False)
-    if expected_output_hash and expected_output_hash != output_hash:
-        raise SystemExit(
-            "prepare-golos-font: output SHA-256 mismatch\n"
-            f"expected {expected_output_hash}\n"
-            f"actual   {output_hash}"
-        )
     print(f"prepare-golos-font: wrote {OUTPUT}")
     print(f"prepare-golos-font: checked {len(strings)} \\text{{...}} strings")
-    print(f"prepare-golos-font: output SHA-256 {output_hash}")
+    print(f"prepare-golos-font: sha256 {actual_hash}")
     return 0
 
 

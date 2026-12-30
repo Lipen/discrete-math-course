@@ -69,13 +69,11 @@ describe("page wiring", () => {
       const page = file.replace(".html", "");
       expect(html).not.toContain(`src="${page}.js"`);
       expect(html).not.toContain("katex");
-      const mathScript = '<script type="module" src="/vendor/mathwright/element.js"></script>';
+      expect(html).not.toContain("/vendor/");
       const siteScript = '<script type="module" src="../entries/site.ts"></script>';
       const pageScript = `<script type="module" src="./${page}.ts"></script>`;
-      expect(html).toContain(mathScript);
       expect(html).toContain(siteScript);
       expect(html).toContain(pageScript);
-      expect(html.indexOf(mathScript)).toBeLessThan(html.indexOf(siteScript));
       expect(html.indexOf(siteScript)).toBeLessThan(html.indexOf(pageScript));
     }
   });

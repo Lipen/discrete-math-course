@@ -6,6 +6,7 @@
       "name": "dm-lab",
       "devDependencies": {
         "@biomejs/biome": "^2.6.9",
+        "@mathwright/wasm": "^0.11.0",
         "@sveltejs/vite-plugin-svelte": "^7.3.3",
         "@types/bun": "^1.4.5",
         "playwright": "^1.65.1",
@@ -47,6 +48,8 @@
     "@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.6.0", "", {}, "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="],
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
+
+    "@mathwright/wasm": ["@mathwright/wasm@0.11.0", "", {}, "sha512-9x09QwtRT33I91beIajw3JaiWT/bQnNmLq0IQZLgEWQXlyjsjTFkIk44dn2GiqeudOZadfxJwjksa41nBr8sHg=="],
 
     "@oxc-project/types": ["@oxc-project/types@0.163.0", "", {}, "sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w=="],
 

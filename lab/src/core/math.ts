@@ -1,12 +1,11 @@
 /* Mathwright bridge: render formulas and upgrade [data-tex] nodes. */
 
 import { el } from "./dom";
-import { MATH_FONT_URL, TEXT_FONT_URL } from "./math-font";
+import { TEXT_FONT_URL } from "./text-font";
 
 function formula(tex: string, display: boolean): HTMLElement {
   return el("mathwright-formula", {
     source: tex,
-    "font-url": MATH_FONT_URL,
     "text-font-url": TEXT_FONT_URL,
     "aria-label": tex,
     display: display ? "" : undefined,
