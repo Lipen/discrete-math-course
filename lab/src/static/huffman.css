@@ -311,7 +311,7 @@
 }
 
 .lab-app .huf-app table.data button {
-  min-height: 24px;
+  min-height: 28px;
   padding: 2px 8px;
   font-family: var(--mono);
   font-size: 12px;
