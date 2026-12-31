@@ -1280,6 +1280,8 @@ for (const page of pages) {
         failures.push(`${page}: удалённое состояние ДКА осталось в таблице`);
       await tab.getByRole("button", { name: "НКА и ε", exact: true }).click();
       await tab.waitForSelector(".theory-nfa .graph-editor-svg");
+      if ((await tab.locator(".lab-challenge").count()) !== 0)
+        failures.push(`${page}: мини-задача ДКА показана вне вкладки «Автоматы»`);
       if ((await tab.locator(".theory-nfa .nfa-node").count()) !== 3) failures.push(`${page}: НКА не из 3 состояний`);
       if ((await tab.locator(".theory-nfa .nfa-edge").count()) !== 3) failures.push(`${page}: НКА не из 3 рёбер`);
       const nfaBefore = await tab.locator(".theory-nfa .nfa-node").count();
