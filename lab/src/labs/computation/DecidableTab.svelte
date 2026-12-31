@@ -1,5 +1,6 @@
 <script>
   import Formula from "../shared/Formula.svelte";
+  import MathText from "../shared/MathText.svelte";
   import Panel from "../shared/Panel.svelte";
   import { LANGUAGE_CARDS, LANGUAGE_KIND_LABELS } from "./model";
 
@@ -49,14 +50,14 @@
         {@const wrong = checked && picked !== undefined && picked !== card.answer}
         <article class={`lang-card${correct ? " is-correct" : ""}${wrong ? " is-wrong" : ""}${checked && !picked ? " is-unanswered" : ""}`}>
           <div class="lang-card-head">
-            <h3>{card.title}</h3>
+            <h3><MathText text={card.title} /></h3>
             {#if checked && picked}
               <span class={`lang-verdict ${correct ? "is-ok" : "is-bad"}`}>{correct ? "верно" : "неверно"}</span>
             {:else if checked}
               <span class="lang-verdict">без ответа</span>
             {/if}
           </div>
-          <p class="lang-desc">{card.description}</p>
+          <p class="lang-desc"><MathText text={card.description} /></p>
           <div class="lang-choices" role="group" aria-label={`Категория для ${card.title}`}>
             {#each KINDS as kind}
               <button
@@ -71,7 +72,7 @@
           </div>
           {#if checked && picked}
             <div class={`lang-why ${correct ? "is-ok" : "is-bad"}`}>
-              {correct ? card.why : `Правильно: ${LANGUAGE_KIND_LABELS[card.answer]}. ${card.why}`}
+              <MathText text={correct ? card.why : `Правильно: ${LANGUAGE_KIND_LABELS[card.answer]}. ${card.why}`} />
             </div>
           {/if}
         </article>

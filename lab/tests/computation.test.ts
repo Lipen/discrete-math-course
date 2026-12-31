@@ -439,8 +439,11 @@ describe("undecidability cards", () => {
     expect(LANGUAGE_CARDS.find((card) => card.id === "e-tm")?.answer).toBe("not-recognizable");
     expect(LANGUAGE_CARDS.find((card) => card.id === "sat")?.answer).toBe("decidable");
     const halt = LANGUAGE_CARDS.find((card) => card.id === "halt");
-    expect(halt?.why).toContain("Aₜₘ ≤ HALT");
-    expect(halt?.why).not.toContain("HALT ≤ Aₜₘ");
+    expect(halt?.why).toContain("$A_{\\mathrm{TM}} \\le \\mathrm{HALT}$");
+    expect(halt?.why).not.toContain("$\\mathrm{HALT} \\le A_{\\mathrm{TM}}$");
+    expect(LANGUAGE_CARDS.find((card) => card.id === "a-tm")?.description).toBe(
+      "$\\{\\langle M, w\\rangle \\mid M \\text{ принимает } w\\}$",
+    );
     expect(Object.keys(LANGUAGE_KIND_LABELS).length).toBe(3);
   });
 });
