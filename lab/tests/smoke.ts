@@ -2283,6 +2283,11 @@ for (const page of pages) {
         failures.push(`${page}: мини-вызов не решён к концу прохода`);
       if ((await solvedChallenge.locator(".lab-challenge-solution mathwright-formula").count()) < 1)
         failures.push(`${page}: математика решения мини-вызова не отрендерена`);
+      if (
+        page === "computation.html" &&
+        (await solvedChallenge.locator(".lab-challenge-solution .graph-node").count()) !== 3
+      )
+        failures.push(`${page}: в решении мини-вызова нет диаграммы минимального ДКА`);
       if ((await solvedChallenge.locator("mathwright-formula[data-error]").count()) > 0)
         failures.push(`${page}: в мини-вызове есть ошибка Mathwright`);
     }

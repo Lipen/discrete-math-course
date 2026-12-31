@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import Formula from "./Formula.svelte";
   import MathText from "./MathText.svelte";
   import Panel from "./Panel.svelte";
@@ -21,6 +22,7 @@
     accepted: string[];
     hint?: string;
     explanation: string;
+    solution?: Snippet;
     applyLabel?: string;
     onApply?: (() => void) | null;
     help?: HelpContent | null;
@@ -37,6 +39,7 @@
     accepted,
     hint = "",
     explanation,
+    solution,
     applyLabel = "",
     onApply = null,
     help = null,
@@ -145,6 +148,9 @@
     <div class="lab-challenge-solution">
       <span class="control-label">Решение</span>
       <p><MathText text={explanation} /></p>
+      {#if solution}
+        <div class="lab-challenge-solution-visual">{@render solution()}</div>
+      {/if}
     </div>
   {/if}
 </Panel>

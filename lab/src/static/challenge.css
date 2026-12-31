@@ -150,3 +150,23 @@
   margin: 4px 0 0;
   line-height: 1.55;
 }
+
+.lab-app .lab-challenge-solution-visual {
+  margin-top: 10px;
+  max-width: 560px;
+}
+
+.lab-app .lab-challenge-solution-visual figure {
+  margin: 0;
+}
+
+.lab-app .lab-challenge-solution-visual figcaption {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.lab-app .lab-challenge-solution-visual .graph-canvas {
+  background: var(--paper);
+}
