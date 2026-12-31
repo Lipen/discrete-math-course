@@ -58,7 +58,7 @@
             {/if}
           </div>
           <p class="lang-desc"><MathText text={card.description} /></p>
-          <div class="lang-choices" role="group" aria-label={`Категория для ${card.title}`}>
+          <div class="lang-choices" role="group" aria-label={`Категория для ${card.label}`}>
             {#each KINDS as kind}
               <button
                 type="button"

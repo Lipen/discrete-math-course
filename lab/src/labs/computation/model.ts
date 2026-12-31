@@ -933,6 +933,7 @@ export type LanguageKind = "decidable" | "recognizable" | "not-recognizable";
 export interface LanguageCard {
   id: string;
   title: string;
+  label: string;
   description: string;
   answer: LanguageKind;
   why: string;
@@ -942,6 +943,7 @@ export const LANGUAGE_CARDS: LanguageCard[] = [
   {
     id: "a-tm",
     title: "$A_{\\mathrm{TM}}$",
+    label: "A_TM",
     description: "$\\{\\langle M, w\\rangle \\mid M \\text{ принимает } w\\}$",
     answer: "recognizable",
     why: "Симулируем $M$ на $w$ и принимаем при остановке с принятием. Неразрешим: из решателя $A_{\\mathrm{TM}}$ строится решатель $\\mathrm{HALT}$.",
@@ -949,6 +951,7 @@ export const LANGUAGE_CARDS: LanguageCard[] = [
   {
     id: "halt",
     title: "$\\mathrm{HALT}$",
+    label: "HALT",
     description: "$\\{\\langle M, w\\rangle \\mid M \\text{ останавливается на } w\\}$",
     answer: "recognizable",
     why: "Симуляция останавливается и принимает, если $M$ остановилась. Неразрешим сведением $A_{\\mathrm{TM}} \\le \\mathrm{HALT}$: из решателя $\\mathrm{HALT}$ строится решатель $A_{\\mathrm{TM}}$.",
@@ -956,6 +959,7 @@ export const LANGUAGE_CARDS: LanguageCard[] = [
   {
     id: "e-tm",
     title: "$E_{\\mathrm{TM}}$",
+    label: "E_TM",
     description: "$\\{\\langle M\\rangle \\mid L(M) = \\varnothing\\}$",
     answer: "not-recognizable",
     why: "Дополнение распознаваемо: перечисляем слова и ждём принятия хотя бы одного. Сам $E_{\\mathrm{TM}}$ не распознаваем - иначе был бы разрешим вместе с дополнением.",
@@ -963,6 +967,7 @@ export const LANGUAGE_CARDS: LanguageCard[] = [
   {
     id: "eq-tm",
     title: "$\\mathrm{EQ}_{\\mathrm{TM}}$",
+    label: "EQ_TM",
     description: "$\\{\\langle M_1, M_2\\rangle \\mid L(M_1) = L(M_2)\\}$",
     answer: "not-recognizable",
     why: "Даже различие языков не подтверждается конечным наблюдением: нераспознаваем и сам $\\mathrm{EQ}_{\\mathrm{TM}}$, и его дополнение.",
@@ -970,6 +975,7 @@ export const LANGUAGE_CARDS: LanguageCard[] = [
   {
     id: "accept-eps",
     title: "Принимает $\\varepsilon$",
+    label: "Принимает ε",
     description: "$\\{\\langle M\\rangle \\mid \\varepsilon \\in L(M)\\}$",
     answer: "recognizable",
     why: "Запускаем $M$ на пустой ленте - если приняла, отвечаем да. Неразрешим сведением $A_{\\mathrm{TM}}$ к этой задаче.",
@@ -977,6 +983,7 @@ export const LANGUAGE_CARDS: LanguageCard[] = [
   {
     id: "sat",
     title: "$\\mathrm{SAT}$",
+    label: "SAT",
     description: "$\\{\\langle \\varphi\\rangle \\mid \\varphi \\text{ выполнима}\\}$",
     answer: "decidable",
     why: "Перебираем все $2^n$ наборов переменных; для формулы с $n$ переменными это конечный алгоритм.",
@@ -984,6 +991,7 @@ export const LANGUAGE_CARDS: LanguageCard[] = [
   {
     id: "prime",
     title: "$\\mathrm{PRIME}$",
+    label: "PRIME",
     description: "$\\{n \\mid n \\text{ простое}\\}$",
     answer: "decidable",
     why: "Проверяем делители до $\\sqrt{n}$; конечный перебор всегда завершается.",
@@ -991,6 +999,7 @@ export const LANGUAGE_CARDS: LanguageCard[] = [
   {
     id: "matching",
     title: "Совершенное паросочетание",
+    label: "Совершенное паросочетание",
     description:
       "$\\begin{gathered}\\{G \\mid \\text{в двудольном графе } G \\\\ \\text{есть совершенное паросочетание}\\}\\end{gathered}$",
     answer: "decidable",
