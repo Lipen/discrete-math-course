@@ -34,6 +34,7 @@
     details: [
       "Двойной круг — принимающее состояние, стрелка «старт» — начальное.",
       "Переключайте вид, чтобы сравнить число состояний до и после минимизации.",
+      "Вершины перетаскиваются мышью или стрелками клавиатуры, ребро перетаскиванием за середину изгибается.",
       "Тупиковое состояние остаётся в полном ДКА, но не попадает в минимальный автомат, если язык не требует его.",
     ],
   };
@@ -74,6 +75,12 @@
   let word = $state(initialPreset?.sampleWords[0] ?? "abb");
   let diagramView = $state("min");
   let traceStep = $state<number | null>(null);
+  let manualPositions = $state<Record<string, { x: number; y: number }>>({});
+  let positionsKey = $state("");
+  let layoutResetTick = $state(0);
+  const layoutKey = $derived(`${diagramView}\u0000${source}`);
+  const bendResetKey = $derived(`${layoutKey}\u0000${layoutResetTick}`);
+  const hasManualPositions = $derived(positionsKey === layoutKey && Object.keys(manualPositions).length > 0);
 
   const parsed = $derived.by((): { analysis: RegexAnalysis | null; error: string } => {
     try {
@@ -97,7 +104,7 @@
   });
   const graphNodes = $derived.by(() => {
     if (!diagramDfa) return [];
-    return circularLayout(
+    const baseNodes = circularLayout(
       diagramDfa.states.map((state) => ({
         id: String(state.id),
         label: `q${state.id}`,
@@ -107,6 +114,11 @@
       })),
       { width: 660, height: 330, padding: 54 },
     );
+    if (positionsKey !== layoutKey) return baseNodes;
+    return baseNodes.map((node) => {
+      const position = manualPositions[node.id];
+      return position ? { ...node, x: position.x, y: position.y } : node;
+    });
   });
   const graphEdges = $derived.by(() => {
     if (!diagramDfa) return [];
@@ -163,6 +175,19 @@
   function updateWord(value: string): void {
     word = value;
     traceStep = null;
+  }
+
+  function updateGraphPositions(nextNodes: Array<{ id: string; x: number; y: number }>): void {
+    const next: Record<string, { x: number; y: number }> = {};
+    for (const node of nextNodes) next[node.id] = { x: node.x, y: node.y };
+    positionsKey = layoutKey;
+    manualPositions = next;
+  }
+
+  function resetGraphLayout(): void {
+    positionsKey = "";
+    manualPositions = {};
+    layoutResetTick += 1;
   }
 
   function setWord(value: string): void {
@@ -309,16 +334,25 @@
             activeEdgeId={activeEdgeId}
             allowAddNodes={false}
             allowConnect={false}
-            draggable={false}
+            draggable={true}
+            edgeDraggable={true}
             layoutEnabled={false}
+            bendResetKey={bendResetKey}
+            onNodesChange={updateGraphPositions}
             svgClass="regex-graph-svg"
             svgAriaLabel={diagramView === "min" ? "Диаграмма минимального ДКА" : "Диаграмма ДКА до минимизации"}
           />
         {/if}
-        <p class="hint regex-diagram-note">
-          Двойной круг отмечает принимающее состояние, стрелка «старт» — начальное. Активное ребро и вершина
-          подсвечивают выбранный шаг трассы слова; переключайте вид, чтобы сравнить ДКА до и после минимизации.
-        </p>
+        <div class="regex-diagram-foot">
+          <p class="hint regex-diagram-note">
+            Двойной круг отмечает принимающее состояние, стрелка «старт» — начальное. Перетаскивайте вершины
+            мышью, рёбра — за середину; активное ребро и вершина подсвечивают шаг трассы. Переключайте вид,
+            чтобы сравнить ДКА до и после минимизации.
+          </p>
+          {#if hasManualPositions}
+            <button type="button" class="regex-layout-reset" onclick={resetGraphLayout}>Сбросить раскладку</button>
+          {/if}
+        </div>
       {:else}
         <p class="empty">Исправьте выражение, чтобы построить диаграмму.</p>
       {/if}
@@ -617,8 +651,21 @@
   .regex-diagram-panel :global(.regex-graph-svg) {
     min-height: 260px;
   }
-  .regex-diagram-note {
+  .regex-diagram-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
     margin-top: 8px;
+  }
+  .regex-diagram-note {
+    margin: 0;
+    flex: 1 1 260px;
+  }
+  .regex-layout-reset {
+    min-height: 28px;
+    padding: 4px 10px;
+    font-size: 12.5px;
   }
   .regex-word-field {
     display: flex;

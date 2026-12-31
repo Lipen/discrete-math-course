@@ -44,7 +44,6 @@
           from: String(state),
           to: String(target),
           label: String(symbol),
-          curve: symbol === 0 ? -1 : 1,
         });
       });
     });

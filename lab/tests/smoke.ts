@@ -1144,6 +1144,28 @@ for (const page of pages) {
 
     if (page === "computation.html") {
       if ((await tab.locator(".dfa-node").count()) !== 3) failures.push(`${page}: автомат не из 3 состояний`);
+      const edgeGap = await tab.evaluate(() => {
+        const points = [...document.querySelectorAll(".dfa-graph-panel .graph-edge")].map((node) => {
+          const path = node as SVGPathElement;
+          const point = path.getPointAtLength(path.getTotalLength() / 2);
+          const matrix = path.getScreenCTM();
+          if (!matrix) return null;
+          return {
+            x: point.x * matrix.a + point.y * matrix.c + matrix.e,
+            y: point.x * matrix.b + point.y * matrix.d + matrix.f,
+          };
+        });
+        const valid = points.filter((point): point is { x: number; y: number } => point !== null);
+        if (valid.length !== points.length || valid.length < 2) return null;
+        let smallest = Number.POSITIVE_INFINITY;
+        for (let i = 0; i < valid.length; i++) {
+          for (let j = i + 1; j < valid.length; j++) {
+            smallest = Math.min(smallest, Math.hypot(valid[i].x - valid[j].x, valid[i].y - valid[j].y));
+          }
+        }
+        return smallest;
+      });
+      if (edgeGap === null || edgeGap < 4) failures.push(`${page}: рёбра ДКА накладываются друг на друга (${edgeGap})`);
       const dfaResult = (await tab.locator(".dfa-result").textContent()) ?? "";
       if (!dfaResult.includes("принято")) failures.push(`${page}: DFA не показал результат 101 сразу`);
       if ((await tab.locator(".theory-step-buttons").count()) !== 0)
@@ -1626,6 +1648,64 @@ for (const page of pages) {
       if (!wordStatus.includes("принято")) failures.push(`${page}: слово abb не принято`);
       if (!((await tab.locator(".regex-trace").textContent()) ?? "").includes("q0"))
         failures.push(`${page}: трасса слова не показана`);
+      const regexNode = tab.locator(".regex-graph-svg .graph-node").first();
+      await regexNode.scrollIntoViewIfNeeded();
+      const regexNodeBefore = await regexNode.boundingBox();
+      const regexEdge = tab.locator(".regex-graph-svg .graph-edge-hit").first();
+      const regexEdgeInitial = await regexEdge.getAttribute("d");
+      if (regexNodeBefore) {
+        const sx = regexNodeBefore.x + regexNodeBefore.width / 2;
+        const sy = regexNodeBefore.y + regexNodeBefore.height / 2;
+        await tab.mouse.move(sx, sy);
+        await tab.mouse.down();
+        await tab.mouse.move(sx + 26, sy + 16, { steps: 5 });
+        await tab.mouse.up();
+        await tab.waitForTimeout(80);
+        const regexNodeAfter = await regexNode.boundingBox();
+        if (
+          !regexNodeAfter ||
+          Math.hypot(regexNodeAfter.x - regexNodeBefore.x, regexNodeAfter.y - regexNodeBefore.y) < 8
+        )
+          failures.push(`${page}: перетаскивание вершины ДКА не сработало`);
+        if ((await tab.locator(".regex-layout-reset").count()) !== 1)
+          failures.push(`${page}: после перетаскивания нет сброса раскладки`);
+      }
+      const regexEdgeBefore = await regexEdge.getAttribute("d");
+      const regexEdgePoint = await regexEdge.evaluate((el) => {
+        const path = el as SVGPathElement;
+        const point = path.getPointAtLength(path.getTotalLength() / 2);
+        const matrix = path.getScreenCTM();
+        return matrix
+          ? {
+              x: point.x * matrix.a + point.y * matrix.c + matrix.e,
+              y: point.x * matrix.b + point.y * matrix.d + matrix.f,
+            }
+          : null;
+      });
+      if (regexEdgePoint && regexEdgeBefore) {
+        await tab.mouse.move(regexEdgePoint.x, regexEdgePoint.y);
+        await tab.mouse.down();
+        await tab.mouse.move(regexEdgePoint.x + 22, regexEdgePoint.y + 16, { steps: 5 });
+        await tab.mouse.up();
+        await tab.waitForTimeout(120);
+        const regexEdgeAfter = await regexEdge.getAttribute("d");
+        if (regexEdgeAfter === regexEdgeBefore) failures.push(`${page}: перетаскивание ребра ДКА не изменило изгиб`);
+      }
+      if ((await tab.locator(".regex-layout-reset").count()) === 1) {
+        await tab.getByRole("button", { name: "Сбросить раскладку", exact: true }).click();
+        await tab.waitForTimeout(80);
+        if (regexNodeBefore) {
+          const regexNodeReset = await regexNode.boundingBox();
+          if (
+            !regexNodeReset ||
+            Math.hypot(regexNodeReset.x - regexNodeBefore.x, regexNodeReset.y - regexNodeBefore.y) > 2
+          )
+            failures.push(`${page}: сброс раскладки не вернул вершину ДКА`);
+        }
+        const regexEdgeReset = await regexEdge.getAttribute("d");
+        if (regexEdgeInitial && regexEdgeReset !== regexEdgeInitial)
+          failures.push(`${page}: сброс раскладки не убрал изгиб ребра ДКА`);
+      }
       await tab.locator("#regex-preset").selectOption("all-words");
       await tab.waitForTimeout(100);
       if ((await tab.locator(".graph-node").count()) !== 1)
