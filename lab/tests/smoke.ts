@@ -685,6 +685,15 @@ for (const page of pages) {
         .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("source") ?? ""));
       if (!lagrangeSources.some((source) => /6\s*=\s*2\s*\\cdot\s*3/.test(source)))
         failures.push(`${page}: равенство Лагранжа не показано`);
+      if ((await tab.locator(".grp-lattice-node").count()) !== 6) failures.push(`${page}: решётка S3 не из 6 подгрупп`);
+      if ((await tab.locator(".grp-lattice-edge").count()) !== 8)
+        failures.push(`${page}: в решётке S3 не 8 рёбер покрытия`);
+      await tab.locator('.grp-lattice-node[data-subgroup-key="0,1"]').click();
+      await tab.waitForTimeout(80);
+      if ((await tab.locator(".grp-coset").count()) !== 3)
+        failures.push(`${page}: клик по вершине решётки не выбрал подгруппу размера 2`);
+      if ((await tab.locator(".grp-lattice-node.is-active").count()) !== 1)
+        failures.push(`${page}: активная подгруппа не подсвечена в решётке`);
       await tab.locator(".grp-subgroup-card").first().click();
       await tab.waitForTimeout(80);
       if ((await tab.locator(".grp-coset").count()) !== 6)
@@ -704,6 +713,8 @@ for (const page of pages) {
       await groupsChallenge.getByRole("button", { name: "Показать подгруппу на стенде", exact: true }).click();
       await tab.waitForTimeout(80);
       if ((await tab.locator(".grp-coset").count()) !== 4) failures.push(`${page}: мини-вызов не выставил Z12 с H=⟨4⟩`);
+      if ((await tab.locator(".grp-lattice-edge").count()) !== 7)
+        failures.push(`${page}: решётка Z12 не пересчиталась на 7 рёбер`);
       if (
         (await tab.getByRole("tab", { name: "Подгруппы и Лагранж", exact: true }).getAttribute("aria-selected")) !==
         "true"

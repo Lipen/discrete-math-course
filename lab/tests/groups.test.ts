@@ -9,6 +9,7 @@ import {
   leftCosets,
   powersOf,
   subgroupKey,
+  subgroupLattice,
 } from "../src/labs/groups/model";
 
 describe("groups model", () => {
@@ -110,6 +111,57 @@ describe("groups model", () => {
     const gf8 = getGroup("gf8");
     expect(gf8.orders).toEqual([1, 7, 7, 7, 7, 7, 7]);
     expect(allSubgroups(gf8).map((subgroup) => subgroup.size)).toEqual([1, 7]);
+  });
+
+  test("subgroup lattice draws cover relations in size layers", () => {
+    const expected: Record<string, { nodes: number; edges: number }> = {
+      s3: { nodes: 6, edges: 8 },
+      z12: { nodes: 6, edges: 7 },
+      v4: { nodes: 5, edges: 6 },
+      gf8: { nodes: 2, edges: 1 },
+    };
+    for (const group of GROUP_LIST) {
+      const subgroups = allSubgroups(group);
+      const lattice = subgroupLattice(group);
+      expect(lattice.nodes.length).toBe(expected[group.id].nodes);
+      expect(lattice.edges.length).toBe(expected[group.id].edges);
+      expect(new Set(lattice.nodes.map((node) => node.key))).toEqual(
+        new Set(subgroups.map((subgroup) => subgroup.key)),
+      );
+      const byKey = new Map(subgroups.map((subgroup) => [subgroup.key, subgroup]));
+      const nodeByKey = new Map(lattice.nodes.map((node) => [node.key, node]));
+      for (const node of lattice.nodes) {
+        expect(node.x).toBeGreaterThan(0);
+        expect(node.x).toBeLessThan(lattice.width);
+        expect(node.y).toBeGreaterThan(0);
+        expect(node.y).toBeLessThan(lattice.height);
+        const groupNode = nodeByKey.get(node.key);
+        expect(groupNode?.size).toBe(byKey.get(node.key)?.size ?? -1);
+      }
+      for (const edge of lattice.edges) {
+        const small = byKey.get(edge.from);
+        const big = byKey.get(edge.to);
+        expect(small).toBeDefined();
+        expect(big).toBeDefined();
+        if (!small || !big) continue;
+        expect(small.size).toBeLessThan(big.size);
+        expect(small.elements.every((element) => big.elements.includes(element))).toBe(true);
+        const hasMiddle = subgroups.some(
+          (middle) =>
+            middle.key !== small.key &&
+            middle.key !== big.key &&
+            middle.size > small.size &&
+            middle.size < big.size &&
+            small.elements.every((element) => middle.elements.includes(element)) &&
+            middle.elements.every((element) => big.elements.includes(element)),
+        );
+        expect(hasMiddle).toBe(false);
+        expect(edge.y1).toBeGreaterThan(edge.y2);
+        const fromNode = nodeByKey.get(edge.from);
+        const toNode = nodeByKey.get(edge.to);
+        expect(fromNode && toNode ? Math.abs(fromNode.layer - toNode.layer) : -1).toBe(1);
+      }
+    }
   });
 
   test("default selectors are valid generators of their subgroups", () => {

@@ -598,6 +598,77 @@
   min-width: 0;
 }
 
+.lab-app .grp-lattice-title {
+  margin: 10px 0 4px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.lab-app .grp-lattice-scroll {
+  overflow-x: auto;
+  padding: 4px 0 2px;
+}
+
+.lab-app .grp-lattice {
+  display: block;
+  width: 100%;
+  min-width: 600px;
+  height: auto;
+}
+
+.lab-app .grp-lattice-edge {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.lab-app .grp-lattice-edge.is-active {
+  stroke: var(--green);
+  stroke-width: 2;
+}
+
+.lab-app .grp-lattice-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.lab-app .grp-lattice-node rect {
+  fill: var(--surface);
+  stroke: var(--line-soft);
+  stroke-width: 1.2;
+}
+
+.lab-app .grp-lattice-node:hover rect,
+.lab-app .grp-lattice-node:focus-visible rect {
+  stroke: var(--ink);
+}
+
+.lab-app .grp-lattice-node.is-active rect {
+  fill: var(--green-soft);
+  stroke: var(--green);
+  stroke-width: 1.8;
+}
+
+.lab-app .grp-lattice-size {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.lab-app .grp-lattice-caption {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.lab-app .grp-lattice-node.is-active .grp-lattice-caption {
+  fill: var(--ink);
+}
+
 .lab-app .grp-subgroup-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));

@@ -352,3 +352,93 @@ export function lagrangeInfo(group: Group, subgroup: number[]): LagrangeInfo {
 export function subgroupContains(subgroup: number[], element: number): boolean {
   return subgroup.includes(element);
 }
+
+export interface SubgroupLatticeNode {
+  key: string;
+  size: number;
+  layer: number;
+  x: number;
+  y: number;
+}
+
+export interface SubgroupLatticeEdge {
+  from: string;
+  to: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+export interface SubgroupLattice {
+  width: number;
+  height: number;
+  nodes: SubgroupLatticeNode[];
+  edges: SubgroupLatticeEdge[];
+}
+
+const LATTICE_WIDTH = 720;
+const LATTICE_TOP = 44;
+const LATTICE_BOTTOM = 44;
+const LATTICE_LAYER_GAP = 66;
+
+function subgroupSubset(small: number[], big: number[]): boolean {
+  return small.every((element) => big.includes(element));
+}
+
+export function subgroupLattice(group: Group): SubgroupLattice {
+  const subgroups = allSubgroups(group);
+  const covers: Array<[Subgroup, Subgroup]> = [];
+  for (const small of subgroups) {
+    for (const big of subgroups) {
+      if (small.size >= big.size) continue;
+      if (!subgroupSubset(small.elements, big.elements)) continue;
+      const hasMiddle = subgroups.some(
+        (middle) =>
+          middle.key !== small.key &&
+          middle.key !== big.key &&
+          middle.size > small.size &&
+          middle.size < big.size &&
+          subgroupSubset(small.elements, middle.elements) &&
+          subgroupSubset(middle.elements, big.elements),
+      );
+      if (!hasMiddle) covers.push([small, big]);
+    }
+  }
+  const ranks = new Map<string, number>();
+  const bySize = [...subgroups].sort((left, right) => left.size - right.size);
+  for (const subgroup of bySize) {
+    let rank = 0;
+    for (const [small, big] of covers) {
+      if (big.key !== subgroup.key) continue;
+      rank = Math.max(rank, (ranks.get(small.key) ?? 0) + 1);
+    }
+    ranks.set(subgroup.key, rank);
+  }
+  const maxRank = Math.max(0, ...ranks.values());
+  const nodes: SubgroupLatticeNode[] = [];
+  for (let layer = 0; layer <= maxRank; layer++) {
+    const rank = maxRank - layer;
+    const row = subgroups.filter((subgroup) => ranks.get(subgroup.key) === rank);
+    const step = LATTICE_WIDTH / (row.length + 1);
+    row.forEach((subgroup, index) => {
+      nodes.push({
+        key: subgroup.key,
+        size: subgroup.size,
+        layer,
+        x: Math.round(step * (index + 1)),
+        y: LATTICE_TOP + layer * LATTICE_LAYER_GAP,
+      });
+    });
+  }
+  const nodeByKey = new Map(nodes.map((node) => [node.key, node]));
+  const edges: SubgroupLatticeEdge[] = [];
+  for (const [small, big] of covers) {
+    const from = nodeByKey.get(small.key);
+    const to = nodeByKey.get(big.key);
+    if (!from || !to) continue;
+    edges.push({ from: small.key, to: big.key, x1: from.x, y1: from.y, x2: to.x, y2: to.y });
+  }
+  const height = LATTICE_TOP + maxRank * LATTICE_LAYER_GAP + LATTICE_BOTTOM;
+  return { width: LATTICE_WIDTH, height, nodes, edges };
+}

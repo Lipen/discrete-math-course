@@ -16,6 +16,7 @@
     leftCosets,
     powersOf,
     subgroupKey,
+    subgroupLattice,
     type GroupId,
     type GroupElement,
     type Subgroup,
@@ -95,6 +96,14 @@
   const currentSubgroupKey = $derived(subgroupKey(currentSubgroupElements));
   const cosets = $derived(leftCosets(group, currentSubgroupElements));
   const lagrange = $derived(lagrangeInfo(group, currentSubgroupElements));
+  const lattice = $derived(subgroupLattice(group));
+  const subgroupByKey = $derived(new Map(subgroups.map((subgroup) => [subgroup.key, subgroup])));
+  const latticeNodes = $derived(
+    lattice.nodes.map((node) => {
+      const subgroup = subgroupByKey.get(node.key);
+      return { ...node, caption: subgroup ? latticeCaption(subgroup) : "" };
+    }),
+  );
   const selectedCosetIndex = $derived(cosets.findIndex((coset) => coset.elements.includes(selectedElement)));
   const generatedLabels = $derived(generators.map((id) => group.elements[id].label));
   const isGenerator = $derived(cyclicSubgroup.length === group.elements.length);
@@ -120,6 +129,23 @@
 
   function chooseSubgroup(subgroup: Subgroup): void {
     generators = subgroup.generators.slice();
+  }
+
+  function latticeCaption(subgroup: Subgroup): string {
+    if (subgroup.size === group.elements.length) return "вся группа";
+    if (subgroup.size === 1) return group.elements[group.identity].label;
+    return subgroup.elements.map((id) => group.elements[id].label).join(", ");
+  }
+
+  function chooseLatticeSubgroup(key: string): void {
+    const subgroup = subgroupByKey.get(key);
+    if (subgroup) chooseSubgroup(subgroup);
+  }
+
+  function handleLatticeKey(event: KeyboardEvent, key: string): void {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    chooseLatticeSubgroup(key);
   }
 
   function applyChallengeScenario(): void {
@@ -398,6 +424,47 @@
           </div>
           <span class="grp-badge">{subgroups.length} подгрупп</span>
         </div>
+        <h3 class="grp-lattice-title">Решётка включений</h3>
+        <div class="grp-lattice-scroll">
+          <svg
+            class="grp-lattice"
+            viewBox={`0 0 ${lattice.width} ${lattice.height}`}
+            role="group"
+            aria-label={`Решётка подгрупп группы ${group.name}: выше — большие подгруппы, клик по вершине выбирает подгруппу`}
+          >
+            {#each lattice.edges as edge (edge.from + ">" + edge.to)}
+              <line
+                class={`grp-lattice-edge${edge.from === currentSubgroupKey || edge.to === currentSubgroupKey ? " is-active" : ""}`}
+                x1={edge.x1}
+                y1={edge.y1}
+                x2={edge.x2}
+                y2={edge.y2}
+              />
+            {/each}
+            {#each latticeNodes as node (node.key)}
+              <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+              <g
+                class={`grp-lattice-node${node.key === currentSubgroupKey ? " is-active" : ""}`}
+                transform={`translate(${node.x} ${node.y})`}
+                role="button"
+                tabindex="0"
+                aria-pressed={node.key === currentSubgroupKey}
+                aria-label={`Подгруппа порядка ${node.size}: ${node.caption}`}
+                data-subgroup-key={node.key}
+                onclick={() => chooseLatticeSubgroup(node.key)}
+                onkeydown={(event) => handleLatticeKey(event, node.key)}
+              >
+                <rect x="-68" y="-21" width="136" height="42" rx="8" />
+                <text class="grp-lattice-size" x="0" y="-3" text-anchor="middle">|H| = {node.size}</text>
+                <text class="grp-lattice-caption" x="0" y="13" text-anchor="middle">{node.caption}</text>
+              </g>
+            {/each}
+          </svg>
+        </div>
+        <p class="grp-note">
+          Линия соединяет подгруппы, между которыми нет промежуточной; выше стоят большие подгруппы.
+          Клик по вершине выбирает её генераторы и пересчитывает смежные классы.
+        </p>
         <div class="grp-subgroup-grid">
           {#each subgroups as subgroup (subgroup.key)}
             <button
