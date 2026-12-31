@@ -24,14 +24,50 @@
     syncHash?: boolean;
   } = $props();
 
+  let nav = $state<HTMLDivElement>();
+  let stuck = $state(false);
+
   onMount(() => {
-    if (!syncHash) return;
-    return listenTabHash(
-      options.map((option) => option.id),
-      (id) => {
-        if (id !== value) onChange(id);
-      },
-    );
+    const stopHash = syncHash
+      ? listenTabHash(
+          options.map((option) => option.id),
+          (id) => {
+            if (id !== value) onChange(id);
+          },
+        )
+      : () => {};
+
+    let frame = 0;
+    let sitebar = 0;
+    const readSitebar = () => {
+      sitebar = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sitebar-h")) || 0;
+    };
+    const check = () => {
+      frame = 0;
+      if (!nav) {
+        stuck = false;
+        return;
+      }
+      stuck = Math.abs(nav.getBoundingClientRect().top - sitebar) < 1.5;
+    };
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(check);
+    };
+    const resize = () => {
+      readSitebar();
+      schedule();
+    };
+    readSitebar();
+    check();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", resize, { passive: true });
+    return () => {
+      stopHash();
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", resize);
+    };
   });
 
   function select(option: TabOption): void {
@@ -56,7 +92,7 @@
   }
 </script>
 
-<div class="tabs-nav" role="tablist" aria-label={label}>
+<div bind:this={nav} class="tabs-nav" class:is-stuck={stuck} role="tablist" aria-label={label}>
   {#each options as option, index (option.id)}
     <button
       type="button"

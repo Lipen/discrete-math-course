@@ -470,6 +470,13 @@ for (const page of pages) {
         failures.push(`${page}: таблица композиции не построена`);
       if ((await tab.locator("#composition-verdict").count()) !== 1)
         failures.push(`${page}: вердикт композиции не показан`);
+      await tab.evaluate(() => window.scrollTo(0, 700));
+      await tab.waitForFunction(() => document.querySelector(".fun-subtabs .tabs-nav")?.classList.contains("is-stuck"));
+      const stickyWrapTop = await tab
+        .locator(".fun-subtabs")
+        .evaluate((node) => Math.round(node.getBoundingClientRect().top));
+      if (stickyWrapTop !== 55) failures.push(`${page}: обёртка суб-табов не липнет к панели (${stickyWrapTop})`);
+      await tab.evaluate(() => window.scrollTo(0, 0));
     }
 
     if (page === "boolean-functions.html") {
@@ -1571,6 +1578,18 @@ for (const page of pages) {
         failures.push(`${page}: мини-вызов не подставил длины 1, 3, 4, 4`);
       if ((await tab.getByRole("tab", { name: "Крафт", exact: true }).getAttribute("aria-selected")) !== "true")
         failures.push(`${page}: мини-вызов не открыл вкладку Крафта`);
+      await tab.evaluate(() => window.scrollTo(0, 700));
+      await tab.waitForFunction(() => document.querySelector(".huf-app .tabs-nav")?.classList.contains("is-stuck"));
+      const stickyPosition = await tab
+        .locator(".huf-app .tabs-nav")
+        .evaluate((node) => getComputedStyle(node).position);
+      if (stickyPosition !== "sticky") failures.push(`${page}: вкладки не липнут при прокрутке`);
+      const panelAnimation = await tab
+        .locator(".huf-app [role='tabpanel']")
+        .evaluate((node) => getComputedStyle(node).animationName);
+      if (!panelAnimation.includes("lab-panel-in")) failures.push(`${page}: панель вкладки не появляется с анимацией`);
+      await tab.evaluate(() => window.scrollTo(0, 0));
+      await tab.waitForFunction(() => !document.querySelector(".huf-app .tabs-nav")?.classList.contains("is-stuck"));
     }
 
     if (page === "hamming.html") {

@@ -506,10 +506,52 @@ html[data-theme="dark"] .lab-app .tag-alt {
 
 /* Shared in-lab tabs: URL-hash deep links live in tabs.ts. */
 .lab-app .tabs-nav {
+  position: sticky;
+  top: var(--sitebar-h);
+  z-index: 20;
   display: flex;
   flex-wrap: wrap;
   gap: 2px 6px;
   border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+.lab-app .tabs-nav.is-stuck {
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 var(--line), 0 12px 22px -20px rgba(16, 18, 22, 0.6);
+}
+.lab-app .fun-subtabs,
+.lab-app .bools-subtabs,
+.lab-app .gf-tabs {
+  position: sticky;
+  top: var(--sitebar-h);
+  z-index: 20;
+}
+.lab-app .fun-subtabs .tabs-nav,
+.lab-app .bools-subtabs .tabs-nav,
+.lab-app .gf-tabs .tabs-nav {
+  position: static;
+}
+@keyframes lab-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.lab-app [role="tabpanel"] {
+  scroll-margin-top: calc(var(--sitebar-h) + 52px);
+  animation: lab-panel-in 0.18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-app [role="tabpanel"] {
+    animation: none;
+  }
 }
 .lab-app .tabs-nav button {
   min-height: 40px;
