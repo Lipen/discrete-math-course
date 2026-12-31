@@ -2478,6 +2478,24 @@ for (const page of pages) {
     if (page === "boolean-functions.html") {
       await activateState(tab.locator('#arity button[data-value="4"]'), "4 переменные");
       await activateState(tab.getByRole("tab", { name: "Куб и карта", exact: true }), "куб 4 переменных");
+      const cubeFit = await tab.evaluate(() => {
+        const svg = document.querySelector(".hc4-svg");
+        const wrap = document.querySelector("#cube");
+        const nodes = [...document.querySelectorAll(".hc4-node")];
+        if (!svg || !wrap || nodes.length !== 16) return { ok: false, reason: "нет гиперкуба" };
+        const sr = svg.getBoundingClientRect();
+        const wr = wrap.getBoundingClientRect();
+        if (sr.width > wr.width + 1)
+          return { ok: false, reason: `SVG шире панели (${Math.round(sr.width)} > ${Math.round(wr.width)})` };
+        for (const node of nodes) {
+          const r = node.getBoundingClientRect();
+          if (r.left < sr.left - 0.5 || r.right > sr.right + 0.5) {
+            return { ok: false, reason: `вершина ${node.getAttribute("data-m")} обрезана` };
+          }
+        }
+        return { ok: true, reason: "" };
+      });
+      if (!cubeFit.ok) failures.push(`${page} (390px): гиперкуб не помещается — ${cubeFit.reason}`);
     }
     if (page === "minimization.html") {
       for (const name of ["Таблица", "Куб"]) {

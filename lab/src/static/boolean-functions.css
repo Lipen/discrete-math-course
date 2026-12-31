@@ -656,7 +656,7 @@ font-size: 14px;
 .lab-app .hc4-svg {
   display: block;
   width: 100%;
-  min-width: 420px;
+  min-width: 0;
   height: auto;
   touch-action: none;
   user-select: none;
@@ -728,10 +728,13 @@ font-size: 14px;
 }
 @media (max-width: 620px) {
   .lab-app .hc4-svg .hc4-bits {
-    font-size: 8px;
+    font-size: 12.5px;
   }
   .lab-app .hc4-svg .hc4-value {
-    font-size: 8.5px;
+    font-size: 13px;
+  }
+  .lab-app .hc4-svg .hc4-vertex {
+    r: 18px;
   }
 }
 
