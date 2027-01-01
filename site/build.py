@@ -225,6 +225,9 @@ def validate(content: dict, weeks: dict[tuple[int, int], dict]) -> None:
         ROOT / "homework",
         ROOT / "typst",
         ROOT / "tex",
+        ROOT / "course-pdf",
+        ROOT / "pdf-typst",
+        ROOT / "pdf-tex",
     )
     for item in content.get("materials") or []:
         href = item["href"]
