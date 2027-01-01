@@ -1,7 +1,7 @@
 // M36 --- Теория категорий: язык стрелок.
 #import "../common.typ": *
 #import "../notation.typ": *
-#import "../diagrams/m36.typ": (
+#import "../diagrams/m37.typ": (
   adjunction-bijection, adjunction-triangles, assoc-square,
   composition-triangle, cone-diagram, coproduct-universal, equalizer-diagram,
   free-category, image-inverse-image, initial-algebra, monad-assoc,

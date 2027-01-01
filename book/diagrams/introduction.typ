@@ -38,7 +38,17 @@
 
       node(
         (3.7, 1.4),
-        align(center)[Категории \ #text(size: 0.85em, fill: c-muted)[m36]],
+        align(center)[Система команд \ #text(size: 0.85em, fill: c-muted)[m36]],
+        shape: "rect",
+        fill: none,
+        stroke: map-side-stroke,
+        inset: 7pt,
+        name: <machine>,
+      ),
+
+      node(
+        (3.7, 2.6),
+        align(center)[Категории \ #text(size: 0.85em, fill: c-muted)[m37]],
         shape: "rect",
         fill: none,
         stroke: map-side-stroke,
@@ -49,9 +59,10 @@
       flow-edge(<lang>, <algebra>),
       flow-edge(<algebra>, <counting>),
       flow-edge(<counting>, <computation>),
-      off-edge(<computation>, <categories>),
+      off-edge(<computation>, <machine>),
+      off-edge(<machine>, <categories>),
     ),
-    caption: [Четыре блока курса и замыкающая глава после эпилога.],
+    caption: [Четыре блока курса и две главы после эпилога.],
     supplement: none,
   )
 }

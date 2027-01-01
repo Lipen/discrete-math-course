@@ -142,7 +142,8 @@
 #include "chapters/m33-modal.typ"
 #include "chapters/m34-intuitionism.typ"
 #include "chapters/m35-fuzzy-sets.typ"
-#include "chapters/m36-categories.typ"
+#include "chapters/m36-isa.typ"
+#include "chapters/m37-categories.typ"
 #include "conclusion.typ"
 
 // --- Приложение: словарь обозначений ---
