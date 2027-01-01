@@ -883,10 +883,8 @@ margin: 0;
 .lab-app .qm-overview {
 display: grid;
   gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--surface) 74%, var(--paper));
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--line-soft);
 }
 .lab-app .qm-intro {
 max-width: 72ch;
@@ -898,15 +896,19 @@ max-width: 72ch;
 .lab-app .qm-stats {
 display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 0;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
 }
 .lab-app .qm-stat {
 display: grid;
   gap: 1px;
-  padding: 7px 9px;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  background: var(--surface);
+  padding: 8px 12px;
+  border-left: 1px solid var(--line-soft);
+}
+.lab-app .qm-stat:first-child {
+padding-left: 0;
+  border-left: 0;
 }
 .lab-app .qm-stat b {
 color: var(--ink);
@@ -924,8 +926,6 @@ color: var(--muted);
 display: flex;
   flex-wrap: wrap;
   gap: 5px 12px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--line-soft);
   color: var(--muted);
   font-size: 12px;
   line-height: 1.4;
@@ -1520,11 +1520,15 @@ grid-template-columns: minmax(0, 1fr);
 .lab-app .qm-stats {
 grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+.lab-app .qm-stat:nth-child(2n + 1) {
+padding-left: 0;
+    border-left: 0;
+}
+.lab-app .qm-stat:nth-child(n + 3) {
+border-top: 1px solid var(--line-soft);
+}
 }
 @media (max-width: 620px) {
-.lab-app .qm-overview {
-padding: 10px;
-}
 .lab-app .qm-weight {
 min-width: 100%;
     padding-top: 0;
