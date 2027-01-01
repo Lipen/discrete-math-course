@@ -121,12 +121,12 @@
 }))
 
 // --- Шаблон: все set/show-правила --- toc-numbers -- уровни, для которых показывать номера в содержании.
-// По умолчанию (2, 3) -- номера секций и подсекций.
-// Убрать все: () или (,) -- только h2: (2,). sticky-headers -- закреплять заголовки блоков (бейдж+название) при разрыве страниц.
+// По умолчанию (2,) -- номера секций.
+// Убрать все: () или (,). sticky-headers -- закреплять заголовки блоков (бейдж+название) при разрыве страниц.
 #let notes-template(
   it,
   theme: oklch(55%, 0.16, 230deg),
-  toc-numbers: (2, 3),
+  toc-numbers: (2,),
   sticky-headers: true,
 ) = {
   sticky-state.update(sticky-headers)
@@ -282,21 +282,6 @@
             #if toc-numbers.contains(2) and nums.len() >= 2 and it.element.numbering != none [
               #box(width: 2.4em, align(right)[#text(fill: theme)[#numbering("1.1", ..nums.slice(0, 2))]])
               #h(0.6em)
-            ]
-            #link(it.element.location())[#it.element.body]
-            #box(width: 1fr, repeat(gap: 0.5em, justify: true)[·])
-            #it.page()
-          ]
-        }
-      ]
-    } else if false /* it.level == 3 */ {
-      block(above: 0.3em, below: 0.3em, inset: (left: 4em))[
-        #context {
-          let nums = counter(heading).at(it.element.location())
-          text(size: 10pt, fill: luma(45%))[
-            #if toc-numbers.contains(3) [
-              #text(fill: theme)[#numbering("1.1.1", ..nums)]
-              #h(0.5em, weak: true)
             ]
             #link(it.element.location())[#it.element.body]
             #box(width: 1fr, repeat(gap: 0.5em, justify: true)[·])
