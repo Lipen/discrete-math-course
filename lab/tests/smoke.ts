@@ -1825,6 +1825,21 @@ for (const page of pages) {
 
     if (page === "minimization.html") {
       if ((await tab.locator(".kmap-cell").count()) !== 8) failures.push(`${page}: стартовая карта maj3 не построена`);
+      await tab.getByRole("button", { name: "Квайн — МакКласки", exact: true }).click();
+      await tab.waitForSelector(".qm-view");
+      if ((await tab.locator(".qm-round").count()) < 1) failures.push(`${page}: в QM нет раундов склейки`);
+      if ((await tab.locator(".qm-coverage tbody tr").count()) < 1) failures.push(`${page}: в QM нет таблицы покрытия`);
+      if ((await tab.locator(".workbench-side").count()) !== 0)
+        failures.push(`${page}: боковая панель дублируется на вкладке QM`);
+      await tab.locator(".qm-survivor").first().click();
+      if ((await tab.locator(".qm-coverage tbody tr.is-active").count()) !== 1)
+        failures.push(`${page}: выбор простой импликанты не подсвечивает строку таблицы`);
+      await tab.locator(".qm-logic summary").click();
+      if ((await tab.locator(".qm-logic[open] .qm-expression").count()) !== 1)
+        failures.push(`${page}: детали Петрика не раскрываются`);
+      await tab.getByRole("button", { name: "Карта", exact: true }).click();
+      if ((await tab.locator(".workbench-side").count()) !== 1)
+        failures.push(`${page}: боковая панель не вернулась на вкладке карты`);
       await tab.locator(".sample-picker-control .preset-picker-button").click();
       await tab.waitForSelector(".preset-picker-card");
       await tab.locator(".preset-picker-card").filter({ hasText: "сегмент A" }).first().click();
@@ -2501,6 +2516,9 @@ for (const page of pages) {
       for (const name of ["Таблица", "Куб"]) {
         await activateState(tab.getByRole("button", { name, exact: true }), name, 50);
       }
+      await activateState(tab.getByRole("button", { name: "Квайн — МакКласки", exact: true }), "Квайн — МакКласки", 50);
+      if ((await tab.locator(".qm-view").count()) !== 1) failures.push(`${page} (390px): вкладка QM не открылась`);
+      await checkStateOverflow("Квайн — МакКласки");
     }
     if (page === "sat.html") {
       await activateState(tab.getByText("2-SAT: граф импликаций", { exact: true }), "2-SAT");

@@ -75,6 +75,7 @@ describe("Quine–McCluskey rounds", () => {
     expect(qm.essentialPrimes).toEqual([0, 1]);
     expect(qm.essentialColumns).toEqual([1, 3, 5, 6]);
     expect(qm.petrick.forced).toEqual([0, 1]);
+    expect(qm.petrick.expression).toBe("P1 · P2 · (P1 ∨ P2)");
     expect(qm.petrick.minimal).toEqual([[0, 1]]);
     expect(qm.petrick.bestTerms).toBe(2);
     expect(qm.petrick.bestLiterals).toBe(3);

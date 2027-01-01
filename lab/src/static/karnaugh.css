@@ -150,6 +150,9 @@ display: grid;
   gap: 16px;
   align-items: start;
 }
+.lab-app .workbench-grid.is-qm {
+  grid-template-columns: minmax(0, 1fr);
+}
 .lab-app .workbench-side {
 display: grid;
   gap: 16px;
@@ -877,6 +880,105 @@ display: flex;
 .lab-app .qm-section-head h3 {
 margin: 0;
 }
+.lab-app .qm-overview {
+display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--surface) 74%, var(--paper));
+}
+.lab-app .qm-intro {
+max-width: 72ch;
+  margin: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.lab-app .qm-stats {
+display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.lab-app .qm-stat {
+display: grid;
+  gap: 1px;
+  padding: 7px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--surface);
+}
+.lab-app .qm-stat b {
+color: var(--ink);
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.lab-app .qm-stat span {
+color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.lab-app .qm-legend {
+display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line-soft);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.lab-app .qm-legend-item {
+display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.lab-app .qm-legend-item i {
+padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-style: normal;
+}
+.lab-app .qm-legend-item i.is-used {
+border-style: dashed;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.lab-app .qm-legend-item i.is-prime {
+border-color: var(--ink);
+  background: var(--paper-deep);
+  font-weight: 700;
+}
+.lab-app .qm-section-title {
+display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.lab-app .qm-section-title h3 {
+margin: 0;
+}
+.lab-app .qm-step-badge {
+display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
 .lab-app .qm-hint,
 .lab-app .qm-round-meta,
 .lab-app .qm-metric {
@@ -984,13 +1086,43 @@ border-color: var(--ink);
 border-style: dotted;
   color: var(--muted);
 }
-.lab-app .qm-term-mark {
+.lab-app .qm-term {
+flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 76px;
+  padding: 5px 7px;
+}
+.lab-app .qm-term code {
+font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+}
+.lab-app .qm-term-meta {
 color: var(--muted);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 11.5px;
+  line-height: 1.3;
 }
-.lab-app .qm-term.is-prime .qm-term-mark {
-color: var(--ink);
+.lab-app .qm-term.is-used .qm-term-meta {
+opacity: 0.75;
+}
+.lab-app .qm-badge {
+display: inline-block;
+  margin-top: 1px;
+  padding: 0 4px;
+  border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent);
+  border-radius: 2px;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+.lab-app .qm-badge-used {
+border-style: dashed;
+  border-color: var(--line);
+  color: var(--muted);
 }
 .lab-app .qm-glues-box {
 border-top: 1px solid var(--line-soft);
@@ -1015,35 +1147,58 @@ display: flex;
 .lab-app .qm-glue {
 display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 5px;
+  gap: 4px;
+  padding: 3px 6px;
   border: 1px solid var(--line-soft);
   border-radius: 2px;
   background: var(--surface);
   color: var(--ink);
+  font-family: var(--mono);
   font-size: 12.5px;
   line-height: 1.35;
+}
+.lab-app .qm-glue-bits {
+display: inline-flex;
+  gap: 1px;
+}
+.lab-app .qm-glue-bits span {
+display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 16px;
+  border-radius: 2px;
+}
+.lab-app .qm-glue-bits span.is-dropped {
+background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.lab-app .qm-glue-bits.is-result span.is-dropped {
+background: var(--paper-deep);
+  color: var(--ink);
 }
 .lab-app .qm-glue-op {
 color: var(--muted);
 }
-.lab-app .qm-survivors {
-display: grid;
-  gap: 6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line-soft);
-}
 .lab-app .qm-survivor-list {
-display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
+display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
 }
 .lab-app .qm-survivor {
-display: inline-flex;
-  align-items: center;
+display: grid;
   gap: 5px;
-  padding: 4px 7px;
+  width: 100%;
+  padding: 9px 10px;
+  text-align: left;
   font-size: 12.5px;
+}
+.lab-app .qm-survivor-head {
+display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 7px;
 }
 .lab-app .qm-survivor-label {
 color: var(--muted);
@@ -1051,12 +1206,34 @@ color: var(--muted);
   font-size: 12.5px;
   font-weight: 700;
 }
+.lab-app .qm-survivor-head code {
+font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.lab-app .qm-survivor-swatch {
+margin-left: auto;
+}
+.lab-app .qm-survivor-formula {
+display: flex;
+  align-items: center;
+  min-height: 28px;
+  font-size: 1.05em;
+}
+.lab-app .qm-survivor-covers {
+color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
 .lab-app .qm-survivor.is-active {
 border-color: var(--term-color);
   background: var(--term-soft);
   color: var(--term-ink);
 }
-.lab-app .qm-survivor.is-active .qm-survivor-label {
+.lab-app .qm-survivor.is-active .qm-survivor-label,
+.lab-app .qm-survivor.is-active .qm-survivor-covers {
 color: var(--term-ink);
 }
 .lab-app .qm-table-wrap {
@@ -1098,6 +1275,11 @@ padding: 5px 6px;
   font-weight: 650;
   white-space: nowrap;
   vertical-align: bottom;
+}
+.lab-app .qm-coverage thead th:not(:first-child),
+.lab-app .qm-coverage tbody td {
+width: 38px;
+  min-width: 38px;
 }
 .lab-app .qm-coverage thead th:first-child {
 position: sticky;
@@ -1167,8 +1349,7 @@ display: inline-flex;
 background: var(--surface-2);
 }
 .lab-app .qm-coverage td {
-min-width: 28px;
-  height: 28px;
+height: 30px;
   background: var(--surface);
   color: var(--ink);
 }
@@ -1269,17 +1450,10 @@ margin: 0;
   color: var(--muted);
   font-size: 12.5px;
 }
-.lab-app .qm-expression-line {
-display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 8px;
-  margin: 0;
-}
 .lab-app .qm-expression {
 display: block;
   max-width: 100%;
-  padding: 5px 7px;
+  padding: 7px 9px;
   border: 1px solid var(--line-soft);
   border-radius: 2px;
   background: var(--paper-deep);
@@ -1295,12 +1469,62 @@ margin: 0;
   font-size: 12.5px;
   line-height: 1.5;
 }
+.lab-app .qm-logic {
+gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--surface);
+}
+.lab-app .qm-logic > summary {
+display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.lab-app .qm-logic > summary::-webkit-details-marker {
+display: none;
+}
+.lab-app .qm-logic > summary::before {
+content: "▸";
+  color: var(--muted);
+  font-size: 12px;
+}
+.lab-app .qm-logic[open] > summary::before {
+content: "▾";
+}
+.lab-app .qm-logic-title {
+color: var(--ink);
+  font-weight: 650;
+}
+.lab-app .qm-logic > summary:hover .qm-logic-title,
+.lab-app .qm-logic > summary:focus-visible .qm-logic-title {
+color: var(--accent);
+}
+.lab-app .qm-logic-body {
+display: grid;
+  gap: 12px;
+  padding: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.lab-app .qm-logic-block {
+display: grid;
+  gap: 5px;
+}
 @media (max-width: 720px) {
 .lab-app .qm-compare-grid {
 grid-template-columns: minmax(0, 1fr);
 }
+.lab-app .qm-stats {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 }
 @media (max-width: 620px) {
+.lab-app .qm-overview {
+padding: 10px;
+}
 .lab-app .qm-weight {
 min-width: 100%;
     padding-top: 0;
@@ -1308,8 +1532,17 @@ min-width: 100%;
 .lab-app .qm-choice {
 padding: 9px 10px;
 }
-.lab-app .qm-row-term .formula {
-font-size: 1em;
+.lab-app .qm-row-term,
+.lab-app .qm-row-bits,
+.lab-app .qm-row-head .tag {
+display: none;
+}
+.lab-app .qm-row-head {
+gap: 5px;
+    padding: 4px 6px;
+}
+.lab-app .qm-survivor-list {
+grid-template-columns: minmax(0, 1fr);
 }
 }
 

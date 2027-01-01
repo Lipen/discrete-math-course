@@ -1,11 +1,24 @@
 <script>
   import Formula from "../shared/Formula.svelte";
+  import SolutionSwitch from "./SolutionSwitch.svelte";
 
-  let { analysis, result, activePrime = -1, onSelect = () => {}, onClear = () => {} } = $props();
+  let {
+    analysis,
+    result,
+    activePrime = -1,
+    onSelect = () => {},
+    onClear = () => {},
+    onSolution = () => {},
+  } = $props();
 
   const activeRow = $derived(analysis.primes.find((row) => row.index === activePrime) ?? null);
   const exactSteps = $derived(result.steps.filter((step) => step.kind !== "done"));
   const greedySteps = $derived(analysis.greedy.steps.filter((step) => step.kind !== "done"));
+  const targetLabel = $derived(result.form === "dnf" ? "единиц" : "нулей");
+  const targetAccusative = $derived(result.form === "dnf" ? "единицы" : "нули");
+  const primeGenitive = $derived(result.form === "dnf" ? "импликант" : "импликат");
+  const primePlural = $derived(result.form === "dnf" ? "импликанты" : "импликаты");
+  const greedyTerm = $derived(result.form === "dnf" ? "импликанту" : "импликату");
 
   const essentialText = $derived.by(() => {
     if (!analysis.columns.length) return "Минтермов нет: существенных строк нет.";
@@ -22,7 +35,7 @@
     if (!entries.length) return "Доминирование не снимает ни одной строки.";
     const shown = entries.slice(0, 3).map((entry) => `P${entry.keep + 1} доминирует P${entry.remove + 1}`);
     const more = entries.length > 3 ? ` и ещё ${entries.length - 3}` : "";
-    return `Строки: ${shown.join("; ")}${more}. Доминирующая строка покрывает все её единицы и не дороже, поэтому доминируемую можно снять.`;
+    return `Строки: ${shown.join("; ")}${more}. Доминирующая строка покрывает все её ${targetAccusative} и не дороже, поэтому доминируемую можно снять.`;
   });
 
   const columnDominanceText = $derived.by(() => {
@@ -59,6 +72,10 @@
     return `m${minterms.slice(0, 6).join(", m")}, … (+${minterms.length - 6})`;
   }
 
+  function bitsWithDropped(bits, resultBits) {
+    return [...bits].map((ch, index) => ({ ch, dropped: resultBits[index] === "-" }));
+  }
+
   function leave(event) {
     const node = event.currentTarget;
     if (node instanceof HTMLElement && node.matches(":hover")) return;
@@ -74,16 +91,44 @@
 </script>
 
 <div class="qm-view">
+  <section class="qm-overview">
+    <p class="qm-intro">
+      На каждом раунде склеиваются пары наборов, которые отличаются ровно одним битом: на месте различия
+      появляется «−», и переменная исчезает из терма.
+    </p>
+    <div class="qm-stats">
+      <div class="qm-stat">
+        <b>{analysis.included.length}</b>
+        <span>наборов в работе</span>
+      </div>
+      <div class="qm-stat">
+        <b>{analysis.primes.length}</b>
+        <span>простых {primeGenitive}</span>
+      </div>
+      <div class="qm-stat">
+        <b>{analysis.essentialPrimes.length}</b>
+        <span>существенных строк</span>
+      </div>
+      <div class="qm-stat">
+        <b>{result.terms.length}</b>
+        <span>термов · {result.literals} лит.</span>
+      </div>
+    </div>
+    <div class="qm-legend" aria-label="Обозначения">
+      <span class="qm-legend-item"><i class="is-used">011</i> склеен в следующем раунде</span>
+      <span class="qm-legend-item"><i class="is-prime">-11</i> простая: склеивать больше не с чем</span>
+      <span class="qm-legend-item"><i>−</i> свободная переменная</span>
+      <span class="qm-legend-item">вес — число единиц в наборе</span>
+    </div>
+  </section>
+
   <section class="qm-section">
     <div class="qm-section-head">
-      <div>
-        <div class="eyebrow">Квайн — МакКласки</div>
-        <h3>Раунды склейки по весу</h3>
+      <div class="qm-section-title">
+        <span class="qm-step-badge">1</span>
+        <h3>Склейки по раундам</h3>
       </div>
-      <span class="qm-hint">
-        {analysis.included.length} наборов в склейке · {analysis.primes.length}
-        {result.form === "dnf" ? "простых импликант" : "простых импликат"}
-      </span>
+      <span class="qm-hint">{analysis.included.length} наборов · раундов: {analysis.rounds.length}</span>
     </div>
 
     {#if analysis.rounds.length}
@@ -93,25 +138,34 @@
           <div class="qm-round-head">
             <span class="qm-round-title">Раунд {round.index + 1}</span>
             <span class="qm-round-meta">
-              групп {round.groups.length} · термов {termCount} · склеек {round.glues.length}
+              {termCount} термов · групп {round.groups.length} · склеек {round.glues.length}
             </span>
           </div>
 
           <div class="qm-groups">
             {#each round.groups as group (group.weight)}
               <div class="qm-group">
-                <span class="qm-weight">вес {group.weight}</span>
+                <span class="qm-weight" title="Число единиц в двоичной записи">вес {group.weight}</span>
                 <div class="qm-terms">
                   {#each group.terms as term (term.bits)}
                     {@const isPrime = !term.used && term.ones.length > 0}
                     <span
                       class={`qm-term ${term.used ? "is-used" : isPrime ? "is-prime" : "is-xonly"}`}
-                      title={term.ones.length ? `покрывает ${mintermList(term.ones)}` : "не покрывает единиц"}
+                      title={term.used
+                        ? `${term.bits} склеен в следующем раунде`
+                        : term.ones.length
+                          ? `покрывает ${mintermList(term.ones)}`
+                          : `не покрывает ${targetLabel}`}
                     >
                       <code>{term.bits}</code>
-                      <span class="qm-term-mark">
-                        {#if term.used}склеен{:else if isPrime}простая{:else}без единиц{/if}
+                      <span class="qm-term-meta">
+                        {#if term.ones.length}{mintermList(term.ones)}{:else}без {targetLabel}{/if}
                       </span>
+                      {#if isPrime}
+                        <span class="qm-badge">простая</span>
+                      {:else if term.used}
+                        <span class="qm-badge qm-badge-used">склеен</span>
+                      {/if}
                     </span>
                   {/each}
                 </div>
@@ -121,15 +175,27 @@
 
           {#if round.glues.length}
             <details class="qm-glues-box" open={round.glues.length <= 10}>
-              <summary>Склейки раунда: {round.glues.length}</summary>
+              <summary>Склеенные пары: {round.glues.length}</summary>
               <div class="qm-glues">
                 {#each round.glues as glue, index (index)}
                   <span class="qm-glue">
-                    <code>{glue.a}</code>
+                    <span class="qm-glue-bits">
+                      {#each bitsWithDropped(glue.a, glue.result) as bit}
+                        <span class:is-dropped={bit.dropped}>{bit.ch}</span>
+                      {/each}
+                    </span>
                     <span class="qm-glue-op">+</span>
-                    <code>{glue.b}</code>
+                    <span class="qm-glue-bits">
+                      {#each bitsWithDropped(glue.b, glue.result) as bit}
+                        <span class:is-dropped={bit.dropped}>{bit.ch}</span>
+                      {/each}
+                    </span>
                     <span class="qm-glue-op">→</span>
-                    <code>{glue.result}</code>
+                    <span class="qm-glue-bits is-result">
+                      {#each bitsWithDropped(glue.result, glue.result) as bit}
+                        <span class:is-dropped={bit.dropped}>{bit.ch}</span>
+                      {/each}
+                    </span>
                   </span>
                 {/each}
               </div>
@@ -144,50 +210,67 @@
           : "Нулей и безразличий нет — склеивать нечего."}
       </p>
     {/if}
+  </section>
+
+  <section class="qm-section">
+    <div class="qm-section-head">
+      <div class="qm-section-title">
+        <span class="qm-step-badge">2</span>
+        <h3>Простые {primePlural}</h3>
+      </div>
+      <span class="qm-hint">термы, которые больше не склеиваются</span>
+    </div>
 
     {#if analysis.primes.length}
-      <div class="qm-survivors">
-        <span class="qm-subhead">
-          Несклеенные {result.form === "dnf" ? "импликанты" : "импликаты"} ({analysis.primes.length})
-        </span>
-        <div class="qm-survivor-list">
-          {#each analysis.primes as row (row.index)}
-            {@const position = result.selected.indexOf(row.index)}
-            {@const colorClass = position >= 0 ? `term-${position % 12}` : "term-free"}
-            <button
-              type="button"
-              class={`qm-survivor ${colorClass}`}
-              class:is-active={activePrime === row.index}
-              aria-pressed={activePrime === row.index}
-              onclick={() => onSelect(row.index)}
-              onmouseenter={() => onSelect(row.index)}
-              onmouseleave={leave}
-              onfocus={() => onSelect(row.index)}
-              onblur={blur}
-            >
+      <div class="qm-survivor-list">
+        {#each analysis.primes as row (row.index)}
+          {@const position = result.selected.indexOf(row.index)}
+          {@const colorClass = position >= 0 ? `term-${position % 12}` : "term-free"}
+          <button
+            type="button"
+            class={`qm-survivor ${colorClass}`}
+            class:is-active={activePrime === row.index}
+            aria-pressed={activePrime === row.index}
+            onclick={() => onSelect(row.index)}
+            onmouseenter={() => onSelect(row.index)}
+            onmouseleave={leave}
+            onfocus={() => onSelect(row.index)}
+            onblur={blur}
+          >
+            <span class="qm-survivor-head">
               <span class="qm-survivor-label">{row.label}</span>
               <code>{row.bits}</code>
-              <Formula tex={termTex(row)} />
               {#if row.essential}<span class="tag">существенная</span>{/if}
-            </button>
-          {/each}
-        </div>
+              <span class={`term-swatch qm-survivor-swatch ${colorClass}`} class:is-empty={position < 0}>
+                {position >= 0 ? position + 1 : ""}
+              </span>
+            </span>
+            <span class="qm-survivor-formula"><Formula tex={termTex(row)} /></span>
+            <span class="qm-survivor-covers">{mintermList(row.ones)}</span>
+          </button>
+        {/each}
       </div>
+    {:else}
+      <p class="empty">Простых {primeGenitive} нет: функция константна.</p>
     {/if}
   </section>
 
   <section class="qm-section">
     <div class="qm-section-head">
-      <h3>Таблица покрытия</h3>
-      <span class="qm-hint">∗ — столбец с единственной покрывающей строкой</span>
+      <div class="qm-section-title">
+        <span class="qm-step-badge">3</span>
+        <h3>Таблица покрытия</h3>
+      </div>
+      <span class="qm-hint">∗ — столбец покрыт единственной строкой</span>
     </div>
 
     {#if analysis.primes.length && analysis.columns.length}
       <div class="qm-table-wrap">
         <table class="qm-coverage">
+          <caption class="sr-only">Покрытие {targetLabel} простыми {primeGenitive}ами</caption>
           <thead>
             <tr>
-              <th scope="col">Строка</th>
+              <th scope="col">{result.form === "dnf" ? "Импликанта" : "Импликата"}</th>
               {#each analysis.columns as column (column.minterm)}
                 <th scope="col" class:is-essential={column.essential}>
                   <span class="qm-col-minterm">m{column.minterm}</span>
@@ -255,7 +338,10 @@
 
   <section class="qm-section">
     <div class="qm-section-head">
-      <h3>Точный минимум и жадный выбор</h3>
+      <div class="qm-section-title">
+        <span class="qm-step-badge">4</span>
+        <h3>Точный минимум и жадный выбор</h3>
+      </div>
       {#if analysis.greedy.worse}
         <span class="tag">
           жадный хуже: +{analysis.greedy.excessTerms} терм., +{analysis.greedy.excessLiterals} лит.
@@ -274,6 +360,7 @@
           <span class="qm-metric">{result.terms.length} терм. · {result.literals} лит.</span>
         </div>
         <div class="qm-formula-box"><Formula tex={result.formula} /></div>
+        <SolutionSwitch {result} onSelect={onSolution} />
         {#if !result.exact}<p class="note">Лимит поиска: это лучшее найденное покрытие.</p>{/if}
         {#if exactSteps.length}
           <ol class="qm-steps">
@@ -286,7 +373,7 @@
                     {#if step.kind === "essential"}<span class="tag">существенная</span>{/if}
                   </span>
                   <span class="qm-step-meta">
-                    +{mintermList(step.newOnes)} · осталось {step.remaining.length
+                    добавляет {mintermList(step.newOnes)} · осталось {step.remaining.length
                       ? mintermList(step.remaining)
                       : "0"}
                   </span>
@@ -315,7 +402,7 @@
                     {#if step.term}<Formula tex={termTex(step.term)} />{/if}
                   </span>
                   <span class="qm-step-meta">
-                    +{mintermList(step.newOnes)} · осталось {step.remaining.length
+                    добавляет {mintermList(step.newOnes)} · осталось {step.remaining.length
                       ? mintermList(step.remaining)
                       : "0"}
                   </span>
@@ -331,22 +418,36 @@
 
     {#if analysis.greedy.worse}
       <p class="qm-explain">
-        Жадный шаг выбирает самую широкую импликанту по текущим непокрытым единицам и не возвращается
+        Жадный шаг выбирает самую широкую {greedyTerm} по текущим непокрытым наборам и не возвращается
         назад. Здесь это заводит в покрытие дороже точного минимума.
       </p>
     {/if}
   </section>
 
-  <section class="qm-section qm-logic">
-    <h3>Петрик и доминирование</h3>
-    {#if analysis.columns.length}
-      <p class="qm-expression-line">
-        <span class="qm-subhead">Произведение Петрика</span>
-        <code class="qm-expression">{analysis.petrick.expression}</code>
-      </p>
-    {/if}
-    <p class="qm-explain">{petrickText}</p>
-    <p class="qm-explain">{essentialText}</p>
-    <p class="qm-explain">{rowDominanceText} {columnDominanceText}</p>
-  </section>
+  <details class="qm-logic qm-section">
+    <summary class="qm-logic-summary">
+      <span class="qm-logic-title">Почему это минимум</span>
+      <span class="qm-hint">доминирование и произведение Петрика</span>
+    </summary>
+    <div class="qm-logic-body">
+      {#if analysis.columns.length}
+        <div class="qm-logic-block">
+          <span class="qm-subhead">Произведение Петрика</span>
+          <code class="qm-expression">{analysis.petrick.expression}</code>
+          <p class="qm-explain">{petrickText}</p>
+        </div>
+      {:else}
+        <p class="qm-explain">{petrickText}</p>
+      {/if}
+      <div class="qm-logic-block">
+        <span class="qm-subhead">Существенные строки и столбцы</span>
+        <p class="qm-explain">{essentialText}</p>
+      </div>
+      <div class="qm-logic-block">
+        <span class="qm-subhead">Доминирование</span>
+        <p class="qm-explain">{rowDominanceText}</p>
+        <p class="qm-explain">{columnDominanceText}</p>
+      </div>
+    </div>
+  </details>
 </div>

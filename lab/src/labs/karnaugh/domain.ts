@@ -890,11 +890,15 @@ export function quineMcCluskey(n: Vars, cells: CellValue[], form: Form = "dnf"):
     }
   }
 
-  const factors = columns.map((column) => {
-    const labels = column.coverers.map((index) => `P${index + 1}`);
-    return labels.length === 1 ? labels[0] : `(${labels.join(" ∨ ")})`;
-  });
-  const expression = factors.length ? factors.join("") : "1";
+  const factors = Array.from(
+    new Set(
+      columns.map((column) => {
+        const labels = column.coverers.map((index) => `P${index + 1}`);
+        return labels.length === 1 ? labels[0] : `(${labels.join(" ∨ ")})`;
+      }),
+    ),
+  );
+  const expression = factors.length ? factors.join(" · ") : "1";
 
   const forcedSet = new Set<number>();
   for (const column of columns) {

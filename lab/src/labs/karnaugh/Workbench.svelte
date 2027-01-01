@@ -18,7 +18,7 @@
   <Panel class="workbench-toolbar">
     <Controls {state} {actions} />
   </Panel>
-  <div class="workbench-grid">
+  <div class="workbench-grid" class:is-qm={state.view === "qm"}>
     <Panel class="map-panel">
       <div class="panel-head">
         <div>
@@ -81,11 +81,13 @@
           activePrime={state.activePrime}
           onSelect={actions.selectPrime}
           onClear={actions.clearPrime}
+          onSolution={actions.setSolution}
         />
       {/if}
     </Panel>
 
-    <aside class="workbench-side">
+    {#if state.view !== "qm"}
+      <aside class="workbench-side">
       <Panel class="formula-panel">
         <div class="eyebrow">{result.form === "dnf" ? "Минимум ДНФ" : "Минимум КНФ"}</div>
         <TermFormula result={result} activePrime={state.activePrime} onSelect={actions.selectPrime} onClear={actions.clearPrime} />
@@ -103,7 +105,8 @@
           </div>
         </div>
         <PrimeList {result} selected={result.selected} activePrime={state.activePrime} onSelect={actions.selectPrime} onClear={actions.clearPrime} />
-      </Panel>
-    </aside>
+        </Panel>
+      </aside>
+    {/if}
   </div>
 </section>
