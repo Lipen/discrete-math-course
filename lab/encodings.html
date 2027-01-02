@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NP-задачи в КНФ · лаборатория</title>
+<script>/* Theme preference shared with the course site: system default, then a light/dark switch. */
+const KEY = "dm-theme";
+const media = window.matchMedia("(prefers-color-scheme: dark)");
+let pref = "auto";
+try {
+	const stored = localStorage.getItem(KEY);
+	if (stored === "light" || stored === "dark") pref = stored;
+} catch {
+	pref = "auto";
+}
+function resolved() {
+	return pref === "auto" ? media.matches ? "dark" : "light" : pref;
+}
+function apply() {
+	const theme = resolved();
+	document.documentElement.dataset.theme = theme;
+	document.documentElement.dataset.pref = theme;
+}
+apply();
+media.addEventListener("change", () => {
+	if (pref === "auto") apply();
+});
+window.__theme = {
+	get: resolved,
+	set(next) {
+		pref = next === "light" ? "light" : "dark";
+		try {
+			localStorage.setItem(KEY, pref);
+		} catch {}
+		apply();
+	}
+};</script>
+  <script type="module" crossorigin src="./assets/encodings-C3F7H2Lt.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-B0MZtuhf.js">
+  <link rel="modulepreload" crossorigin href="./assets/ChallengeCard-SgBGgdQV.js">
+  <link rel="modulepreload" crossorigin href="./assets/petersen-BQESERlE.js">
+  <link rel="modulepreload" crossorigin href="./assets/PresetPicker-BcXWc1IG.js">
+  <link rel="modulepreload" crossorigin href="./assets/counting-D0BNOiKJ.js">
+  <link rel="modulepreload" crossorigin href="./assets/gestures-VEsET2hk.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-BImL7NS9.css">
+  <link rel="stylesheet" crossorigin href="./assets/ChallengeCard-DlaRTexY.css">
+  <link rel="stylesheet" crossorigin href="./assets/encodings-uVDMiNst.css">
+</head>
+<body class="np-page">
+<header class="lab-header">
+  <nav class="lab-nav">
+    <a href="index.html"><span class="ui-chev left" aria-hidden="true"></span>Все лаборатории</a>
+    <span class="sep">/</span>
+    <span class="here">NP-сведения</span>
+  </nav>
+  <h1>NP-задачи в КНФ</h1>
+  <p class="lead">
+    Соберите КНФ для раскраски, гамильтонова цикла, ДКА, дерева решений, формулы-дерева, схемы, графа по степеням или митера. Для каждого входа DPLL найдёт модель или докажет невыполнимость, а декодер вернёт объект и проверит его по исходным ограничениям; у пресетов показан эталон. Кодировки мощности и сравнение солверов — в <a href="sat.html">SAT-плейграунде</a>.
+  </p>
+</header>
+
+<main class="lab-main">
+  <div id="encodings-app" class="lab-app"></div>
+</main>
+
+<footer class="footer">Лаборатория · NP-задачи в КНФ</footer>
+</body>
+</html>

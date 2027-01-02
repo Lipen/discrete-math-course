@@ -1,0 +1,2 @@
+function e(e,t){let n=[];for(let r=t-1;r>=0;r--)n.push(e>>r&1);return n}function t(e){let t=0,n=e;for(;n;)n&=n-1,t++;return t}function n(e){let t=[],n=1<<e;for(let e=0;e<n;e++)t.push(e^e>>1);return t}function r(e){let t=e<=2||e===3?1:2,r=e-t;return{n:e,rowBits:t,colBits:r,rows:n(t),cols:n(r)}}function i(e,t,n){return e<<n|t}function a(e,t){let n=t===void 0?2:t;return Number(e).toFixed(n).replace(/\.0+$/,``)}export{t as a,i,a as n,r,e as t};
+//# sourceMappingURL=bits-aA9-u7Zu.js.map

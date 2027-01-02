@@ -1,0 +1,2 @@
+function e(e,t){if(typeof window>`u`)return t;let n=decodeURIComponent(window.location.hash.replace(/^#/,``));return e.includes(n)?n:t}function t(e){if(typeof window>`u`)return;let t=`#${e}`;window.location.hash!==t&&window.history.replaceState(null,``,t)}function n(e,t){if(typeof window>`u`)return()=>{};let n=()=>{let n=decodeURIComponent(window.location.hash.replace(/^#/,``));e.includes(n)&&t(n)};return window.addEventListener(`hashchange`,n),()=>window.removeEventListener(`hashchange`,n)}export{n,t as r,e as t};
+//# sourceMappingURL=tabs-t0LY8AeO.js.map

@@ -1,0 +1,2 @@
+function e(e,t,n){let r=t.x-e.x,i=t.y-e.y,a=Math.hypot(r,i)||1;return{x:e.x+r/a*n,y:e.y+i/a*n}}function t(e,t){return e===t?0:e>t?e-1:e}function n(e,t,n){if(!Number.isInteger(n)||n<0||n>=e.length||e.length<=1)return null;let r=e=>e>n?e-1:e;return{positions:e.filter((e,t)=>t!==n),edges:t.filter(e=>e.from!==n&&e.to!==n).map(e=>({...e,from:r(e.from),to:r(e.to)}))}}export{t as n,n as r,e as t};
+//# sourceMappingURL=graph-CTR8ySrc.js.map
